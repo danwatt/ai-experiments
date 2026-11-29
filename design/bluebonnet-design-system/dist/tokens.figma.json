@@ -1,0 +1,722 @@
+{
+  "global": {
+    "spacing": {
+      "1": {
+        "value": "4",
+        "type": "spacing",
+        "description": "Icon to label gap, badge padding."
+      },
+      "2": {
+        "value": "8",
+        "type": "spacing",
+        "description": "Gap inside controls and between a label and its input."
+      },
+      "3": {
+        "value": "12",
+        "type": "spacing",
+        "description": "Button side padding, table cell padding."
+      },
+      "4": {
+        "value": "16",
+        "type": "spacing",
+        "description": "Panel padding, gap between form fields, minimum page gutter."
+      },
+      "6": {
+        "value": "24",
+        "type": "spacing",
+        "description": "Gap between groups of fields, alert padding on wide screens."
+      },
+      "8": {
+        "value": "32",
+        "type": "spacing",
+        "description": "Space above a section heading."
+      },
+      "12": {
+        "value": "48",
+        "type": "spacing",
+        "description": "Between page sections."
+      }
+    },
+    "borderRadius": {
+      "sm": {
+        "value": "4",
+        "type": "borderRadius"
+      },
+      "md": {
+        "value": "8",
+        "type": "borderRadius"
+      },
+      "lg": {
+        "value": "16",
+        "type": "borderRadius"
+      },
+      "pill": {
+        "value": "999",
+        "type": "borderRadius"
+      }
+    },
+    "typography": {
+      "text-display": {
+        "type": "typography",
+        "value": {
+          "fontFamily": "Bricolage Grotesque",
+          "fontSize": "48",
+          "lineHeight": "52",
+          "fontWeight": "700",
+          "letterSpacing": "-0.02em"
+        }
+      },
+      "text-h1": {
+        "type": "typography",
+        "value": {
+          "fontFamily": "Bricolage Grotesque",
+          "fontSize": "32",
+          "lineHeight": "38",
+          "fontWeight": "700",
+          "letterSpacing": "-0.01em"
+        }
+      },
+      "text-h2": {
+        "type": "typography",
+        "value": {
+          "fontFamily": "Bricolage Grotesque",
+          "fontSize": "24",
+          "lineHeight": "30",
+          "fontWeight": "600"
+        }
+      },
+      "text-h3": {
+        "type": "typography",
+        "value": {
+          "fontFamily": "Bricolage Grotesque",
+          "fontSize": "19",
+          "lineHeight": "26",
+          "fontWeight": "600"
+        }
+      },
+      "text-body": {
+        "type": "typography",
+        "value": {
+          "fontFamily": "Public Sans",
+          "fontSize": "16",
+          "lineHeight": "26",
+          "fontWeight": "400"
+        }
+      },
+      "text-small": {
+        "type": "typography",
+        "value": {
+          "fontFamily": "Public Sans",
+          "fontSize": "14",
+          "lineHeight": "22",
+          "fontWeight": "400"
+        }
+      },
+      "text-label": {
+        "type": "typography",
+        "value": {
+          "fontFamily": "Public Sans",
+          "fontSize": "12",
+          "lineHeight": "16",
+          "fontWeight": "600",
+          "letterSpacing": "0.06em"
+        }
+      },
+      "text-mono": {
+        "type": "typography",
+        "value": {
+          "fontFamily": "IBM Plex Mono",
+          "fontSize": "14",
+          "lineHeight": "22",
+          "fontWeight": "400"
+        }
+      }
+    }
+  },
+  "light": {
+    "color": {
+      "surface": {
+        "value": "#f6f7fb",
+        "type": "color",
+        "description": "Page background. A limestone white with a faint blue cast, never pure grey."
+      },
+      "surface-raised": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Inputs, table bodies, menus and any panel that sits on `surface`."
+      },
+      "surface-sunken": {
+        "value": "#eceef6",
+        "type": "color",
+        "description": "Code blocks, table header rows, inactive tab track."
+      },
+      "line": {
+        "value": "#d5d9e8",
+        "type": "color",
+        "description": "Hairline dividers and table rules. Decorative only; never the only edge of a control."
+      },
+      "line-strong": {
+        "value": "#7c84a8",
+        "type": "color",
+        "description": "Borders of inputs, checkboxes and secondary buttons. Holds 3:1 on `surface` and `surface-raised` in both themes."
+      },
+      "ink": {
+        "value": "#1b2140",
+        "type": "color",
+        "description": "Body text and headings on `surface`, `surface-raised` and `surface-sunken`."
+      },
+      "ink-muted": {
+        "value": "#4d5478",
+        "type": "color",
+        "description": "Hints, captions, table headers on `surface`, `surface-raised` and `surface-sunken` (6:1 or better)."
+      },
+      "bluebonnet": {
+        "value": "#3149a3",
+        "type": "color",
+        "description": "The brand. Primary buttons, links, focus ring, selected tab. Text-safe on `surface`, `surface-raised` and `bluebonnet-soft`."
+      },
+      "bluebonnet-deep": {
+        "value": "#1f2f73",
+        "type": "color",
+        "description": "Hover and pressed state of anything filled with `bluebonnet`."
+      },
+      "bluebonnet-soft": {
+        "value": "#e3e7fb",
+        "type": "color",
+        "description": "Selected rows, info alerts, the brand badge. Pair with `bluebonnet` or `ink` text."
+      },
+      "on-bluebonnet": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Text and icons on `bluebonnet` and `bluebonnet-deep` fills."
+      },
+      "paintbrush": {
+        "value": "#bb3a20",
+        "type": "color",
+        "description": "Indian paintbrush. The one warm accent: highlights, a single call to action per view. Not for errors; use `danger`. Charts use `chart-2`."
+      },
+      "paintbrush-soft": {
+        "value": "#fbe6df",
+        "type": "color",
+        "description": "Ground for the paintbrush badge. Pair with `paintbrush` text."
+      },
+      "on-paintbrush": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Text on `paintbrush` fills."
+      },
+      "firewheel": {
+        "value": "#f2b230",
+        "type": "color",
+        "description": "Firewheel gold, the yellow tip of the Indian blanket. Fills only: badges, text selection. Never text on a light ground. Charts use `chart-4`."
+      },
+      "on-firewheel": {
+        "value": "#1b2140",
+        "type": "color",
+        "description": "Text on `firewheel` fills."
+      },
+      "winecup": {
+        "value": "#8e2a6b",
+        "type": "color",
+        "description": "Winecup magenta. Visited links. Text-safe on `surface` and `surface-raised`. Charts use `chart-5`."
+      },
+      "link-visited": {
+        "value": "{color.winecup}",
+        "type": "color",
+        "description": "Visited links. A bluebonnet's white banner spot turns wine-red once the flower has been visited; links do the same."
+      },
+      "success": {
+        "value": "#2f6b36",
+        "type": "color",
+        "description": "Success text and icons on `success-soft`, `surface` and `surface-raised`. Always paired with an icon or a word."
+      },
+      "success-soft": {
+        "value": "#e2f0df",
+        "type": "color",
+        "description": "Success alert and badge ground."
+      },
+      "warning": {
+        "value": "#6b4a00",
+        "type": "color",
+        "description": "Warning text and icons on `warning-soft`."
+      },
+      "warning-soft": {
+        "value": "#fdf1d3",
+        "type": "color",
+        "description": "Warning alert and badge ground."
+      },
+      "danger": {
+        "value": "#b3261e",
+        "type": "color",
+        "description": "Errors and destructive actions: text on `danger-soft`, `surface`, `surface-raised`; fill for the danger button with `on-danger`."
+      },
+      "danger-soft": {
+        "value": "#fbe4e0",
+        "type": "color",
+        "description": "Error alert and badge ground."
+      },
+      "on-danger": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Text on `danger` fills."
+      },
+      "chart-1": {
+        "value": "#3149a3",
+        "type": "color",
+        "description": "Series 1. Bluebonnet blue. The first series, and the only series color when a chart has one."
+      },
+      "chart-2": {
+        "value": "#bb3a20",
+        "type": "color",
+        "description": "Series 2. Indian paintbrush. The second series."
+      },
+      "chart-3": {
+        "value": "#0a938e",
+        "type": "color",
+        "description": "Series 3. Agave teal, the blue-green of century plant leaves."
+      },
+      "chart-4": {
+        "value": "#e2a520",
+        "type": "color",
+        "description": "Series 4. Firewheel gold. Under 3:1 on light grounds, so label it directly or give a table."
+      },
+      "chart-5": {
+        "value": "#8e2a6b",
+        "type": "color",
+        "description": "Series 5. Winecup magenta."
+      },
+      "chart-6": {
+        "value": "#448335",
+        "type": "color",
+        "description": "Series 6. Live oak green. Not `success`: a series that means good or bad uses status tokens instead."
+      },
+      "chart-7": {
+        "value": "#7750b1",
+        "type": "color",
+        "description": "Series 7. Prairie verbena violet."
+      },
+      "chart-8": {
+        "value": "#dc7d94",
+        "type": "color",
+        "description": "Series 8. Pink evening primrose. Under 3:1 on light grounds, so label it directly or give a table."
+      },
+      "chart-9": {
+        "value": "#848f1e",
+        "type": "color",
+        "description": "Series 9, mesquite olive. Opt-in: close to `chart-6` live oak, so use it only where it sits next to slots 8 and 10, with direct labels or a table."
+      },
+      "chart-10": {
+        "value": "#50a9d9",
+        "type": "color",
+        "description": "Series 10, blue sky. Opt-in: close to `chart-3` agave and dark `chart-1`. Under 3:1 on light grounds; label it directly or give a table."
+      },
+      "chart-11": {
+        "value": "#f28e42",
+        "type": "color",
+        "description": "Series 11, lantana orange. Opt-in: colorblind readers can't tell it from `chart-2` or `chart-4` apart from position. Under 3:1 on light grounds."
+      },
+      "chart-12": {
+        "value": "#a864a2",
+        "type": "color",
+        "description": "Series 12, horsemint orchid. Opt-in: nearly the same as `chart-5` winecup in dark mode, so it relies on position and labels."
+      },
+      "chart-other": {
+        "value": "#8f95ad",
+        "type": "color",
+        "description": "The \"Other\" bucket for series past the last color in use (eight, or twelve when opted in). Never a generated hue."
+      },
+      "chart-seq-1": {
+        "value": "#e3e7fb",
+        "type": "color",
+        "description": "Sequential ramp, lowest. One hue, bluebonnet, light to dark; dark theme runs dark to light so low values recede into the night ground."
+      },
+      "chart-seq-2": {
+        "value": "#bbc5f6",
+        "type": "color",
+        "description": "Sequential ramp, step 2."
+      },
+      "chart-seq-3": {
+        "value": "#96a5e4",
+        "type": "color",
+        "description": "Sequential ramp, step 3."
+      },
+      "chart-seq-4": {
+        "value": "#7386cf",
+        "type": "color",
+        "description": "Sequential ramp, step 4."
+      },
+      "chart-seq-5": {
+        "value": "#5168ba",
+        "type": "color",
+        "description": "Sequential ramp, step 5."
+      },
+      "chart-seq-6": {
+        "value": "#3149a3",
+        "type": "color",
+        "description": "Sequential ramp, step 6. Equals `bluebonnet`."
+      },
+      "chart-seq-7": {
+        "value": "#1f2f73",
+        "type": "color",
+        "description": "Sequential ramp, highest."
+      },
+      "chart-div-1": {
+        "value": "#b4381f",
+        "type": "color",
+        "description": "Diverging ramp, strongest below the midpoint (paintbrush side: drier, lower, worse)."
+      },
+      "chart-div-2": {
+        "value": "#d17561",
+        "type": "color",
+        "description": "Diverging ramp, step 2."
+      },
+      "chart-div-3": {
+        "value": "#e4afa3",
+        "type": "color",
+        "description": "Diverging ramp, step 3."
+      },
+      "chart-div-4": {
+        "value": "#e7e9ef",
+        "type": "color",
+        "description": "Diverging midpoint: a neutral gray that means no change. Never a hue."
+      },
+      "chart-div-5": {
+        "value": "#adbde5",
+        "type": "color",
+        "description": "Diverging ramp, step 5."
+      },
+      "chart-div-6": {
+        "value": "#758fd6",
+        "type": "color",
+        "description": "Diverging ramp, step 6."
+      },
+      "chart-div-7": {
+        "value": "#4461be",
+        "type": "color",
+        "description": "Diverging ramp, strongest above the midpoint (bluebonnet side)."
+      },
+      "map-land": {
+        "value": "#eceef6",
+        "type": "color",
+        "description": "Base map land fill. Quiet enough that data fills (`chart-seq-*`) read first."
+      },
+      "map-water": {
+        "value": "#cfe0f5",
+        "type": "color",
+        "description": "Base map lakes, rivers and coast. Lighter than every data step in light mode, so water never reads as data."
+      },
+      "map-road": {
+        "value": "#ffffff",
+        "type": "color",
+        "description": "Base map roads. Draw 1.5 px lines with a `map-boundary` casing."
+      },
+      "map-boundary": {
+        "value": "#a3a9c4",
+        "type": "color",
+        "description": "County and state lines, and road casing. 1 px."
+      },
+      "map-label": {
+        "value": "#4d5478",
+        "type": "color",
+        "description": "City and county names on the base map. Add a `map-land` halo so labels stay readable over data fills."
+      }
+    }
+  },
+  "dark": {
+    "color": {
+      "surface": {
+        "value": "#11142a",
+        "type": "color",
+        "description": "Page background. A limestone white with a faint blue cast, never pure grey."
+      },
+      "surface-raised": {
+        "value": "#1a1e38",
+        "type": "color",
+        "description": "Inputs, table bodies, menus and any panel that sits on `surface`."
+      },
+      "surface-sunken": {
+        "value": "#0b0d1e",
+        "type": "color",
+        "description": "Code blocks, table header rows, inactive tab track."
+      },
+      "line": {
+        "value": "#2c3156",
+        "type": "color",
+        "description": "Hairline dividers and table rules. Decorative only; never the only edge of a control."
+      },
+      "line-strong": {
+        "value": "#6a72a3",
+        "type": "color",
+        "description": "Borders of inputs, checkboxes and secondary buttons. Holds 3:1 on `surface` and `surface-raised` in both themes."
+      },
+      "ink": {
+        "value": "#e8eaf5",
+        "type": "color",
+        "description": "Body text and headings on `surface`, `surface-raised` and `surface-sunken`."
+      },
+      "ink-muted": {
+        "value": "#a6acc9",
+        "type": "color",
+        "description": "Hints, captions, table headers on `surface`, `surface-raised` and `surface-sunken` (6:1 or better)."
+      },
+      "bluebonnet": {
+        "value": "#8fa4ff",
+        "type": "color",
+        "description": "The brand. Primary buttons, links, focus ring, selected tab. Text-safe on `surface`, `surface-raised` and `bluebonnet-soft`."
+      },
+      "bluebonnet-deep": {
+        "value": "#c3cdff",
+        "type": "color",
+        "description": "Hover and pressed state of anything filled with `bluebonnet`."
+      },
+      "bluebonnet-soft": {
+        "value": "#232a5c",
+        "type": "color",
+        "description": "Selected rows, info alerts, the brand badge. Pair with `bluebonnet` or `ink` text."
+      },
+      "on-bluebonnet": {
+        "value": "#11142a",
+        "type": "color",
+        "description": "Text and icons on `bluebonnet` and `bluebonnet-deep` fills."
+      },
+      "paintbrush": {
+        "value": "#ff8a6b",
+        "type": "color",
+        "description": "Indian paintbrush. The one warm accent: highlights, a single call to action per view. Not for errors; use `danger`. Charts use `chart-2`."
+      },
+      "paintbrush-soft": {
+        "value": "#3a1c14",
+        "type": "color",
+        "description": "Ground for the paintbrush badge. Pair with `paintbrush` text."
+      },
+      "on-paintbrush": {
+        "value": "#11142a",
+        "type": "color",
+        "description": "Text on `paintbrush` fills."
+      },
+      "firewheel": {
+        "value": "#f6c453",
+        "type": "color",
+        "description": "Firewheel gold, the yellow tip of the Indian blanket. Fills only: badges, text selection. Never text on a light ground. Charts use `chart-4`."
+      },
+      "on-firewheel": {
+        "value": "#11142a",
+        "type": "color",
+        "description": "Text on `firewheel` fills."
+      },
+      "winecup": {
+        "value": "#e58ac4",
+        "type": "color",
+        "description": "Winecup magenta. Visited links. Text-safe on `surface` and `surface-raised`. Charts use `chart-5`."
+      },
+      "link-visited": {
+        "value": "{color.winecup}",
+        "type": "color",
+        "description": "Visited links. A bluebonnet's white banner spot turns wine-red once the flower has been visited; links do the same."
+      },
+      "success": {
+        "value": "#8fd18a",
+        "type": "color",
+        "description": "Success text and icons on `success-soft`, `surface` and `surface-raised`. Always paired with an icon or a word."
+      },
+      "success-soft": {
+        "value": "#16301a",
+        "type": "color",
+        "description": "Success alert and badge ground."
+      },
+      "warning": {
+        "value": "#f6c453",
+        "type": "color",
+        "description": "Warning text and icons on `warning-soft`."
+      },
+      "warning-soft": {
+        "value": "#2e2610",
+        "type": "color",
+        "description": "Warning alert and badge ground."
+      },
+      "danger": {
+        "value": "#ff94a8",
+        "type": "color",
+        "description": "Errors and destructive actions: text on `danger-soft`, `surface`, `surface-raised`; fill for the danger button with `on-danger`."
+      },
+      "danger-soft": {
+        "value": "#3a1712",
+        "type": "color",
+        "description": "Error alert and badge ground."
+      },
+      "on-danger": {
+        "value": "#11142a",
+        "type": "color",
+        "description": "Text on `danger` fills."
+      },
+      "chart-1": {
+        "value": "#5f80e0",
+        "type": "color",
+        "description": "Series 1. Bluebonnet blue. The first series, and the only series color when a chart has one."
+      },
+      "chart-2": {
+        "value": "#e36045",
+        "type": "color",
+        "description": "Series 2. Indian paintbrush. The second series."
+      },
+      "chart-3": {
+        "value": "#079a94",
+        "type": "color",
+        "description": "Series 3. Agave teal, the blue-green of century plant leaves."
+      },
+      "chart-4": {
+        "value": "#bf8909",
+        "type": "color",
+        "description": "Series 4. Firewheel gold. Under 3:1 on light grounds, so label it directly or give a table."
+      },
+      "chart-5": {
+        "value": "#b6508e",
+        "type": "color",
+        "description": "Series 5. Winecup magenta."
+      },
+      "chart-6": {
+        "value": "#58994a",
+        "type": "color",
+        "description": "Series 6. Live oak green. Not `success`: a series that means good or bad uses status tokens instead."
+      },
+      "chart-7": {
+        "value": "#835cbe",
+        "type": "color",
+        "description": "Series 7. Prairie verbena violet."
+      },
+      "chart-8": {
+        "value": "#d2748b",
+        "type": "color",
+        "description": "Series 8. Pink evening primrose. Under 3:1 on light grounds, so label it directly or give a table."
+      },
+      "chart-9": {
+        "value": "#798205",
+        "type": "color",
+        "description": "Series 9, mesquite olive. Opt-in: close to `chart-6` live oak, so use it only where it sits next to slots 8 and 10, with direct labels or a table."
+      },
+      "chart-10": {
+        "value": "#439ccc",
+        "type": "color",
+        "description": "Series 10, blue sky. Opt-in: close to `chart-3` agave and dark `chart-1`. Under 3:1 on light grounds; label it directly or give a table."
+      },
+      "chart-11": {
+        "value": "#d67523",
+        "type": "color",
+        "description": "Series 11, lantana orange. Opt-in: colorblind readers can't tell it from `chart-2` or `chart-4` apart from position. Under 3:1 on light grounds."
+      },
+      "chart-12": {
+        "value": "#9b5896",
+        "type": "color",
+        "description": "Series 12, horsemint orchid. Opt-in: nearly the same as `chart-5` winecup in dark mode, so it relies on position and labels."
+      },
+      "chart-other": {
+        "value": "#666c8a",
+        "type": "color",
+        "description": "The \"Other\" bucket for series past the last color in use (eight, or twelve when opted in). Never a generated hue."
+      },
+      "chart-seq-1": {
+        "value": "#232a5c",
+        "type": "color",
+        "description": "Sequential ramp, lowest. One hue, bluebonnet, light to dark; dark theme runs dark to light so low values recede into the night ground."
+      },
+      "chart-seq-2": {
+        "value": "#36407e",
+        "type": "color",
+        "description": "Sequential ramp, step 2."
+      },
+      "chart-seq-3": {
+        "value": "#4a579d",
+        "type": "color",
+        "description": "Sequential ramp, step 3."
+      },
+      "chart-seq-4": {
+        "value": "#6070bd",
+        "type": "color",
+        "description": "Sequential ramp, step 4."
+      },
+      "chart-seq-5": {
+        "value": "#7789de",
+        "type": "color",
+        "description": "Sequential ramp, step 5."
+      },
+      "chart-seq-6": {
+        "value": "#8fa4ff",
+        "type": "color",
+        "description": "Sequential ramp, step 6. Equals `bluebonnet`."
+      },
+      "chart-seq-7": {
+        "value": "#c3cdff",
+        "type": "color",
+        "description": "Sequential ramp, highest."
+      },
+      "chart-div-1": {
+        "value": "#fe8b6e",
+        "type": "color",
+        "description": "Diverging ramp, strongest below the midpoint (paintbrush side: drier, lower, worse)."
+      },
+      "chart-div-2": {
+        "value": "#bc634d",
+        "type": "color",
+        "description": "Diverging ramp, step 2."
+      },
+      "chart-div-3": {
+        "value": "#7f4132",
+        "type": "color",
+        "description": "Diverging ramp, step 3."
+      },
+      "chart-div-4": {
+        "value": "#2e3242",
+        "type": "color",
+        "description": "Diverging midpoint: a neutral gray that means no change. Never a hue."
+      },
+      "chart-div-5": {
+        "value": "#435187",
+        "type": "color",
+        "description": "Diverging ramp, step 5."
+      },
+      "chart-div-6": {
+        "value": "#667bc8",
+        "type": "color",
+        "description": "Diverging ramp, step 6."
+      },
+      "chart-div-7": {
+        "value": "#8ca5fe",
+        "type": "color",
+        "description": "Diverging ramp, strongest above the midpoint (bluebonnet side)."
+      },
+      "map-land": {
+        "value": "#181c3a",
+        "type": "color",
+        "description": "Base map land fill. Quiet enough that data fills (`chart-seq-*`) read first."
+      },
+      "map-water": {
+        "value": "#1b3050",
+        "type": "color",
+        "description": "Base map lakes, rivers and coast. Lighter than every data step in light mode, so water never reads as data."
+      },
+      "map-road": {
+        "value": "#2f3566",
+        "type": "color",
+        "description": "Base map roads. Draw 1.5 px lines with a `map-boundary` casing."
+      },
+      "map-boundary": {
+        "value": "#4a5185",
+        "type": "color",
+        "description": "County and state lines, and road casing. 1 px."
+      },
+      "map-label": {
+        "value": "#a6acc9",
+        "type": "color",
+        "description": "City and county names on the base map. Add a `map-land` halo so labels stay readable over data fills."
+      }
+    }
+  },
+  "$themes": [],
+  "$metadata": {
+    "tokenSetOrder": [
+      "global",
+      "light",
+      "dark"
+    ]
+  }
+}

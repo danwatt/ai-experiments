@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saved routes · Bluebonnet Trails</title>
+<link rel="stylesheet" href="../dist/bluebonnet.css">
+<style>
+  .shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); min-height: 100vh; }
+  @media (max-width: 640px) { .shell { grid-template-columns: 1fr; } .shell > aside { border-right: 0; border-bottom: 1px solid var(--line); } }
+  .shell > aside { padding: var(--space-6) var(--space-3); background: var(--surface-raised); border-right: 1px solid var(--line); }
+  .brand { display: block; margin: 0 0 var(--space-6) var(--space-3); font: 700 19px/24px var(--font-display); color: var(--bluebonnet); text-decoration: none; }
+  main { padding: var(--space-6) var(--space-4) var(--space-12); max-width: 760px; }
+  main h1 { margin-top: 0; }
+  .modes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 var(--space-6); }
+  .modes small { margin-right: var(--space-2); }
+  .empty { text-align: center; padding: var(--space-12) var(--space-4); border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); background: var(--surface-raised); }
+  .empty h2 { margin-top: 0; font-size: 28px; line-height: 34px; }
+  .empty p { margin-inline: auto; }
+  .empty .row { display: flex; flex-wrap: wrap; gap: var(--space-3); justify-content: center; }
+  .list { display: grid; gap: var(--space-3); }
+  .item { display: flex; gap: var(--space-4); align-items: flex-start; padding: var(--space-4); background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .item > div { flex: 1; min-width: 0; }
+  .item p { margin: 0; }
+  .avatar { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--bluebonnet-soft); color: var(--bluebonnet); font-weight: 700; }
+  .loading-note { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-3); color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <a class="brand" href="#">Bluebonnet Trails</a>
+    <nav class="bb-sidenav" aria-label="Account">
+      <p class="bb-sidenav__heading">Field reports</p>
+      <a class="bb-sidenav__link" href="#">This week <span class="bb-badge bb-badge--neutral">42</span></a>
+      <a class="bb-sidenav__link" href="#">Season</a>
+      <p class="bb-sidenav__heading">Account</p>
+      <a class="bb-sidenav__link" href="#" aria-current="page">Saved routes</a>
+      <a class="bb-sidenav__link" href="#">Settings</a>
+    </nav>
+  </aside>
+  <main>
+    <h1>Saved routes</h1>
+    <div class="modes" role="group" aria-label="Preview state">
+      <small>Preview:</small>
+      <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-mode="loading">Loading</button>
+      <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-mode="empty" aria-pressed="true">Empty</button>
+      <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-mode="error">Error</button>
+      <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-mode="loaded">Loaded</button>
+    </div>
+
+    <div id="view" aria-live="polite"></div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var view = document.getElementById("view");
+  var views = {
+    loading: function () {
+      var item = '<div class="item"><span class="bb-skeleton bb-skeleton--circle" style="width:48px;height:48px;flex:none" aria-hidden="true"></span><div aria-hidden="true"><span class="bb-skeleton" style="width:40%;height:18px"></span><span class="bb-skeleton bb-skeleton--text"></span><span class="bb-skeleton bb-skeleton--text" style="width:70%"></span></div></div>';
+      return '<div aria-busy="true"><p class="loading-note"><span class="bb-spinner" role="status"><span class="bb-sr-only">Loading saved routes</span></span>Loading your routes…</p><div class="list">' + item + item + item + '</div></div>';
+    },
+    empty: function () {
+      return '<div class="empty"><h2>No saved routes yet</h2><p>Save a drive from the field map and it will show up here, with the bloom stage along the way.</p><div class="row"><button class="bb-btn bb-btn--primary" type="button">Plan a drive</button><button class="bb-btn bb-btn--secondary" type="button">Browse the field map</button></div></div>';
+    },
+    error: function () {
+      return '<div class="bb-alert bb-alert--danger" role="alert" style="max-width:none"><svg class="bb-alert__icon" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm.9 12.6H9.1v-1.8h1.8Zm0-3.2H9.1V5.6h1.8Z"/></svg><div><p class="bb-alert__title">Couldn\'t load your routes</p><div class="bb-alert__body">The connection dropped before the list finished loading. <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-mode="loading" style="margin-left:8px">Try again</button></div></div></div>';
+    },
+    loaded: function () {
+      function item(i, name, note, badge) { return '<div class="item"><span class="avatar" aria-hidden="true">' + i + '</span><div><strong>' + name + '</strong><p>' + note + '</p></div>' + badge + '</div>'; }
+      return '<div class="list">' + item("LC", "Llano loop", "38.2 mi along RR 152 and FM 2900.", '<span class="bb-badge bb-badge--success"><span class="bb-badge__dot"></span>Peak bloom</span>') +
+        item("BT", "Burnet to Marble Falls", "21.0 mi on US 281.", '<span class="bb-badge bb-badge--bluebonnet">Budding</span>') +
+        item("EN", "Ennis trails", "12.5 mi of mapped roadside.", '<span class="bb-badge bb-badge--neutral">Gone to seed</span>') + '</div>';
+    }
+  };
+  function show(mode) {
+    view.innerHTML = views[mode]();
+    document.querySelectorAll(".modes [data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false"); });
+    if (mode === "loading") setTimeout(function () { if (view.querySelector("[aria-busy]")) show("loaded"); }, 1800);
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest('a[href="#"]'); if (a) e.preventDefault();
+    var b = e.target.closest("[data-mode]"); if (b) show(b.dataset.mode);
+  });
+  show("empty");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report a sighting · Bluebonnet Trails</title>
+<link rel="stylesheet" href="../dist/bluebonnet.css">
+<style>
+  .page { max-width: 640px; margin: 0 auto; padding: var(--space-4) var(--space-4) var(--space-12); }
+  .page h1 { margin-top: var(--space-4); }
+  form { display: grid; gap: var(--space-6); margin-top: var(--space-6); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-4); }
+  .two .bb-field { max-width: none; }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+  legend { padding: 0; margin-bottom: var(--space-2); font: 600 14px/20px var(--font-body); }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+</style>
+</head>
+<body>
+<nav class="bb-nav" aria-label="Main">
+  <a class="bb-nav__brand" href="#">Bluebonnet Trails</a>
+  <ul class="bb-nav__links">
+    <li><a class="bb-nav__link" href="#">Overview</a></li>
+    <li><a class="bb-nav__link" href="#" aria-current="page">Reports</a></li>
+    <li><a class="bb-nav__link" href="#">Routes</a></li>
+  </ul>
+</nav>
+
+<main class="page">
+  <nav class="bb-crumbs" aria-label="Breadcrumb">
+    <ol><li><a href="#">Home</a></li><li><a href="#">Reports</a></li><li><a aria-current="page">New sighting</a></li></ol>
+  </nav>
+  <h1>Report a sighting</h1>
+  <p>Tell us where you saw bluebonnets and how far along they are. Reports show up on the field map within a day.</p>
+
+  <form id="f" novalidate>
+    <div class="bb-alert bb-alert--info" role="status">
+      <svg class="bb-alert__icon" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2ZM11.2 14H8.8v-1.4h.6V10h-.6V8.8h1.8v3.8h.6Z"/></svg>
+      <div><p class="bb-alert__title">Photos help</p><div class="bb-alert__body">Add one if you can. Files up to 20 MB.</div></div>
+    </div>
+
+    <div class="two">
+      <div class="bb-field">
+        <label class="bb-field__label" for="county">County</label>
+        <select class="bb-field__control bb-select" id="county" required aria-describedby="county-hint">
+          <option value="" disabled selected hidden>Choose a county</option>
+          <option>Llano</option><option>Burnet</option><option>Blanco</option><option>Gillespie</option><option>Washington</option>
+        </select>
+        <p class="bb-field__hint" id="county-hint">Where you saw the bloom.</p>
+      </div>
+      <div class="bb-field" id="acres-field">
+        <label class="bb-field__label" for="acres">Patch size (acres)</label>
+        <input class="bb-field__control" id="acres" inputmode="decimal" placeholder="2.5" value="0">
+        <p class="bb-field__error" id="acres-err" hidden>Enter a number above 0.</p>
+      </div>
+    </div>
+
+    <fieldset>
+      <legend>Bloom stage</legend>
+      <label class="bb-choice"><input type="radio" name="stage"><span class="bb-choice__text">Budding</span></label>
+      <label class="bb-choice"><input type="radio" name="stage" checked><span class="bb-choice__text">Peak</span></label>
+      <label class="bb-choice"><input type="radio" name="stage"><span class="bb-choice__text">Gone to seed</span></label>
+    </fieldset>
+
+    <div class="bb-field">
+      <label class="bb-field__label" for="notes">Notes</label>
+      <textarea class="bb-field__control" id="notes" rows="3"></textarea>
+    </div>
+
+    <label class="bb-choice"><input type="checkbox" checked><span class="bb-choice__text">Email me when peak bloom is reported</span></label>
+
+    <div class="actions">
+      <button class="bb-btn bb-btn--primary" type="submit">Save sighting</button>
+      <button class="bb-btn bb-btn--quiet" type="button" id="discard">Discard</button>
+    </div>
+  </form>
+</main>
+
+<dialog class="bb-dialog" id="confirm" aria-labelledby="confirm-title">
+  <div class="bb-dialog__head"><h2 class="bb-dialog__title" id="confirm-title">Discard this report?</h2></div>
+  <div class="bb-dialog__body"><p>What you entered won't be saved. You can't undo this.</p></div>
+  <form class="bb-dialog__foot" method="dialog">
+    <button class="bb-btn bb-btn--quiet" value="keep">Keep editing</button>
+    <button class="bb-btn bb-btn--danger" value="discard">Discard report</button>
+  </form>
+</dialog>
+<div class="bb-toaster" aria-live="polite" id="toasts"></div>
+
+<script>
+(function () {
+  var f = document.getElementById("f"), acres = document.getElementById("acres"), field = document.getElementById("acres-field"), err = document.getElementById("acres-err");
+  function validate() {
+    var bad = !(parseFloat(acres.value) > 0);
+    field.classList.toggle("bb-field--invalid", bad); err.hidden = !bad;
+    if (bad) { acres.setAttribute("aria-invalid", "true"); acres.setAttribute("aria-describedby", "acres-err"); } else { acres.removeAttribute("aria-invalid"); acres.removeAttribute("aria-describedby"); }
+    return !bad;
+  }
+  acres.addEventListener("input", validate);
+  validate();
+  function toast(tone, title, msg) {
+    var icon = { success: "M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-1.2 11.4L5.4 10l1.1-1.1 2.3 2.3 4.7-4.7 1.1 1.1Z", danger: "M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm.9 12.6H9.1v-1.8h1.8Zm0-3.2H9.1V5.6h1.8Z" }[tone];
+    var t = document.createElement("div");
+    t.className = "bb-toast bb-toast--" + tone; t.setAttribute("role", tone === "danger" ? "alert" : "status");
+    t.innerHTML = '<svg class="bb-toast__icon" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="' + icon + '"/></svg><div><p class="bb-toast__title"></p><p class="bb-toast__body"></p></div><button class="bb-toast__close" type="button" aria-label="Dismiss">×</button>';
+    t.querySelector(".bb-toast__title").textContent = title; t.querySelector(".bb-toast__body").textContent = msg;
+    t.querySelector("button").addEventListener("click", function () { t.remove(); });
+    document.getElementById("toasts").appendChild(t); setTimeout(function () { t.remove(); }, 5000);
+  }
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!validate()) { acres.focus(); toast("danger", "Sighting not saved", "Fix the patch size and try again."); return; }
+    toast("success", "Sighting saved", "It will show on the field map within a day.");
+  });
+  var dlg = document.getElementById("confirm");
+  document.getElementById("discard").addEventListener("click", function () { dlg.showModal(); });
+  dlg.addEventListener("close", function () { if (dlg.returnValue === "discard") { f.reset(); validate(); toast("success", "Report discarded", ""); } });
+  dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close("keep"); });
+  document.addEventListener("click", function (e) { var a = e.target.closest('a[href="#"]'); if (a) e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

@@ -69,6 +69,81 @@ A bordered data table with an uppercase header row and tabular figures.
 - Pass `compact` (or add `bb-table--compact` to the `table`) for dense data people scan or compare: rows drop from 47px to about 29px (with badges) and type from 15px to 13px. Keep the default for tables with buttons or links in cells, and for anything read on a phone.
 - The consumer provides `columns` (`key`, `label`, optional `numeric` and `render`) and `rows` (give each an `id`). Wide tables scroll sideways inside their own border.
 
+## Select
+
+A native `<select>` in the same frame as `Field`: label above, optional hint, optional error.
+
+- Use it for four to about twelve options. Fewer than four: radio buttons. More: a searchable list.
+- `placeholder` adds a hidden first option ("Choose a county"). Do not use it as the label.
+- Pass `options` (strings or `{ value, label }`), or `<option>` children if you need groups.
+
+## Button states, spinner and skeleton
+
+- `loading` on `Button` shows a spinner, sets `aria-busy` and disables the button. Keep the label so it says what is happening ("Saving…").
+- `Spinner` is for a wait of unknown length that fills a small space. Give it a `label`. Under a second, show nothing.
+- `Skeleton` stands in for content that has a known shape (text lines, an avatar). Put `aria-busy` on the region and let the skeleton stay `aria-hidden`. Prefer it to a spinner when the layout is predictable.
+- Both stop animating under `prefers-reduced-motion`.
+
+## Dialog
+
+The native `<dialog>` element, opened with `showModal()`, so focus is trapped, Escape closes it, and focus returns to the button that opened it.
+
+- Title says the decision ("Delete this report?"). Body says what will happen. Buttons repeat the verb ("Delete report"), not "OK".
+- Primary action last. A destructive action uses the danger button; "Keep report" is quiet.
+- One dialog at a time. Never open one from another.
+- The consumer controls `open` and sets it to false in `onClose` (Escape, backdrop click, your buttons).
+
+## Tooltip and popover
+
+- `Tooltip` is a short label for a control that has no room for text, never essential information. One sentence fragment, no links. It shows on hover and keyboard focus and Escape dismisses it.
+- `Popover` is a small panel opened by a button: filters, a menu of settings. It closes on Escape and when you click outside. Anything the person must read or decide belongs in a `Dialog` or on the page.
+- Neither works on touch alone, so never hide the only route to a task behind either.
+
+## Pagination
+
+- Use it when a list has more than about 20 rows and people look for a specific one. Otherwise scroll.
+- Say where you are ("Showing 1–3 of 15"). The current page has `aria-current="page"`.
+- Changing the sort goes back to page 1. Keep the focus on the control that was pressed.
+- `Table` sorts its own rows when uncontrolled. For paging, own `sort` yourself, sort all rows, then slice a page.
+
+## Navigation
+
+- `Navbar`: the top level, three to six links, the current one has `aria-current="page"`. Put a single button on the right at most.
+- `SideNav`: one per section, with plain headings. A badge is a count, not a decoration.
+- `Breadcrumbs`: only when pages nest three or more deep. The last item is the current page and is not a link.
+- Links are real `<a href>` elements. Do not use buttons for navigation.
+
+## Toast
+
+A short message about something that already happened and needs no answer ("Report saved").
+
+- Keep toasts in state and render them with `Toaster`, which announces them politely. Danger and warning toasts use `role="alert"`.
+- They dismiss after 6 seconds, pausing while hovered or focused. Pass `duration: 0` for one that carries an action, such as "Try again".
+- Never put the only copy of an error in a toast. Show it in the form too.
+- At most three at once; the oldest goes first.
+
+## Stat
+
+A single number with its label, for the top of a report.
+
+- Label names the measure, the value is the number, `unit` holds the unit.
+- `trend` says the direction (an arrow plus hidden text). `tone` says whether that is good: more reports is `success`, more closures is `danger`. Up is not always good.
+- Put the comparison in `delta` ("8 more than last week"), not a bare percentage.
+
+## Legend
+
+For maps and charts drawn without TanStack's own legend. Pass `items` for categories or `ramp` with `min` and `max` for a scale, and `noData` for the gray swatch. State the measure in `title`, including units ("Share of roadside in bloom"). Bin a ramp at round numbers.
+
+## Density
+
+Comfortable is the default. Set `data-density="compact"` on `<html>`, or on one container such as a data panel, to tighten buttons (32px), fields, tabs, tables and tiles. Do not use compact on a phone: touch targets fall under 44px.
+
+`Table` also takes `compact` on its own, for one dense table in an otherwise comfortable page.
+
+## State classes
+
+Add `is-hover` or `is-focus` to a component to force that state without a pointer. They exist for the specimen page and for screenshot tests; do not use them in product code.
+
 ## Chart (CSS only)
 
 A frame for a TanStack Charts plot: `figure.bb-chart` with `bb-chart__title`, `bb-chart__note`, `bb-chart__plot` (the mount point) and `bb-chart__source`. There is no React component; mount the chart with `mountChart` or TanStack's own `<Chart>`.

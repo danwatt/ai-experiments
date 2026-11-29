@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bluebonnet Design System</title>
-<meta name="description" content="Texas wildflower design tokens, a classless base layer and seven React components.">
+<meta name="description" content="Texas wildflower design tokens, a classless base layer and twenty-one React components.">
 <link rel="stylesheet" href="dist/bluebonnet.css">
 <!-- TanStack Charts as the package's own ES modules, so charts.js imports read like app code. -->
 <script type="importmap">
@@ -83,6 +83,69 @@
   .ramp { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; height: 32px; }
   .ramp i { border-radius: 2px; }
   .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: var(--space-6); margin-top: var(--space-6); }
+  .row--between { justify-content: space-between; }
+  .row--top { align-items: flex-start; gap: var(--space-6); }
+  .toc { margin-top: var(--space-8); }
+  .toc ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; max-width: none; }
+  .toc a { font-weight: 600; }
+  .sw__actions { display: flex; gap: var(--space-1); margin-top: var(--space-1); }
+  .sw__copy { appearance: none; border: 1px solid var(--line); background: none; color: var(--ink-muted); border-radius: var(--radius-sm); font: 500 12px/16px var(--font-mono); padding: 2px var(--space-2); cursor: pointer; }
+  .sw__copy:hover { border-color: var(--bluebonnet); color: var(--bluebonnet); }
+  .sw__copy:focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: 2px; }
+
+  .snip { margin-top: var(--space-4); }
+  .snip summary { cursor: pointer; font-weight: 600; color: var(--bluebonnet); width: max-content; }
+  .snip__code { position: relative; }
+  .snip__code pre { margin: 0; padding-right: 88px; font-size: 13px; line-height: 20px; max-height: 360px; }
+  .snip__copy { position: absolute; top: var(--space-2); right: var(--space-2); }
+  .nav-demo { border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+  .nav-demo .bb-nav { border-bottom: 0; }
+  .nav-split { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: var(--space-6); }
+  @media (max-width: 640px) { .nav-split { grid-template-columns: 1fr; } }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--space-4); }
+  .skel-card { display: flex; gap: var(--space-4); align-items: flex-start; padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); margin-top: var(--space-3); min-height: 96px; }
+  .skel-avatar { width: 48px; height: 48px; flex: none; display: grid; place-items: center; border-radius: var(--radius-pill); background: var(--bluebonnet-soft); color: var(--bluebonnet); font-weight: 700; }
+
+  .states .bb-table { min-width: 980px; }
+  .states td { vertical-align: middle; }
+  .states td:first-child { font-weight: 600; white-space: nowrap; }
+  .states .specimen { width: 150px; }
+  .states .bb-choice { width: max-content; }
+  .states .na { color: var(--ink-muted); }
+  .states .bb-tabs__tab { margin-bottom: 0; }
+  .states .specimen-th { background: var(--surface-sunken); padding: var(--space-1) var(--space-2); font: 600 12px/16px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+
+  .contrast-sample { display: inline-grid; place-items: center; width: 44px; height: 28px; border: 1px solid var(--line); border-radius: var(--radius-sm); font: 700 15px/20px var(--font-display); }
+  .contrast-cell { display: inline-flex; align-items: center; gap: var(--space-2); justify-content: flex-end; }
+  #contrast .bb-alert { margin-bottom: var(--space-4); max-width: none; }
+
+  .dd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
+  .dd { margin: 0; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .dd--do { border-top: 3px solid var(--success); }
+  .dd--dont { border-top: 3px solid var(--danger); }
+  .dd__demo { padding: var(--space-6) var(--space-4); flex: 1; display: flex; align-items: center; background: var(--surface); }
+  .dd__demo > * { max-width: 100%; }
+  .dd figcaption { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); font-size: 14px; line-height: 22px; }
+  .dd figcaption .bb-badge { flex: none; margin-top: 3px; }
+
+  .map-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-6); margin-top: var(--space-6); align-items: start; }
+  @media (max-width: 800px) { .map-grid { grid-template-columns: 1fr; } }
+  .map-wrap svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: var(--radius-md); }
+  .map-label { font: 600 11px/14px var(--font-body); fill: var(--map-label); paint-order: stroke; stroke: var(--map-land); stroke-width: 3px; stroke-linejoin: round; }
+  .map-label--num { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .map-label--city { font-style: italic; font-size: 10px; }
+  .map-note { font-size: 14px; color: var(--ink-muted); margin: 0; }
+  .map-tokens { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
+  .map-token { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+  .map-token__chip { height: 40px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+
+  .tpl-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
+  .tpl-stage { --tpl-w: 375px; display: flex; justify-content: center; padding: var(--space-4); background: var(--surface-sunken); border: 1px solid var(--line); border-radius: var(--radius-md); overflow-x: auto; }
+  .tpl-stage iframe { width: var(--tpl-w); max-width: 100%; flex: none; height: 680px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); }
+  #changelog h3 { margin-top: var(--space-6); }
+  #changelog ul { max-width: 70ch; }
+  .exports { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-4); }
+  .exports .panel p { margin: 0 0 var(--space-3); font-size: 15px; line-height: 24px; }
   footer { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 14px; }
 </style>
 </head>
@@ -90,16 +153,22 @@
 <div class="wrap">
   <div class="topbar">
     <a href="../../">← All experiments</a>
-    <div class="seg" role="group" aria-label="Theme">
-      <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
-      <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Density">
+        <button type="button" data-density-choice="comfortable" aria-pressed="true">Comfortable</button>
+        <button type="button" data-density-choice="compact" aria-pressed="false">Compact</button>
+      </div>
+      <div class="seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+      </div>
     </div>
   </div>
 
   <header class="hero">
     <div>
-      <p class="text-label eyebrow">Design system · v1</p>
+      <p class="text-label eyebrow">Design system · v<span id="ds-version">1.1</span></p>
       <h1>Bluebonnet</h1>
       <p>Texas wildflower colors for calm, legible interfaces. Bluebonnet blue for everything that matters; paintbrush, firewheel and winecup scattered through it the way they grow along a roadside in April.</p>
       <p class="row" style="margin-top: var(--space-4)">
@@ -117,6 +186,15 @@
       </svg>
     </div>
   </header>
+
+  <nav class="toc" aria-label="On this page">
+    <ul>
+      <li><a href="#h-color">Color</a></li><li><a href="#h-type">Type</a></li><li><a href="#h-space">Space</a></li>
+      <li><a href="#h-comp">Components</a></li><li><a href="#h-states">States</a></li><li><a href="#h-maps">Maps</a></li>
+      <li><a href="#h-charts">Charts</a></li><li><a href="#h-a11y">Contrast</a></li><li><a href="#h-guidance">Do and don't</a></li>
+      <li><a href="#h-templates">Templates</a></li><li><a href="#h-classless">Base layer</a></li><li><a href="#h-export">Export</a></li><li><a href="#h-changelog">Changelog</a></li>
+    </ul>
+  </nav>
 
   <section aria-labelledby="h-color">
     <p class="text-label eyebrow">Color</p>
@@ -148,8 +226,25 @@
   <section aria-labelledby="h-comp">
     <p class="text-label eyebrow">Components</p>
     <h2 id="h-comp">Live components</h2>
-    <p>Rendered by React from <code>dist/bluebonnet.js</code>. Guidelines are in <a href="components/README.html">the component guide</a>.</p>
+    <p>Rendered by React from <code>dist/bluebonnet.js</code>. Open <em>Code</em> under any panel for the React and plain HTML versions. The density switch at the top of the page tightens every control at once. Guidelines are in <a href="components/README.html">the component guide</a>.</p>
     <div class="demo-grid" id="components"><p>Loading React…</p></div>
+  </section>
+
+  <section aria-labelledby="h-states">
+    <p class="text-label eyebrow">States</p>
+    <h2 id="h-states">Every state, side by side</h2>
+    <p>Hover and focus are forced with <code>.is-hover</code> and <code>.is-focus</code>, so you can see them without a mouse. The same classes work in your own visual tests. Switch the theme or density at the top to check them all.</p>
+    <div id="states"></div>
+  </section>
+
+  <section aria-labelledby="h-maps">
+    <p class="text-label eyebrow">Maps</p>
+    <h2 id="h-maps">Base layer and legend</h2>
+    <p>Five <code>map-*</code> tokens draw the quiet base map (land, water, roads, boundaries, labels) so data fills from the chart ramps read first. Every map needs a legend with the bins and a no-data swatch.</p>
+    <div class="map-grid">
+      <div id="map-art"></div>
+      <div class="stack"><div id="map-legend"></div><div id="map-tokens"></div></div>
+    </div>
   </section>
 
   <section aria-labelledby="h-charts">
@@ -188,6 +283,39 @@
     </div>
   </section>
 
+  <section aria-labelledby="h-a11y">
+    <p class="text-label eyebrow">Accessibility</p>
+    <h2 id="h-a11y">Contrast, checked</h2>
+    <div id="contrast"><p>Loading tokens…</p></div>
+  </section>
+
+  <section aria-labelledby="h-guidance">
+    <p class="text-label eyebrow">Content and layout</p>
+    <h2 id="h-guidance">Do and don't</h2>
+    <p>Each pair is rendered with the real components. The rules are in the guide's content fundamentals.</p>
+    <div id="guidance"></div>
+  </section>
+
+  <section aria-labelledby="h-templates">
+    <p class="text-label eyebrow">Templates</p>
+    <h2 id="h-templates">Whole pages, plain HTML</h2>
+    <p>Three pages built only from <code>dist/bluebonnet.css</code> and the <code>bb-</code> classes, with a few lines of script. They follow the theme and density switches above. Use the width buttons to see each at phone, tablet and desktop size.</p>
+    <div class="tpl-bar">
+      <div class="seg" role="group" aria-label="Template" id="tpl-pick">
+        <button type="button" data-tpl="report" aria-pressed="true">Data report</button>
+        <button type="button" data-tpl="form" aria-pressed="false">Form</button>
+        <button type="button" data-tpl="empty" aria-pressed="false">Empty and loading</button>
+      </div>
+      <div class="seg" role="group" aria-label="Preview width" id="tpl-size">
+        <button type="button" data-w="375px" aria-pressed="true">Phone 375</button>
+        <button type="button" data-w="768px" aria-pressed="false">Tablet 768</button>
+        <button type="button" data-w="1080px" aria-pressed="false">Desktop</button>
+      </div>
+    </div>
+    <div class="tpl-stage" id="tpl-stage"><iframe id="tpl-frame" title="Template preview" src="templates/report.html"></iframe></div>
+    <p><a href="templates/report.html">Open the data report on its own</a>, or the <a href="templates/form.html">form</a> or <a href="templates/empty.html">empty state</a>.</p>
+  </section>
+
   <section aria-labelledby="h-classless">
     <p class="text-label eyebrow">Base layer</p>
     <h2 id="h-classless">Plain HTML, no classes</h2>
@@ -201,14 +329,32 @@
     </div>
   </section>
 
+  <section aria-labelledby="h-export">
+    <p class="text-label eyebrow">Tokens elsewhere</p>
+    <h2 id="h-export">Export</h2>
+    <p>Rebuilt from <code>tokens.json</code> by <code>python3 build.py</code>, so they never drift from the page.</p>
+    <div class="exports">
+      <div class="panel"><h3>CSS variables</h3><p>Every token as a custom property, light and dark, with no component styles.</p><a href="dist/bluebonnet-tokens.css">dist/bluebonnet-tokens.css</a></div>
+      <div class="panel"><h3>Tailwind preset</h3><p>Colors, radii, spacing, shadows and fonts that point at the CSS variables, so dark mode follows the theme.</p><a href="dist/tailwind.preset.js">dist/tailwind.preset.js</a></div>
+      <div class="panel"><h3>Figma, Tokens Studio</h3><p>A light set and a dark set, plus shared spacing, radii and type styles.</p><a href="dist/tokens.figma.json">dist/tokens.figma.json</a></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-changelog">
+    <p class="text-label eyebrow">History</p>
+    <h2 id="h-changelog">Changelog</h2>
+    <div id="changelog"><p>Loading…</p></div>
+  </section>
+
   <footer>
-    Bluebonnet is free to use in any project. Source: <code>tokens.json</code>, <code>src/components.css</code>, <code>dist/bluebonnet.js</code>. Rebuild with <code>python3 build.py</code>.
+    Bluebonnet is free to use in any project. Source: <code>tokens.json</code>, <code>src/components.css</code>, <code>dist/bluebonnet.js</code>, <code>showcase.js</code>. Rebuild with <code>python3 build.py</code>.
   </footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="dist/bluebonnet.js"></script>
+<script src="showcase.js"></script>
 <script>
 (function () {
   // Theme switch: system (no attribute), light or dark.
@@ -229,6 +375,52 @@
       try { localStorage.setItem(KEY, b.dataset.themeChoice); } catch (e) {}
     });
   });
+
+  // Density: comfortable (no attribute) or compact.
+  var DKEY = "bluebonnet-density";
+  function applyDensity(choice) {
+    if (choice === "compact") document.documentElement.setAttribute("data-density", "compact");
+    else document.documentElement.removeAttribute("data-density");
+    document.querySelectorAll("[data-density-choice]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.densityChoice === choice ? "true" : "false");
+    });
+  }
+  var savedDensity = "comfortable";
+  try { savedDensity = localStorage.getItem(DKEY) || "comfortable"; } catch (e) {}
+  applyDensity(savedDensity);
+  document.querySelectorAll("[data-density-choice]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      applyDensity(b.dataset.densityChoice);
+      try { localStorage.setItem(DKEY, b.dataset.densityChoice); } catch (e) {}
+    });
+  });
+
+  // Copy a token to the clipboard; the button label confirms, a live region tells screen readers.
+  var status = el("p", { class: "bb-sr-only", role: "status" }); document.body.appendChild(status);
+  function copy(text, btn, label) {
+    function done() {
+      var old = btn.textContent; btn.textContent = "Copied"; status.textContent = "Copied " + text;
+      setTimeout(function () { btn.textContent = old; status.textContent = ""; }, 1300);
+    }
+    function fallback() {
+      var t = document.createElement("textarea"); t.value = text; t.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(t); done();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  function copyButtons(name) {
+    function b(label, getText) {
+      var btn = el("button", { type: "button", class: "sw__copy", text: label, "aria-label": "Copy " + label.toLowerCase() + " for " + name });
+      btn.addEventListener("click", function () { copy(getText(), btn); });
+      return btn;
+    }
+    return el("div", { class: "sw__actions" }, [
+      b("var", function () { return "var(--" + name + ")"; }),
+      b("hex", function () { return getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim(); })
+    ]);
+  }
 
   // Cover raceme: discs stacked up the bluebonnet slab, white at the tip.
   var rows = [[240,[168,192,216]],[216,[168,192,216]],[192,[168,192,216]],[168,[180,204]],[144,[180,204]],[120,[180,204]],[96,[180,204]],[72,[192]],[48,[192]]];
@@ -259,6 +451,7 @@
 
   fetch("tokens.json").then(function (r) { return r.json(); }).then(function (t) {
     var theme0 = t.color.themes[0].id;
+    document.getElementById("ds-version").textContent = t.version;
     var box = document.getElementById("swatches"); box.textContent = "";
     var SERIES_NAMES = ["bluebonnet", "paintbrush", "agave", "firewheel", "winecup", "live oak", "verbena", "primrose", "mesquite", "blue sky", "lantana", "horsemint"];
     var series = document.getElementById("series");
@@ -277,13 +470,13 @@
     });
 
     t.color.tokens.forEach(function (tok) {
-      if (/^chart-/.test(tok.name)) return;
+      if (/^(chart|map)-/.test(tok.name)) return;
       var v = tok.value, light = typeof v === "string" ? v : v[theme0], dark = typeof v === "string" ? v : (v.dark || light);
       var val = light === dark ? light : light + " · " + dark;
       var use = el("div", { class: "sw__use" }); use.appendChild(md(tok.usage || ""));
       box.appendChild(el("div", { class: "sw" }, [
         el("div", { class: "sw__chip", style: "background:var(--" + tok.name + ")" }),
-        el("div", { class: "sw__body" }, [el("div", { class: "sw__name", text: tok.name }), el("div", { class: "sw__val", text: val }), use])
+        el("div", { class: "sw__body" }, [el("div", { class: "sw__name", text: tok.name }), el("div", { class: "sw__val", text: val }), use, copyButtons(tok.name)])
       ]));
     });
 
@@ -312,57 +505,6 @@
     document.getElementById("swatches").textContent = "Couldn't load tokens.json. Open this page through a web server, not as a file.";
   });
 
-  // Components
-  if (!window.React || !window.Bluebonnet) {
-    document.getElementById("components").textContent = "React didn't load, so the live components can't render. Check your connection to cdnjs.cloudflare.com.";
-    return;
-  }
-  var B = window.Bluebonnet, h = React.createElement;
-  var rows2 = [
-    { id: 1, county: "Llano", stage: "Peak", n: 14, miles: "38.2" },
-    { id: 2, county: "Burnet", stage: "Budding", n: 9, miles: "21.0" },
-    { id: 3, county: "Washington", stage: "Peak", n: 12, miles: "44.7" },
-    { id: 4, county: "Ellis", stage: "Gone to seed", n: 7, miles: "12.5" }
-  ];
-  var tone = { Peak: "success", Budding: "bluebonnet", "Gone to seed": "neutral" };
-
-  function Demo() {
-    var s = React.useState(""), acres = s[0], setAcres = s[1];
-    var c = React.useState(false), compact = c[0], setCompact = c[1];
-    var bad = acres !== "" && !(parseFloat(acres) > 0);
-    return h(React.Fragment, null,
-      h("div", { className: "panel" }, h("h3", null, "Buttons"),
-        h("div", { className: "stack" },
-          h("div", { className: "row" }, h(B.Button, null, "Save report"), h(B.Button, { variant: "accent" }, "Plan a drive")),
-          h("div", { className: "row" }, h(B.Button, { variant: "secondary" }, "Export CSV"), h(B.Button, { variant: "quiet" }, "Cancel"), h(B.Button, { variant: "danger" }, "Delete")),
-          h("div", { className: "row" }, h(B.Button, { size: "sm" }, "Small"), h(B.Button, { disabled: true }, "Disabled")))),
-      h("div", { className: "panel" }, h("h3", null, "Badges and alerts"),
-        h("div", { className: "stack" },
-          h("div", { className: "row" }, h(B.Badge, { tone: "success", dot: true }, "Peak bloom"), h(B.Badge, { tone: "warning", dot: true }, "Dry week"), h(B.Badge, { tone: "danger", dot: true }, "Road closed"), h(B.Badge, { tone: "firewheel" }, "New"), h(B.Badge, { tone: "paintbrush" }, "Featured")),
-          h(B.Alert, { tone: "info", title: "Peak bloom is about 10 days out" }, "Reports from Burnet and Llano counties show mostly budding plants."),
-          h(B.Alert, { tone: "danger", title: "Upload failed" }, "The photo is larger than 20 MB. Choose a smaller file and try again."))),
-      h("div", { className: "panel" }, h("h3", null, "Report a sighting"),
-        h("form", { className: "stack", onSubmit: function (e) { e.preventDefault(); } },
-          h(B.Field, { label: "County", defaultValue: "Llano", hint: "Where you saw the bloom." }),
-          h(B.Field, { label: "Patch size (acres)", value: acres, onChange: function (e) { setAcres(e.target.value); }, inputMode: "decimal", placeholder: "2.5", error: bad ? "Enter a number above 0." : undefined }),
-          h(B.Choice, { label: "Email me when peak bloom is reported", defaultChecked: true }),
-          h("div", { className: "row", role: "radiogroup", "aria-label": "Bloom stage" },
-            h(B.Choice, { type: "radio", name: "stage", label: "Budding" }),
-            h(B.Choice, { type: "radio", name: "stage", label: "Peak", defaultChecked: true })),
-          h("div", { className: "row" }, h(B.Button, { type: "submit" }, "Save sighting")))),
-      h("div", { className: "panel panel--wide" }, h("h3", null, "Tabs and table"),
-        h(B.Choice, { label: "Compact rows", checked: compact, onChange: function (e) { setCompact(e.target.checked); } }),
-        h(B.Tabs, { label: "Report sections", items: [
-          { id: "list", label: "Sightings", content: h(B.Table, { compact: compact, caption: "Week of Mar 30, 2026", rows: rows2, columns: [
-            { key: "county", label: "County" },
-            { key: "stage", label: "Stage", render: function (r) { return h(B.Badge, { tone: tone[r.stage] }, r.stage); } },
-            { key: "n", label: "Reports", numeric: true },
-            { key: "miles", label: "Route mi", numeric: true }] }) },
-          { id: "season", label: "Season", content: h("p", null, "Bluebonnets usually peak from late March to mid April, a week or two later in North Texas than in the Hill Country.") }
-        ] }))
-    );
-  }
-  ReactDOM.createRoot(document.getElementById("components")).render(h(Demo));
 })();
 </script>
 <script type="module" src="charts.js"></script>

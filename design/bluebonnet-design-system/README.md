@@ -41,11 +41,16 @@ Only need the variables (for Tailwind, another component library, or native apps
 | `src/components.css` | Classless base layer and `bb-` component styles. Edit this, not `dist/`. |
 | `dist/bluebonnet.css` | Built: tokens + `src/components.css`. |
 | `dist/bluebonnet-tokens.css` | Built: custom properties and `text-*` classes only. |
-| `dist/bluebonnet.js`, `dist/bluebonnet.d.ts` | React components (`Button`, `Field`, `Choice`, `Badge`, `Alert`, `Tabs`, `Table`) and their prop types. |
+| `dist/bluebonnet.js`, `dist/bluebonnet.d.ts` | React components (`Button`, `Field`, `Select`, `Choice`, `Badge`, `Alert`, `Tabs`, `Table`, `Pagination`, `Dialog`, `Tooltip`, `Popover`, `Navbar`, `Breadcrumbs`, `SideNav`, `Toast`, `Toaster`, `Stat`, `Legend`, `Skeleton`, `Spinner`) and their prop types. |
+| `dist/tailwind.preset.js` | Tailwind preset whose values are `var()` references, so dark mode follows the theme. Load `dist/bluebonnet-tokens.css` too. |
+| `dist/tokens.figma.json` | Tokens Studio (Figma) export: `global`, `light` and `dark` sets. |
+| `showcase.js` | The demo page: live components with code, the states matrix, contrast checks, do and don't pairs, the map specimen and template previews. |
+| `templates/` | Three plain-HTML pages (data report, form, empty and loading) built only from `dist/bluebonnet.css`. |
+| `CHANGELOG.md` | What changed in each version. Also shown on the demo page. |
 | `dist/bluebonnet-charts.js` | ES module of chart colors for TanStack Charts: `palette`, `extendedPalette`, `theme`, `categorical()`, `sequential`, `diverging`. |
 | `charts.js` | The four example charts on the demo page, with the import map in `index.html` that loads TanStack Charts from jsDelivr. |
 | `components/README.md` | Usage guidelines for each component. |
-| `build.py` | Rebuilds `dist/*.css` from `tokens.json` and `src/`. |
+| `build.py` | Rebuilds `dist/*.css`, the Tailwind preset and the Figma tokens from `tokens.json` and `src/`. |
 
 After changing `tokens.json` or `src/components.css`, run `python3 build.py`. Keep the Claude design system in step by sending the same `tokens.json`, `components.css` (as `bundle.css`) and `bluebonnet.js` (as `bundle.js`).
 
@@ -81,7 +86,7 @@ Eight series colors in a fixed order, plus four more you opt into. Assign them i
 | Token | Flower | Light | Dark |
 | --- | --- | --- | --- |
 | `chart-1` | bluebonnet | `#3149a3` | `#5f80e0` |
-| `chart-2` | paintbrush | `#c93f24` | `#e36045` |
+| `chart-2` | paintbrush | `#bb3a20` | `#e36045` |
 | `chart-3` | agave | `#0a938e` | `#079a94` |
 | `chart-4` | firewheel | `#e2a520` | `#bf8909` |
 | `chart-5` | winecup | `#8e2a6b` | `#b6508e` |
