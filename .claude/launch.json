@@ -354,6 +354,17 @@
         "games/phase10-tracker"
       ],
       "port": 8835
+    },
+    {
+      "name": "retirement-sequence-risk",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8837"
+      ],
+      "port": 8837,
+      "url": "http://localhost:8837"
     }
   ]
 }
