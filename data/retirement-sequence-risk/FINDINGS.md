@@ -213,6 +213,47 @@ The funds' own lifetime returns at the end of 2002 ran 11.3%–15.2%. They lean 
 Zeroing the best five years cuts every fund's lifetime return by 3 to 11 points. (Fiscal years where the filings
 report them; the script, `loo.py`, lived in a session scratchpad and is not committed.)
 
+### Morningstar cross-check (AGTHX hypotheticals, November 2026)
+
+Three Morningstar "Hypothetical Portfolio Illustration" reports from an advisor with access to the full Morningstar
+suite, run on AGTHX alone with the book's plan as written. `morningstar/check_hypo.py` reads a report, replicates it
+and reruns it one rule at a time (`morningstar/README.md`). The PDFs are not committed: they carry names.
+
+- **Settings, all three:** $510,204 in less a 2% front load = $500,000 invested; $40,000 out once a year, raised a
+  flat 4%; distributions reinvested; expenses in the NAV; no taxes. Withdrawals fall at the end of the month after
+  the start (Nov 30 for an Oct 31 start), worked out by fitting the reports' year-end balances. That's close to the
+  "all on January 1" timing, the worst one in the year-one table.
+- **Our data matches theirs.** Yahoo daily NAV with every distribution reinvested (the source of `funds.js` from
+  1996) reproduces every year-end balance in all three reports within 0.1%, so the fund data now has an outside
+  check.
+
+| Start | Morningstar | AGTHX compounded | Monthly checks + CPI raises | Most that still had money left |
+|---|---|---|---|---|
+| Oct 31 1996 | $308,643 left after 30 years, about $147K in 1996 dollars | 11.80% | $3.09M, kept up | 8.18% |
+| Oct 31 2000 | ran out Nov 2009 (year 10) | 8.97% | ran out May 2011 | 4.10% |
+| Oct 31 2003 | ran out Nov 2019 (year 17) | 11.28% | $129K, shrank | 6.89% |
+
+- **1996:** AGTHX compounded 11.8% for 30 years, almost exactly the book's 12%, and the money is nearly gone: $308K
+  left with the next payment about $130K. At 12% it runs out around 2028, year 33. The perfect-world 12% with
+  money taken at the start of each year runs out in year 31; 1997–1999 (+27%, +32%, +46%) bought two more.
+- **2000:** runs out in year 10 under every set of rules. Matches the half-wrong page (AGTHX alone runs out 2012,
+  the four funds 2013).
+- **2003, a month after the book came out:** runs out in year 17 although AGTHX compounded 11.3% since. The
+  half-wrong page's 2003 retiree starts in January and keeps up ($1.05M left, about $571K in 2002 dollars); the
+  same rules from Dec 31 2003 run out in January 2025. Ten months of start date, the 2003 rally, decide it.
+- **Raise rule matters most.** One rule at a time for 1996: Morningstar's rules $308K; monthly checks $1.01M; CPI
+  raises $2.49M; both $3.09M. CPI rose about 2.5% a year 1996–2025, so the book's 4% asks for more each year than
+  prices did: $124,746 in 2025 vs roughly $80K raised by CPI.
+- **The half-wrong page's "16 of 16" depends on CPI raises.** 1981–1996 starts, 30 years, half-wrong rules:
+
+  | | CPI raises (the page) | 4% raises (the book) |
+  |---|---|---|
+  | Four funds | 16 kept up | 10 kept up, 4 shrank, 2 ran out |
+  | AGTHX alone | 16 kept up | 11 kept up, 5 shrank |
+  | S&P 500 | 11 kept up, 4 shrank, 1 ran out | 7 kept up, 3 shrank, 6 ran out |
+
+  The verdicts stand; with the book's own raise "falls short" gets stronger.
+
 ## Sources
 
 - **The book:** Dave Ramsey, *The Total Money Makeover* (Thomas Nelson, 2003), chapter 9: the 12%/4%/8% passage, the
@@ -232,6 +273,8 @@ report them; the script, `loo.py`, lived in a session scratchpad and is not comm
 - **Fees:** Capital Group's Class A sales charge schedule (5.75% under $25K down to 0% at $1M), The Growth Fund of
   America Class A expense ratio, 0.58%.
 - **The 4% rule:** William Bengen (1994), referenced in explainer 1.
+- **Morningstar hypotheticals:** three AGTHX "Hypothetical Portfolio Illustration" reports (release date
+  10-31-2026, starts 10-31-1996, 2000 and 2003), not committed. Used to check `funds.js` and the withdrawal rules.
 - **Ramsey's AI answers** the user pasted during the work (the 7.69% "real return" suggestion and the monthly-budget
   reading of 8%). Not independently sourced.
 
@@ -263,6 +306,7 @@ report them; the script, `loo.py`, lived in a session scratchpad and is not comm
 | `explainer-1/` … `explainer-4/` | Narrated explainers (Voicebox, Kokoro "Heart"), described above. Shared player in `kit/explainer-kit.js`. |
 | `social/` | **Charts to share**: 15 post-sized SVG cards (wide 16:9 or square, light or dark, PNG export with embedded fonts, a caption each), every number computed by `social/models.js` from the half-wrong rules; `node social/check.js` prints them. Card 15 is a tall portrait infographic stacking the four "inside the 8%" breakouts (year one, where 7.52% comes from, timing, what it would take). Also holds `monthly-keep-up.xlsx`. |
 | `year-one/` | **The first two years, check by check**: a simulator with a compact Bluebonnet month table (start, taken out, growth, end, prices, inflation's share, keep-up target, ahead/behind) for years 1–2. Options: withdrawals once a year on Jan 1 or Dec 31, monthly on the 1st, or twice a month (1st and 16th); checks even or rising with prices within the year (same annual budget); inputs for balance, return, inflation and spending rate. Also year-total rows for years 5, 10, 15, 20, 25 and 30, and a panel on the monthly gap (simple, compounded, real return, the book's 8%). Shows the most that keeps up, the year the money runs out, and every option side by side. State in the hash (`#when=semi&checks=rising`). Linked from the overview. |
+| `morningstar/` | `check_hypo.py`: replicates a Morningstar hypothetical PDF from Yahoo daily prices and reruns it under the half-wrong rules one at a time; also takes settings by hand. PDFs, their text and the price cache are gitignored. |
 | `share/` | The older share page. Untracked and ignored: some of its numbers and claims are wrong (see the timing section). |
 | `explainer-5/`, `half-wrong-video/` | On branch `retirement-half-wrong-media` only. A 6-minute narrated explainer of the half-wrong page, and the scripts for a 2:25 motion graphic (`./build.sh` re-renders it; needs Voicebox and puppeteer-core). The rendered mp4 and poster are not committed; a copy sits untracked in `retirement-sequence-risk/half-wrong-video/` at the repo root. |
 
@@ -288,6 +332,9 @@ report them; the script, `loo.py`, lived in a session scratchpad and is not comm
 - **Chart tokens:** Bluebonnet now ships `--chart-1..8` (plus sequential and diverging ramps and
   `bluebonnet-charts.js`). The half-wrong page's `--series-1..3`/`--series-gold` were hand-derived before that
   existed; switch them to the `--chart-*` tokens. The repo is also moving new chart work toward TanStack Charts.
+- **4% raises on the half-wrong page:** the page raises checks by actual CPI, kinder than the book's 4% (see the
+  Morningstar cross-check: four funds 1981–1996 go from 16 of 16 kept up to 10). Add a toggle, or at least say
+  so next to the "16 of 16". The overview's verdicts may need the same note.
 - **Fees on the half-wrong page:** add an optional Class A sales charge and expense toggle, as the simulator and
   explainer 1 have.
 - **Before 1981 for the four funds:** AIVSX goes back to 1934, AGTHX and ANWPX to 1973. A longer four-fund record
