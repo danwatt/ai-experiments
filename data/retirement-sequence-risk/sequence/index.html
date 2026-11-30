@@ -5,51 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sequence of returns · Checking the 8% rule</title>
 <link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
-<link rel="stylesheet" href="../style.css?v=19">
+<link rel="stylesheet" href="../style.css?v=22">
 <script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
-  /* the same series colors as the half-wrong page */
-  :root { --series-1: var(--bluebonnet); --series-2: var(--paintbrush); }
-  [data-theme="dark"] { --series-1: #7285dd; --series-2: #dd6c4e; }
-  .back { font-size: 13px; }
-  .scroll { overflow-x: auto; }
   .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0; }
   .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; font-size: 13px; color: var(--text-secondary); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
   .legend span span { display: inline; }
-  svg.lkey { width: 22px; height: 10px; margin-right: 6px; vertical-align: middle; flex: none; }
-  svg.lkey line[stroke-dasharray] { stroke-linecap: round; }
-  svg.chart { width: 100%; min-width: 560px; height: auto; display: block; overflow: visible; }
-  svg.chart text { fill: var(--text-secondary); font-size: 12px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
-  svg.chart .grid { stroke: var(--grid); stroke-width: 1; }
-  svg.chart .axis { stroke: var(--axis); stroke-width: 1; }
-  svg.chart .hit { fill: transparent; }
-  svg.chart .tline { fill: none; stroke-width: 2; stroke-linejoin: round; }
-  svg.chart text.tlabel { fill: var(--text-primary); font-weight: 600; }
-  svg.chart .seq-dot { stroke: var(--surface-1); stroke-width: 2; pointer-events: none; }
-  svg.chart .cross { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
-  table.timing { width: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; margin: 10px 0 6px; background: var(--surface-1); }
-  table.timing th, table.timing td { padding: 6px 14px; text-align: right; border-bottom: 1px solid var(--border); }
-  table.timing th:first-child { text-align: left; }
-  table.timing thead th { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
-  table.timing tbody th { font-weight: 600; color: var(--text-primary); }
-  table.timing th svg.lkey { width: 18px; }
-  table.timing th.seq-group { text-align: center; color: var(--text-primary); border-bottom: 0; }
-  table.timing thead th[rowspan] { vertical-align: bottom; }
-  table.timing td.yr, table.timing th.yr { text-align: left; color: var(--text-secondary); padding-left: 22px; }
-  table.timing tfoot th, table.timing tfoot td { font-weight: 700; color: var(--text-primary); border-bottom: 0; }
-  table.timing tfoot th { text-align: left; }
-  .tip .t-grid { display: grid; grid-template-columns: auto auto auto; gap: 2px 14px; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
-  .tip .t-grid span:nth-child(3n+2), .tip .t-grid span:nth-child(3n) { text-align: right; }
-  .tip .t-grid span:nth-child(-n+3) { font-size: 12px; color: var(--text-secondary); }
-  .tip .t-grid svg.lkey { width: 18px; }
-  .tip .t-grid span { white-space: nowrap; }
-  .tip:has(.t-grid) { max-width: none; }
-  details.more { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
-  details.more > summary { cursor: pointer; color: var(--bluebonnet); font-size: 14px; font-weight: 600; width: fit-content; }
-  details.more[open] > summary { margin-bottom: 6px; }
-  ul.src { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: var(--text-secondary); max-width: 80ch; }
-  ul.src li { margin: 3px 0; }
+  svg.chart { min-width: 560px; }
 </style>
 </head>
 <body>

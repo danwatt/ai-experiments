@@ -6,40 +6,8 @@
   <title>8% or 4%? Sequence of returns, explained</title>
   <meta name="description" content="A narrated motion explainer: why Ramsey Solutions' 8% withdrawal rule fails about half the time in real market history, and what sequence of returns risk is.">
   <link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
+  <link rel="stylesheet" href="../explainer.css?v=1">
   <style>
-    body { min-height: 100vh; }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-12); }
-    header { display: flex; gap: var(--space-4); align-items: flex-start; justify-content: space-between; flex-wrap: wrap; }
-    header h1 { margin: 0 0 var(--space-1); }
-    header p { margin: 0; color: var(--ink-muted); }
-    .stage {
-      position: relative; margin-top: var(--space-6); width: 100%; aspect-ratio: 16 / 9;
-      background: var(--surface-sunken); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden;
-    }
-    .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-    .start {
-      position: absolute; inset: 0; display: grid; place-items: center; background: transparent; border: 0; cursor: pointer;
-      color: var(--ink); font: inherit;
-    }
-    .start[hidden] { display: none; }
-    .start__inner { display: grid; justify-items: center; gap: var(--space-3); }
-    .start__disc {
-      width: 88px; height: 88px; border-radius: var(--radius-pill); background: var(--bluebonnet); color: var(--on-bluebonnet);
-      display: grid; place-items: center; box-shadow: var(--shadow-2); transition: background-color 120ms;
-    }
-    .start:hover .start__disc { background: var(--bluebonnet-deep); }
-    .start__label { font-family: var(--font-display); font-weight: 600; font-size: 19px; }
-    .start__hint { color: var(--ink-muted); font-size: 14px; }
-    .caption {
-      min-height: 52px; margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4);
-      background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md);
-      font-size: 17px; line-height: 26px; max-width: none;
-    }
-    .caption[hidden] { display: none; }
-    .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-top: var(--space-3); }
-    .controls .grow { flex: 1 1 220px; display: flex; align-items: center; gap: var(--space-3); }
-    .time { font-size: 14px; color: var(--ink-muted); white-space: nowrap; min-width: 92px; text-align: right; }
-    input[type=range] { width: 100%; accent-color: var(--bluebonnet); }
     .chapters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); padding: 0; list-style: none; max-width: none; }
     .chapters button {
       font: inherit; font-size: 14px; line-height: 20px; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
@@ -48,19 +16,6 @@
     .chapters button:hover { background: var(--bluebonnet-soft); }
     .chapters button[aria-current="true"] { background: var(--bluebonnet); color: var(--on-bluebonnet); border-color: var(--bluebonnet); }
     .chapters .n { font-variant-numeric: tabular-nums; opacity: .7; margin-right: 6px; }
-    .notes { margin-top: var(--space-8); display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-    .notes h2 { margin-top: 0; font-size: 19px; line-height: 26px; }
-    .notes p, .notes li { color: var(--ink-muted); font-size: 15px; line-height: 24px; }
-    .notes ul { padding-left: 18px; }
-    .icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; }
-    .bb-btn .icon { margin-right: 6px; }
-    @media (max-width: 640px) {
-      .wrap { padding: var(--space-4) var(--space-4) var(--space-12); }
-      .caption { font-size: 15px; line-height: 22px; }
-      .time { min-width: 0; }
-      .controls .grow { flex-basis: 100%; order: 3; }
-    }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
 <body>

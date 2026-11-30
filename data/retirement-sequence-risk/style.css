@@ -97,7 +97,7 @@ button[aria-pressed="true"], button[aria-checked="true"] { background: var(--acc
 .tile .value { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.2; }
 .tile .sub { font-size: 12.5px; color: var(--muted); }
 .tile .status { display: inline-flex; align-items: center; gap: 5px; }
-.verdict { margin: 12px 0 0; font-size: 15px; max-width: 80ch; }
+#verdict { margin: 12px 0 0; font-size: 15px; max-width: 80ch; }
 
 /* legend */
 .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-secondary); }
@@ -274,3 +274,95 @@ a.term:hover { color: var(--bluebonnet); text-decoration-style: solid; }
 .reading h4 { margin: 0; font-size: 15px; }
 .reading p { margin: 0; font-size: 14px; color: var(--text-secondary); }
 .reading button { align-self: flex-start; margin-top: auto; }
+
+/* ---------- shared by the article pages (half-wrong, inflation, sequence, averages, twelve, year-one, share, social) ---------- */
+
+/* chart series, in Bluebonnet's order: bluebonnet, paintbrush, winecup, then firewheel gold. Light uses the
+   tokens as they are. Dark lightens the flowers for text (4.5:1), which is too light for fills, so the charts take
+   the same hues a step down. Gold is firewheel darkened so it reads as a mark on white. All validated per theme.
+   Inflation bars: above the 4% claim in gold, at or below in blue. */
+:root { --series-1: var(--bluebonnet); --series-2: var(--paintbrush); --series-3: var(--winecup); --series-gold: #bc7f00;
+  --infl-low: var(--series-1); --infl-high: var(--series-gold); }
+[data-theme="dark"] { --series-1: #7285dd; --series-2: #dd6c4e; --series-3: #a04c84; --series-gold: #b98a00; }
+
+.back { font-size: 13px; }
+.scroll { overflow-x: auto; }
+ul.src { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: var(--text-secondary); max-width: 80ch; }
+ul.src li { margin: 3px 0; }
+
+/* expandable "more detail" blocks */
+details.more { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
+details.more > summary { cursor: pointer; color: var(--bluebonnet); font-size: 14px; font-weight: 600; width: fit-content; }
+details.more[open] > summary { margin-bottom: 6px; }
+details.more + details.more { margin-top: 4px; border-top: 0; padding-top: 0; }
+
+/* definition cards and the small worked-example tables */
+.defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 12px 0 4px; }
+.def { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+.def h3 { margin: 0 0 4px; font-size: 15px; color: var(--text-primary); }
+.def h3 small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.def p { margin: 0; font-size: 14px; color: var(--text-secondary); }
+.def p b { color: var(--text-primary); }
+table.ex { width: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; margin: 6px 0 8px; background: var(--surface-1); border-radius: 8px; }
+table.ex th, table.ex td { padding: 5px 14px; text-align: right; border-bottom: 1px solid var(--border); }
+table.ex th:first-child, table.ex td:first-child { text-align: left; }
+table.ex thead th { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
+table.ex tfoot th, table.ex tfoot td { font-weight: 700; color: var(--text-primary); border-bottom: 0; }
+table.ex tfoot td[colspan] { font-weight: 400; color: var(--muted); text-align: left; font-size: 13px; }
+
+/* Bluebonnet tables: only number columns right-align */
+.bb-table td:not(.bb-num), .bb-table th:not(.bb-num) { text-align: left; }
+
+/* hand-drawn SVG charts (svg.chart; the simulator's charts are div.chart) */
+svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+svg.chart text { fill: var(--text-secondary); font-size: 12px; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+svg.chart .grid { stroke: var(--grid); stroke-width: 1; }
+svg.chart .axis { stroke: var(--axis); stroke-width: 1; }
+svg.chart .hit { fill: transparent; }
+/* inflation by year against the book's 4% */
+svg.chart .bar.low { fill: var(--infl-low); }
+svg.chart .bar.high { fill: var(--infl-high); }
+svg.chart .bar.on { stroke: var(--text-primary); stroke-width: 1.5; }
+svg.chart .claim { stroke: var(--infl-high); stroke-width: 2; stroke-dasharray: 6 4; }
+svg.chart text.claim-label { fill: var(--text-primary); font-weight: 600; }
+svg.chart .book { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 4 4; }
+svg.chart text.book-label { fill: var(--text-primary); font-style: italic; }
+/* timing lines: the same returns in a different order */
+svg.chart .tline { fill: none; stroke-width: 2; stroke-linejoin: round; }
+svg.chart text.tlabel { fill: var(--text-primary); font-weight: 600; }
+svg.chart .seq-dot { stroke: var(--surface-1); stroke-width: 2; pointer-events: none; }
+svg.chart .cross { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+
+/* line keys drawn as tiny SVGs, and the tooltip grid that uses them */
+svg.lkey { width: 22px; height: 10px; margin-right: 6px; vertical-align: middle; flex: none; }
+svg.lkey line[stroke-dasharray] { stroke-linecap: round; }
+.tip .t-grid { display: grid; grid-template-columns: auto auto auto; gap: 2px 14px; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.tip .t-grid span:nth-child(3n+2), .tip .t-grid span:nth-child(3n) { text-align: right; }
+.tip .t-grid span:nth-child(-n+3) { font-size: 12px; color: var(--text-secondary); }
+.tip .t-grid svg.lkey { width: 18px; }
+.tip .t-grid span { white-space: nowrap; }
+.tip:has(.t-grid) { max-width: none; }
+
+/* the timing table (good years first vs bad years first) */
+table.timing { width: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; margin: 10px 0 6px; background: var(--surface-1); }
+table.timing th, table.timing td { padding: 6px 14px; text-align: right; border-bottom: 1px solid var(--border); }
+table.timing th:first-child { text-align: left; }
+table.timing thead th { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
+table.timing thead th[rowspan] { vertical-align: bottom; }
+table.timing th svg.lkey { width: 18px; }
+table.timing th.seq-group { text-align: center; color: var(--text-primary); border-bottom: 0; }
+table.timing tbody th { font-weight: 600; color: var(--text-primary); }
+table.timing tbody th small { display: block; margin-left: 16px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+table.timing td.yr, table.timing th.yr { text-align: left; color: var(--text-secondary); padding-left: 22px; }
+table.timing tfoot th, table.timing tfoot td { font-weight: 700; color: var(--text-primary); border-bottom: 0; }
+table.timing tfoot th { text-align: left; }
+
+/* share and social: the option bar and one post (picture, caption, actions) */
+.card.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 12px 18px; }
+.bar .grp { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+.card.post { display: flex; flex-direction: column; gap: 10px; }
+.post .stage { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; line-height: 0; }
+.post .stage svg { width: 100%; height: auto; display: block; }
+.post .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.post textarea { width: 100%; min-height: 84px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.45; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; }
+.post h2 { font-size: 15px; color: var(--text-secondary); font-weight: 600; margin: 0; }
