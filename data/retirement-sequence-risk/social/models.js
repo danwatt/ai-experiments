@@ -111,15 +111,21 @@
   };
   Object.assign(timing, { TIMINGS, need, months, FAC, takes, m12 });
 
-  // ---------- same years, different order: $100,000, five made-up years averaging 12%, $8,000 out each January
+  // ---------- same years, different order: the book's $500,000 and $40,000 (8%), paid in equal monthly amounts at the
+  // start of each month, over five made-up years averaging 12%. Each year's return is spread evenly over its months, as
+  // everywhere else here; the balance is kept at each year end.
   const GOOD = [0.4, 0.25, 0.1, 0, -0.15];
-  const order = (r, flow) => r.reduce((bal, x) => { bal.push((bal[bal.length - 1] + flow) * (1 + x)); return bal; }, [1e5]);
-  const sequence = { good: GOOD, bad: [...GOOD].reverse(), flow: 8000 };
-  sequence.goodOut = order(sequence.good, -8000); sequence.badOut = order(sequence.bad, -8000);
+  const order = (r, perYear) => r.reduce((bal, x) => {
+    const m = Math.pow(1 + x, 1 / 12) - 1; let B = bal[bal.length - 1];
+    for (let k = 0; k < 12; k++) B = (B - perYear / 12) * (1 + m);
+    bal.push(B); return bal;
+  }, [BOOK.start]);
+  const sequence = { good: GOOD, bad: [...GOOD].reverse(), draw: BOOK.first };
+  sequence.goodOut = order(sequence.good, BOOK.first); sequence.badOut = order(sequence.bad, BOOK.first);
   sequence.goodNone = order(sequence.good, 0); sequence.badNone = order(sequence.bad, 0);
 
   // ---------- real retirees: $40,000 a year paid monthly, raised each January by the past year's inflation
-  const LAST_START = 2013;
+  const LAST_START = 2019; // the grid runs through retirements begun in the 2010s
   function retire(s, st, len, W0 = BOOK.first) {
     let B = BOOK.start, W = W0, P = 1, gone = null; const path = [{ y: st - 1, B, need: B, real: B }];
     const partial = st + len - 1 > LAST, run = Math.min(len, LAST - st + 1);
@@ -139,6 +145,11 @@
   };
   const real = { sp30: all(SERIES.sp, 30, Y0), four30: all(SERIES.four, 30, FROM), vf30: all(SERIES.vf, 30, FROM) };
   real.sp30t = tally(real.sp30); real.four30t = tally(real.four30); real.vf30t = tally(real.vf30);
+  // over before the book came out (all 30 years ended by 2002) against still underway in 2003
+  real.bookLast = BOOK.year - 1 - 29; // the last first year whose 30 years were over by the end of 2002
+  // retirements begun 1997–2010, not yet 30 years old at the end of the data: already out, or ahead or behind so far
+  real.openTo = 2019; real.sp30open = tally(real.sp30.filter((o) => o.partial && o.st <= real.openTo));
+  real.sp30before = tally(real.sp30.filter((o) => o.st <= real.bookLast)); real.sp30after = tally(real.sp30.filter((o) => o.st > real.bookLast && !o.partial));
   // retired in the five years after the book, any length, any of the three
   real.afterBook = ["four", "sp", "vf"].map((k) => ({ s: k, list: range(2004, 2008).map((st) => retire(SERIES[k], st, 30)) }));
   real.afterBookAny = [20, 25, 30].flatMap((len) => ["four", "sp", "vf"].flatMap((k) => range(2004, 2008).map((st) => retire(SERIES[k], st, len))));

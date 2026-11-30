@@ -15,7 +15,7 @@ console.log("  $10k 1926-2002 actual", $(R.tenK.actual), "at avg", $(R.tenK.atAv
 console.log("  30y windows >=12% cagr: S&P from 1926", R.sp30hits, "of", R.sp30.length, "| S&P from 1981", R.sp30since81hits, "of", R.sp30since81.length, "| four", R.four30hits, "of", R.four30.length, "| VFINX", R.vf30hits, "of", R.vf30.length, "| S&P avg>=12%:", R.sp30avgHits);
 console.log("  S&P 30y cagr range", p(Math.min(...R.sp30.map(o=>o.cagr))), p(Math.max(...R.sp30.map(o=>o.cagr))));
 console.log("TIMING safe", p(Tm.safeRate, 2), $(Tm.safe.first), "| monthly 8% gone yr", Tm.monthly.gone, "| jan1 gone yr", Tm.jan1.gone, "| safe gone", Tm.safe.gone, "| need for 40k", $(Tm.needFor40k), "| yr1 growth", p(Tm.firstYearGrowth, 2));
-console.log("SEQUENCE out: good", $(S.goodOut[5]), "bad", $(S.badOut[5]), "| none", $(S.goodNone[5]), $(S.badNone[5]));
+console.log("SEQUENCE $40K monthly: good", $(S.goodOut[5]), "bad", $(S.badOut[5]), "gap", $(S.goodOut[5] - S.badOut[5]), "| none", $(S.goodNone[5]), $(S.badNone[5]), "| paths", S.goodOut.map(v=>Math.round(v/1000)).join(","), "/", S.badOut.map(v=>Math.round(v/1000)).join(","));
 for (const k of ["sp30t", "four30t", "vf30t"]) console.log("REAL " + k, JSON.stringify(RW[k]));
 const byStart = (list) => list.map((o) => o.st + ":" + o.outcome[0] + (o.partial ? "*" : "")).join(" ");
 console.log("  S&P 30y:", byStart(RW.sp30));
@@ -32,3 +32,5 @@ console.log("BREAKOUTS need", $(Tm.need));
 Tm.TIMINGS.forEach((t) => console.log(" ", t.name.padEnd(20), "factor", t.factor.toFixed(4), "safe", p(t.safeRate, 2), $(t.safeRate * 5e5), "| year-one end", $(t.end1), "short", $(Tm.need - t.end1), "| start needed", $(t.startNeeded), "| 8% lasts to year", t.gone, "| path end", $(t.path[t.path.length - 1][1])));
 console.log("  months", Tm.months.map((v) => p(v, 2)).join(" "), "avg", p(Tm.months.reduce((a, b) => a + b) / 12, 2));
 const k = Tm.takes; console.log("  takes: spend", $(k.spend), "start", $(k.start), "return", p(k.ret, 2), "raise", p(k.raise, 2), "year-30 check worth", p(k.behind30, 1), "1%/month =", p(k.oneMonth, 2));
+console.log("BOOK SPLIT last first year over by 2002:", M.real.bookLast, "| before", JSON.stringify(M.real.sp30before), "| after", JSON.stringify(M.real.sp30after));
+console.log("UNDERWAY 1997-" + M.real.openTo, JSON.stringify(M.real.sp30open));

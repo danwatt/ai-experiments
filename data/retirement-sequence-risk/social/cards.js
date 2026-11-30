@@ -49,7 +49,13 @@
     lines.forEach((l, i) => el(g, "text", { x, y: y + o.size * 0.8 + i * lh, fill: o.fill, "font-size": o.size, "font-weight": o.weight || 400, "font-family": o.family || BODY, "text-anchor": o.anchor }, l));
     return y + lines.length * lh;
   }
-  const txt = (g, x, y, s, o = {}) => el(g, "text", { x, y, fill: o.fill, "font-size": o.size || 15, "font-weight": o.weight, "font-family": o.family || BODY, "text-anchor": o.anchor, "font-style": o.italic ? "italic" : null }, s);
+  // text with **bold** runs: each run becomes a tspan, in o.strong (or the text's own color) at weight 700
+  const txt = (g, x, y, s, o = {}) => {
+    const parts = String(s).split("**"), t = el(g, "text", { x, y, fill: o.fill, "font-size": o.size || 15, "font-weight": o.weight, "font-family": o.family || BODY, "text-anchor": o.anchor, "font-style": o.italic ? "italic" : null }, parts.length > 1 ? null : s);
+    if (parts.length > 1) parts.forEach((run, i) => { if (run) el(t, "tspan", i % 2 ? { "font-weight": 700, fill: o.strong } : {}, run); });
+    return t;
+  };
+  const plain = (s) => String(s).replace(/\*\*/g, "");
   const path = (pts) => pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
   // a bar rounded at its top
   const barPath = (x, y0, w, y1, r = 3) => { const rr = Math.min(r, w / 2, Math.abs(y0 - y1)); return `M${x},${y0}V${y1 + rr}Q${x},${y1} ${x + rr},${y1}H${x + w - rr}Q${x + w},${y1} ${x + w},${y1 + rr}V${y0}Z`; };
@@ -66,11 +72,11 @@
   function legend(g, items, x, y, p, size, max) {
     let cx = x, cy = y;
     items.forEach((it) => {
-      const w = 26 + width(it.label, size) + 22;
+      const w = 26 + width(plain(it.label), size) + 22;
       if (cx > x && cx + w > x + max) { cx = x; cy += size * 1.7; }
       if (it.line) el(g, "line", { x1: cx, x2: cx + 18, y1: cy - size * 0.35, y2: cy - size * 0.35, stroke: it.color, "stroke-width": 3, "stroke-dasharray": it.dash });
       else el(g, "rect", { x: cx, y: cy - size * 0.8, width: 16, height: 16, rx: 3, fill: it.color });
-      txt(g, cx + 26, cy, it.label, { fill: p.muted, size });
+      txt(g, cx + 26, cy, it.label, { fill: p.muted, size, strong: p.ink });
       cx += w;
     });
     return cy + size * 0.9;
@@ -78,11 +84,12 @@
 
   // ---------- the frame every card shares
   function render(card, i, st) {
-    const p = PAL[st.theme], sq = st.square, W = sq ? 1080 : 1200, H = sq ? 1080 : 675, P = sq ? 64 : 52;
+    const tall = !!card.sections, p = PAL[st.theme], sq = st.square && !tall, W = sq ? 1080 : 1200, P = sq ? 64 : 52;
+    let H = sq ? 1080 : 675;
     const svg = document.createElementNS(NS, "svg");
     svg.setAttribute("xmlns", NS); svg.setAttribute("width", W); svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     svg.setAttribute("role", "img"); svg.setAttribute("aria-label", card.title + ". " + card.sub());
-    el(svg, "rect", { width: W, height: H, fill: p.bg });
+    const bgRect = el(svg, "rect", { width: W, height: H, fill: p.bg });
     el(svg, "rect", { width: W, height: 8, fill: p.s1 });
     const g = el(svg, "g");
     let y = P;
@@ -102,13 +109,31 @@
     y += ks * 2 + (sq ? 26 : 18);
     y = para(g, card.title, P, y, W - 2 * P, { size: sq ? 50 : 40, weight: 700, family: DISPLAY, fill: p.ink, lh: 1.1 });
     y = para(g, card.sub(), P, y + (sq ? 14 : 10), W - 2 * P, { size: sq ? 23 : 19, fill: p.muted, lh: 1.38 });
+    const fs = sq ? 15 : 13.5;
+    // a tall picture: numbered sections, each a wide card's chart under its own title; the height follows the content
+    if (tall) {
+      y += 30;
+      card.sections.forEach((s, k) => {
+        el(g, "line", { x1: P, x2: W - P, y1: y, y2: y, stroke: p.line, "stroke-width": 2 });
+        y += 34;
+        const r = 21, tx = P + 2 * r + 16;
+        el(g, "circle", { cx: P + r, cy: y + 15, r, fill: p.s1 });
+        txt(g, P + r, y + 23, String(k + 1), { fill: p.onFill, size: 23, weight: 700, family: DISPLAY, anchor: "middle" });
+        let ty = para(g, s.title || s.card.title, tx, y, W - P - tx, { size: 31, weight: 700, family: DISPLAY, fill: p.ink, lh: 1.12 });
+        ty = para(g, s.sub(), tx, ty + 8, W - P - tx, { size: 18, fill: p.muted, lh: 1.38 });
+        const box = { x: P, y: ty + 26, w: W - 2 * P, h: s.h };
+        s.card.draw(el(g, "g"), box, p, false);
+        y = box.y + box.h + 40;
+      });
+      H = Math.ceil(y + fs * 1.6 + P * 0.62);
+      svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); bgRect.setAttribute("height", H);
+    }
     // footer
-    const fs = sq ? 15 : 13.5, fy = H - P * 0.62;
+    const fy = H - P * 0.62;
     txt(g, P, fy, "Sources: " + (card.source || SOURCE), { fill: p.muted, size: fs });
-    txt(g, W - P, fy, `${i + 1} / ${LIST.length}`, { fill: p.muted, size: fs, anchor: "end", weight: 600 });
     el(g, "line", { x1: P, x2: W - P, y1: fy - fs * 1.6, y2: fy - fs * 1.6, stroke: p.line });
     const box = { x: P, y: y + (sq ? 30 : 20), w: W - 2 * P, h: fy - fs * 1.6 - (sq ? 30 : 22) - (y + (sq ? 30 : 20)) };
-    card.draw(el(svg, "g"), box, p, sq);
+    if (!tall) card.draw(el(svg, "g"), box, p, sq);
     return svg;
   }
   const SOURCE = `S&P 500 and inflation: Shiller, Damodaran (NYU). Funds: yearly returns after costs. Through ${LAST}.`;
@@ -252,7 +277,7 @@
         list.filter((o) => o.cagr >= B.ret).forEach((o) => el(g, "circle", { cx: x(o.b), cy: yv(o.cagr), r: 3.5, fill: color }));
       });
       for (let y = 1960; y <= LAST; y += sq ? 20 : 10) txt(g, x(y), c.y + c.h + ls + 8, String(y), { fill: p.muted, size: ls, anchor: "middle" });
-      txt(g, c.x, c.y + c.h + ls * 2.4 + 10, "Each point is a 30-year stretch, placed at its last year. Dots reached 12%.", { fill: p.muted, size: ls - 1 });
+      txt(g, c.x, c.y + c.h + ls * 2.4 + 10, "Each point is a 30-year stretch, placed at its **last year**. Dots reached 12%.", { fill: p.muted, size: ls - 1, strong: p.ink });
       if (!sq) {
         const n = (k, of, label, color, yy) => { txt(g, c.x + c.w + 18, yy, `${k} of ${of}`, { fill: color, size: 28, weight: 700, family: DISPLAY }); txt(g, c.x + c.w + 18, yy + 20, label, { fill: p.muted, size: 14 }); };
         n(R.sp30hits, R.sp30.length, "S&P 500, since 1926", p.s1, c.y + 30);
@@ -271,7 +296,7 @@
     sub: () => `The book says $625 a month from age 30 to 70 grows to ${money(B.sum)}, then asks, “What if I’m half wrong?” In Ramsey’s four funds, $300,000 of deposits became ${short(fLo)} to ${short(fHi)}.`,
     draw(g, box, p, sq) {
       const ls = sq ? 17 : 15, soft = mix(p.bg, p.s1, 0.42);
-      const ly = legend(g, [{ label: "Dollars at the end", color: p.s1 }, { label: "After inflation, in the year saving began", color: soft }], box.x, box.y + ls, p, ls, box.w);
+      const ly = legend(g, [{ label: "Dollars at the end", color: p.s1 }, { label: "After inflation, in dollars of the **first year** saving", color: soft }], box.x, box.y + ls, p, ls, box.w);
       const R_ = sq ? 150 : 170;
       const c = { x: box.x + 56, y: ly + 24, w: box.w - 56 - R_, h: 0 }; c.h = box.y + box.h - (ls * 2.4 + 12) - c.y;
       const yv = yAxis(g, c, 0, 8e6, 2e6, (v) => (v ? "$" + v / 1e6 + "M" : "$0"), p, ls);
@@ -284,7 +309,7 @@
         txt(g, cx + bw / 2 + 2, yv(o.real) - 8, short(o.real), { fill: p.muted, size: ls - 1, weight: 600, anchor: "middle" });
         txt(g, cx, c.y + c.h + ls + 8, `${o.st}–${o.end}`, { fill: p.muted, size: ls - (sq ? 1 : 0), anchor: "middle" });
       });
-      txt(g, c.x, c.y + c.h + ls * 2.4 + 10, "Years saving, Ramsey’s four funds", { fill: p.muted, size: ls - 1 });
+      txt(g, c.x, c.y + c.h + ls * 2.4 + 10, "Each pair is one saver: **first year–last year** of saving, Ramsey’s four funds", { fill: p.muted, size: ls - 1, strong: p.ink });
       [[B.sum, "The book: $7.59M", 2.5, null, p.ink], [SV.half, "“Half wrong”: $4M", 1.8, "8 5", p.ink], [SV.sixth, "“Six times wrong”: $1.26M", 1.8, "8 5", p.muted]].forEach(([v, label, sw, dash, col]) => {
         el(g, "line", { x1: c.x, x2: c.x + c.w + 8, y1: yv(v), y2: yv(v), stroke: col, "stroke-width": sw, "stroke-dasharray": dash });
         const [name, amt] = label.split(": ");
@@ -384,7 +409,7 @@
   const whenCard = {
     id: "when-you-spend", verdict: null, kicker: "Inside the 8%: timing",
     title: "12% − 4% = 8% works only if you spend on December 31",
-    sub: () => `The book’s arithmetic holds when the whole year’s growth arrives before any money leaves. The earlier in the year you take it, the less you can spend and still keep up, even with exactly 12% and 4% every year.`,
+    sub: () => `With a steady 12% return and 4% inflation every year, the book’s arithmetic holds only when the whole year’s growth arrives before any money leaves. The earlier in the year you take it, the less you can spend and still keep up.`,
     draw(g, box, p, sq) {
       const ls = sq ? 18 : 16, st = tStyle(p), head = ls + 16, rh = (box.h - head) / TM.length;
       const nameW = sq ? 230 : 250, statusW = sq ? 0 : 250, bx0 = box.x + nameW, bwMax = box.w - nameW - statusW - (sq ? 0 : 30);
@@ -406,7 +431,7 @@
       });
       el(g, "line", { x1: xv(0.08), x2: xv(0.08), y1: box.y + head - 6, y2: box.y + box.h, stroke: p.ink, "stroke-width": 2, "stroke-dasharray": "6 5" });
     },
-    caption: () => `The book's 12% − 4% = 8% is exactly right if you take the whole year's spending on December 31, after the growth: $500,000 grows to $560,000, $40,000 comes out, and $520,000 is 4% more than you started with. Take it earlier and it falls short, even in a perfect world of 12% returns and 4% inflation every year. ${TM.filter((t) => t.gone).map((t) => `${t.name}: the most that keeps up is ${pct(t.safeRate, 2)}, and 8% runs out in year ${t.gone}`).join(". ")}.`,
+    caption: () => `With a steady 12% return and 4% inflation every year, the book's 12% − 4% = 8% is exactly right if you take the whole year's spending on December 31, after the growth: $500,000 grows to $560,000, $40,000 comes out, and $520,000 is 4% more than you started with. Take it earlier and it falls short. ${TM.filter((t) => t.gone).map((t) => `${t.name}: the most that keeps up is ${pct(t.safeRate, 2)}, and 8% runs out in year ${t.gone}`).join(". ")}.`,
   };
 
   const takesCard = {
@@ -438,12 +463,20 @@
   const sequence = {
     id: "sequence", verdict: null, kicker: "Sequence of returns",
     title: `Same five years, different order, ${money(gap)} apart`,
-    sub: () => `$100,000, taking out $8,000 each January, over five made-up years that average 12%: +40%, +25%, +10%, 0% and −15%. With no money taken out, both orders end at ${money(S.goodNone[5])}.`,
+    sub: () => `The book’s $500,000, taking out $40,000 a year as even monthly checks of ${money(S.draw / 12)}, over five made-up years that average 12%: +40%, +25%, +10%, 0% and −15%. With no money taken out, both orders end at ${money(S.goodNone[5])}.`,
     draw(g, box, p, sq) {
-      const ls = sq ? 17 : 15, lines = [[S.goodOut, S.good, p.s1, null, "Good years first"], [S.badOut, S.bad, p.s2, "8 5", "Bad years first"]];
-      const ly = legend(g, lines.map(([, , color, dash, label]) => ({ label, color, dash, line: true })), box.x, box.y + ls, p, ls, box.w);
+      // solid: $40,000 a year coming out. Dashed and muted: the same years with nothing taken out.
+      const ls = sq ? 17 : 15, lines = [[S.goodOut, S.good, p.s1, null, "Good years first"], [S.badOut, S.bad, p.s2, null, "Bad years first"]];
+      const ghost = [[S.goodNone, mix(p.bg, p.s1, 0.45), "Good first, nothing taken out"], [S.badNone, mix(p.bg, p.s2, 0.45), "Bad first, nothing taken out"]];
+      const ly = legend(g, [...lines.map(([, , color, , label]) => ({ label, color, line: true })), ...ghost.map(([, color, label]) => ({ label, color, line: true, dash: "7 5" }))], box.x, box.y + ls, p, ls, box.w);
       const c = { x: box.x + 62, y: ly + 30, w: box.w - 62 - (sq ? 150 : 210), h: 0 }; c.h = box.y + box.h - (ls + 16) - c.y;
-      const yv = yAxis(g, c, 0, 2e5, 5e4, (v) => (v ? "$" + v / 1000 + "K" : "$0"), p, ls), x = (y) => c.x + (y / 5) * c.w;
+      const max = Math.max(...S.goodOut, ...S.badOut, ...S.goodNone, ...S.badNone), step = niceStep(max, 4), hi = Math.ceil(max / step) * step;
+      const yv = yAxis(g, c, 0, hi, step, (v) => (v ? short(v) : "$0"), p, ls), x = (y) => c.x + (y / 5) * c.w;
+      el(g, "line", { x1: c.x, x2: c.x + c.w, y1: yv(B.start), y2: yv(B.start), stroke: p.muted, "stroke-width": 1.5, "stroke-dasharray": "2 4" });
+      txt(g, x(2.5), yv(B.start) - 10, `${money(B.start)} at the start`, { fill: p.muted, size: ls, anchor: "middle" });
+      ghost.forEach(([bal, color]) => el(g, "path", { d: path(bal.map((v, y) => [x(y), yv(v)])), fill: "none", stroke: color, "stroke-width": 2.5, "stroke-dasharray": "7 5", "stroke-linejoin": "round" }));
+      txt(g, x(5) + 36, yv(S.goodNone[5]) + 2, money(S.goodNone[5]), { fill: p.muted, size: sq ? 22 : 20, weight: 700, family: DISPLAY });
+      txt(g, x(5) + 36, yv(S.goodNone[5]) - (sq ? 24 : 22), sq ? "Nothing out, both" : "Nothing out, either order", { fill: p.muted, size: ls });
       lines.forEach(([bal, r, color, dash, label], k) => {
         el(g, "path", { d: path(bal.map((v, y) => [x(y), yv(v)])), fill: "none", stroke: color, "stroke-width": 3.5, "stroke-dasharray": dash, "stroke-linejoin": "round" });
         bal.forEach((v, y) => {
@@ -455,45 +488,92 @@
         txt(g, x(5) + 36, vy, money(bal[5]), { fill: p.ink, size: sq ? 26 : 24, weight: 700, family: DISPLAY });
         txt(g, x(5) + 36, ny, label, { fill: p.muted, size: ls });
       });
-      for (let y = 0; y <= 5; y++) txt(g, x(y), c.y + c.h + ls + 8, y ? `Year ${y}` : "Start", { fill: p.muted, size: ls, anchor: "middle" });
+      for (let y = 0; y <= 5; y++) txt(g, x(y), c.y + c.h + ls + 8, y ? `End of year ${y}` : "Start", { fill: p.muted, size: ls, anchor: "middle" });
     },
-    caption: () => `Same years, different order. $100,000, taking out $8,000 each January, over five made-up years that average 12%: +40%, +25%, +10%, 0%, −15%. Good years first ends at ${money(S.goodOut[5])}. The same years backward end at ${money(S.badOut[5])}, ${money(gap)} less. With nothing taken out, both end at ${money(S.goodNone[5])}. Retirees can't pick their order, and the book's math treats 12% as if it came every year.`,
+    caption: () => `Same years, different order. Start with the book's $500,000 and take out $40,000 a year, its 8%, as even monthly checks of ${money(S.draw / 12)}. Run it through five made-up years that average 12%: +40%, +25%, +10%, 0%, −15%. Good years first ends at ${money(S.goodOut[5])}, more than it started with. The same years backward end at ${money(S.badOut[5])}, ${money(gap)} less and below the start, after taking out the same $200,000. With nothing taken out, both end at ${money(S.goodNone[5])}. Retirees can't pick their order, and the book's math treats 12% as if it came every year.`,
   };
 
-  // ---------- 13. real retirees, every 30-year retirement on the S&P 500
-  const spDone = RW.sp30.filter((o) => !o.partial), t = RW.sp30t, ft = RW.four30t;
+  // ---------- 13. real retirees, every 30-year retirement on the S&P 500 begun 1926–2010
+  // Finished ones (begun through 1996) are solid. Ones still underway at the end of the data are solid red if the money
+  // already ran out, and outlined if it hasn't yet: blue if keeping up so far, pale red if behind so far.
+  const spShown = RW.sp30.filter((o) => o.st <= RW.openTo), t = RW.sp30t, ft = RW.four30t, op = RW.sp30open;
+  const lastDone = Math.max(...spShown.filter((o) => !o.partial).map((o) => o.st));
   const realCard = {
     id: "real-retirements", verdict: "bad",
     title: `Half of real 30-year retirements ran out of money`,
-    sub: () => `Each square is someone who retired with $500,000 in the S&P 500 and spent $40,000 the first year, raised each year by actual inflation. Of ${t.n} who retired from 1926 to 1996, ${t.out} ran out.`,
+    sub: () => `Each square is someone who retired with $500,000 in the S&P 500, spending $40,000 the first year, raised each year by actual inflation. Of ${t.n} who retired 1926–${lastDone}, ${t.out} ran out. Of ${op.open} who retired ${lastDone + 1}–${RW.openTo}, ${op.openOut} already have.`,
     draw(g, box, p, sq) {
       const ls = sq ? 17 : 15, shr = mix(p.bg, p.s2, 0.38), col = { kept: p.s1, shrank: shr, out: p.s2 }, ink = { kept: p.onFill, shrank: p.ink, out: p.onFill };
-      const decades = [1920, 1930, 1940, 1950, 1960, 1970, 1980, 1990];
-      const side = sq ? 0 : 330, lw = 64, gh = sq ? box.h - 110 : box.h;
-      const cell = Math.min((box.w - side - lw) / 10, gh / decades.length), gp = 4;
-      const gx = box.x + lw, gy = box.y + (sq ? 0 : (box.h - cell * decades.length) / 2);
+      const decades = [];
+      for (let d = 1920; d <= RW.openTo; d += 10) decades.push(d);
+      const side = sq ? 0 : 330, lw = 64, head = 2 * ls + 26, gh = (sq ? box.h - 225 : box.h) - head;
+      const cell = Math.min((box.w - side - lw) / 10, gh / decades.length), gp = Math.max(3, cell * 0.09);
+      // center the block (headers, grid and, when wide, the key beside it) across the card
+      const bf = RW.sp30before, hdr1 = "Each square is one retiree, labeled by the **first year** of retirement";
+      const hdr2 = `Above the line: **over before the book came out** in 2003, and ${bf.out} of those ${bf.n} ran out. Below: still underway in 2003.`;
+      const headB = `Still underway: retired ${lastDone + 1}–${RW.openTo}, as of ${LAST}, below the dashed line`;
+      const note = `Ramsey’s four funds start in 1981. All ${ft.n} of their finished retirements (1981–${lastDone}) kept up.`;
+      const gridW = lw + 10 * cell, headW = Math.max(width(plain(hdr1), ls - 1), 30 + width(plain(hdr2), ls - 1)) * 1.03;
+      const keyW = Math.min(box.w - gridW - 36, Math.max(300, 30 + width(headB, ls - 1, 700), width(note, ls - 1) * 1.03)), blockW = sq ? Math.max(gridW, headW) : Math.max(headW, gridW + 36 + keyW), off = Math.max(0, (box.w - blockW) / 2);
+      const gx = box.x + off + lw, gy = box.y + head + (sq ? 0 : (gh - cell * decades.length) / 2);
+      txt(g, gx - lw, gy - 14 - ls - 6, hdr1, { fill: p.muted, size: ls - 1, strong: p.ink });
+      const sx = gx - lw;
+      el(g, "line", { x1: sx, x2: sx + 22, y1: gy - 14 - ls * 0.35, y2: gy - 14 - ls * 0.35, stroke: p.ink, "stroke-width": 4 });
+      txt(g, sx + 30, gy - 14, hdr2, { fill: p.muted, size: ls - 1, strong: p.ink });
+      // a square: solid for a final outcome (finished, or already out of money), outlined while still underway
+      const square = (x, y, s, outcome, open, label, fs) => {
+        if (open && outcome !== "out") {
+          const sw = Math.max(2.5, s * 0.08);
+          el(g, "rect", { x: x + sw / 2, y: y + sw / 2, width: s - sw, height: s - sw, rx: 4, fill: p.bg, stroke: outcome === "kept" ? p.s1 : mix(p.bg, p.s2, 0.6), "stroke-width": sw });
+          if (label) txt(g, x + s / 2, y + s / 2 + fs * 0.36, label, { fill: p.ink, size: fs, weight: 600, anchor: "middle" });
+        } else {
+          el(g, "rect", { x, y, width: s, height: s, rx: 4, fill: col[outcome] });
+          if (label) txt(g, x + s / 2, y + s / 2 + fs * 0.36, label, { fill: ink[outcome], size: fs, weight: 600, anchor: "middle" });
+        }
+      };
+      const fs = Math.min(ls - 2, cell * 0.42);
       decades.forEach((d, r) => {
         txt(g, gx - 14, gy + r * cell + cell / 2 + ls * 0.35, d + "s", { fill: p.muted, size: ls, weight: 600, anchor: "end" });
         for (let k = 0; k < 10; k++) {
-          const o = spDone.find((q) => q.st === d + k), cx = gx + k * cell, cy = gy + r * cell;
-          if (!o) continue;
-          el(g, "rect", { x: cx + gp / 2, y: cy + gp / 2, width: cell - gp, height: cell - gp, rx: 4, fill: col[o.outcome] });
-          txt(g, cx + cell / 2, cy + cell / 2 + (ls - 3) * 0.36, String(o.st).slice(2), { fill: ink[o.outcome], size: ls - 2, weight: 600, anchor: "middle" });
+          const o = spShown.find((q) => q.st === d + k);
+          if (o) square(gx + k * cell + gp / 2, gy + r * cell + gp / 2, cell - gp, o.outcome, o.partial, String(o.st).slice(2), fs);
         }
       });
-      const keys = [["out", t.out, "ran out of money"], ["shrank", t.shrank, "lasted, but fell behind prices"], ["kept", t.kept, "kept up with prices"]];
-      const lx = sq ? box.x : gx + 10 * cell + 36, ly0 = sq ? gy + decades.length * cell + 34 : gy + 30;
-      keys.forEach(([k, n, label], j) => {
-        const x = sq ? lx + j * (box.w / 3) : lx, y = sq ? ly0 : ly0 + j * 62;
-        el(g, "rect", { x, y: y - 24, width: 26, height: 26, rx: 4, fill: col[k] });
-        txt(g, x + 38, y - 1, String(n), { fill: p.ink, size: 30, weight: 700, family: DISPLAY });
-        txt(g, x + 38 + width(String(n), 30, 700, DISPLAY) + 10, y - 3, sq ? label.replace(", but fell behind prices", ", fell behind") : label, { fill: p.muted, size: ls });
+      // the book: retirements whose 30 years ended by 2002 sit above and left of this step; later ones below and right
+      const bl = RW.bookLast, br = decades.indexOf(Math.floor(bl / 10) * 10), bc = (bl % 10) + 1;
+      const step = path([[gx + 10 * cell, gy + br * cell], [gx + bc * cell, gy + br * cell], [gx + bc * cell, gy + (br + 1) * cell], [gx, gy + (br + 1) * cell]]);
+      el(g, "path", { d: step, fill: "none", stroke: p.bg, "stroke-width": 10, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      el(g, "path", { d: step, fill: "none", stroke: p.ink, "stroke-width": 4, "stroke-linejoin": "round", "stroke-linecap": "round" });
+      const dr = decades.indexOf(Math.floor(lastDone / 10) * 10), dc = (lastDone % 10) + 1;
+      const dstep = path([[gx + 10 * cell, gy + dr * cell], [gx + dc * cell, gy + dr * cell], [gx + dc * cell, gy + (dr + 1) * cell], [gx, gy + (dr + 1) * cell]]);
+      el(g, "path", { d: dstep, fill: "none", stroke: p.bg, "stroke-width": 8, "stroke-linejoin": "round" });
+      el(g, "path", { d: dstep, fill: "none", stroke: p.ink, "stroke-width": 2.5, "stroke-dasharray": "6 4", "stroke-linejoin": "round" });
+      // the key, in two groups: finished, and still underway at the end of the data
+      const groups = [
+        [`Finished: retired 1926–${lastDone}`, [["out", false, t.out, "ran out of money", "before the 30 years were up"], ["shrank", false, t.shrank, "lasted, but shrank", "ended below $500,000 after inflation"], ["kept", false, t.kept, "lasted and kept up", "ended at $500,000 or more after inflation"]]],
+        [`Still underway: retired ${lastDone + 1}–${RW.openTo}, as of ${LAST}`, [["out", true, op.openOut, "ran out of money, short of 30 years"], ["shrank", true, op.openShrank, "behind so far, below $500,000"], ["kept", true, op.openKept, "keeping up so far"]]],
+      ];
+      const lx = sq ? box.x : gx + 10 * cell + 36, kw = sq ? box.w / 2 - 20 : keyW, rowA = sq ? 48 : 46, rowB = sq ? 34 : 30, ks = sq ? 24 : 22, big = sq ? 26 : 24;
+      let y0 = sq ? gy + decades.length * cell + 30 : gy + 4, yEnd = y0;
+      groups.forEach(([headText, rows], gi) => {
+        const x0 = sq ? lx + gi * (box.w / 2) : lx;
+        let y = sq ? y0 : yEnd + (gi ? 10 : 0);
+        if (gi) el(g, "line", { x1: x0, x2: x0 + 22, y1: y + ls * 0.55, y2: y + ls * 0.55, stroke: p.ink, "stroke-width": 2.5, "stroke-dasharray": "6 4" });
+        txt(g, x0 + (gi ? 30 : 0), y + ls - 2, gi ? (sq ? `Still underway in ${LAST}: retired ${lastDone + 1}–${RW.openTo}` : headB) : headText, { fill: p.ink, size: ls - 1, weight: 700 });
+        y += ls + 24;
+        const nw = Math.max(...rows.map((r) => Math.max(width(String(r[2]), big, 700, DISPLAY), String(r[2]).length * big * 0.68))) + 12; // the display font's digits run wider than canvas measures them
+        rows.forEach(([k, open, n, label, test]) => {
+          square(x0, y - ks + 4, ks, k, open, null, 0);
+          txt(g, x0 + ks + 10, y + 2, String(n), { fill: p.ink, size: big, weight: 700, family: DISPLAY });
+          txt(g, x0 + ks + 10 + nw, y, label, { fill: p.ink, size: ls - (test ? 0 : 1), weight: test ? 600 : 400 });
+          if (test) txt(g, x0 + ks + 10 + nw, y + ls + 2, test, { fill: p.muted, size: ls - 2 });
+          y += test ? rowA : rowB;
+        });
+        yEnd = Math.max(yEnd, y);
       });
-      const note = `Ramsey’s four funds start in 1981. All ${ft.n} of their retirements from 1981 to 1996 kept up, starting just before the long bull market of the 1980s and ’90s.`;
-      if (sq) para(g, note, box.x, ly0 + 28, box.w, { size: ls, fill: p.muted, lh: 1.35 });
-      else para(g, note, lx, ly0 + 3 * 62 - 4, side - 36, { size: ls, fill: p.muted, lh: 1.35 });
+      para(g, note, lx, yEnd + (sq ? 0 : 2), sq ? box.w : kw, { size: ls - 1, fill: p.muted, lh: 1.3 });
     },
-    caption: () => `What actually happened: retire with $500,000 in the S&P 500, spend $40,000 the first year as a monthly paycheck, and raise it each year by actual inflation, as the book describes. Of the ${t.n} thirty-year retirements that began from 1926 to 1996, ${t.out} ran out of money, ${t.shrank} lasted but fell behind prices, and ${t.kept} kept up. The biggest difference was the year they started. Ramsey's four funds start in 1981; all ${ft.n} of their 30-year retirements from 1981 to 1996 kept up.`,
+    caption: () => `What actually happened: retire with $500,000 in the S&P 500, spend $40,000 the first year as a monthly paycheck, and raise it each year by actual inflation, as the book describes. Of the ${t.n} thirty-year retirements that began from 1926 to ${lastDone}, ${t.out} ran out of money. ${t.shrank} lasted the 30 years but ended worth less than the $500,000 they started with, after inflation. ${t.kept} lasted and ended worth $500,000 or more after inflation. Of the ${op.open} that began from ${lastDone + 1} to ${RW.openTo} and are still within their 30 years, ${op.openOut} have already run out of money, short of 30 years, ${op.openShrank} is behind so far, and ${op.openKept} are keeping up so far (as of ${LAST}). When the book came out in 2003, ${RW.sp30before.n} of these retirements (1926–${RW.bookLast}) were already over, and ${RW.sp30before.out} of those had run out. Ramsey's four funds start in 1981; all ${ft.n} of their finished 30-year retirements kept up.`,
   };
 
   // ---------- 14. retired after the book
@@ -505,7 +585,7 @@
     sub: () => `$500,000 in Ramsey’s four funds for a 30-year retirement, $40,000 the first year, raised with inflation. Everyone who retired from 2004 to 2008 ran out between ${Math.min(...abFour)} and ${Math.max(...abFour)}. Those who retired just after the 2008 crash are on track so far.`,
     draw(g, box, p, sq) {
       const ls = sq ? 17 : 15, soft = mix(p.bg, p.s1, 0.55);
-      const ly = legend(g, [{ label: "Retired 2004–2008", color: p.s2, line: true }, { label: "Retired 2009–2013", color: soft, line: true }], box.x, box.y + ls, p, ls, box.w);
+      const ly = legend(g, [{ label: "Retired in 2004–2008 (**first year**)", color: p.s2, line: true }, { label: "Retired in 2009–2013", color: soft, line: true }], box.x, box.y + ls, p, ls, box.w);
       const R_ = sq ? 0 : 230, c = { x: box.x + 62, y: ly + 24, w: box.w - 62 - R_, h: 0 }; c.h = box.y + box.h - (ls + 14) - c.y;
       const max = Math.max(...later.flatMap((o) => o.path.map((q) => q.B)), ...ab.flatMap((o) => o.path.map((q) => q.B)));
       const step = niceStep(max, 4), hi = Math.ceil(max / step) * step;
@@ -522,13 +602,31 @@
       if (!sq) {
         let y = c.y + 10;
         txt(g, c.x + c.w + 28, y + 12, "Ran out of money", { fill: p.ink, size: ls + 1, weight: 700 });
-        ab.forEach((o, k) => txt(g, c.x + c.w + 28, y + 42 + k * 26, `Retired ${o.st}: in ${o.gone}`, { fill: p.muted, size: ls + 1 }));
+        ab.forEach((o, k) => txt(g, c.x + c.w + 28, y + 42 + k * 26, `Retired in ${o.st}: out in **${o.gone}**`, { fill: p.muted, size: ls + 1, strong: p.ink }));
         para(g, `The S&P 500 and VFINX: the same, all ran out between ${Math.min(...outYears)} and ${Math.max(...outYears)}.`, c.x + c.w + 28, y + 42 + 5 * 26, R_ - 36, { size: ls, fill: p.muted, lh: 1.35 });
       }
     },
     caption: () => `Retired in the five years after The Total Money Makeover came out? With $500,000 in Ramsey's four American Funds, spending $40,000 the first year and raising it with inflation, every 30-year retirement that began from 2004 to 2008 has already run out of money (${ab.map((o) => `${o.st}: ${o.gone}`).join("; ")}). On the S&P 500 and Vanguard's index fund, the same retirements ran out between ${Math.min(...outYears)} and ${Math.max(...outYears)}. Those who retired from 2009 to 2013, just after the crash, are on track so far.`,
   };
 
-  const LIST = [scorecard, inflation, twelve, tenK, thirty, saving, timing, yearOne, factor, whenCard, takesCard, sequence, realCard, afterCard];
+  // ---------- 15. the four breakouts stacked into one tall picture (portrait only; each section is the wide card's own chart)
+  const insideAll = {
+    id: "inside-the-8", verdict: null, kicker: "Inside the 8%, step by step",
+    title: "Why 12% − 4% = 8% falls short when you’re paid monthly",
+    sub: () => `A perfect world: exactly 12% returns and 4% inflation every year. Start with $500,000 and spend $40,000 the first year, paid monthly like a paycheck and raised 4% each year to keep up with prices.`,
+    sections: [
+      { card: yearOne, h: 400, sub: () => `To raise the check 4% next year and keep up, the balance has to end year one at ${money(Tm.need)} after $40,000 comes out. Money spent before the year’s growth arrives can’t earn it.` },
+      { card: factor, h: 380, sub: factor.sub },
+      { card: whenCard, h: 330, sub: () => `The book’s arithmetic holds only when the whole year’s growth arrives before any money leaves. The earlier in the year you take it, the less you can spend and still keep up.` },
+      { card: takesCard, h: 330, title: "To keep up while paid monthly, change one thing", sub: () => `Still paid monthly, still exactly 12% and 4%. Any one of these, by itself, is just enough.` },
+    ],
+    caption: () => `Why the book's 12% − 4% = 8% falls short when retirement is paid monthly, even in a perfect world with exactly 12% returns and 4% inflation every year. Start with $500,000 and spend $40,000 the first year, raised 4% a year.\n\n` +
+      `1. Year one: to keep up, the balance has to end the year at ${money(Tm.need)} after $40,000 comes out. Taken all on December 31, it gets exactly there. Paid monthly, it ends at ${money(mon.end1)}, ${money(Tm.need - mon.end1)} short.\n\n` +
+      `2. Each monthly check leaves before the year's growth arrives and misses ${pct(missAvg, 2)} on average. So $40,000 paid monthly costs the balance as much as ${money(B.first * Tm.FAC)} paid on December 31. The most you can spend and keep up: 8% ÷ ${Tm.FAC.toFixed(4)} = ${pct(Tm.safeRate, 2)}.\n\n` +
+      `3. Paid monthly, the book's 8% runs out in year ${mon.gone}. Taken all on January 1, it runs out in year ${jan.gone}.\n\n` +
+      `4. To keep up, change one thing: spend ${money(tk.spend)} a year, start with ${money(tk.start)}, earn ${pct(tk.ret, 2)} a year, or raise the check only ${pct(tk.raise, 2)} a year and let it fall behind prices.`,
+  };
+
+  const LIST = [scorecard, inflation, twelve, tenK, thirty, saving, timing, yearOne, factor, whenCard, takesCard, sequence, realCard, afterCard, insideAll];
   window.CARDS = { list: LIST, render, PAL };
 })();

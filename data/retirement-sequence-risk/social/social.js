@@ -17,7 +17,7 @@
   $("#all").textContent = `Download all ${list.length} (PNG)`;
   const posts = list.map((card, i) => {
     const el = document.createElement("article");
-    el.className = "card post"; el.id = card.id;
+    el.className = "card post" + (card.sections ? " tall" : ""); el.id = card.id;
     el.innerHTML = `<h2>${i + 1} of ${list.length} · <b>${card.title}</b></h2><div class="stage"></div>
       <div class="acts">
         <button class="bb-btn bb-btn--primary bb-btn--sm" data-act="png" type="button">Download PNG</button>
@@ -32,14 +32,14 @@
     const say = (m) => { el.querySelector(".status").textContent = m; };
     el.addEventListener("click", (e) => {
       const act = e.target.closest("[data-act]")?.dataset.act;
-      if (act === "png") toPng(i).then((b) => { save(b, card.id); say("Saved."); }).catch((err) => say(err.message));
+      if (act === "png") toPng(i).then((b) => { save(b, card); say("Saved."); }).catch((err) => say(err.message));
       if (act === "copy-img") copyImage(i).then(() => say("Picture copied.")).catch((err) => say(err.message));
       if (act === "copy-text") navigator.clipboard.writeText(el.querySelector("textarea").value).then(() => say("Caption copied.")).catch(() => say("Select the caption and copy it."));
     });
     return { card, el, stage: el.querySelector(".stage") };
   });
 
-  function draw() { posts.forEach(({ card, el, stage }, i) => { el.classList.toggle("square", state.square); stage.replaceChildren(render(card, i, state)); }); }
+  function draw() { posts.forEach(({ card, el, stage }, i) => { el.classList.toggle("square", state.square && !card.sections); stage.replaceChildren(render(card, i, state)); }); }
   const pick = (attr, fn) => document.querySelectorAll(`[${attr}]`).forEach((b) => b.addEventListener("click", () => {
     fn(b.getAttribute(attr));
     document.querySelectorAll(`[${attr}]`).forEach((o) => o.setAttribute("aria-checked", String(o === b)));
@@ -78,9 +78,9 @@
     URL.revokeObjectURL(url);
     return new Promise((res) => cv.toBlob(res, "image/png"));
   }
-  function save(blob, id) {
+  function save(blob, card) {
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = `ramsey-${id}-${state.square ? "square" : "wide"}-${state.theme}.png`;
+    a.href = URL.createObjectURL(blob); a.download = `ramsey-${card.id}-${card.sections ? "portrait" : state.square ? "square" : "wide"}-${state.theme}.png`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }
   async function copyImage(i) {
@@ -89,7 +89,7 @@
   }
   $("#all").addEventListener("click", async () => {
     const st = $("#all-status");
-    for (let i = 0; i < posts.length; i++) { st.textContent = `Saving ${i + 1} of ${posts.length}…`; save(await toPng(i), posts[i].card.id); await new Promise((r) => setTimeout(r, 400)); }
+    for (let i = 0; i < posts.length; i++) { st.textContent = `Saving ${i + 1} of ${posts.length}…`; save(await toPng(i), posts[i].card); await new Promise((r) => setTimeout(r, 400)); }
     st.textContent = "Saved. If only some arrived, allow multiple downloads for this page.";
   });
   window.SOCIAL = { toPng, draw };
