@@ -105,7 +105,7 @@
       txt(g, P + ks * 2 + 6, y + ks * 1.36, label, { fill: fg, size: ks, weight: 700 });
       kx = P + cw + 14;
     }
-    txt(g, kx, y + ks * 1.36, card.kicker || "Dave Ramsey’s retirement math, checked", { fill: p.muted, size: ks, weight: 600 });
+    txt(g, kx, y + ks * 1.36, card.kicker || "Ramsey’s retirement math, checked", { fill: p.muted, size: ks, weight: 600 });
     y += ks * 2 + (sq ? 26 : 18);
     y = para(g, card.title, P, y, W - 2 * P, { size: sq ? 50 : 40, weight: 700, family: DISPLAY, fill: p.ink, lh: 1.1 });
     y = para(g, card.sub(), P, y + (sq ? 14 : 10), W - 2 * P, { size: sq ? 23 : 19, fill: p.muted, lh: 1.38 });
@@ -142,7 +142,7 @@
   const I = M.inflation, R = M.returns, Tm = M.timing, S = M.sequence, RW = M.real, SV = M.saving;
   const scorecard = {
     id: "scorecard", verdict: null, kicker: "The Total Money Makeover, checked against history",
-    title: "Dave Ramsey’s retirement plan in four numbers, checked against 100 years of markets",
+    title: "Ramsey’s retirement advice in four numbers, checked against 100 years of markets",
     sub: () => `The book says you earn 12%, prices rise 4%, so you can spend 8% a year and still get a raise every year. Here is how each held up.`,
     rows: () => [
       ["4%", "Prices rise 4% a year", "good", `Prices rose ${pct(I.before)} a year before the book and ${pct(I.since)} since.`],
@@ -167,7 +167,7 @@
         para(g, found, tx, ty + ts * 1.5, tw, { size: ts - 2, fill: p.muted, lh: 1.32 });
       });
     },
-    caption: () => `Dave Ramsey's retirement plan in The Total Money Makeover rests on four numbers: stocks earn 12%, prices rise 4%, so you can spend 8% a year and still get a raise every year. Checked against the record:\n\n` +
+    caption: () => `Ramsey's retirement advice in The Total Money Makeover rests on four numbers: stocks earn 12%, prices rise 4%, so you can spend 8% a year and still get a raise every year. Checked against the record:\n\n` +
       `4% inflation: holds up. Prices rose ${pct(I.before)} a year before the book (1926–2002) and ${pct(I.since)} since.\n` +
       `12% returns: half right. The S&P 500's years averaged about 12%, but money in it grew ${pct(R.spBefore.cagr)} a year before the book and ${pct(R.spSince.cagr)} since.\n` +
       `Spending 8%: falls short. With exactly 12% every year, 8% paid out monthly runs out in year ${Tm.monthly.gone}.\n` +
@@ -178,7 +178,7 @@
   const inflation = {
     id: "inflation", verdict: "good",
     title: "Prices rose about 3% a year, not 4%",
-    sub: () => `The plan assumes 4% inflation. Over the last 100 years prices rose ${pct(I.century)} a year, and ${pct(I.since)} since the book came out in 2003. Guessing a little high is the safe way to be wrong.`,
+    sub: () => `The advice assumes 4% inflation. Over the last 100 years prices rose ${pct(I.century)} a year, and ${pct(I.since)} since the book came out in 2003. Guessing a little high is the safe way to be wrong.`,
     draw(g, box, p, sq) {
       const ls = sq ? 17 : 15, ly = legend(g, [{ label: "Year above 4%", color: p.gold }, { label: "Year at or below 4%", color: p.s1 }, { label: "Average a year, before and since the book", color: p.ink, line: true }], box.x, box.y + ls, p, ls, box.w);
       const c = { x: box.x + 50, y: ly + 22, w: box.w - 50 - (sq ? 0 : 112), h: 0 }; c.h = box.y + box.h - (ls * 2.4 + 16) - c.y;
@@ -204,7 +204,7 @@
       const hot = I.above.filter((y) => y >= 1968 && y <= 1981).length;
       txt(g, c.x - 50, box.y + box.h, sq ? `One bar per year. ${I.above.length} of ${I.years.length} years ran above 4%, ${hot} of them 1968–1981.` : `Each bar is one year’s change in consumer prices. ${I.above.length} of ${I.years.length} years ran above 4%, ${hot} of them from 1968 to 1981.`, { fill: p.muted, size: ls - 1 });
     },
-    caption: () => `Dave Ramsey's plan assumes prices rise 4% a year. Over the last 100 years (1926–${LAST}) they rose ${pct(I.century)} a year: ${pct(I.before)} before The Total Money Makeover came out and ${pct(I.since)} since. Only ${I.aboveSince.length} years since 2003 ran above 4% (${I.aboveSince.join(", ")}). This part of the plan holds up, and guessing a little high is the safe way to be wrong.`,
+    caption: () => `Ramsey's advice assumes prices rise 4% a year. Over the last 100 years (1926–${LAST}) they rose ${pct(I.century)} a year: ${pct(I.before)} before The Total Money Makeover came out and ${pct(I.since)} since. Only ${I.aboveSince.length} years since 2003 ran above 4% (${I.aboveSince.join(", ")}). This part of the advice holds up, and guessing a little high is the safe way to be wrong.`,
   };
 
   // ---------- 3. 12%: simple average against compounded
@@ -285,7 +285,7 @@
         n(R.vf30hits, R.vf30.length, "VFINX, since 1981", p.s3, c.y + 170);
       }
     },
-    caption: () => `For the book's plan to work, money has to actually grow 12% a year. Of the ${R.sp30.length} thirty-year stretches of the S&P 500 since 1926, ${R.sp30hits} did, and none that ended after 2009. Ramsey's four American Funds did it in ${R.four30hits} of ${R.four30.length} stretches since 1981; Vanguard's S&P 500 index fund in ${R.vf30hits} of ${R.vf30.length}.`,
+    caption: () => `For the book's advice to work, money has to actually grow 12% a year. Of the ${R.sp30.length} thirty-year stretches of the S&P 500 since 1926, ${R.sp30hits} did, and none that ended after 2009. Ramsey's four American Funds did it in ${R.four30hits} of ${R.four30.length} stretches since 1981; Vanguard's S&P 500 index fund in ${R.vf30hits} of ${R.vf30.length}.`,
   };
 
   // ---------- 6. saving $625 a month
@@ -352,7 +352,7 @@
   const yearOne = {
     id: "year-one", verdict: null, kicker: "Inside the 8%: year one",
     title: "Year one: only a December 31 withdrawal keeps up",
-    sub: () => `$500,000 at a steady 12%, with $40,000 taken out. To raise the check 4% next year and keep up, the balance has to end the year at ${money(Tm.need)}. Money spent before the year’s growth arrives can’t earn it.`,
+    sub: () => `A $500,000 nest egg growing at a steady 12%, with a $40,000 budget for the first year. To raise the budget by 4% next year and keep up with inflation, the balance has to end the year at ${money(Tm.need)}. Every dollar taken out stops growing.`,
     draw(g, box, p, sq) {
       const ls = sq ? 17 : 15, st = tStyle(p), side = sq ? 0 : 360, listH = sq ? 4 * 46 + 8 : 0;
       const c = { x: box.x + 62, y: box.y + 10, w: box.w - 62 - side - (sq ? 0 : 30), h: box.h - listH - (ls + 22) - 10 - (sq ? 16 : 0) };
@@ -378,7 +378,7 @@
         if (!sq) txt(g, lx + lw, cy + 20, right, { fill: ok ? p.good : p.bad, size: ls, weight: 700, anchor: "end" });
       });
     },
-    caption: () => `Just year one of the book's plan. Start with $500,000 at a steady 12% and take out $40,000, the book's 8%. To raise the check 4% next year and keep up, you need ${money(Tm.need)} at the end of the year. Taking it all on December 31, after the growth, gets exactly there. Monthly ends at ${money(mon.end1)}, ${money(Tm.need - mon.end1)} short. All on January 1 ends at ${money(jan.end1)}, ${money(Tm.need - jan.end1)} short. The gap is small, but it repeats and grows every year.`,
+    caption: () => `Just year one of the book's advice. Start with $500,000 at a steady 12% and take out $40,000, the book's 8%. To raise the check 4% next year and keep up, you need ${money(Tm.need)} at the end of the year. Taking it all on December 31, after the growth, gets exactly there. Monthly ends at ${money(mon.end1)}, ${money(Tm.need - mon.end1)} short. All on January 1 ends at ${money(jan.end1)}, ${money(Tm.need - jan.end1)} short. The gap is small, but it repeats and grows every year.`,
   };
 
   const missAvg = Tm.months.reduce((a, b) => a + b, 0) / 12;
@@ -436,7 +436,7 @@
 
   const takesCard = {
     id: "what-it-takes", verdict: null, kicker: "Inside the 8%: what it would take",
-    title: "To pay yourself $40,000 a year monthly and keep up, change one thing",
+    title: "To take monthly checks out of a $40,000 a year budget and keep up, change one thing",
     sub: () => `Still a perfect world: exactly 12% returns and 4% inflation every year, $40,000 the first year, paid monthly. Any one of these, by itself, is just enough.`,
     draw(g, box, p, sq) {
       const ls = sq ? 19 : 16, items = [
@@ -463,7 +463,7 @@
   const sequence = {
     id: "sequence", verdict: null, kicker: "Sequence of returns",
     title: `Same five years, different order, ${money(gap)} apart`,
-    sub: () => `The book’s $500,000, taking out $40,000 a year as even monthly checks of ${money(S.draw / 12)}, over five made-up years that average 12%: +40%, +25%, +10%, 0% and −15%. With no money taken out, both orders end at ${money(S.goodNone[5])}.`,
+    sub: () => `The book’s $500,000, taking out $40,000 a year as even monthly checks of ${money(S.draw / 12)}, over five made-up years that average 12%: +40%, +25%, +10%, 0% and −15%. With no money taken out, both orders end at ${money(S.goodNone[5])}. Inflation is left out: the checks stay the same every year.`,
     draw(g, box, p, sq) {
       // solid: $40,000 a year coming out. Dashed and muted: the same years with nothing taken out.
       const ls = sq ? 17 : 15, lines = [[S.goodOut, S.good, p.s1, null, "Good years first"], [S.badOut, S.bad, p.s2, null, "Bad years first"]];
@@ -490,7 +490,7 @@
       });
       for (let y = 0; y <= 5; y++) txt(g, x(y), c.y + c.h + ls + 8, y ? `End of year ${y}` : "Start", { fill: p.muted, size: ls, anchor: "middle" });
     },
-    caption: () => `Same years, different order. Start with the book's $500,000 and take out $40,000 a year, its 8%, as even monthly checks of ${money(S.draw / 12)}. Run it through five made-up years that average 12%: +40%, +25%, +10%, 0%, −15%. Good years first ends at ${money(S.goodOut[5])}, more than it started with. The same years backward end at ${money(S.badOut[5])}, ${money(gap)} less and below the start, after taking out the same $200,000. With nothing taken out, both end at ${money(S.goodNone[5])}. Retirees can't pick their order, and the book's math treats 12% as if it came every year.`,
+    caption: () => `Same years, different order. Start with the book's $500,000 and take out $40,000 a year, its 8%, as even monthly checks of ${money(S.draw / 12)}. Run it through five made-up years that average 12%: +40%, +25%, +10%, 0%, −15%. Good years first ends at ${money(S.goodOut[5])}, more than it started with. The same years backward end at ${money(S.badOut[5])}, ${money(gap)} less and below the start, after taking out the same $200,000. With nothing taken out, both end at ${money(S.goodNone[5])}. Inflation is left out: the checks stay the same every year. Retirees can't pick their order, and the book's math treats 12% as if it came every year.`,
   };
 
   // ---------- 13. real retirees, every 30-year retirement on the S&P 500 begun 1926–2010
@@ -613,18 +613,18 @@
   const insideAll = {
     id: "inside-the-8", verdict: null, kicker: "Inside the 8%, step by step",
     title: "Why 12% − 4% = 8% falls short when you’re paid monthly",
-    sub: () => `A perfect world: exactly 12% returns and 4% inflation every year. Start with $500,000 and spend $40,000 the first year, paid monthly like a paycheck and raised 4% each year to keep up with prices.`,
+    sub: () => `A perfect world: exactly 12% returns and 4% inflation every year. Start with a $500,000 nest egg and a $40,000 budget for the first year, paid monthly like a paycheck and raised 4% each year to keep up with inflation.`,
     sections: [
-      { card: yearOne, h: 400, sub: () => `To raise the check 4% next year and keep up, the balance has to end year one at ${money(Tm.need)} after $40,000 comes out. Money spent before the year’s growth arrives can’t earn it.` },
+      { card: yearOne, h: 400, sub: () => `To raise the budget by 4% next year and keep up with inflation, the balance has to end year one at ${money(Tm.need)} after the $40,000 comes out. Every dollar taken out stops growing.` },
       { card: factor, h: 380, sub: factor.sub },
       { card: whenCard, h: 330, sub: () => `The book’s arithmetic holds only when the whole year’s growth arrives before any money leaves. The earlier in the year you take it, the less you can spend and still keep up.` },
       { card: takesCard, h: 330, title: "To keep up while paid monthly, change one thing", sub: () => `Still paid monthly, still exactly 12% and 4%. Any one of these, by itself, is just enough.` },
     ],
-    caption: () => `Why the book's 12% − 4% = 8% falls short when retirement is paid monthly, even in a perfect world with exactly 12% returns and 4% inflation every year. Start with $500,000 and spend $40,000 the first year, raised 4% a year.\n\n` +
-      `1. Year one: to keep up, the balance has to end the year at ${money(Tm.need)} after $40,000 comes out. Taken all on December 31, it gets exactly there. Paid monthly, it ends at ${money(mon.end1)}, ${money(Tm.need - mon.end1)} short.\n\n` +
+    caption: () => `Why the book's 12% − 4% = 8% falls short when retirement is paid monthly, even in a perfect world with exactly 12% returns and 4% inflation every year. Start with a $500,000 nest egg and a $40,000 budget for the first year, raised 4% a year.\n\n` +
+      `1. Year one: to keep up with inflation, the balance has to end the year at ${money(Tm.need)} after the $40,000 budget comes out. Taken all on December 31, it gets exactly there. Paid monthly, it ends at ${money(mon.end1)}, ${money(Tm.need - mon.end1)} short.\n\n` +
       `2. Each monthly check leaves before the year's growth arrives and misses ${pct(missAvg, 2)} on average. So $40,000 paid monthly costs the balance as much as ${money(B.first * Tm.FAC)} paid on December 31. The most you can spend and keep up: 8% ÷ ${Tm.FAC.toFixed(4)} = ${pct(Tm.safeRate, 2)}.\n\n` +
       `3. Paid monthly, the book's 8% runs out in year ${mon.gone}. Taken all on January 1, it runs out in year ${jan.gone}.\n\n` +
-      `4. To keep up, change one thing: spend ${money(tk.spend)} a year, start with ${money(tk.start)}, earn ${pct(tk.ret, 2)} a year, or raise the check only ${pct(tk.raise, 2)} a year and let it fall behind prices.`,
+      `4. To keep up, change one thing: spend ${money(tk.spend)} a year, start with ${money(tk.start)}, earn ${pct(tk.ret, 2)} a year, or raise the budget only ${pct(tk.raise, 2)} a year and let it fall behind prices.`,
   };
 
   const LIST = [scorecard, inflation, twelve, tenK, thirty, saving, timing, yearOne, factor, whenCard, takesCard, sequence, realCard, afterCard, insideAll];

@@ -9,7 +9,7 @@ The figures below come from the pages and `social/check.js` (`node social/check.
 
 ## The claim
 
-Dave Ramsey, *The Total Money Makeover*, chapter 9 (first published September 2003):
+Ramsey, *The Total Money Makeover*, chapter 9 (first published September 2003):
 
 > “…You are secure and will leave a nice inheritance when you can live off of 8 percent of your nest egg per year.
 > If you make 12 percent on your money [on] average and inflation steals 4 percent, 8 percent is a dream number. …
@@ -256,7 +256,7 @@ and reruns it one rule at a time (`morningstar/README.md`). The PDFs are not com
 
 ## Sources
 
-- **The book:** Dave Ramsey, *The Total Money Makeover* (Thomas Nelson, 2003), chapter 9: the 12%/4%/8% passage, the
+- **The book:** Ramsey, *The Total Money Makeover* (Thomas Nelson, 2003), chapter 9: the 12%/4%/8% passage, the
   four fund types, Joe and Suzy's $625 a month, and Arthur's $2,000-a-year chart.
 - **Stocks, bonds, bills, CPI 1928–2025:** Aswath Damodaran, `histretSP.xls`
   (https://pages.stern.nyu.edu/~adamodar/pc/datasets/histretSP.xls). Calendar-year S&P 500 total return with
@@ -332,9 +332,9 @@ and reruns it one rule at a time (`morningstar/README.md`). The PDFs are not com
 - **Chart tokens:** Bluebonnet now ships `--chart-1..8` (plus sequential and diverging ramps and
   `bluebonnet-charts.js`). The half-wrong page's `--series-1..3`/`--series-gold` were hand-derived before that
   existed; switch them to the `--chart-*` tokens. The repo is also moving new chart work toward TanStack Charts.
-- **4% raises on the half-wrong page:** the page raises checks by actual CPI, kinder than the book's 4% (see the
-  Morningstar cross-check: four funds 1981–1996 go from 16 of 16 kept up to 10). Add a toggle, or at least say
-  so next to the "16 of 16". The overview's verdicts may need the same note.
+- **4% raises:** the half-wrong page now has a "Raise each January" toggle (actual inflation, the default, or the
+  book's 4%) and a More detail paragraph with the 4% counts. Still CPI-only: the `social/` cards (card text says
+  "all 16 ... kept up") and the overview's verdicts. Decide whether they should mention the 4% case.
 - **Fees on the half-wrong page:** add an optional Class A sales charge and expense toggle, as the simulator and
   explainer 1 have.
 - **Before 1981 for the four funds:** AIVSX goes back to 1934, AGTHX and ANWPX to 1973. A longer four-fund record

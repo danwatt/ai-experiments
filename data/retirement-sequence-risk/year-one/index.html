@@ -35,6 +35,15 @@
   .bb-table td, .bb-table th { white-space: nowrap; }
   .bb-table th { vertical-align: bottom; white-space: normal; min-width: 64px; }
   .bb-table th.bb-num { text-align: right; }
+  /* the month table: tight headers that wrap to the numbers' width. Column widths are locked from a pass with
+     every hover style on (bold, − + = signs, $0 for –), so pointing at a row never resizes the columns. */
+  #months { width: auto; }
+  #months th { min-width: 0; box-sizing: border-box; padding: 4px 6px; line-height: 13px; letter-spacing: 0.02em; }
+  #months.measure { width: 1px; }
+  #months.measure :is(td.c-start, td.c-out, td.c-grow, td.c-end, td.c-share, td.c-need, td.c-gap) { font-weight: 700; }
+  #months.measure :is(td.c-start, td.c-out, td.c-grow, td.c-end, td.c-share, td.c-need, td.c-gap)::before { content: "="; font-weight: 700; margin-right: 4px; }
+  #months.measure :is(td.c-out, td.c-gap) .dash { display: none; }
+  #months.measure :is(td.c-out, td.c-gap) .zero { display: inline; }
   .bb-table td.behind { color: var(--danger); font-weight: 600; }
   .bb-table td.ahead { color: var(--success); font-weight: 600; }
   .bb-table td.even { color: var(--ink-muted); }
@@ -193,7 +202,7 @@
   <section class="card" aria-labelledby="h-src">
     <h2 id="h-src">Where the numbers come from</h2>
     <ul class="src">
-      <li>Book figures: Dave Ramsey, <cite>The Total Money Makeover</cite> (2003), chapter 9: $500,000, 12% a year, 4% inflation, 8% to spend.</li>
+      <li>Book figures: Ramsey, <cite>The Total Money Makeover</cite> (2003), chapter 9: $500,000, 12% a year, 4% inflation, 8% to spend.</li>
       <li>Rules: each year’s return and inflation are spread evenly over the year, so 12% a year is 0.9489% a month, or 0.4733% every half month. The year’s budget is raised by inflation each January. “Keeping up” means the balance grows as fast as prices. The same rules as <a href="../half-wrong/">What if I’m half wrong?</a> and the <a href="../social/">charts to share</a>.</li>
       <li>“Most you can spend and keep up”: the first-year spending rate at which the balance ends every year exactly in step with prices, for that schedule of checks. “Lasts” runs the same schedule forward, up to 100 years.</li>
     </ul>
@@ -278,6 +287,16 @@
     return { start: Math.max(1, v(inputs.start, BOOK.start)), g: v(inputs.growth, BOOK.growth) / 100, infl: v(inputs.infl, BOOK.infl) / 100, draw: v(inputs.draw, BOOK.draw) / 100 };
   }
 
+  // size each month-table column for its widest state (every hover style on), then pin it there
+  function lockCols(tbl) {
+    const ths = [...tbl.tHead.rows[0].cells];
+    ths.forEach((th) => { th.style.width = ""; });
+    tbl.classList.add("measure");
+    const ws = ths.map((th) => Math.ceil(th.getBoundingClientRect().width));
+    tbl.classList.remove("measure");
+    ths.forEach((th, i) => { th.style.width = ws[i] + "px"; });
+  }
+
   function draw() {
     const P = params(), once = state.when === "jan" || state.when === "dec", shape = once ? "even" : state.shape;
     const sch = schedule(state.when, shape, P.infl), rows = run(sch, P), Y1 = yearOf(rows, 0), Y2 = yearOf(rows, 1);
@@ -333,8 +352,9 @@
         <td class="bb-num c-grow">${money(Y.g)}</td><td class="bb-num c-end" tabindex="0">${money(Y.end)}</td><td class="bb-num grp">${pct(Y.rows[11].up)}</td><td class="bb-num c-share">${money(Y.infl)}</td>${needCell(Y.need, Y.infl, `Target at the start of year ${n}`)}${status}</tr>`;
     }).join("");
     tbl.appendChild(tbL);
+    lockCols(tbl);
     const r0 = Y1.rows[0];
-    $("#cols").textContent = `Point at an End, Needed or Ahead figure to see its math (amounts rounded to the dollar). Inflation’s share is how much the balance has to rise that month just to keep up with prices. Growth minus inflation’s share is what the month leaves to spend: in January, ${money(r0.g)} − ${money(r0.share)} = ${money(r0.g - r0.share)}` + (r0.out ? `, against ${money(r0.out)} taken out.` : `, with nothing taken out yet.`) + (state.when === "semi" ? " (2) marks a month with two checks." : "");
+    $("#cols").textContent = `Inflation’s share is how much the balance has to rise that month just to keep up with prices. Growth minus inflation’s share is what the month leaves to spend: in January, ${money(r0.g)} − ${money(r0.share)} = ${money(r0.g - r0.share)}` + (r0.out ? `, against ${money(r0.out)} taken out.` : `, with nothing taken out yet.`) + (state.when === "semi" ? " (2) marks a month with two checks." : "");
 
     // summary
     const box = (label, v, sub, cls = "") => `<div><span>${label}</span><b class="big ${cls}">${v}</b><span>${sub}</span></div>`;
@@ -370,6 +390,7 @@
   document.querySelectorAll("[data-shape]").forEach((b) => b.addEventListener("click", () => { state.shape = b.dataset.shape; draw(); }));
   $("#compare tbody").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-w]"); if (!tr) return; state.when = tr.dataset.w; if (tr.dataset.w === "month" || tr.dataset.w === "semi") state.shape = tr.dataset.s; draw(); $("#months").scrollIntoView({ behavior: "smooth", block: "start" }); });
   Object.values(inputs).forEach((el) => el.addEventListener("input", draw));
+  if (document.fonts) document.fonts.ready.then(() => lockCols($("#months")));
   // the prior target isn't always on screen (first month of a year, totals), so the Needed cell also spells it out
   const tip = $("#tip");
   const showTip = (td) => { tip.textContent = td.dataset.tip; tip.hidden = false; const r = td.getBoundingClientRect(), w = tip.offsetWidth;

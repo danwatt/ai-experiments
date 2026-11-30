@@ -1,5 +1,6 @@
 // "What actually happened" — the book's $500,000 and $40,000, drawn monthly, raised each January by the actual
-// inflation of the year before, through every real 20, 25 and 30-year retirement in the record.
+// inflation of the year before (or a flat 4%, the book's figure), through every real 20, 25 and 30-year retirement
+// in the record.
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js).
 (function () {
   "use strict";
@@ -9,7 +10,9 @@
   const m12 = Math.pow(1.12, 1 / 12) - 1, FAC = ((1 + m12) * (Math.pow(1 + m12, 12) - 1)) / (12 * m12);
   const DRAWS = { book: 0.08 * START, steel: (0.08 / FAC) * START }; // $40,000, or 7.52%: $37,598
   // retirements that begin before 1981 (the S&P 500 index only) are hidden unless asked for: the funds start in 1981
-  const state = { draw: "book", early: false }, FROM = 1981;
+  // raise: "cpi", the past year's actual inflation; or "book", a flat 4% every year
+  const state = { draw: "book", raise: "cpi", early: false }, FROM = 1981;
+  const RAISE = { cpi: "raised each January by the past year's inflation", book: "raised 4% each January" };
   const infl = (y) => H.infl[y - H.first];
   const SERIES = [
     { name: "S&P 500 index", long: "the S&P 500 index (no costs)", first: Y0, r: (y) => H.stocks[y - H.first] },
@@ -21,7 +24,8 @@
   const pct = (v, d = 1) => (v < 0 ? "−" : "") + Math.abs(100 * v).toFixed(d) + "%";
 
   // one retirement: $W a year in twelve payments at the start of each month, the rest growing at that year's
-  // return spread evenly over its months; each January the check is raised by the past year's inflation.
+  // return spread evenly over its months; each January the check is raised by the past year's inflation, or by
+  // 4% when state.raise is "book". Keeping up is always judged against actual prices.
   // One that hasn't finished yet (partial) runs through the last year of data and is judged as it stands.
   function retire(s, st, len, W0) {
     let B = START, W = W0, P = 1, paid = 0, g = 1, gone = null;
@@ -35,7 +39,7 @@
       // year by year, for the detail view: that year's return and inflation, what was paid, and where it ended
       path.push({ y, r: s.r(y), i: infl(y), check: W, paid: paid - before, B, need: START * P * (1 + infl(y)), real: B / (P * (1 + infl(y))) });
       if (gone) break;
-      g *= 1 + s.r(y); P *= 1 + infl(y); W *= 1 + infl(y);
+      g *= 1 + s.r(y); P *= 1 + infl(y); W *= state.raise === "book" ? 1.04 : 1 + infl(y);
     }
     // rates over the full years lived: all of them, or those before the year the money ran out
     const end = partial ? LAST : st + len - 1, real = B / P, yrs = gone ? gone - st : run;
@@ -58,6 +62,7 @@
     tip.innerHTML = `<b>${o.s.name}, retired January ${o.st}</b><br><span class="muted">${o.len} years, through ${o.st + o.len - 1}${o.partial && !o.gone ? `; still underway, year ${o.yrs} of ${o.len} at the end of ${LAST}` : ""}</span><br>` +
       `<span style="font-weight:600;color:${o.outcome === "kept" ? "var(--bluebonnet)" : "var(--danger)"}">${o.outcome === "out" ? `Ran out in ${o.gone}, year ${o.gone - o.st + 1}` : o.partial ? SO_FAR[o.outcome] : LABEL[o.outcome]}</span>` +
       row("First year", `${money(DRAWS[state.draw])} (${money(DRAWS[state.draw] / 12)} a month)`) +
+      row("Raised each January", state.raise === "book" ? "4%" : "by inflation") +
       (o.gone ? "" : row(`Year ${o.yrs} (${o.end})`, money(o.lastCheck))) +
       (o.yrs ? row(o.gone ? `Prices rose, ${o.st}–${o.gone - 1}` : "Prices rose", `${pct(o.inflRate)} a year`) +
         row(o.gone ? `Returns, ${o.st}–${o.gone - 1}` : "Returns, compounded", `${pct(o.cagr)} a year`) : "") +
@@ -76,7 +81,7 @@
     const planned = o.st + o.len - 1, lastY = o.path[o.path.length - 1].y;
     $("#rw-d-title").textContent = `${o.s.name}: retired January ${o.st}, ${o.len} years`;
     $("#rw-d-status").innerHTML = `<span style="font-weight:600;color:${o.outcome === "kept" ? "var(--bluebonnet)" : "var(--danger)"}">${o.gone ? `Ran out in ${o.gone}, year ${o.gone - o.st + 1} of ${o.len}` : o.partial ? `${SO_FAR[o.outcome]}: year ${o.yrs} of ${o.len} at the end of ${LAST}` : LABEL[o.outcome]}</span>` +
-      ` <span class="muted">· ${money(DRAWS[state.draw])} the first year from ${money(START)}, ${o.s.long}</span>`;
+      ` <span class="muted">· ${money(DRAWS[state.draw])} the first year from ${money(START)}, ${RAISE[state.raise]}, ${o.s.long}</span>`;
     $("#rw-d-legend").innerHTML = `<span><i class="line" style="border-top-color:var(${o.outcome === "kept" ? "--bluebonnet" : "--danger"})"></i>Balance, plain dollars</span><span><i class="dash"></i>Needed to keep pace: ${money(START)} raised with prices</span>`;
     // chart: the balance against what it needed to keep pace with prices, plain dollars, over the planned years
     const svg = $("#rw-d-chart"); svg.innerHTML = "";
@@ -118,6 +123,7 @@
     PAL = { kept: css("series-1"), out: css("danger"), shrank: mix(css("surface-raised"), css("danger"), 0.3), surface: css("surface-raised") };
     const W0 = DRAWS[state.draw];
     document.querySelectorAll("[data-draw]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.draw === state.draw)));
+    document.querySelectorAll("[data-raise]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.raise === state.raise)));
     $("#rw-legend").innerHTML = ["kept", "shrank", "out"].map((k) => `<span><i style="background:${fill(k)}"></i>${LABEL[k]}${k === "kept" ? " (dotted)" : k === "out" ? " (crossed)" : ""}</span>`).join("") +
       `<span><i class="partial" style="background:${fill("shrank")}"></i>Still underway (faded)</span>` +
       `<span><i class="book"></i><span>Book published, 2003</span></span>`;
@@ -183,6 +189,7 @@
     svg.setAttribute("viewBox", `0 0 ${W} ${y + 30}`);
   }
   document.querySelectorAll("[data-draw]").forEach((b) => b.addEventListener("click", () => { state.draw = b.dataset.draw; draw(); }));
+  document.querySelectorAll("[data-raise]").forEach((b) => b.addEventListener("click", () => { state.raise = b.dataset.raise; draw(); }));
   $("#rw-early").addEventListener("change", (e) => { state.early = e.target.checked; draw(); });
   new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   draw();

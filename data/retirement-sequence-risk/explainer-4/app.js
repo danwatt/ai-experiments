@@ -129,7 +129,7 @@
           ["International", "b", intl], [" funds get 25 percent of my investment\u2026 "], ["Aggressive Growth", "b", aggressive],
           [" funds get the last 25 percent of my investment.\u201D"],
         ], { size: 27, lineHeight: 42, align: "center" });
-        text("Dave Ramsey, The Total Money Makeover, chapter 9 · first published September 2003", 800, by + h + 26, { size: 18, color: C.muted, align: "center" });
+        text("Ramsey, The Total Money Makeover, chapter 9 · first published September 2003", 800, by + h + 26, { size: 18, color: C.muted, align: "center" });
       });
       words("$1,000,000 on retirement day", 800, 250, t, q.at(1, 0.4), { size: 44, align: "center" });
       F.funds.forEach((f, i) => {
@@ -383,7 +383,7 @@
         ctx.fillStyle = C.fire; ctx.fillRect(x, y + 18, 5, H - 36);
         text("\u201C", x + 22, y + 66, { size: 72, weight: 700, fam: "display", color: C.fire });
         richText(x + 34, y + 92, w - 64, TMMO_QUOTE, { size, lineHeight: lh });
-        text("Dave Ramsey, The Total Money Makeover, chapter 9", x + 34, y + 92 + h + 22, { size: 17, color: C.muted });
+        text("Ramsey, The Total Money Makeover, chapter 9", x + 34, y + 92 + h + 22, { size: 17, color: C.muted });
         text("* The book's example; this explainer doubles it to", x + 34, y + 92 + h + 52, { size: 15, color: C.muted });
         text("$80,000 a year from $1,000,000.", x + 34, y + 92 + h + 72, { size: 15, color: C.muted });
       });

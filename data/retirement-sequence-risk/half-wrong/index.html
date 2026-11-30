@@ -113,7 +113,7 @@
     <div>
     <p class="kicker"><i>The Total Money Makeover</i>, checked against history</p>
     <h1>What if I’m half wrong?</h1>
-    <p class="lede">Dave Ramsey asks this himself, right after telling a young couple they could retire with <a href="#h-saving">almost $8 million</a>. His retirement plan rests on a few round numbers. Here is how each one held up against real history. <a href="../social/">Charts to share.</a></p>
+    <p class="lede">Ramsey asks this himself, right after telling a young couple they could retire with <a href="#h-saving">almost $8 million</a>. His retirement advice rests on a few round numbers. Here is how each one held up against real history. <a href="../social/">Charts to share.</a></p>
     </div>
     <button class="bb-btn bb-btn--secondary bb-btn--sm" id="theme" type="button" aria-label="Switch to light theme">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Light</span>
@@ -125,12 +125,12 @@
     <h2 id="h-book">What the book says</h2>
     <blockquote class="tmmo">
       <p>“How much do you need to retire with dignity and security? How long will it take you to get there? … You are secure and will leave a nice inheritance when you can live off of 8 percent of your nest egg per year. If you make <b>12 percent on your money [on] average</b> and <b>inflation steals 4 percent</b>, <b>8 percent is a dream number</b>. If you make <b>12 percent</b> and only <b>pull out 8 percent</b>, you <b>grow your nest egg by 4 percent per year</b>. That 4 percent <b>keeps your nest egg, and therefore your income, ahead of inflation</b> ’til death do you part. You get a <b>cost-of-living raise from your nest egg every year</b>. If you can live with dignity on $40,000, you need a nest egg of only $500,000.”</p>
-      <footer>Dave Ramsey, <cite>The Total Money Makeover</cite>, chapter 9 (first published 2003). Bold added; the ellipsis marks a cut.</footer>
+      <footer>Ramsey, <cite>The Total Money Makeover</cite>, chapter 9 (first published 2003). Bold added; the ellipsis marks a cut.</footer>
     </blockquote>
   </section>
 
   <section class="card" aria-labelledby="h-claims">
-    <h2 id="h-claims">The plan in four numbers</h2>
+    <h2 id="h-claims">The advice in four numbers</h2>
     <ol class="claims">
       <li class="claim">
         <span class="big">12%</span>
@@ -223,7 +223,7 @@
     <p class="note">The title of this page comes from a passage in the book where a young couple saves for retirement:</p>
     <blockquote class="tmmo">
       <p>“If Joe and Suzy invest $625 per month with no match into Roth IRAs from age thirty to age seventy, they will have <b>$7,588,545</b> tax-FREE! That is almost $8 million. <b>What if I’m half wrong?</b> What if you end up with only $4 million? <b>What if I’m six times wrong?</b> Sure beats the 97 out of 100 sixty-five-year-olds who can’t write a check for $600!”</p>
-      <footer>Dave Ramsey, <cite>The Total Money Makeover</cite>. Bold added.</footer>
+      <footer>Ramsey, <cite>The Total Money Makeover</cite>. Bold added.</footer>
     </blockquote>
     <p class="note">That is $625 a month for 40 years, $300,000 in all. Here is what it actually became over every 40-year stretch in the record, against the book's figure, its “half wrong” $4 million, and “six times wrong,” a sixth of the figure, about $1.26 million.</p>
     <div class="tiles" id="sv-tiles"></div>
@@ -296,13 +296,18 @@
 
   <section class="card" aria-labelledby="h-real">
     <h2 id="h-real">What actually happened</h2>
-    <p class="note">Now real history. Each retiree starts with <b>$500,000</b>, spends <b>$40,000</b> the first year as a monthly paycheck, and gets a raise each January equal to the actual inflation of the year before. The money earns what the S&amp;P 500, VFINX or Ramsey's four funds actually returned.</p>
+    <p class="note">Now real history. Each retiree starts with <b>$500,000</b>, spends <b>$40,000</b> the first year as a monthly paycheck, and gets a raise each January equal to the actual inflation of the year before. The book assumes a flat 4% instead; switch to it below. The money earns what the S&amp;P 500, VFINX or Ramsey's four funds actually returned.</p>
     <p class="note">A retirement <b>keeps up</b> if, at the end, the nest egg still buys at least what $500,000 did at the start, as the book describes.</p>
     <div class="opts">
       <span class="ctl-label">First year</span>
       <div class="seg" role="radiogroup" aria-label="First year's withdrawal">
         <button role="radio" data-draw="book">$40,000 (8%, the book)</button>
         <button role="radio" data-draw="steel">$37,598 (7.52%)</button>
+      </div>
+      <span class="ctl-label">Raise each January</span>
+      <div class="seg" role="radiogroup" aria-label="Yearly raise">
+        <button role="radio" data-raise="cpi">Actual inflation</button>
+        <button role="radio" data-raise="book">4% (the book)</button>
       </div>
       <label class="early"><input type="checkbox" id="rw-early"> Show retirements from 1926–1980 <small>(S&amp;P 500 index only)</small></label>
     </div>
@@ -314,11 +319,12 @@
     <p class="note">Going back to 1926, about half of all 30-year retirements on the S&amp;P 500 ran out of money. Since 1981 the record looks better, for the S&amp;P 500 and Ramsey's four funds alike, because 1981 came just before the biggest boom in the record. Everyone who retired in the five years after the book came out, 2004 to 2008, has run out of money or fallen behind, whichever of the three they chose. Those who retired just after the 2008 crash are on track so far.</p>
     <div class="verdict verdict--bad" role="note" aria-label="Verdict on the real record">
       <p class="verdict__head"><span class="verdict__icon" aria-hidden="true">✕</span><b>Falls short, depending on the year</b> <span class="verdict__claim">$40,000 from $500,000 in real markets</span></p>
-      <p>The plan worked for some retirees and failed for others, and the biggest difference was the year they started. Spending 7.52% instead of 8% helps only a little.</p>
+      <p>The advice worked for some retirees and failed for others, and the biggest difference was the year they started. Spending 7.52% instead of 8% helps only a little.</p>
     </div>
     <details class="more">
       <summary>More detail</summary>
       <p class="note">Over 30 years at $40,000, the S&amp;P 500 kept up in 29 of 71 retirements and ran out in 35, including every one that began from 1926 to 1931 and all but one from 1956 to 1977. The four funds kept up in all 16 thirty-year retirements, but those all began from 1981 to 1996. Of the ten 30-year retirements that began from 1997 to 2006, nine have already run out on the S&amp;P 500 and on VFINX, and eight on the four funds. Every retirement that began from 2004 to 2008 has run out, except the 20-year retirement on the four funds from 2004, which lasted but shrank. Every one from 2009 to 2013 is on track so far. Spending 7.52% saves a few of the 2004 to 2008 retirements from running out, but none of them keeps up.</p>
+      <p class="note">With the book's flat 4% raise, the check grows faster than prices actually did (about 3% a year since 1981), and the record gets worse. Over 30 years at $40,000, the four funds keep up in 10 of 16 retirements, 2 run out, and 4 last but shrink. The S&amp;P 500 keeps up in 24 of 71 and runs out in 40. Of the twelve 30-year retirements that began from 1997 to 2008, all have run out on the S&amp;P 500 and VFINX, and 11 on the four funds. Two of the five four-fund retirements from 2009 to 2013 are falling behind so far. A Morningstar hypothetical of The Growth Fund of America (AGTHX) run the book's way, $500,000 with $40,000 a year raised 4%, ran out in 2019 for someone who retired in October 2003, a month after the book came out.</p>
       <p class="note">The 7.52% choice is the most that keeps up in the perfect world of the section above. The counts on the right of the grid are for finished retirements, with the number still underway in brackets; underway ones are judged as they stood at the end of 2025. The grid runs through retirements that began in 2013, ten years after the book.</p>
       <p class="note">Payments come at the start of each month, and each year's return is spread evenly over its months. Inflation is the December to December change in consumer prices; in the few years prices fell, the check falls with them. Fund returns are after their yearly costs but not the Class A sales charge, about 2% at $500,000. No taxes.</p>
     </details>
@@ -338,7 +344,7 @@
 <script src="app.js?v=2"></script>
 <script src="returns.js?v=7"></script>
 <script src="timing.js?v=20"></script>
-<script src="realworld.js?v=9"></script>
+<script src="realworld.js?v=10"></script>
 <script src="saving.js?v=4"></script>
 <script>
   // light/dark, shared with the simulator and explainers through the same saved setting

@@ -6,7 +6,7 @@ One track, no fork. Voiced with Kokoro (Heart) through Voicebox; about 5½ minut
 
 ## 1. Ramsey's four funds
 
-*On screen first, not narrated:* “I spread my retirement, investing evenly across four types of funds. **Growth and Income** funds get 25 percent of my investment… **Growth** funds get 25 percent of my investment… **International** funds get 25 percent of my investment… **Aggressive Growth** funds get the last 25 percent of my investment.” Dave Ramsey, The Total Money Makeover, chapter 9 (parentheticals cut; each fund type in its card's color). It gives way to the headline as the second line starts.
+*On screen first, not narrated:* “I spread my retirement, investing evenly across four types of funds. **Growth and Income** funds get 25 percent of my investment… **Growth** funds get 25 percent of my investment… **International** funds get 25 percent of my investment… **Aggressive Growth** funds get the last 25 percent of my investment.” Ramsey, The Total Money Makeover, chapter 9 (parentheticals cut; each fund type in its card's color). It gives way to the headline as the second line starts.
 
 > Ramsey Solutions recommends spreading your investments across four kinds of mutual funds: growth and income, growth, international, and aggressive growth.
 
