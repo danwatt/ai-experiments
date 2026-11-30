@@ -142,6 +142,13 @@ Worked through in the session that built `social/` and `year-one/`, prompted by 
 - Share-card version (`social/`), with the book's numbers: $500,000, $40,000 a year paid as monthly checks, the same
   five years. Good years first ends at $612,989, bad years first $485,253, a $127,736 gap. With nothing taken out,
   both end at $818,125.
+- Real S&P 500 pair (`sequence/`): 1998–2002 (+28, +21, −9, −12, −22%; average 1.3%, compounded −0.6%) and
+  2007–2011 (+5, −37, +26, +15, +2%; average 2.4%, compounded −0.2%). $100,000, money on January 1. Nothing moving:
+  $97,078 vs $98,808. $8,000 out: $66,509 vs $54,053 (2007–2011 ends $12,456 behind despite the higher average).
+  $8,000 in: $127,648 vs $143,564. Picked by searching every pair of non-overlapping five-year stretches since 1980
+  with average and compounded rates within 1.5 points, for the widest gap with $8,000 out. Since 1980 that was the
+  only pair past 20% (23%); the next best were 13–15%, since five years is short. Before 1980, 1970–1974
+  and 2000–2004 match exactly (average −0.7%, compounded −2.3%) and end $58,129 vs $44,903, but sit 30 years apart.
 - Explainer 1: what decides a retirement is the first decade. No retiree whose first ten years averaged under 3.5%
   survived 8%; no one above 11% ran out. The 1935 retiree's money grew 9.5% a year over 30 years and still ran out;
   the 1955 retiree made it on 4.5%.
@@ -250,6 +257,8 @@ report them; the script, `loo.py`, lived in a session scratchpad and is not comm
 | `wip.js` | The work-in-progress note under every page's header (one place for its wording); sub-pages also get a link back to the overview. |
 | `half-wrong/` | **"What if I'm half wrong?"**, the main starting page: claims, inflation, averages aside, 12% windows, saving, 8% timing, sequence-of-returns aside, real retirements with a per-retiree modal. |
 | `inflation/` | **"Do prices rise 4% a year?"**: every year's CPI change (the share card's chart, interactive, 1926 or 1872 start), trailing 5 and 10-year compounded rates with stretches above 4% shaded, a table of 1/5/10/30-year stretches (above 4%, before the book, since, highest, lowest), and the case for 4%. 1926–2025: 31 of 96 five-year and 27 of 91 ten-year stretches ran above 4%; no 10-year stretch since 1981–1990; the latest 5 years (2021–2025) ran 4.5%. |
+| `averages/` | **"Simple average vs compound growth"**: the half-wrong page's "two ways to average" aside on its own page (definitions, the $10,000 four-year example, the math). Listed under "Concepts behind the claims" on the overview; the half-wrong aside is now a short summary that links to it. |
+| `sequence/` | **"Sequence of returns"**: the half-wrong page's "same years, different order" aside on its own page ($100,000, five made-up years averaging 12%, nothing moving / $8,000 out / $8,000 in; `sequence.js` moved here from `half-wrong/` and now drives both demos), plus the real 1998–2002 vs 2007–2011 example. Listed under "Concepts behind the claims"; the half-wrong aside is now a summary that links to it. |
 | `twelve/` | Every 5/10/20/30-year window for each fund and the S&P back to 1872, any target rate, lifetime returns at each year-end. |
 | `explainer-1/` … `explainer-4/` | Narrated explainers (Voicebox, Kokoro "Heart"), described above. Shared player in `kit/explainer-kit.js`. |
 | `social/` | **Charts to share**: 15 post-sized SVG cards (wide 16:9 or square, light or dark, PNG export with embedded fonts, a caption each), every number computed by `social/models.js` from the half-wrong rules; `node social/check.js` prints them. Card 15 is a tall portrait infographic stacking the four "inside the 8%" breakouts (year one, where 7.52% comes from, timing, what it would take). Also holds `monthly-keep-up.xlsx`. |
