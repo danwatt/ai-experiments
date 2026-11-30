@@ -52,6 +52,7 @@ scripts/prompt-md.sh <demo-dir>
 - Avoid the generic generated-site look: no marketing hero or tagline, no buzzwords, no default sage/green palette. Put the main chart or interaction first.
 - Maps always get a simple base layer (roads, cities).
 - Check phone widths. Kid apps target a phone and an iPad mini; keep controls (keypads) fixed in place across states.
+- Look for opportunities to add to the Bluebonnet design system. If a page introduces a new component that might be sharable, prompt the user.
 
 ## Data demos
 
