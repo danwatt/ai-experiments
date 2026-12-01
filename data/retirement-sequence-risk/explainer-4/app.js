@@ -315,7 +315,7 @@
       const later = (s) => s.r.status === "fail", ABOVE = SEEN.filter((s) => s.bal > START);
       const DOWN = SEEN.filter((s) => s.r.y0 >= 1998); // the five that later ran out
       const A = chartFrame({ x0: 200, x1: 1440, y0: 220, y1: 660, dx: [F.first, AT], dy: [0, 3.2e6], yTicks: [0, 1e6, 2e6, 3e6],
-        xTicks: [1981, 1985, 1990, 1995, 2000], title: `Balance on January 1, 2003, by year of retirement · ${UNIT}; $80,000 a year` });
+        xTicks: [F.first, 1980, 1985, 1990, 1995, 2000], title: `Balance on January 1, 2003, by year of retirement · ${UNIT}; $80,000 a year` });
       const up = q.span(1, 0, 0.8), down = q.span(2, 0, 0.8), next = q.span(2, 8.4, 9.2);
       alpha(q.span(0, 1.0, 1.6), () => {
         line(A.x0, A.Y(START), A.x1, A.Y(START), C.ink, 2, [8, 6]);
@@ -421,9 +421,9 @@
       const LAST_SHOWN = 2010; // later starts have had too few years to say much
       const rows = [
         { key: "ret", claim: 0.12, title: "A 12% return?", sub: "four funds, yearly, per retirement", dy: [0, 0.16], ticks: [0, 0.04, 0.08, 0.12], color: C.blue,
-          stat: CLAIMS.med((r) => r.ret), hit: (r) => r.ret >= 0.12, extra: `1981–${F.last} overall: ${pct(CLAIMS.all.ret)}`, at: 1 },
+          stat: CLAIMS.med((r) => r.ret), hit: (r) => r.ret >= 0.12, extra: `${F.first}–${F.last} overall: ${pct(CLAIMS.all.ret)}`, at: 1 },
         { key: "infl", claim: 0.04, title: "4% inflation?", sub: "consumer prices, yearly, per retirement", dy: [0, 0.05], ticks: [0, 0.02, 0.04], color: C.fire,
-          stat: CLAIMS.med((r) => r.infl), hit: (r) => r.infl <= 0.04 /* a ceiling: at or under 4% means his number held */, extra: `1981–${F.last} overall: ${pct(CLAIMS.all.infl)}`, at: 2 },
+          stat: CLAIMS.med((r) => r.infl), hit: (r) => r.infl <= 0.04 /* a ceiling: at or under 4% means his number held */, extra: `${F.first}–${F.last} overall: ${pct(CLAIMS.all.infl)}`, at: 2 },
         { key: "grow", claim: 0.04, title: "Nest egg grows 4%?", sub: "taking 8% of what's left, yearly", dy: [-0.01, 0.05], ticks: [0, 0.02, 0.04], color: C.winecup,
           stat: CLAIMS.med((r) => r.grow), hit: (r) => r.grow >= 0.04, extra: `after inflation: ${spct(CLAIMS.med((r) => r.real))} a year`, at: 3 },
       ];
@@ -542,7 +542,7 @@
       // when each kind of cell lands in each row, following the narration (seconds into lines 1 and 2)
       const at = [{ ok: q.at(1, 1.0), fail: q.at(1, 4.0), running: q.at(1, 6.8) }, { ok: q.at(2, 0.6), fail: q.at(2, 3.4), running: q.at(2, 3.4) }];
       const col = { ok: C.blue, fail: C.danger, running: C.muted };
-      alpha(span(t, 0.3, 1.0), () => text("Every retirement since 1981, taking $80,000 a year, raised with inflation", x0, 180, { size: 20, color: C.muted }));
+      alpha(span(t, 0.3, 1.0), () => text(`Every retirement since ${F.first}, taking $80,000 a year, raised with inflation`, x0, 180, { size: 20, color: C.muted }));
       HZ.forEach((z, j) => {
         const y = rowY[j];
         alpha(q.span(0, j === 0 ? 0.4 : 3.0, j === 0 ? 1.0 : 3.6), () => {
@@ -563,7 +563,7 @@
         [["ok", `${z.ok} lasted`], ["fail", `${z.fail} ran out`], ["running", `${z.open} too soon to tell`]].forEach(([s, label], k) =>
           alpha(span(t, at[j][s] + 0.3, at[j][s] + 0.9), () => text(label, x1 + 24, y + 10 + k * 20, { size: 18, weight: 700, color: s === "running" ? C.muted : col[s] })));
       });
-      alpha(q.span(0, 3.0, 3.6), () => [1981, 1990, 2000, 2010, 2020, 2025].forEach((y) => text(String(y), X(y) + cw / 2, rowY[1] + rowH + 24, { size: 16, color: C.muted, align: "center" })));
+      alpha(q.span(0, 3.0, 3.6), () => [F.first, 1990, 2000, 2010, 2020, 2025].forEach((y) => text(String(y), X(y) + cw / 2, rowY[1] + rowH + 24, { size: 16, color: C.muted, align: "center" })));
       // the one that changes sides: 1998 ran out in its 25th year
       const r98 = FIXED[1998 - F.first];
       alpha(q.span(2, 6.0, 6.6), () => {

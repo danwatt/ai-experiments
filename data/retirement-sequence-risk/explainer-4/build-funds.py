@@ -14,14 +14,14 @@ none), every dividend and capital gain reinvested.
 Two sources, because Yahoo's price history understates these funds until the mid-1990s (it misses capital-gain
 distributions; by 1 to 13 points a year):
   - Before YAHOO_FROM: the published calendar-year returns in PUBLISHED below, from the funds' own SEC filings
-    (prospectus bar charts and ICA's year-by-year summary) and, for the earliest years of AGTHX, ANWPX and
-    VFINX, Morningstar's annual total return table, which agrees with the filings to within a few tenths
-    wherever they overlap.
+    (prospectus bar charts and financial highlights, and the year-by-year tables in ICA's and Vanguard 500's
+    annual reports) and, for the earliest years of AGTHX and ANWPX, Capital Group's own fund pages. Every
+    source is public; Morningstar is used only as a private cross-check, never as a source.
   - From YAHOO_FROM on: Yahoo Finance daily closing NAVs plus every distribution, reinvested on its ex-date.
     Checked two ways, and the script prints both: against Capital Group's 1/3/5/10/15/20-year returns at NAV
     as of 10/31/2026, and against the published calendar years where the two overlap.
 
-CWGIX did not exist before 1994 (as a full year). For 1981-1993 its slot uses New Perspective's return, a
+CWGIX did not exist before 1994 (as a full year). For 1977-1993 its slot uses New Perspective's return, a
 global stock fund from the same family, and funds.js marks those years as a stand-in.
 
 Usage: python3 build-funds.py
@@ -35,7 +35,7 @@ FUNDS = [("AIVSX", "The Investment Company of America", "growth and income", 193
          ("ANWPX", "New Perspective Fund", "aggressive growth", 1973)]
 COMPARE = {"SP": "VFINX"}      # the comparison scene's S&P 500 index fund
 STAND_IN = {"CWGIX": "ANWPX"}  # whose returns fill the years before a fund's first full year
-FIRST, LAST = 1981, 2025
+FIRST, LAST = 1977, 2025  # Capital Group's month-end figures start Oct 1976; Vanguard 500 began Aug 1976
 YAHOO_FROM = {"AGTHX": 1996, "AIVSX": 1996, "ANWPX": 1995, "CWGIX": 1998, "VFINX": 1996}
 
 # Calendar-year total returns at NAV, percent. Sources:
@@ -44,22 +44,34 @@ YAHOO_FROM = {"AGTHX": 1996, "AIVSX": 1996, "ANWPX": 1995, "CWGIX": 1998, "VFINX
 #   AR95 Investment Company of America annual report for 1995 (0000051931-96-000007), year-by-year summary
 #   NP95 New Perspective prospectus, 11/30/1995 (0000071516-95-000010); NP97 the same, 11/26/1997 (-97-000015)
 #   CW98 Capital World Growth and Income prospectus, 1/30/1998 (0000894005-98-000004)
-#   MS   Morningstar annual total return history, as shown on finance.yahoo.com/quote/<ticker>/performance
+#   VP94 Vanguard Index Trust prospectus, 3/31/1994 (0000950113-94-000055), 500 Portfolio financial highlights
+#   VP96 the same, 4/23/1996 (0000893220-96-000597)
+#   VAR94 Vanguard Index Trust annual report for 1994 (0000893220-95-000088), 500 Portfolio total investment return
+#        table since 1976: the year-end "value with income dividends and capital gains reinvested", year over year
+#   CG   Capital Group's fund page (capitalgroup.com/individual/investments/mutual-funds/details/<page>): the
+#        lifetime "growth of $10K" chart's month-end values, dividends reinvested, at NAV, as of 10/31/2026;
+#        December over December. Whole-dollar values on $35K+, so good to about 0.01 point. Its 1986-1992
+#        years match the P97 prospectus to the hundredth.
 PUBLISHED = {
-    "AGTHX": {1981: 0.44, 1982: 25.69, 1983: 26.76, 1984: -5.51, 1985: 27.05,                      # MS
+    "AGTHX": {1977: 19.85, 1978: 26.67, 1979: 45.80, 1980: 39.82,                                # CG
+              1981: 0.38, 1982: 25.31, 1983: 26.82, 1984: -5.56, 1985: 27.08,                      # CG
               1986: 16.16, 1987: 7.32, 1988: 18.46, 1989: 30.06, 1990: -4.12, 1991: 35.79,         # P97
               1992: 7.40, 1993: 14.50, 1994: 0.02, 1995: 29.80},
-    "AIVSX": {1981: 0.9, 1982: 33.8, 1983: 20.2, 1984: 6.7, 1985: 33.4, 1986: 21.7, 1987: 5.4,      # AR95
+    "AIVSX": {1977: -2.6, 1978: 14.7, 1979: 19.2, 1980: 21.2,                                     # AR95
+              1981: 0.9, 1982: 33.8, 1983: 20.2, 1984: 6.7, 1985: 33.4, 1986: 21.7, 1987: 5.4,      # AR95
               1988: 13.34, 1989: 29.41, 1990: 0.68, 1991: 26.54, 1992: 6.99, 1993: 11.62,          # P98
               1994: 0.16, 1995: 30.63},
-    "ANWPX": {1981: 2.12, 1982: 21.54, 1983: 23.57, 1984: 0.13,                                     # MS
+    "ANWPX": {1977: 1.91, 1978: 23.15, 1979: 26.88, 1980: 25.53,                                  # CG
+              1981: 2.12, 1982: 21.54, 1983: 23.57, 1984: 0.13,                                     # CG
               1985: 34.29, 1986: 26.83,                                                             # NP95
               1987: 13.50, 1988: 10.39, 1989: 25.91, 1990: -2.08, 1991: 22.64, 1992: 3.98,         # NP97
               1993: 26.98, 1994: 2.97},
     "CWGIX": {1994: 1.22, 1995: 21.39, 1996: 21.55, 1997: 17.99},                                   # CW98
-    "VFINX": {1981: -5.21, 1982: 20.97, 1983: 21.29, 1984: 6.21, 1985: 31.23, 1986: 18.06,         # MS
-              1987: 4.71, 1988: 16.22, 1989: 31.36, 1990: -3.32, 1991: 30.22, 1992: 7.42,
-              1993: 9.89, 1994: 1.18, 1995: 37.45},
+    "VFINX": {1977: -7.85, 1978: 5.90, 1979: 18.02, 1980: 31.93,                                 # VAR94
+              1981: -5.21, 1982: 20.97, 1983: 21.30,                                                # VAR94
+              1984: 6.21, 1985: 31.23, 1986: 18.06, 1987: 4.71, 1988: 16.22, 1989: 31.36,          # VP94
+              1990: -3.32, 1991: 30.22, 1992: 7.42, 1993: 9.89,
+              1994: 1.18, 1995: 37.45},                                                             # VP96
 }
 # Where each year comes from, for the page's data table: (first year, source id) per fund, in order
 SEC = "https://www.sec.gov/Archives/edgar/data/{}/{}.txt"
@@ -70,17 +82,21 @@ SOURCES = {
     "NP95": ("New Perspective Fund prospectus, Nov 1995: past results", SEC.format(71516, "0000071516-95-000010")),
     "NP97": ("New Perspective Fund prospectus, Nov 1997: annual total returns bar chart", SEC.format(71516, "0000071516-97-000015")),
     "CW98": ("Capital World Growth and Income Fund prospectus, Jan 1998: annual total returns bar chart", SEC.format(894005, "0000894005-98-000004")),
+    "VP94": ("Vanguard Index Trust prospectus, Mar 1994: 500 Portfolio financial highlights", SEC.format(36405, "0000950113-94-000055")),
+    "VP96": ("Vanguard Index Trust prospectus, Apr 1996: 500 Portfolio financial highlights", SEC.format(36405, "0000893220-96-000597")),
+    "VAR94": ("Vanguard Index Trust annual report for 1994: 500 Portfolio total investment return table since 1976", SEC.format(36405, "0000893220-95-000088")),
 }
-for t in ("AGTHX", "ANWPX", "VFINX"):
-    SOURCES["MS:" + t] = (f"Morningstar annual total return history for {t}", f"https://finance.yahoo.com/quote/{t}/performance/")
+for t, page in (("AGTHX", "gfa-a"), ("ANWPX", "npf-a")):
+    SOURCES["CG:" + t] = (f"Capital Group's {t} page: lifetime growth of $10K, month-end values, December to December",
+                          f"https://www.capitalgroup.com/individual/investments/mutual-funds/details/{page}")
 for t in ("AGTHX", "AIVSX", "ANWPX", "CWGIX", "VFINX"):
     SOURCES["YF:" + t] = (f"Yahoo Finance daily prices and distributions for {t}, reinvested", f"https://finance.yahoo.com/quote/{t}/history/")
 YEAR_SOURCE = {
-    "AGTHX": [(1981, "MS:AGTHX"), (1986, "P97"), (1996, "YF:AGTHX")],
-    "AIVSX": [(1981, "AR95"), (1988, "P98"), (1996, "YF:AIVSX")],
-    "ANWPX": [(1981, "MS:ANWPX"), (1985, "NP95"), (1987, "NP97"), (1995, "YF:ANWPX")],
+    "AGTHX": [(1977, "CG:AGTHX"), (1986, "P97"), (1996, "YF:AGTHX")],
+    "AIVSX": [(1977, "AR95"), (1988, "P98"), (1996, "YF:AIVSX")],
+    "ANWPX": [(1977, "CG:ANWPX"), (1985, "NP95"), (1987, "NP97"), (1995, "YF:ANWPX")],
     "CWGIX": [(1994, "CW98"), (1998, "YF:CWGIX")],
-    "VFINX": [(1981, "MS:VFINX"), (1996, "YF:VFINX")],
+    "VFINX": [(1977, "VAR94"), (1984, "VP94"), (1994, "VP96"), (1996, "YF:VFINX")],
 }
 # Capital Group's own pages, for the trailing-return check
 CAPITAL_GROUP = {"AGTHX": "gfa-a", "AIVSX": "ica-a", "ANWPX": "npf-a", "CWGIX": "wgi-a"}
@@ -175,7 +191,7 @@ def main():
                            for y in range(FIRST, LAST + 1)] for t in [*years, *COMPARE.values()]},
         "sources": {k: {"label": l, "url": u} for k, (l, u) in SOURCES.items()},
         "capitalGroup": {t: f"https://www.capitalgroup.com/individual/investments/mutual-funds/details/{c}" for t, c in CAPITAL_GROUP.items()},
-        "source": "Published calendar-year returns at NAV (fund filings, Morningstar) to the mid-1990s; "
+        "source": "Published calendar-year returns at NAV (fund filings, Capital Group) to the mid-1990s; "
                   "Yahoo Finance daily NAV and distributions, reinvested, after",
     }
     with open("funds.js", "w") as f:

@@ -89,6 +89,8 @@
   svg.chart .svbar.on { stroke: var(--text-primary); stroke-width: 1.5; }
   svg.chart .goal { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 6 4; }
   svg.chart .goal--book { stroke: var(--text-primary); stroke-width: 2; }
+  svg.chart .goal--half { stroke: var(--series-gold); stroke-width: 2; stroke-dasharray: 2 3; }
+  svg.chart text.tlabel.half { fill: var(--series-gold); }
   .verdict { margin: 14px 0 2px; padding: 10px 14px; border-left: 4px solid var(--v); background: var(--v-soft); border-radius: 0 8px 8px 0; max-width: 90ch; font-size: 14px; color: var(--text-secondary); }
   .verdict p { margin: 0; }
   .verdict p + p { margin-top: 4px; }
@@ -193,7 +195,7 @@
     <p class="note">As a simple average, yes: the S&amp;P 500 averaged about 12% a year both before the book and since. But money grows at the compounded rate, which was lower: 10% a year before the book and 11.3% since.</p>
     <div class="tiles" id="ret-tiles"></div>
     <h3>Over 10, 20 and 30 years at a time</h3>
-    <p class="note">Each square is one stretch of years, placed at the year it <b>ended</b>. Blue reached 12% a year; red fell short. Switch between the two kinds of average. The chart starts with stretches that began in 1981, when the funds' record starts; tick the box to see the S&amp;P 500 back to 1926.</p>
+    <p class="note">Each square is one stretch of years, placed at the year it <b>ended</b>. Blue reached 12% a year; red fell short. Switch between the two kinds of average. The chart starts with stretches that began in 1977, when the funds' record starts; tick the box to see the S&amp;P 500 back to 1926.</p>
     <div class="opts">
       <span class="ctl-label">Average</span>
       <div class="seg" role="radiogroup" aria-label="Measure">
@@ -201,22 +203,24 @@
         <button role="radio" data-measure="cagr">Compounded</button>
       </div>
       <label class="early"><input type="checkbox" id="ret-funds"> Show each of the four funds</label>
-      <label class="early"><input type="checkbox" id="ret-early"> Show 1926–1980 <small>(S&amp;P 500 index only)</small></label>
+      <label class="early"><input type="checkbox" id="ret-early"> Show 1926–1976 <small>(S&amp;P 500 index only)</small></label>
     </div>
     <p class="note" id="ret-measure-note"></p>
     <div class="legend" id="ret-legend" aria-hidden="true"></div>
-    <div class="scroll"><svg class="chart grid-chart" id="ret" role="img" aria-label="Every 10, 20 and 30-year window for the S&amp;P 500 since 1926, VFINX, and Ramsey's four funds since 1981, blended and one by one, colored by whether it reached 12% a year"></svg></div>
+    <div class="scroll"><svg class="chart grid-chart" id="ret" role="img" aria-label="Every 10, 20 and 30-year window for the S&amp;P 500 since 1926, VFINX, and Ramsey's four funds since 1977, blended and one by one, colored by whether it reached 12% a year"></svg></div>
     <div class="verdict verdict--mixed" role="note" aria-label="Verdict on the book's 12 percent">
       <p class="verdict__head"><span class="verdict__icon" aria-hidden="true">◐</span><b>Half right</b> <span class="verdict__claim">12% a year</span></p>
-      <p>As a simple average, 12% holds. As the rate money actually grows, it falls short: only <span id="ret-verdict-n">19 of 71 thirty-year stretches of the S&amp;P 500, and 3 of 16 for Ramsey's four funds,</span> grew at 12% a year or more.</p>
+      <p>As a simple average, 12% holds. As the rate money actually grows, it falls short: only <span id="ret-verdict-n">19 of 71 thirty-year stretches of the S&amp;P 500, and 7 of 20 for Ramsey's four funds,</span> grew at 12% a year or more.</p>
     </div>
     <details class="more">
       <summary>More detail</summary>
-      <p class="note">The rows are the S&amp;P 500 index itself (no costs), VFINX (Vanguard's S&amp;P 500 index fund, after its costs), and Ramsey's four American Funds, 25% each; tick “Show each of the four funds” to add a row for each. The funds' record starts in 1981. Capital World Growth and Income (CWGIX) began in 1993, so its row starts in 1994, and the four-fund blend uses New Perspective (ANWPX) in its place before then. Hover a square for its numbers.</p>
+      <p class="note">The rows are the S&amp;P 500 index itself (no costs), VFINX (Vanguard's S&amp;P 500 index fund, after its costs), and Ramsey's four American Funds, 25% each; tick “Show each of the four funds” to add a row for each. The funds' record starts in 1977. Capital World Growth and Income (CWGIX) began in 1993, so its row starts in 1994, and the four-fund blend uses New Perspective (ANWPX) in its place before then. Hover a square for its numbers.</p>
       <p class="note">The funds did better before the book than after it. At the end of 2002, their own printed lifetime returns ran from 11.3% to 15.2% a year.</p>
       <p class="note"><a href="../twelve/">Every 5, 10, 20 and 30-year stretch for each fund, the S&amp;P 500 back to 1872, a target other than 12%, and each fund's lifetime return at every year-end →</a></p>
     </details>
   </section>
+
+  <a class="concept" id="h-sr" href="../saver-rate/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M13 4h5.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H13z" opacity=".55"/></svg><span><small>Good time to look up</small><b>Funds' rate vs saver's rate</b><span>Why money added every month grows at a different rate than the funds it's in.</span></span><span class="go" aria-hidden="true">→</span></a>
 
   <section class="card" aria-labelledby="h-saving">
     <h2 id="h-saving">“What if I’m half wrong?” Saving $625 a month</h2>
@@ -226,6 +230,7 @@
       <footer>Ramsey, <cite>The Total Money Makeover</cite>. Bold added.</footer>
     </blockquote>
     <p class="note">That is $625 a month for 40 years, $300,000 in all. Here is what it actually became over every 40-year stretch in the record, against the book's figure, its “half wrong” $4 million, and “six times wrong,” a sixth of the figure, about $1.26 million.</p>
+    <p class="note">The book's “half wrong” isn't quite half: half of $7,588,545 is $3,794,273. Calling it $4 million makes being half wrong sound a little better than it is. The chart shows both lines.</p>
     <div class="tiles" id="sv-tiles"></div>
     <div class="opts">
       <span class="ctl-label">Deposit</span>
@@ -233,25 +238,26 @@
         <button role="radio" data-deposit="flat">$625 every month (the book)</button>
         <button role="radio" data-deposit="raise">Raised 4% a year</button>
       </div>
-      <label class="early"><input type="checkbox" id="sv-early"> Show 1926–1980 <small>(S&amp;P 500 index only)</small></label>
+      <label class="early"><input type="checkbox" id="sv-early"> Show 1926–1976 <small>(S&amp;P 500 index only)</small></label>
     </div>
     <div class="legend" id="sv-legend" aria-hidden="true"></div>
-    <div class="scroll"><svg class="chart" id="sv" role="img" aria-label="What $625 a month for 40 years became, for every 40-year stretch since 1981, against the book's $7.59 million, $4 million and $1.26 million"></svg></div>
-    <p class="note" id="sv-note-raise" hidden>Raising the deposit 4% a year, so it keeps up with the book's inflation, means putting in $712,691 instead of $300,000; by the last year it is $2,885 a month. Then every stretch reached $4 million, and the four funds reached the book's $7.59 million in 2 of 6, saving from 1981 and 1982. In the money of the year they started saving, the balances were worth $1.7 to $2.8 million, still about a third of the book's figure.</p>
-    <p class="note" id="sv-note-flat">None came close to $7.6 million. Most landed near the book's “half wrong” $4 million: the four funds reached it in 5 of 6 stretches, the S&amp;P 500 in 5 and VFINX in 4. But those are dollars 40 years later, after prices roughly tripled. In the money of the year they started saving, the balances were worth $1.2 to $2 million, four to six times less than the book's figure.</p>
+    <div class="scroll"><svg class="chart" id="sv" role="img" aria-label="What $625 a month for 40 years became, for every 40-year stretch since 1977, against the book's $7.59 million, $4 million and $1.26 million"></svg></div>
+    <p class="note" id="sv-note-raise" hidden>Raising the deposit 4% a year, so it keeps up with the book's inflation, means putting in $712,691 instead of $300,000; by the last year it is $2,885 a month. Then every stretch reached $4 million, and the four funds reached the book's $7.59 million in 4 of 10, saving from 1977, 1978, 1981 and 1982. In the money of the year they started saving, the balances were worth $1.4 to $2.8 million, still only a fifth to a third of the book's figure.</p>
+    <p class="note" id="sv-note-flat">None came close to $7.6 million. Most landed near the book's “half wrong” $4 million: the four funds reached it in 9 of 10 stretches, the S&amp;P 500 in 8 and VFINX in 7. But those are dollars 40 years later, after prices rose three to four times. In the money of the year they started saving, the balances were worth $1.0 to $2.0 million, four to seven times less than the book's figure.</p>
     <div class="verdict verdict--mixed" id="sv-verdict-raise" role="note" aria-label="Verdict on saving with 4% raises" hidden>
       <p class="verdict__head"><span class="verdict__icon" aria-hidden="true">◐</span><b>Closer, at a cost</b> <span class="verdict__claim">raising the $625 by 4% a year</span></p>
-      <p>In plain dollars, every stretch ended above the book's “half wrong” $4 million, and the four funds reached $7.59 million twice. But that took $712,691 of savings instead of $300,000, and after inflation the balances were worth $1.7 to $2.8 million, still three to four times short of the book's figure.</p>
+      <p>In plain dollars, every stretch ended above the book's “half wrong” $4 million, and the four funds reached $7.59 million four times. But that took $712,691 of savings instead of $300,000, and after inflation the balances were worth $1.4 to $2.8 million, still three to five times short of the book's figure.</p>
     </div>
     <div class="verdict verdict--mixed" id="sv-verdict-flat" role="note" aria-label="Verdict on the book's $7.6 million">
       <p class="verdict__head"><span class="verdict__icon" aria-hidden="true">◐</span><b>Half wrong, as the book allows</b> <span class="verdict__claim">$625 a month becoming $7.6 million</span></p>
-      <p>In plain dollars, every stretch ended near the book's “half wrong” $4 million, never near $7.6 million. After inflation, it was closer to “six times wrong.” Still far better than not saving at all.</p>
+      <p>In plain dollars, most stretches ended between the book's “half wrong” $4 million and $6 million, none at $7.6 million. After inflation, it was closer to “six times wrong.” Still far better than not saving at all.</p>
     </div>
     <details class="more">
       <summary>More detail</summary>
       <p class="note">Even a perfectly steady 12% a year turns $625 a month for 40 years into about $6.1 million, not $7.6 million. The book's figure matches growth of 1% a month, which compounds to 12.7% a year. Raised 4% a year, a steady 12% makes about $8.8 million.</p>
-      <p class="note">With the funds' record starting in 1981, there are only six 40-year stretches, ending from 2020 to 2025. Tick the box to add the S&amp;P 500 back to 1926: of the 55 stretches that began from 1926 to 1980, 2 reached $7.59 million (saving from 1959 and 1960, ending at the 1999 peak), 45 reached $4 million, and all beat $1.26 million. Raising the deposit 4% a year, 20 of the 55 reached $7.59 million and all reached $4 million.</p>
+      <p class="note">With the funds' record starting in 1977, there are only ten 40-year stretches, ending from 2016 to 2025. Tick the box to add the S&amp;P 500 back to 1926: of the 51 stretches that began from 1926 to 1976, 2 reached $7.59 million (saving from 1959 and 1960, ending at the 1999 peak), 42 reached $4 million, and all beat $1.26 million. Raising the deposit 4% a year, 20 of the 51 reached $7.59 million and all reached $4 million.</p>
       <p class="note">Deposits come at the start of each month, and each year's return is spread evenly over its months. Fund returns are after their yearly costs but not the Class A sales charge, which would leave about 4% less. Roth IRAs began in 1998, and $7,500 a year is more than early IRA limits allowed; like the book, this ignores both, and taxes.</p>
+      <p class="note">To rerun the four funds yourself, <a href="https://www.portfoliovisualizer.com/backtest-portfolio?s=y&amp;timePeriod=2&amp;startYear=1994&amp;firstMonth=1&amp;endYear=2025&amp;lastMonth=12&amp;initialAmount=625&amp;annualOperation=1&amp;annualAdjustment=625&amp;inflationAdjusted=false&amp;frequency=2&amp;rebalanceType=1&amp;symbol1=AIVSX&amp;allocation1_1=25&amp;symbol2=AGTHX&amp;allocation2_1=25&amp;symbol3=CWGIX&amp;allocation3_1=25&amp;symbol4=ANWPX&amp;allocation4_1=25">open this backtest on Portfolio Visualizer</a>: $625 a month from 1994, the first full year it has all four funds, through 2025, 25% each, rebalanced yearly. Its data starts in 1985, so it can't run a full 40 years. It uses each month's actual return, so its balance comes out a little different from the even spreading here. Runs longer than about 10 years need a free account there.</p>
     </details>
   </section>
 
@@ -309,22 +315,22 @@
         <button role="radio" data-raise="cpi">Actual inflation</button>
         <button role="radio" data-raise="book">4% (the book)</button>
       </div>
-      <label class="early"><input type="checkbox" id="rw-early"> Show retirements from 1926–1980 <small>(S&amp;P 500 index only)</small></label>
+      <label class="early"><input type="checkbox" id="rw-early"> Show retirements from 1926–1976 <small>(S&amp;P 500 index only)</small></label>
     </div>
     <div class="tiles" id="rw-tiles"></div>
     <h3>Every 20, 25 and 30-year retirement</h3>
-    <p class="note">Each square is one retiree, placed at the year they retired. Faded squares are still underway. Click one to see it year by year. The chart starts in 1981, when the funds' record starts; tick the box to see the S&amp;P 500 back to 1926.</p>
+    <p class="note">Each square is one retiree, placed at the year they retired. Faded squares are still underway. Click one to see it year by year. The chart starts in 1977, when the funds' record starts; tick the box to see the S&amp;P 500 back to 1926.</p>
     <div class="legend" id="rw-legend" aria-hidden="true"></div>
-    <div class="scroll"><svg class="chart" id="rw" role="img" aria-label="Every 20, 25 and 30-year retirement since 1926 on the S&amp;P 500, and since 1981 on VFINX and Ramsey's four funds, colored by whether it kept pace with inflation, shrank, or ran out"></svg></div>
-    <p class="note">Going back to 1926, about half of all 30-year retirements on the S&amp;P 500 ran out of money. Since 1981 the record looks better, for the S&amp;P 500 and Ramsey's four funds alike, because 1981 came just before the biggest boom in the record. Everyone who retired in the five years after the book came out, 2004 to 2008, has run out of money or fallen behind, whichever of the three they chose. Those who retired just after the 2008 crash are on track so far.</p>
+    <div class="scroll"><svg class="chart" id="rw" role="img" aria-label="Every 20, 25 and 30-year retirement since 1926 on the S&amp;P 500, and since 1977 on VFINX and Ramsey's four funds, colored by whether it kept pace with inflation, shrank, or ran out"></svg></div>
+    <p class="note">Going back to 1926, about half of all 30-year retirements on the S&amp;P 500 ran out of money. Since 1977 the record looks better, for the S&amp;P 500 and Ramsey's four funds alike, because those retirements caught the long boom of the 1980s and 1990s. Everyone who retired in the five years after the book came out, 2004 to 2008, has run out of money or fallen behind, whichever of the three they chose. Those who retired just after the 2008 crash are on track so far.</p>
     <div class="verdict verdict--bad" role="note" aria-label="Verdict on the real record">
       <p class="verdict__head"><span class="verdict__icon" aria-hidden="true">✕</span><b>Falls short, depending on the year</b> <span class="verdict__claim">$40,000 from $500,000 in real markets</span></p>
       <p>The advice worked for some retirees and failed for others, and the biggest difference was the year they started. Spending 7.52% instead of 8% helps only a little.</p>
     </div>
     <details class="more">
       <summary>More detail</summary>
-      <p class="note">Over 30 years at $40,000, the S&amp;P 500 kept up in 29 of 71 retirements and ran out in 35, including every one that began from 1926 to 1931 and all but one from 1956 to 1977. The four funds kept up in all 16 thirty-year retirements, but those all began from 1981 to 1996. Of the ten 30-year retirements that began from 1997 to 2006, nine have already run out on the S&amp;P 500 and on VFINX, and eight on the four funds. Every retirement that began from 2004 to 2008 has run out, except the 20-year retirement on the four funds from 2004, which lasted but shrank. Every one from 2009 to 2013 is on track so far. Spending 7.52% saves a few of the 2004 to 2008 retirements from running out, but none of them keeps up.</p>
-      <p class="note">With the book's flat 4% raise, the check grows faster than prices actually did (about 3% a year since 1981), and the record gets worse. Over 30 years at $40,000, the four funds keep up in 10 of 16 retirements, 2 run out, and 4 last but shrink. The S&amp;P 500 keeps up in 24 of 71 and runs out in 40. Of the twelve 30-year retirements that began from 1997 to 2008, all have run out on the S&amp;P 500 and VFINX, and 11 on the four funds. Two of the five four-fund retirements from 2009 to 2013 are falling behind so far. A Morningstar hypothetical of The Growth Fund of America (AGTHX) run the book's way, $500,000 with $40,000 a year raised 4%, ran out in 2019 for someone who retired in October 2003, a month after the book came out.</p>
+      <p class="note">Over 30 years at $40,000, the S&amp;P 500 kept up in 29 of 71 retirements and ran out in 35, including every one that began from 1926 to 1931 and all but one from 1956 to 1977. The four funds kept up in all 20 thirty-year retirements, but those all began from 1977 to 1996. Of the ten 30-year retirements that began from 1997 to 2006, nine have already run out on the S&amp;P 500 and on VFINX, and eight on the four funds. Every retirement that began from 2004 to 2008 has run out, except the 20-year retirement on the four funds from 2004, which lasted but shrank. Every one from 2009 to 2013 is on track so far. Spending 7.52% saves a few of the 2004 to 2008 retirements from running out, but none of them keeps up.</p>
+      <p class="note">With the book's flat 4% raise, the check grows faster than prices actually did (about 3.6% a year since 1977), and the record gets worse. Over 30 years at $40,000, the four funds keep up in 14 of 20 retirements, 2 run out, and 4 last but shrink. The S&amp;P 500 keeps up in 24 of 71 and runs out in 40. Of the twelve 30-year retirements that began from 1997 to 2008, all have run out on the S&amp;P 500 and VFINX, and 11 on the four funds. Two of the five four-fund retirements from 2009 to 2013 are falling behind so far. A Morningstar hypothetical of The Growth Fund of America (AGTHX) run the book's way, $500,000 with $40,000 a year raised 4%, ran out in 2019 for someone who retired in October 2003, a month after the book came out.</p>
       <p class="note">The 7.52% choice is the most that keeps up in the perfect world of the section above. The counts on the right of the grid are for finished retirements, with the number still underway in brackets; underway ones are judged as they stood at the end of 2025. The grid runs through retirements that began in 2013, ten years after the book.</p>
       <p class="note">Payments come at the start of each month, and each year's return is spread evenly over its months. Inflation is the December to December change in consumer prices; in the few years prices fell, the check falls with them. Fund returns are after their yearly costs but not the Class A sales charge, about 2% at $500,000. No taxes.</p>
     </details>
@@ -340,12 +346,12 @@
 </dialog>
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="../data.js?v=1"></script>
-<script src="../explainer-4/funds.js?v=5"></script>
+<script src="../explainer-4/funds.js?v=7"></script>
 <script src="app.js?v=2"></script>
 <script src="returns.js?v=7"></script>
 <script src="timing.js?v=20"></script>
 <script src="realworld.js?v=10"></script>
-<script src="saving.js?v=4"></script>
+<script src="saving.js?v=5"></script>
 <script>
   // light/dark, shared with the simulator and explainers through the same saved setting
   (function () {

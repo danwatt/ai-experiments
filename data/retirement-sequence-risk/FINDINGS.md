@@ -39,10 +39,10 @@ Plus the saving claim: $625 a month for 40 years becomes $7.59 million.
 | Claim | Verdict | Short version |
 |---|---|---|
 | Prices rise 4% a year | **Holds up** | Inflation was 2.9% a year 1926–2025: 3.0% before the book, 2.6% since. 25 of 100 years topped 4%; since the book only 2007, 2021 and 2022. 4% is the safe side to miss on. The 1973–2002 stretch ran 4.9%. |
-| Stocks earn 12% a year | **Half right** | As a simple average, yes: the S&P 500 averaged 11.9% (1926–2002) and 12.7% since. Compounded, what money actually grows at, it was 10.0% and 11.3%. Only 19 of 71 thirty-year S&P stretches since 1926 compounded at 12%+ (0 of 16 since 1981); the four funds 3 of 16, VFINX 0 of 16. |
-| $625/month becomes $7.59M | **Half wrong, as the book allows** | Every 40-year stretch since 1981 ended at $3.6–5.9M in plain dollars, none near $7.59M; mostly near the "half wrong" $4M. After inflation, $1.2–2.0M, closer to "six times wrong" ($1.26M). |
+| Stocks earn 12% a year | **Half right** | As a simple average, yes: the S&P 500 averaged 11.9% (1926–2002) and 12.7% since. Compounded, what money actually grows at, it was 10.0% and 11.3%. Only 19 of 71 thirty-year S&P stretches since 1926 compounded at 12%+ (2 of 20 since 1977); the four funds 7 of 20, VFINX 2 of 20. |
+| $625/month becomes $7.59M | **Half wrong, as the book allows** | Every 40-year stretch since 1977 ended at $3.6–6.1M in plain dollars, none reaching $7.59M; mostly between the "half wrong" $4M and $6M. After inflation, $1.0–2.0M, closer to "six times wrong" ($1.26M). |
 | You can spend 8% a year | **Falls short** | Even in a perfect world (12% every year, 4% inflation), spending 8% monthly runs out in year 38; all on January 1, year 31. The most that keeps up when spent monthly is 7.52% ($37,598 from $500K), or $531,937 needed to spend $40K. |
-| In real markets | **Falls short, depending on the year** | 30-year retirements at $40K from $500K with actual-CPI raises: S&P 500 kept up in 29 of 71 since 1926 and ran out in 35. Since 1981 the S&P kept up 11 of 16 (1 ran out), VFINX 10 of 16, the four funds 16 of 16, but all of those started 1981–1996. Every 20/25/30-year retirement starting 2004–2008 has run out (44 of 45; one shrank). Every one from 2009–2013 is on track so far. |
+| In real markets | **Falls short, depending on the year** | 30-year retirements at $40K from $500K with actual-CPI raises: S&P 500 kept up in 29 of 71 since 1926 and ran out in 35. Since 1977 the S&P kept up 14 of 20 (2 ran out, 1977 and 1996), VFINX 12 of 20 (2 ran out), the four funds 20 of 20, but all of those started 1977–1996. Every 20/25/30-year retirement starting 2004–2008 has run out (44 of 45; one shrank). Every one from 2009–2013 is on track so far. |
 
 ## Key findings in more detail
 
@@ -50,7 +50,7 @@ Plus the saving claim: $625 a month for 40 years becomes $7.59 million.
 
 - The book's 12% is a simple average. Money grows at the compounded rate (CAGR), which is lower whenever returns
   swing. $10,000 in the S&P 500 from 1926 to 2002 became $15.2M; at a steady 11.9% it would have been $59.3M.
-- Four funds 1981–2002: 14.1% average, 13.3% compounded. Since the book: 12.8% average, 11.2% compounded.
+- Four funds 1977–2002: 15.2% average, 14.4% compounded. Since the book: 12.8% average, 11.2% compounded.
 - The S&P's 30-year compounded rates ranged 8.0%–13.6%. Counted by simple average, 43 of 71 thirty-year stretches
   reach 12%.
 
@@ -156,14 +156,16 @@ Worked through in the session that built `social/` and `year-one/`, prompted by 
 ### Saving: $625 a month for 40 years
 
 - $300,000 deposited. Even a perfectly steady 12% a year makes about $6.12M, not $7.59M.
+- The book's "half wrong" $4M isn't half: half of $7,588,545 is $3,794,273. The saving chart shows both lines.
 - 1% a month exactly makes $7,426,513. The book's $7,588,545 implies about 1.006% a month (open item: the page still
   says the figure "matches growth of 1% a month").
-- Six 40-year stretches with fund data (starting 1981–1986). Four funds: $3.93–5.87M. S&P 500: $3.65–5.14M.
-  VFINX: $3.59–5.06M. Four funds reached $4M in 5 of 6, S&P 5, VFINX 4. None reached $7.59M.
-- S&P 500 starts 1926–1980 (55 stretches): 2 reached $7.59M (1959 and 1960, ending at the 1999 peak), 45 reached
+- Ten 40-year stretches with fund data (starting 1977–1986). Four funds: $3.93–6.11M. S&P 500: $3.65–5.14M.
+  VFINX: $3.59–5.06M. Four funds reached $4M in 9 of 10, S&P 8, VFINX 7. None reached $7.59M. After inflation
+  $1.01–1.98M (prices rose 3–4x over each stretch).
+- S&P 500 starts 1926–1976 (51 stretches): 2 reached $7.59M (1959 and 1960, ending at the 1999 peak), 42 reached
   $4M, all beat $1.26M.
 - Raising the deposit 4% a year means $712,691 deposited ($2,885/month by the last year). Then every stretch passed
-  $4M and the four funds hit $7.59M in 2 of 6 (1981, 1982), but real value was still only $1.7–2.8M.
+  $4M and the four funds hit $7.59M in 4 of 10 (1977, 1978, 1981, 1982), but real value was still only $1.4–2.8M.
 
 ### Real retirements (half-wrong page)
 
@@ -192,10 +194,11 @@ Worked through in the session that built `social/` and `year-one/`, prompted by 
 - **Explainer 3** ($80K from $1M, S&P 500, 1945+ starts): in today's dollars 31 of 52 finished retirements made it
   (about 6 in 10), 10 more from 1997 on already ran out; at 4%, 50 of 52. In plain dollars (flat check) 48 of 52, but
   inflation cut the check's buying power roughly in half.
-- **Explainer 4** (the four funds, $1M, 1981+ starts): the four funds averaged a little over 12% across 45 years but
-  the typical 30-year retirement got about 11%, and 3 of 16 reached 12%. Taking 8% of what's left (the book's
-  literal rule) never runs out, but pays far less than planned in many years, and the nest egg grew about 2% a year,
-  never 4%. With $80K plus raises: all 16 finished retirements made it, but 10 of 12 from 1997–2008 have run out.
+- **Explainer 4** (the four funds, $1M, 1977+ starts): the four funds compounded 12.9% across 49 years but the
+  typical 30-year retirement got about 11.4%, and 7 of 20 reached 12%. Taking 8% of what's left (the book's literal
+  rule) never runs out, but pays far less than planned in many years (typical leanest year $64K), and the nest egg
+  grew about 2.7% a year; only 1977 and 1978 grew 4%, while inflation ran higher. With $80K plus raises: all 20
+  finished retirements made it, but 10 of 12 from 1997–2008 have run out.
   2002 retiree (first year −17%) ran out in 2019; 2003 retiree (+31%) still has about $700K.
 
 ### Leave-one-out: the funds' lifetime returns as printed in 2002
@@ -244,15 +247,91 @@ and reruns it one rule at a time (`morningstar/README.md`). The PDFs are not com
 - **Raise rule matters most.** One rule at a time for 1996: Morningstar's rules $308K; monthly checks $1.01M; CPI
   raises $2.49M; both $3.09M. CPI rose about 2.5% a year 1996–2025, so the book's 4% asks for more each year than
   prices did: $124,746 in 2025 vs roughly $80K raised by CPI.
-- **The half-wrong page's "16 of 16" depends on CPI raises.** 1981–1996 starts, 30 years, half-wrong rules:
+- **The half-wrong page's "20 of 20" depends on CPI raises.** 1977–1996 starts, 30 years, half-wrong rules:
 
   | | CPI raises (the page) | 4% raises (the book) |
   |---|---|---|
-  | Four funds | 16 kept up | 10 kept up, 4 shrank, 2 ran out |
-  | AGTHX alone | 16 kept up | 11 kept up, 5 shrank |
-  | S&P 500 | 11 kept up, 4 shrank, 1 ran out | 7 kept up, 3 shrank, 6 ran out |
+  | Four funds | 20 kept up | 14 kept up, 4 shrank, 2 ran out |
+  | AGTHX alone | 20 kept up | 15 kept up, 5 shrank |
+  | S&P 500 | 14 kept up, 4 shrank, 2 ran out | 10 kept up, 4 shrank, 6 ran out |
 
   The verdicts stand; with the book's own raise "falls short" gets stronger.
+
+### Portfolio Visualizer cross-check (four funds, November 2026)
+
+Portfolio Visualizer's Backtest Portfolio tool (www.portfoliovisualizer.com, signed in; signed out it shows only
+the last ~9 years) has all five funds with distributions reinvested. Its data starts in 1985, and CWGIX in April
+1993, so the four-fund blend can't start before 1993. Yearly returns were read off its charts.
+
+- **1994–2025, all four funds:** every year within 0.16 points of `funds.js` (largest: AIVSX 2002, +0.16), and
+  growth over the 32 years identical to 0.1x (AIVSX 25.6x, AGTHX 37.2x, CWGIX 22.0x, ANWPX 25.5x).
+- **The saver, $625 a month from April 1993 to December 2025, rebalanced yearly:** Portfolio Visualizer $2,008,447;
+  the half-wrong page's method (each year's return spread evenly over its months) with `funds.js` $1,995,123, and
+  with Portfolio Visualizer's own yearly returns $1,994,490. The 0.7% gap is the smoothing, not the data.
+  [Run it](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=2&startYear=1993&firstMonth=1&endYear=2025&lastMonth=12&initialAmount=625&annualOperation=1&annualAdjustment=625&inflationAdjusted=false&frequency=2&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25).
+- **1985–1995, each fund alone:** growth over the 11 years within 0.6% for every fund (AIVSX +0.4%, AGTHX −0.6%,
+  ANWPX −0.1%, VFINX 0.0%; runs: [AGTHX, ANWPX, VFINX](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=4&startYear=1985&endYear=1995&initialAmount=10000&rebalanceType=1&symbol1=AGTHX&allocation1_1=100&symbol2=ANWPX&allocation2_2=100&symbol3=VFINX&allocation3_3=100), [AIVSX](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=4&startYear=1985&endYear=1995&initialAmount=10000&rebalanceType=1&symbol1=AIVSX&allocation1_1=100)). The prospectus-sourced years (ICA 1988–95, GFA 1986–95, New Perspective 1985–94) match
+  to 0.05 points except two:
+
+  | Fund, year | `funds.js` | Portfolio Visualizer | Source in `funds.js` |
+  |---|---|---|---|
+  | AGTHX 1987 | 7.32% | 8.00% | GFA prospectus, Oct 1997 (P97) |
+  | ANWPX 1989 | 25.91% | 26.09% | New Perspective prospectus, Nov 1997 (NP97) |
+  | AIVSX 1986 | 21.70% | 21.28% | ICA annual report 1995 (AR95, rounded to 0.1) |
+
+- **Likely the same data as Morningstar.** VFINX 1985–95 matches to the hundredth, so Portfolio Visualizer most
+  likely draws on Morningstar. 1977–1984 and the CWGIX stand-in years are outside its data.
+- Portfolio Visualizer has AIVSX for 1985 (33.49%), which Yahoo lacks; AR95 says 33.4%.
+
+**Morningstar Investor portfolio import doesn't check growth.** `morningstar/saving_csv.py` writes the 1981 saver as
+1,920 dated buys. Imported into a Morningstar Investor portfolio, every share count and cost basis came through
+exactly, but the portfolio is valued as shares x today's price: it reinvests no distributions (about $1.36M vs
+roughly $10.6M reinvested, as of November 2026) and it didn't apply AGTHX's 1996 2:1 split to older buys, so the
+script now writes split-adjusted shares.
+
+### 20 years around the book's release (2000–2005 starts)
+
+The four funds, 25% each rebalanced every January, distributions reinvested, no sales charges, from `funds.js`
+(within 0.16 points a year of Portfolio Visualizer). Each run starts in January and lasts 20 calendar years; the
+$625 a month uses the half-wrong page's method (start of each month, each year's return spread evenly). The links
+rerun each row on Portfolio Visualizer: the $10K figures match exactly; its monthly saver uses actual monthly
+returns and lands about 1.5% higher (2003–2022: $388,299 vs $382,705). Runs longer than about 10 years need a
+signed-in account; signed out it shows only the last years.
+
+"Four funds, a year" is the time-weighted rate: what the funds earned, deposits aside. "Saver's rate" is the
+money-weighted rate: the steady yearly rate that turns $625 at the start of every month into that balance, so it
+counts when the money went in. Portfolio Visualizer shows both as TWRR and MWRR (2000–2019: 7.44% and 9.27%, the
+latter from its own monthly balance). Ignore its "Annualized Return (CAGR)" for a saver: it compounds the end
+balance from the first $625 alone (38.4% for 2000–2019).
+
+| 20 years | Four funds, a year | After inflation | VFINX, a year | $10K became | $625/month became | Saver's rate | Portfolio Visualizer |
+|---|---|---|---|---|---|---|---|
+| 2000–2019 | 7.44% | 5.19% | 5.94% | $42,011 | $411,830 | 9.20% | [$10K](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=4&startYear=2000&endYear=2019&initialAmount=10000&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) · [$625/month](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=2&startYear=2000&firstMonth=1&endYear=2019&lastMonth=12&initialAmount=625&annualOperation=1&annualAdjustment=625&inflationAdjusted=false&frequency=2&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) |
+| 2001–2020 | 8.58% | 6.42% | 7.34% | $51,913 | $485,119 | 10.59% | [$10K](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=4&startYear=2001&endYear=2020&initialAmount=10000&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) · [$625/month](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=2&startYear=2001&firstMonth=1&endYear=2020&lastMonth=12&initialAmount=625&annualOperation=1&annualAdjustment=625&inflationAdjusted=false&frequency=2&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) |
+| 2002–2021 | 9.97% | 7.49% | 9.39% | $66,931 | $538,485 | 11.46% | [$10K](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=4&startYear=2002&endYear=2021&initialAmount=10000&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) · [$625/month](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=2&startYear=2002&firstMonth=1&endYear=2021&lastMonth=12&initialAmount=625&annualOperation=1&annualAdjustment=625&inflationAdjusted=false&frequency=2&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) |
+| 2003–2022 | 9.47% | 6.79% | 9.66% | $61,064 | $382,705 | 8.58% | [$10K](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=4&startYear=2003&endYear=2022&initialAmount=10000&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) · [$625/month](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=2&startYear=2003&firstMonth=1&endYear=2022&lastMonth=12&initialAmount=625&annualOperation=1&annualAdjustment=625&inflationAdjusted=false&frequency=2&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) |
+| 2004–2023 | 9.22% | 6.47% | 9.56% | $58,332 | $446,188 | 9.88% | [$10K](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=4&startYear=2004&endYear=2023&initialAmount=10000&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) · [$625/month](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=2&startYear=2004&firstMonth=1&endYear=2023&lastMonth=12&initialAmount=625&annualOperation=1&annualAdjustment=625&inflationAdjusted=false&frequency=2&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) |
+| 2005–2024 | 9.55% | 6.82% | 10.22% | $62,002 | $498,369 | 10.81% | [$10K](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=4&startYear=2005&endYear=2024&initialAmount=10000&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) · [$625/month](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=2&startYear=2005&firstMonth=1&endYear=2024&lastMonth=12&initialAmount=625&annualOperation=1&annualAdjustment=625&inflationAdjusted=false&frequency=2&rebalanceType=1&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25) |
+| Steady 12% | 12.00% | | | $96,463 | $574,911 | 12.00% | |
+
+- **No fund rate reached 12%, or the 10.5% that "half wrong" ($4M from $625 a month for 40 years) takes; all beat the
+  6.2% that "six times wrong" ($1.26M) takes.** A lump sum ended at 44–69% of what 12% promises; the monthly
+  saver at 67–94%, because the bad early years hit small balances and later deposits caught the 2010s.
+- **Counted the saver's way, three of six cleared 10.5%** (2001, 2002 and 2005 starts: 10.6–11.5%), and the
+  saver's rate beat the funds' rate in five of six runs, by 0.7 to 2.0 points. None reached 12%. The 2003 start,
+  whose biggest balances took the 2022 drop, earned 8.6%, 0.9 points below the funds' rate.
+- **The first decade decides it.** 2000–2002 starts made 4.1–5.2% a year in their first ten years (the dot-com bust,
+  then 2008) and 10.9–14.9% in the second; 2003–2005 starts made 7.8–8.8%, then 10.0–11.3%.
+- **The end year matters for savers.** The 2003 start (the book's year) has the second-best rate but the smallest
+  saver balance, because it ends in 2022, when the blend fell about 22%. 2004–2023 ends $63K higher at a lower rate.
+- **Four funds vs VFINX:** the funds led by 0.6–1.5 points a year for 2000–2002 starts (they fell less in
+  2000–2002); VFINX led slightly for 2003–2005.
+- **After inflation, 5.2–7.5% a year**, against the 8% real (12% − 4%) the book's 8% withdrawal leans on.
+- **Rebalancing barely matters.** With none, every run moves under 0.1 points a year (2000–2019: 7.39% vs 7.44%)
+  and no balance moves more than 1%. The four funds track each other: a lump sum left alone ends 18–31% per fund
+  (2005 start: AGTHX 31%, CWGIX 18%). Rebalancing won slightly in five of six lump-sum runs; savers, whose $625
+  goes in 25% each every month, came out up to $4K ahead without it in four of six. Example, no rebalancing:
+  [2000–2019, $10K](https://www.portfoliovisualizer.com/backtest-portfolio?s=y&timePeriod=4&startYear=2000&endYear=2019&initialAmount=10000&rebalanceType=0&symbol1=AIVSX&allocation1_1=25&symbol2=AGTHX&allocation2_1=25&symbol3=CWGIX&allocation3_1=25&symbol4=ANWPX&allocation4_1=25).
 
 ## Sources
 
@@ -264,15 +343,22 @@ and reruns it one rule at a time (`morningstar/README.md`). The PDFs are not com
 - **1872–1927 and CAPE:** Robert Shiller, `ie_data.xls` (https://shillerdata.com/). Monthly S&P Composite total
   return, GS10 bond return and CPI, converted December to December. Monthly-average prices make early years slightly
   smoother.
-- **Fund returns 1981–2025** (`explainer-4/build-funds.py` builds `funds.js`): AIVSX, AGTHX, CWGIX, ANWPX and VFINX,
+- **Fund returns 1977–2025** (started at 1981 until December 2026) (`explainer-4/build-funds.py` builds `funds.js`): AIVSX, AGTHX, CWGIX, ANWPX and VFINX,
   total return at NAV (expenses out, sales charges not). Before the mid-1990s from the funds' SEC filings
-  (prospectus bar charts, ICA's year-by-year summary) and Morningstar's annual return tables; after that, Yahoo
+  (prospectus bar charts and financial highlights; the year-by-year tables in ICA's 1995 and Vanguard 500's 1994
+  annual reports) and, for AGTHX 1977–85 and ANWPX 1977–84, Capital Group's own fund pages (the lifetime growth-of-$10K
+  chart's month-end values, December to December; its 1986–92 years match the prospectus to the hundredth). No
+  Morningstar data is published: it was the source for 24 of these years until December 2026, and is now only a
+  private cross-check (AGTHX 1981–85 differ from it by 0.03–0.38 points and ANWPX and VFINX 1981 on match; AGTHX and ANWPX 1977–80 are within 0.16). AIVSX 1977–87 and VFINX 1977–83 come from the ICA 1995 and Vanguard 500 1994 annual reports. After that, Yahoo
   Finance daily NAVs with every distribution reinvested (Yahoo alone understates the early years by 1–13 points
   because it misses capital-gain distributions). Checked against Capital Group's 1/3/5/10/15/20-year NAV returns as of
-  10/31/2026. CWGIX's first full year is 1994; ANWPX stands in for 1981–1993.
+  10/31/2026. CWGIX's first full year is 1994; ANWPX stands in for 1977–1993.
 - **Fees:** Capital Group's Class A sales charge schedule (5.75% under $25K down to 0% at $1M), The Growth Fund of
   America Class A expense ratio, 0.58%.
 - **The 4% rule:** William Bengen (1994), referenced in explainer 1.
+- **Portfolio Visualizer** (www.portfoliovisualizer.com, Backtest Portfolio): yearly returns for the four funds
+  1993–2025 and AIVSX, AGTHX, ANWPX and VFINX 1985–1995, read November 2026. Used only to check `funds.js`; its terms
+  are personal use, so its numbers aren't published.
 - **Morningstar hypotheticals:** three AGTHX "Hypothetical Portfolio Illustration" reports (release date
   10-31-2026, starts 10-31-1996, 2000 and 2003), not committed. Used to check `funds.js` and the withdrawal rules.
 - **Ramsey's AI answers** the user pasted during the work (the 7.69% "real return" suggestion and the monthly-budget
@@ -287,7 +373,7 @@ and reruns it one rule at a time (`morningstar/README.md`). The PDFs are not com
 - Raises use the previous year's actual December-to-December CPI. In deflation years the check falls.
 - "Kept up" = real ending balance ≥ starting balance in start-year dollars. "Lasted, but shrank" = never ran out but
   fell below that. Underway retirements are judged at the end of 2025.
-- Charts default to 1981 onward (where fund data starts), with a checkbox to show the S&P back to 1926.
+- Charts default to 1977 onward (where fund data starts), with a checkbox to show the S&P back to 1926.
 - No taxes, no Class A sales charge on the half-wrong page (about 4% less on savings; about 2% at $500K). Roth IRA
   limits and the Roth's 1998 start are ignored, as in the book.
 
@@ -302,11 +388,13 @@ and reruns it one rule at a time (`morningstar/README.md`). The PDFs are not com
 | `inflation/` | **"Do prices rise 4% a year?"**: every year's CPI change (the share card's chart, interactive, 1926 or 1872 start), trailing 5 and 10-year compounded rates with stretches above 4% shaded, a table of 1/5/10/30-year stretches (above 4%, before the book, since, highest, lowest), and the case for 4%. 1926–2025: 31 of 96 five-year and 27 of 91 ten-year stretches ran above 4%; no 10-year stretch since 1981–1990; the latest 5 years (2021–2025) ran 4.5%. |
 | `averages/` | **"Simple average vs compound growth"**: the half-wrong page's "two ways to average" aside on its own page (definitions, the $10,000 four-year example, the math). Listed under "Concepts behind the claims" on the overview; the half-wrong page now has only a "good time to look up" link to it where the aside was. |
 | `sequence/` | **"Sequence of returns"**: the half-wrong page's "same years, different order" aside on its own page ($100,000, five made-up years averaging 12%, nothing moving / $8,000 out / $8,000 in; `sequence.js` moved here from `half-wrong/` and now drives both demos), plus the real 1998–2002 vs 2007–2011 example. Listed under "Concepts behind the claims"; the half-wrong page now has only a "good time to look up" link to it where the aside was. |
+| `data/` | **"Every number these pages start from"**: the fund returns from `funds.js` with a linked source letter on every value, the market history from `data.js` (Damodaran or Shiller per row, CAPE and January CPI from Shiller), the funds' lifetime anchor figures, the book's numbers, fund costs, the cross-checks that aren't published, and how to rebuild. |
+| `saver-rate/` | **"Funds' rate vs saver's rate"**: the same 20 yearly four-fund returns drawn twice, equal widths (time-weighted, TWRR) and widths by the $625-a-month saver's average balance (money-weighted, MWRR), with 20, 30 or 40-year runs (starts 1977–2006), a reverse-order toggle and a table of every run against steady 12% and "half wrong"; MathML formulas for both. Reads `explainer-4/funds.js`. Linked from the overview's concepts, a "good time to look up" box before the half-wrong saving section, and `averages/`. |
 | `twelve/` | Every 5/10/20/30-year window for each fund and the S&P back to 1872, any target rate, lifetime returns at each year-end. |
 | `explainer-1/` … `explainer-4/` | Narrated explainers (Voicebox, Kokoro "Heart"), described above. Shared player in `kit/explainer-kit.js`. |
 | `social/` | **Charts to share**: 15 post-sized SVG cards (wide 16:9 or square, light or dark, PNG export with embedded fonts, a caption each), every number computed by `social/models.js` from the half-wrong rules; `node social/check.js` prints them. Card 15 is a tall portrait infographic stacking the four "inside the 8%" breakouts (year one, where 7.52% comes from, timing, what it would take). Also holds `monthly-keep-up.xlsx`. |
 | `year-one/` | **The first two years, check by check**: a simulator with a compact Bluebonnet month table (start, taken out, growth, end, prices, inflation's share, keep-up target, ahead/behind) for years 1–2. Options: withdrawals once a year on Jan 1 or Dec 31, monthly on the 1st, or twice a month (1st and 16th); checks even or rising with prices within the year (same annual budget); inputs for balance, return, inflation and spending rate. Also year-total rows for years 5, 10, 15, 20, 25 and 30, and a panel on the monthly gap (simple, compounded, real return, the book's 8%). Shows the most that keeps up, the year the money runs out, and every option side by side. State in the hash (`#when=semi&checks=rising`). Linked from the overview. |
-| `morningstar/` | `check_hypo.py`: replicates a Morningstar hypothetical PDF from Yahoo daily prices and reruns it under the half-wrong rules one at a time; also takes settings by hand. PDFs, their text and the price cache are gitignored. |
+| `morningstar/` | `check_hypo.py`: replicates a Morningstar hypothetical PDF from Yahoo daily prices and reruns it under the half-wrong rules one at a time; also takes settings by hand. PDFs, their text and the price cache are gitignored. `saving_csv.py`: the $625-a-month saver as a transactions CSV for a Morningstar Investor portfolio, and what it should be worth (CSVs gitignored). |
 | `share/` | The older share page. Untracked and ignored: some of its numbers and claims are wrong (see the timing section). |
 | `explainer-5/`, `half-wrong-video/` | On branch `retirement-half-wrong-media` only. A 6-minute narrated explainer of the half-wrong page, and the scripts for a 2:25 motion graphic (`./build.sh` re-renders it; needs Voicebox and puppeteer-core). The rendered mp4 and poster are not committed; a copy sits untracked in `retirement-sequence-risk/half-wrong-video/` at the repo root. |
 
@@ -337,10 +425,24 @@ and reruns it one rule at a time (`morningstar/README.md`). The PDFs are not com
   "all 16 ... kept up") and the overview's verdicts. Decide whether they should mention the 4% case.
 - **Fees on the half-wrong page:** add an optional Class A sales charge and expense toggle, as the simulator and
   explainer 1 have.
-- **Before 1981 for the four funds:** AIVSX goes back to 1934, AGTHX and ANWPX to 1973. A longer four-fund record
-  (with stand-ins) would test the funds through the 1966–1982 stretch that broke 8% on the S&P.
+- **AGTHX 1987:** `funds.js` has 7.32%; Portfolio Visualizer (likely Morningstar data) has 8.00%. Reread
+  (November 2026): the Oct 1997 GFA prospectus (EDGAR 0000044201-97-000011) does print 7.32%, so it is not a
+  transcription slip. The gap is the capital gain that went ex on Dec 11, 1987: the NAV fell 7.58 to 7.05 while
+  VFINX rose 0.7%, and Yahoo records only $0.01 there (it misses most capital gains before 1996). Yahoo's NAVs
+  match the filing's (10.61 on Aug 31 1987, 8.71 on Aug 31 1988, split-adjusted), and rebuilding the year from
+  them gives 7.36% if that distribution was $0.57 a share (split-adjusted), which also reproduces the filing's
+  fiscal-1988 return of −10.73%, and 8.0% only at about $0.62. The filing's fiscal-1988 total of $0.70
+  ($0.15 income, $0.55 gains) doesn't pin the Dec 11 amount and its timing doesn't fully reconcile; the 1988
+  annual report (pre-EDGAR) would. Leave 7.32%, the fund's own figure. Also ANWPX 1989 (25.91% vs 26.09%).
+  Either way a 40-year saver moves well under 1% (the blend's 1987 changes by 0.17 points).
+- **AGTHX and ANWPX 1977–85 have no SEC filing source.** Their fiscal years end in August and September, so the
+  filings' year-by-year tables aren't calendar years; Capital Group's pages are the source. A pre-1995 annual report
+  with calendar-year results would give them a filing.
+- **Before 1977 for the four funds:** AIVSX goes back to 1934, AGTHX and ANWPX to 1973, but public calendar-year
+  figures for AGTHX and ANWPX start in 1977 (Capital Group's month-end values begin October 1976). Morningstar has
+  1974–76; a public source for those years would add the 1974 crash. Vanguard 500 began August 1976.
 - **Real monthly returns** instead of spreading each year evenly; the sequence within a year matters for monthly
-  withdrawals.
+  withdrawals. For the 1993–2025 saver the smoothing put the page 0.7% under Portfolio Visualizer's monthly run.
 - **Valuation as a warning sign:** explainer 1 found every 8%-sustaining start had CAPE ≤ 21.5; CAPE is 39 now. Worth
   bringing to the half-wrong page or a "what about someone retiring today" section.
 - **8% of what's left** (the book's literal rule, explainer 4) vs a fixed check with raises: the half-wrong page only

@@ -65,3 +65,23 @@ elsewhere outside the repo.
 | Oct 31 2003 | ran out Nov 2019 (year 17) | Nov 2019 | 11.28% (23 yrs) | $129K left, shrank | 6.89% |
 
 See "Morningstar cross-check" in `../FINDINGS.md` for what this means for the research.
+
+## Saving: `saving_csv.py`
+
+Builds a transactions CSV of the book's saver, $625 a month for 40 years from January 1981, $156.25 into each of
+the four funds on the first trading day of each month at that day's NAV (no sales charge), for importing into a
+Morningstar Investor portfolio. Columns: `Symbol, Trade Date, Action, Shares, Price, Amount, Commission`.
+
+```bash
+python3 saving_csv.py                 # saving-1981.csv (gitignored: it is Yahoo prices)
+python3 saving_csv.py --start 1983    # another 40-year stretch
+```
+
+- Stand-ins: AGTHX buys AIVSX's quarter through 1985 (Yahoo has no older American Funds growth-and-income NAVs) and
+  ANWPX buys CWGIX's through 1993. Stand-in shares stay put.
+- Shares and prices are split-adjusted (AGTHX split 2:1 in 1996). Morningstar Investor's import took the first
+  run's as-quoted pre-split shares at face value and came out 2,582 AGTHX shares short; `--as-quoted` keeps that form.
+- Morningstar Investor values a portfolio as shares x today's price: it does not reinvest distributions, so an
+  import of buys alone matches the "buys only" figure (checked: all four share counts and cost bases exact).
+- It prints what Morningstar should show two ways: buys only (if it doesn't reinvest distributions) and reinvested
+  (funds.js calendar years, then Yahoo daily total return), plus the half-wrong page's yearly-rebalanced figure.

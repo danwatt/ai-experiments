@@ -4,7 +4,8 @@
 (function () {
   "use strict";
   const H = window.HIST, F = window.FUNDS, T = F.funds.map((f) => f.ticker);
-  const MONTHLY = 625, YEARS = 40, BOOK_SUM = 7588545, FROM = 1981, Y0 = 1926, LAST = H.last;
+  const MONTHLY = 625, YEARS = 40, BOOK_SUM = 7588545, FROM = F.first, Y0 = 1926, LAST = H.last;
+  const HALF = BOOK_SUM / 2; // $3,794,272.50
   const GOALS = [
     { v: BOOK_SUM, label: "$7.59M, the book" },
     { v: 4e6, label: "$4M, “half wrong”" },
@@ -96,8 +97,12 @@
     });
     GOALS.forEach((g, i) => {
       el("line", { x1: L, x2: W - R, y1: yv(g.v), y2: yv(g.v), class: "goal" + (i ? "" : " goal--book") });
-      el("text", { x: W - R + 8, y: yv(g.v) + 4, class: "tlabel" }, g.label);
+      // the $4M label sits just above its line, to leave room for the true half just below it
+      el("text", { x: W - R + 8, y: yv(g.v) + (i === 1 ? -3 : 4), class: "tlabel" }, g.label);
     });
+    // the book calls $4 million "half wrong", but half of its figure is $3.79 million
+    el("line", { x1: L, x2: W - R, y1: yv(HALF), y2: yv(HALF), class: "goal goal--half" });
+    el("text", { x: W - R + 8, y: yv(HALF) + 12, class: "tlabel half" }, "$3.79M, actually half");
     el("text", { x: L, y: Hh - 2 }, every === 1 ? "Years saving" : "First year saving");
   }
   $("#sv-early").addEventListener("change", (e) => { state.early = e.target.checked; draw(); });

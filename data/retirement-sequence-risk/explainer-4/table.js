@@ -34,7 +34,7 @@
   const legend = order.map((id) => `<li><b>${letter[id]}</b> <a href="${esc(F.sources[id].url)}" target="_blank" rel="noopener">${esc(F.sources[id].label)}</a></li>`).join("");
   const cg = Object.entries(F.capitalGroup).map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join(", ");
   root.innerHTML = `
-    <p>Calendar-year total returns at NAV, before inflation, with every dividend and capital gain reinvested. The explainer turns each into a return after inflation with the last column. The letter beside each number links to its source. <i>Italic</i> Capital World Growth and Income years, 1981–${stand.years[stand.years.length - 1]}, are New Perspective's returns standing in. Yahoo's years were also checked against Capital Group's published 1- to 20-year returns (${cg}).</p>
+    <p>Calendar-year total returns at NAV, before inflation, with every dividend and capital gain reinvested. The explainer turns each into a return after inflation with the last column. The letter beside each number links to its source. <i>Italic</i> Capital World Growth and Income years, ${stand.years[0]}–${stand.years[stand.years.length - 1]}, are New Perspective's returns standing in. Yahoo's years were also checked against Capital Group's published 1- to 20-year returns (${cg}).</p>
     <ol class="sources">${legend}<li><b>CPI</b> <a href="https://pages.stern.nyu.edu/~adamodar/pc/datasets/histretSP.xls" target="_blank" rel="noopener">Inflation: Damodaran, NYU Stern, historical returns (CPI)</a>, as used across this project</li></ol>
     <div class="table-wrap"><table>
       <thead><tr><th scope="col">Year</th>${heads}<th scope="col">Inflation<span>CPI</span></th></tr></thead>

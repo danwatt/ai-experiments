@@ -50,28 +50,28 @@ window.NARRATION = {
    "id": "claims",
    "title": "Checking Ramsey's numbers",
    "track": null,
-   "audio": "audio/claims.mp3?v=c17838a6",
-   "duration": 49.03,
+   "audio": "audio/claims.mp3?v=7b2411cc",
+   "duration": 56.805,
    "cues": [
     {
      "start": 0.0,
-     "end": 7.175,
-     "text": "That quote rests on three numbers. Here's each one for every retirement in the four funds since 1981."
+     "end": 7.45,
+     "text": "That quote rests on three numbers. Here's each one for every retirement in the four funds since 1977."
     },
     {
-     "start": 7.495,
-     "end": 21.295,
-     "text": "First, a twelve percent return. Across all forty-five years, the four funds did average a little over twelve. But the typical thirty-year retirement got about eleven, and only three of the sixteen reached twelve."
+     "start": 7.77,
+     "end": 21.995,
+     "text": "First, a twelve percent return. Across all forty-nine years, the four funds did average almost thirteen. But the typical thirty-year retirement got about eleven and a half, and only seven of the twenty reached twelve."
     },
     {
-     "start": 21.615,
-     "end": 32.14,
-     "text": "Second, inflation of four percent. That one held up: inflation ran lower, about three percent since 1981, and no finished retirement saw four."
+     "start": 22.315,
+     "end": 34.74,
+     "text": "Second, inflation of four percent. That one mostly held up: inflation ran about three and a half percent since 1977, and only the two earliest retirements saw more than four."
     },
     {
-     "start": 32.46,
-     "end": 48.71,
-     "text": "Third, a nest egg growing four percent a year. Taking eight percent of what's left, the typical one grew about two percent, and none grew four. With inflation that low, it barely kept pace, and retirees from 1997 to 2008 fell behind."
+     "start": 35.06,
+     "end": 56.485,
+     "text": "Third, a nest egg growing four percent a year. Taking eight percent of what's left, the typical one grew under three percent, and only those same two, from 1977 and 1978, grew four, while prices rose faster still. The typical one barely kept pace, and retirees from 1997 to 2008 fell behind."
     }
    ]
   },
@@ -79,8 +79,8 @@ window.NARRATION = {
    "id": "leanest",
    "title": "Every retiree's range of checks",
    "track": null,
-   "audio": "audio/leanest.mp3?v=34067ced",
-   "duration": 33.61,
+   "audio": "audio/leanest.mp3?v=40902d3d",
+   "duration": 33.46,
    "cues": [
     {
      "start": 0.0,
@@ -89,12 +89,12 @@ window.NARRATION = {
     },
     {
      "start": 11.37,
-     "end": 23.345,
-     "text": "Among the sixteen finished retirements, the typical leanest year paid about fifty-eight thousand dollars. The worst, retiring in 1996, got by one year on forty-nine thousand."
+     "end": 23.195,
+     "text": "Among the twenty finished retirements, the typical leanest year paid about sixty-four thousand dollars. The worst, retiring in 1996, got by one year on forty-nine thousand."
     },
     {
-     "start": 23.665,
-     "end": 33.29,
+     "start": 23.515,
+     "end": 33.14,
      "text": "Those who retired around 2000 have already had years between thirty and thirty-seven thousand, and their median year paid only forty to fifty."
     }
    ]
@@ -125,24 +125,24 @@ window.NARRATION = {
   },
   {
    "id": "every",
-   "title": "Every retirement since 1981",
+   "title": "Every retirement since 1977",
    "track": null,
-   "audio": "audio/every.mp3?v=6042e18b",
-   "duration": 23.085,
+   "audio": "audio/every.mp3?v=c33d40c1",
+   "duration": 23.335,
    "cues": [
     {
      "start": 0.0,
-     "end": 7.4,
-     "text": "Here's every retirement that started from 1981 on, each taking eighty thousand of today's dollars a year."
+     "end": 7.55,
+     "text": "Here's every retirement that started from 1977 on, each taking eighty thousand of today's dollars a year."
     },
     {
-     "start": 7.72,
-     "end": 14.795,
-     "text": "All sixteen that have had a full thirty years made it, and thirteen of them ended with more than the million they started with."
+     "start": 7.87,
+     "end": 15.045,
+     "text": "All twenty that have had a full thirty years made it, and seventeen of them ended with more than the million they started with."
     },
     {
-     "start": 15.115,
-     "end": 22.765,
+     "start": 15.365,
+     "end": 23.015,
      "text": "But ten of the twelve that started from 1997 to 2008 have already run out, most within twenty years."
     }
    ]
@@ -180,22 +180,22 @@ window.NARRATION = {
    "id": "in-2003",
    "title": "Where things stood in 2003",
    "track": null,
-   "audio": "audio/in-2003.mp3?v=ab2bc9d8",
-   "duration": 30.035,
+   "audio": "audio/in-2003.mp3?v=d90ef6f2",
+   "duration": 30.635,
    "cues": [
     {
      "start": 0.0,
-     "end": 13.0,
-     "text": "Now go back to when the book was written. Say its numbers stop at the start of 2003: twenty-two retirements had begun since 1981, each taking eighty thousand a year, and not one had run out."
+     "end": 13.5,
+     "text": "Now go back to when the book was written. Say its numbers stop at the start of 2003: twenty-six retirements had begun since 1977, each taking eighty thousand a year, and not one had run out."
     },
     {
-     "start": 13.32,
-     "end": 18.67,
-     "text": "Fifteen still had more than the million they started with, three of them more than two million."
+     "start": 13.82,
+     "end": 19.27,
+     "text": "Nineteen still had more than the million they started with, seven of them more than two million."
     },
     {
-     "start": 18.99,
-     "end": 29.715,
+     "start": 19.59,
+     "end": 30.315,
      "text": "But the five that started from 1998 to 2002 were already down to between about five hundred fifty and eight hundred thousand. All five later ran out."
     }
    ]
@@ -204,8 +204,8 @@ window.NARRATION = {
    "id": "horizon",
    "title": "Thirty years or twenty?",
    "track": null,
-   "audio": "audio/horizon.mp3?v=d4b47dbd",
-   "duration": 43.88,
+   "audio": "audio/horizon.mp3?v=d9446635",
+   "duration": 43.38,
    "cues": [
     {
      "start": 0.0,
@@ -214,17 +214,17 @@ window.NARRATION = {
     },
     {
      "start": 9.945,
-     "end": 19.42,
-     "text": "At thirty years, all sixteen finished retirements lasted. But ten others ran out before reaching thirty, and nineteen are too recent to tell."
+     "end": 19.22,
+     "text": "At thirty years, all twenty finished retirements lasted. But ten others ran out before reaching thirty, and nineteen are too recent to tell."
     },
     {
-     "start": 19.74,
-     "end": 30.24,
-     "text": "At twenty years, twenty-six have finished, and only nineteen of them lasted. Nearly the same retirements run out either way; twenty years just finishes more of them."
+     "start": 19.54,
+     "end": 29.74,
+     "text": "At twenty years, thirty have finished, and only twenty-three of them lasted. Nearly the same retirements run out either way; twenty years just finishes more of them."
     },
     {
-     "start": 30.56,
-     "end": 43.56,
+     "start": 30.06,
+     "end": 43.06,
      "text": "Taking eight percent of what's left, the money never runs out, but the worst leanest year falls from forty-nine thousand to thirty-four. And at forty thousand a year, every finished retirement lasted at both lengths."
     }
    ]

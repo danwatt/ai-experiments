@@ -1,13 +1,13 @@
 // "Do stocks make 12 percent?" — the S&P 500 since 1926, an S&P 500 index fund (VFINX) and Ramsey's four
-// funds since 1981, in every 10, 20 and 30-year window, from the same data as ../twelve/.
+// funds since their record starts (F.first), in every 10, 20 and 30-year window, from the same data as ../twelve/.
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js).
 (function () {
   "use strict";
   const H = window.HIST, F = window.FUNDS;
   const GOAL = 0.12, Y0 = 1926, BOOK = 2003 + 8.5 / 12, WINDOWS = [10, 20, 30];
-  // windows that begin before 1981 (the S&P 500 index only) are hidden unless asked for: the funds start in 1981
+  // windows that begin before the funds' record (the S&P 500 index only) are hidden unless asked for
   // the four funds one by one are hidden unless asked for; the blend (25% each) always shows
-  const state = { measure: "avg", early: false, funds: false }, FROM = 1981;
+  const state = { measure: "avg", early: false, funds: false }, FROM = F.first;
   const $ = (s) => document.querySelector(s);
   const pct = (v, d = 1) => (v < 0 ? "−" : "") + Math.abs(100 * v).toFixed(d) + "%";
   const spct = (v) => (v >= 0 ? "+" : "−") + Math.abs(v * 100).toFixed(1) + "%";
@@ -100,7 +100,7 @@
     });
     // the verdict quotes the 30-year windows on view, compounded, whatever the measure shown
     const hit30 = (s) => { let k = 0, n = 0; for (let a = Math.max(s.first, from); a + 29 <= last; a++) { n++; if (stretch(s, a, a + 29).cagr >= GOAL) k++; } return `${k} of ${n}`; };
-    $("#ret-verdict-n").textContent = `${hit30(SERIES[0])} thirty-year stretches of the S&P 500${state.early ? "" : " since 1981"}, and ${hit30(SERIES[2])} for Ramsey's four funds,`;
+    $("#ret-verdict-n").textContent = `${hit30(SERIES[0])} thirty-year stretches of the S&P 500${state.early ? "" : ` since ${FROM}`}, and ${hit30(SERIES[2])} for Ramsey's four funds,`;
     const bx = x(Math.floor(BOOK)) + (BOOK % 1) * cw;
     el("line", { x1: bx, x2: bx, y1: top - 4, y2: y - 8, class: "book" });
     el("text", { x: bx - 6, y: 12, "text-anchor": "end", class: "book-label" }, "The Total Money Makeover, Sept 2003");

@@ -1,5 +1,5 @@
 // Did stocks make 12%? Every rolling 5, 10, 20 and 30-year window, for Ramsey's four American Funds, an S&P 500
-// index fund (1981-2025) and the S&P 500 itself (1872-2025), colored by whether it reached a target: 12% a year,
+// index fund (1977-2025) and the S&P 500 itself (1872-2025), colored by whether it reached a target: 12% a year,
 // Ramsey's figure, unless the slider moves it (10% to 13%).
 // Also each fund's lifetime (since-inception) return at every year-end from 1998, five before the book.
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js).
@@ -89,13 +89,13 @@
   }
   const hitText = (c) => `${c.hits} of ${c.n} · ${Math.round((100 * c.hits) / c.n)}%`;
 
-  // ---------- the funds, 1981-2025: a block per window length, a row per fund
+  // ---------- the funds, F.first-2025: a block per window length, a row per fund
   function drawFunds() {
     const svg = document.getElementById("funds"); svg.innerHTML = "";
     const L = 250, R = 120, W = 1040, n = F.last - F.first + 1, cw = (W - L - R) / n, h = 15, gap = 3, rowH = h + gap;
     const x = (y) => L + (y - F.first) * cw;
     let y = 22;
-    const axis = (yy) => [1981, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025].forEach((yr) => svg.appendChild(el("text", { x: x(yr) + cw / 2, y: yy, "text-anchor": "middle" }, String(yr))));
+    const axis = (yy) => [F.first, 1980, 1985, 1990, 1995, 2000, 2005, 2010, 2015, 2020, 2025].forEach((yr) => svg.appendChild(el("text", { x: x(yr) + cw / 2, y: yy, "text-anchor": "middle" }, String(yr))));
     svg.appendChild(el("text", { x: L, y: 12 }, "Last year of the window"));
     axis(y + 4); y += 18;
     WINDOWS.forEach((w) => {
@@ -122,12 +122,12 @@
     const L = 130, R = 250, W = 1040, n = H.last - H.first + 1, cw = (W - L - R) / n, h = 22, rowH = h + 8;
     const x = (y) => L + (y - H.first) * cw;
     let y = 34; // room above for the markers' labels, then the count header
-    svg.appendChild(el("text", { x: W - R + 14, y: y - 6 }, `reached ${tgt()}: from 1872 · 1928 · 1981`));
+    svg.appendChild(el("text", { x: W - R + 14, y: y - 6 }, `reached ${tgt()}: from 1872 · 1928 · ${F.first}`));
     WINDOWS.forEach((w) => {
       svg.appendChild(el("text", { class: "fund", x: 0, y: y + h / 2 + 4 }, `${w}-year windows`));
       drawRow(svg, SP, w, null, y, h, x, cw, false);
       const pctOf = (from) => { const ws = windows(SP, w, from); return Math.round((100 * ws.filter((v) => v.v >= state.target).length) / ws.length) + "%"; };
-      svg.appendChild(el("text", { class: "hits", x: W - R + 14, y: y + h / 2 + 4 }, `${pctOf(1872)} · ${pctOf(1928)} · ${pctOf(1981)}`));
+      svg.appendChild(el("text", { class: "hits", x: W - R + 14, y: y + h / 2 + 4 }, `${pctOf(1872)} · ${pctOf(1928)} · ${pctOf(F.first)}`));
       y += rowH;
     });
     bookMark(svg, x(BOOK), 6, y - 4, "TMMO, Sept 2003");
@@ -264,13 +264,13 @@
   // ---------- the summary table
   function drawRates() {
     const rows = [...FUND_ROWS.map((s) => [s, null, s.name]),
-      [SP, 1981, "S&P 500 index, 1981–2025"], [SP, 1928, "S&P 500 index, 1928–2025"], [SP, 1872, "S&P 500 index, 1872–2025"]];
+      [SP, F.first, `S&P 500 index, ${F.first}–${H.last}`], [SP, 1928, "S&P 500 index, 1928–2025"], [SP, 1872, "S&P 500 index, 1872–2025"]];
     const cell = (s, from, w) => { const ws = windows(s, w, from), k = ws.filter((v) => v.v >= state.target).length; return `${Math.round((100 * k) / ws.length)}%<small>${k}/${ws.length}</small>`; };
     document.getElementById("rates").innerHTML = `<thead><tr><th>Reached ${tgt()} a year, ${label()}</th>${WINDOWS.map((w) => `<th>${w} years</th>`).join("")}</tr></thead><tbody>` +
       rows.map(([s, from, name]) => `<tr><td>${name}</td>${WINDOWS.map((w) => `<td>${cell(s, from, w)}</td>`).join("")}</tr>`).join("") + "</tbody>";
     const whole = (s, from) => windows(s, s.r.length - (from - s.first), from)[0];
-    const sp28 = whole(SP, 1928), sp81 = whole(SP, 1981), four = whole(FUND_ROWS[0], F.first);
-    document.getElementById("rates-note").textContent = `Over each whole stretch, the S&P 500 averaged ${pct(sp28.avg)} a year from 1928 (compound ${pct(sp28.cagr)}) and ${pct(sp81.avg)} from 1981 (compound ${pct(sp81.cagr)}); the four funds averaged ${pct(four.avg)} from 1981 (compound ${pct(four.cagr)}).`;
+    const sp28 = whole(SP, 1928), sp81 = whole(SP, F.first), four = whole(FUND_ROWS[0], F.first);
+    document.getElementById("rates-note").textContent = `Over each whole stretch, the S&P 500 averaged ${pct(sp28.avg)} a year from 1928 (compound ${pct(sp28.cagr)}) and ${pct(sp81.avg)} from ${F.first} (compound ${pct(sp81.cagr)}); the four funds averaged ${pct(four.avg)} from ${F.first} (compound ${pct(four.cagr)}).`;
   }
 
   function drawRamp() {

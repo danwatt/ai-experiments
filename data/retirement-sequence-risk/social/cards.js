@@ -215,7 +215,7 @@
     draw(g, box, p, sq) {
       const ls = sq ? 17 : 15, soft = mix(p.bg, p.s1, 0.42);
       const ly = legend(g, [{ label: "Simple average of the years", color: soft }, { label: "Compounded: what the money grew at", color: p.s1 }], box.x, box.y + ls, p, ls, box.w);
-      const groups = [["S&P 500", "1926–2002", R.spBefore], ["S&P 500", `2003–${LAST}`, R.spSince], ["Ramsey’s four funds", "1981–2002", R.fourBefore], ["Ramsey’s four funds", `2003–${LAST}`, R.fourSince]];
+      const groups = [["S&P 500", "1926–2002", R.spBefore], ["S&P 500", `2003–${LAST}`, R.spSince], ["Ramsey’s four funds", `${M.FROM}–2002`, R.fourBefore], ["Ramsey’s four funds", `2003–${LAST}`, R.fourSince]];
       const c = { x: box.x + 50, y: ly + 30, w: box.w - 50 - (sq ? 0 : 120), h: 0 }; c.h = box.y + box.h - (ls * 2.8 + 12) - c.y;
       const yv = yAxis(g, c, 0, 0.16, 0.04, (v) => pct(v, 0), p, ls);
       el(g, "line", { x1: c.x, x2: c.x + c.w + (sq ? 0 : 8), y1: yv(B.ret), y2: yv(B.ret), stroke: p.ink, "stroke-width": 2, "stroke-dasharray": "8 5" });
@@ -233,7 +233,7 @@
         txt(g, cx, c.y + c.h + ls * 2.3 + 8, yrs, { fill: p.muted, size: ls, anchor: "middle" });
       });
     },
-    caption: () => `"12% on your money on average" is true as a simple average: the S&P 500's yearly returns averaged ${pct(R.spBefore.avg)} from 1926 to 2002 and ${pct(R.spSince.avg)} since. But a balance grows at the compounded rate, which was ${pct(R.spBefore.cagr)} and ${pct(R.spSince.cagr)}. Ramsey's four American Funds compounded ${pct(R.fourBefore.cagr)} a year from 1981 to 2002 and ${pct(R.fourSince.cagr)} since the book.`,
+    caption: () => `"12% on your money on average" is true as a simple average: the S&P 500's yearly returns averaged ${pct(R.spBefore.avg)} from 1926 to 2002 and ${pct(R.spSince.avg)} since. But a balance grows at the compounded rate, which was ${pct(R.spBefore.cagr)} and ${pct(R.spSince.cagr)}. Ramsey's four American Funds compounded ${pct(R.fourBefore.cagr)} a year from ${M.FROM} to 2002 and ${pct(R.fourSince.cagr)} since the book.`,
   };
 
   // ---------- 4. $10,000, average against compounded
@@ -281,11 +281,11 @@
       if (!sq) {
         const n = (k, of, label, color, yy) => { txt(g, c.x + c.w + 18, yy, `${k} of ${of}`, { fill: color, size: 28, weight: 700, family: DISPLAY }); txt(g, c.x + c.w + 18, yy + 20, label, { fill: p.muted, size: 14 }); };
         n(R.sp30hits, R.sp30.length, "S&P 500, since 1926", p.s1, c.y + 30);
-        n(R.four30hits, R.four30.length, "four funds, since 1981", p.s2, c.y + 100);
-        n(R.vf30hits, R.vf30.length, "VFINX, since 1981", p.s3, c.y + 170);
+        n(R.four30hits, R.four30.length, `four funds, since ${M.FROM}`, p.s2, c.y + 100);
+        n(R.vf30hits, R.vf30.length, `VFINX, since ${M.FROM}`, p.s3, c.y + 170);
       }
     },
-    caption: () => `For the book's advice to work, money has to actually grow 12% a year. Of the ${R.sp30.length} thirty-year stretches of the S&P 500 since 1926, ${R.sp30hits} did, and none that ended after 2009. Ramsey's four American Funds did it in ${R.four30hits} of ${R.four30.length} stretches since 1981; Vanguard's S&P 500 index fund in ${R.vf30hits} of ${R.vf30.length}.`,
+    caption: () => `For the book's advice to work, money has to actually grow 12% a year. Of the ${R.sp30.length} thirty-year stretches of the S&P 500 since 1926, ${R.sp30hits} did, and none that ended after 2009. Ramsey's four American Funds did it in ${R.four30hits} of ${R.four30.length} stretches since ${M.FROM}; Vanguard's S&P 500 index fund in ${R.vf30hits} of ${R.vf30.length}.`,
   };
 
   // ---------- 6. saving $625 a month
@@ -317,7 +317,7 @@
         txt(g, c.x + c.w + 14, yv(v) + ls + 2, amt, { fill: col, size: ls });
       });
     },
-    caption: () => `The Total Money Makeover says $625 a month in Roth IRAs from age 30 to 70 becomes ${money(B.sum)}, then asks, "What if I'm half wrong?" Run through every 40-year stretch of Ramsey's four American Funds (saving from 1981–1986), $300,000 of deposits became ${mill(fLo, 2)} to ${mill(fHi, 2)}. ${four.filter((o) => o.B >= SV.half).length} of ${four.length} reached the "half wrong" $4 million; none came near $7.6 million. After inflation, in the money of the year saving began, that was ${mill(rLo, 2)} to ${mill(rHi, 2)}. Even a perfectly steady 12% a year makes ${mill(SV.steady, 1)}. Still far better than not saving.`,
+    caption: () => `The Total Money Makeover says $625 a month in Roth IRAs from age 30 to 70 becomes ${money(B.sum)}, then asks, "What if I'm half wrong?" Run through every 40-year stretch of Ramsey's four American Funds (saving from ${M.FROM}–${LAST - B.years + 1}), $300,000 of deposits became ${mill(fLo, 2)} to ${mill(fHi, 2)}. ${four.filter((o) => o.B >= SV.half).length} of ${four.length} reached the "half wrong" $4 million; none reached $7.6 million. After inflation, in the money of the year saving began, that was ${mill(rLo, 2)} to ${mill(rHi, 2)}. Even a perfectly steady 12% a year makes ${mill(SV.steady, 1)}. Still far better than not saving.`,
   };
 
   // ---------- 7. perfect world: 8% runs out
@@ -512,7 +512,7 @@
       const bf = RW.sp30before, hdr1 = "Each square is one retiree, labeled by the **first year** of retirement";
       const hdr2 = `Above the line: **over before the book came out** in 2003, and ${bf.out} of those ${bf.n} ran out. Below: still underway in 2003.`;
       const headB = `Still underway: retired ${lastDone + 1}–${RW.openTo}, as of ${LAST}, below the dashed line`;
-      const note = `Ramsey’s four funds start in 1981. All ${ft.n} of their finished retirements (1981–${lastDone}) kept up.`;
+      const note = `Ramsey’s four funds start in ${M.FROM}. All ${ft.n} of their finished retirements (${M.FROM}–${lastDone}) kept up.`;
       const gridW = lw + 10 * cell, headW = Math.max(width(plain(hdr1), ls - 1), 30 + width(plain(hdr2), ls - 1)) * 1.03;
       const keyW = Math.min(box.w - gridW - 36, Math.max(300, 30 + width(headB, ls - 1, 700), width(note, ls - 1) * 1.03)), blockW = sq ? Math.max(gridW, headW) : Math.max(headW, gridW + 36 + keyW), off = Math.max(0, (box.w - blockW) / 2);
       const gx = box.x + off + lw, gy = box.y + head + (sq ? 0 : (gh - cell * decades.length) / 2);
@@ -573,7 +573,7 @@
       });
       para(g, note, lx, yEnd + (sq ? 0 : 2), sq ? box.w : kw, { size: ls - 1, fill: p.muted, lh: 1.3 });
     },
-    caption: () => `What actually happened: retire with $500,000 in the S&P 500, spend $40,000 the first year as a monthly paycheck, and raise it each year by actual inflation, as the book describes. Of the ${t.n} thirty-year retirements that began from 1926 to ${lastDone}, ${t.out} ran out of money. ${t.shrank} lasted the 30 years but ended worth less than the $500,000 they started with, after inflation. ${t.kept} lasted and ended worth $500,000 or more after inflation. Of the ${op.open} that began from ${lastDone + 1} to ${RW.openTo} and are still within their 30 years, ${op.openOut} have already run out of money, short of 30 years, ${op.openShrank} is behind so far, and ${op.openKept} are keeping up so far (as of ${LAST}). When the book came out in 2003, ${RW.sp30before.n} of these retirements (1926–${RW.bookLast}) were already over, and ${RW.sp30before.out} of those had run out. Ramsey's four funds start in 1981; all ${ft.n} of their finished 30-year retirements kept up.`,
+    caption: () => `What actually happened: retire with $500,000 in the S&P 500, spend $40,000 the first year as a monthly paycheck, and raise it each year by actual inflation, as the book describes. Of the ${t.n} thirty-year retirements that began from 1926 to ${lastDone}, ${t.out} ran out of money. ${t.shrank} lasted the 30 years but ended worth less than the $500,000 they started with, after inflation. ${t.kept} lasted and ended worth $500,000 or more after inflation. Of the ${op.open} that began from ${lastDone + 1} to ${RW.openTo} and are still within their 30 years, ${op.openOut} have already run out of money, short of 30 years, ${op.openShrank} is behind so far, and ${op.openKept} are keeping up so far (as of ${LAST}). When the book came out in 2003, ${RW.sp30before.n} of these retirements (1926–${RW.bookLast}) were already over, and ${RW.sp30before.out} of those had run out. Ramsey's four funds start in ${M.FROM}; all ${ft.n} of their finished 30-year retirements kept up.`,
   };
 
   // ---------- 14. retired after the book

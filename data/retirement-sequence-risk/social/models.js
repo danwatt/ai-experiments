@@ -5,7 +5,7 @@
 (function (root) {
   "use strict";
   const H = root.HIST, F = root.FUNDS, T = F.funds.map((f) => f.ticker);
-  const LAST = H.last, Y0 = 1926, FROM = 1981;
+  const LAST = H.last, Y0 = 1926, FROM = F.first;
   const BOOK = { ret: 0.12, infl: 0.04, draw: 0.08, start: 5e5, first: 4e4, monthly: 625, years: 40, sum: 7588545, year: 2003 };
 
   const infl = (y) => H.infl[y - H.first];
@@ -36,9 +36,9 @@
   const returns = {
     spBefore: stretch(SERIES.sp, Y0, BOOK.year - 1), spSince: stretch(SERIES.sp, BOOK.year, LAST),
     fourBefore: stretch(SERIES.four, FROM, BOOK.year - 1), fourSince: stretch(SERIES.four, BOOK.year, LAST),
-    sp30: windows(SERIES.sp, 30, Y0), sp30since81: windows(SERIES.sp, 30, FROM), four30: windows(SERIES.four, 30, FROM), vf30: windows(SERIES.vf, 30, FROM),
+    sp30: windows(SERIES.sp, 30, Y0), sp30sinceFrom: windows(SERIES.sp, 30, FROM), four30: windows(SERIES.four, 30, FROM), vf30: windows(SERIES.vf, 30, FROM),
   };
-  returns.sp30hits = hits(returns.sp30); returns.sp30since81hits = hits(returns.sp30since81); returns.four30hits = hits(returns.four30); returns.vf30hits = hits(returns.vf30);
+  returns.sp30hits = hits(returns.sp30); returns.sp30sinceFromhits = hits(returns.sp30sinceFrom); returns.four30hits = hits(returns.four30); returns.vf30hits = hits(returns.vf30);
   returns.sp30avgHits = returns.sp30.filter((o) => o.avg >= BOOK.ret).length;
   // $10,000 from 1926 through 2002: at what it compounded, and at a steady simple average
   returns.tenK = { actual: 1e4 * returns.spBefore.grow, atAvg: 1e4 * Math.pow(1 + returns.spBefore.avg, returns.spBefore.n) };

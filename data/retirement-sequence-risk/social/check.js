@@ -10,9 +10,9 @@ const { inflation: I, returns: R, timing: Tm, sequence: S, real: RW, saving: SV 
 console.log("INFLATION 1926-" + M.LAST, p(I.century), "| before", p(I.before), "| 1973-2002", p(I.seventies), "| since", p(I.since));
 console.log("  years above 4%:", I.above.length, "of", I.years.length, "| since book:", I.aboveSince.join(","));
 console.log("RETURNS S&P 1926-2002 avg", p(R.spBefore.avg), "cagr", p(R.spBefore.cagr), "| since avg", p(R.spSince.avg), "cagr", p(R.spSince.cagr));
-console.log("  four 1981-2002 avg", p(R.fourBefore.avg), "cagr", p(R.fourBefore.cagr), "| since avg", p(R.fourSince.avg), "cagr", p(R.fourSince.cagr));
+console.log("  four " + M.FROM + "-2002 avg", p(R.fourBefore.avg), "cagr", p(R.fourBefore.cagr), "| since avg", p(R.fourSince.avg), "cagr", p(R.fourSince.cagr));
 console.log("  $10k 1926-2002 actual", $(R.tenK.actual), "at avg", $(R.tenK.atAvg));
-console.log("  30y windows >=12% cagr: S&P from 1926", R.sp30hits, "of", R.sp30.length, "| S&P from 1981", R.sp30since81hits, "of", R.sp30since81.length, "| four", R.four30hits, "of", R.four30.length, "| VFINX", R.vf30hits, "of", R.vf30.length, "| S&P avg>=12%:", R.sp30avgHits);
+console.log("  30y windows >=12% cagr: S&P from 1926", R.sp30hits, "of", R.sp30.length, "| S&P from " + M.FROM, R.sp30sinceFromhits, "of", R.sp30sinceFrom.length, "| four", R.four30hits, "of", R.four30.length, "| VFINX", R.vf30hits, "of", R.vf30.length, "| S&P avg>=12%:", R.sp30avgHits);
 console.log("  S&P 30y cagr range", p(Math.min(...R.sp30.map(o=>o.cagr))), p(Math.max(...R.sp30.map(o=>o.cagr))));
 console.log("TIMING safe", p(Tm.safeRate, 2), $(Tm.safe.first), "| monthly 8% gone yr", Tm.monthly.gone, "| jan1 gone yr", Tm.jan1.gone, "| safe gone", Tm.safe.gone, "| need for 40k", $(Tm.needFor40k), "| yr1 growth", p(Tm.firstYearGrowth, 2));
 console.log("SEQUENCE $40K monthly: good", $(S.goodOut[5]), "bad", $(S.badOut[5]), "gap", $(S.goodOut[5] - S.badOut[5]), "| none", $(S.goodNone[5]), $(S.badNone[5]), "| paths", S.goodOut.map(v=>Math.round(v/1000)).join(","), "/", S.badOut.map(v=>Math.round(v/1000)).join(","));
@@ -27,7 +27,7 @@ RW.afterBook.forEach(({ s, list }) => console.log("  30y after book", s, list.ma
 console.log("SAVING put", $(SV.put), "steady 12%", $(SV.steady), "sixth", $(SV.sixth));
 for (const k of ["four", "sp", "vf"]) console.log("  " + k, SV[k].map((o) => o.st + ":" + (o.B / 1e6).toFixed(2) + "M/" + (o.real / 1e6).toFixed(2) + "M").join(" "));
 console.log("  nominal range", $(SV.nomLo), $(SV.nomHi), "| real range", $(SV.realLo), $(SV.realHi));
-const e = SV.spEarly; console.log("  S&P 1926-80 starts:", e.length, ">=7.59M", e.filter(o=>o.B>=M.BOOK.sum).map(o=>o.st).join(","), ">=4M", e.filter(o=>o.B>=4e6).length, ">=1.26M", e.filter(o=>o.B>=SV.sixth).length);
+const e = SV.spEarly; console.log("  S&P 1926-" + (M.FROM - 1) + " starts:", e.length, ">=7.59M", e.filter(o=>o.B>=M.BOOK.sum).map(o=>o.st).join(","), ">=4M", e.filter(o=>o.B>=4e6).length, ">=1.26M", e.filter(o=>o.B>=SV.sixth).length);
 console.log("BREAKOUTS need", $(Tm.need));
 Tm.TIMINGS.forEach((t) => console.log(" ", t.name.padEnd(20), "factor", t.factor.toFixed(4), "safe", p(t.safeRate, 2), $(t.safeRate * 5e5), "| year-one end", $(t.end1), "short", $(Tm.need - t.end1), "| start needed", $(t.startNeeded), "| 8% lasts to year", t.gone, "| path end", $(t.path[t.path.length - 1][1])));
 console.log("  months", Tm.months.map((v) => p(v, 2)).join(" "), "avg", p(Tm.months.reduce((a, b) => a + b) / 12, 2));

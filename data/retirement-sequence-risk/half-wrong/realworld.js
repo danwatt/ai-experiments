@@ -9,9 +9,9 @@
   const LAST_START = 2013; // ten years after the book; retirements that began after 2006 are all still underway
   const m12 = Math.pow(1.12, 1 / 12) - 1, FAC = ((1 + m12) * (Math.pow(1 + m12, 12) - 1)) / (12 * m12);
   const DRAWS = { book: 0.08 * START, steel: (0.08 / FAC) * START }; // $40,000, or 7.52%: $37,598
-  // retirements that begin before 1981 (the S&P 500 index only) are hidden unless asked for: the funds start in 1981
+  // retirements that begin before the funds' record (the S&P 500 index only) are hidden unless asked for
   // raise: "cpi", the past year's actual inflation; or "book", a flat 4% every year
-  const state = { draw: "book", raise: "cpi", early: false }, FROM = 1981;
+  const state = { draw: "book", raise: "cpi", early: false }, FROM = F.first;
   const RAISE = { cpi: "raised each January by the past year's inflation", book: "raised 4% each January" };
   const infl = (y) => H.infl[y - H.first];
   const SERIES = [

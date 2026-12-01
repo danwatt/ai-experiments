@@ -1,6 +1,6 @@
 # Ramsey's four funds: $1 million, 8% a year: script
 
-The source of truth is [narration.json](narration.json). $1,000,000 split evenly across four American Funds Class A shares (AIVSX, AGTHX, CWGIX, ANWPX), drawn evenly from all four, 30-year horizon, retirements starting every year from 1981. Before 1994, New Perspective (ANWPX) stands in for Capital World Growth and Income (CWGIX). Everything is in today's dollars. A comparison scene holds the same million in an S&P 500 index fund. Two rules: **8% of the start** ($80,000 a year, raised with inflation, end of year) and **8% of what's left** (8% of the balance each January).
+The source of truth is [narration.json](narration.json). $1,000,000 split evenly across four American Funds Class A shares (AIVSX, AGTHX, CWGIX, ANWPX), drawn evenly from all four, 30-year horizon, retirements starting every year from 1977. Before 1994, New Perspective (ANWPX) stands in for Capital World Growth and Income (CWGIX). Everything is in today's dollars. A comparison scene holds the same million in an S&P 500 index fund. Two rules: **8% of the start** ($80,000 a year, raised with inflation, end of year) and **8% of what's left** (8% of the balance each January).
 
 One track, no fork. Voiced with Kokoro (Heart) through Voicebox; about 5½ minutes.
 
@@ -39,21 +39,21 @@ One track, no fork. Voiced with Kokoro (Heart) through Voicebox; about 5½ minut
 
 ## 3. Checking Ramsey's numbers
 
-> That quote rests on three numbers. Here's each one for every retirement in the four funds since 1981.
+> That quote rests on three numbers. Here's each one for every retirement in the four funds since 1977.
 
-*On screen:* Three rows, one per number, each a bar per start year 1981–2010 (faded: under 30 years so far), with Ramsey's number as a dashed line
+*On screen:* Three rows, one per number, each a bar per start year 1977–2010 (faded: under 30 years so far), with Ramsey's number as a dashed line
 
-> First, a twelve percent return. Across all forty-five years, the four funds did average a little over twelve. But the typical thirty-year retirement got about eleven, and only three of the sixteen reached twelve.
+> First, a twelve percent return. Across all forty-nine years, the four funds did average almost thirteen. But the typical thirty-year retirement got about eleven and a half, and only seven of the twenty reached twelve.
 
-*On screen:* Row “A 12% return?”: each retirement's yearly four-fund return · typical finished 11.2% (1981–2025 overall 12.2%) · held (12% or more): 3 of 16
+*On screen:* Row “A 12% return?”: each retirement's yearly four-fund return · typical finished 11.4% (1977–2025 overall 12.9%) · held (12% or more): 7 of 20
 
-> Second, inflation of four percent. That one held up: inflation ran lower, about three percent since 1981, and no finished retirement saw four.
+> Second, inflation of four percent. That one mostly held up: inflation ran about three and a half percent since 1977, and only the two earliest retirements saw more than four.
 
-*On screen:* Row “4% inflation?”: yearly inflation per retirement · typical 2.6% (1981–2025 overall 3.0%) · held (at or under 4%): 16 of 16
+*On screen:* Row “4% inflation?”: yearly inflation per retirement · typical 2.6% (1977–2025 overall 3.6%) · held (at or under 4%): 18 of 20
 
-> Third, a nest egg growing four percent a year. Taking eight percent of what's left, the typical one grew about two percent, and none grew four. With inflation that low, it barely kept pace, and retirees from 1997 to 2008 fell behind.
+> Third, a nest egg growing four percent a year. Taking eight percent of what's left, the typical one grew under three percent, and only those same two, from 1977 and 1978, grew four, while prices rose faster still. The typical one barely kept pace, and retirees from 1997 to 2008 fell behind.
 
-*On screen:* Row “Nest egg grows 4%?”: yearly growth taking 8% of what's left · typical 2.3%, after inflation −0.2% a year · held (4% or more): 0 of 16
+*On screen:* Row “Nest egg grows 4%?”: yearly growth taking 8% of what's left · typical 2.7%, after inflation −0.1% a year · held (4% or more): 2 of 20
 
 ## 4. Every retiree's range of checks
 
@@ -61,9 +61,9 @@ One track, no fork. Voiced with Kokoro (Heart) through Voicebox; about 5½ minut
 
 *On screen:* Each start year's range of checks so far, biggest to leanest, opening out from the $80,000 first check: a dot at the leanest year, a bar at the median year; finished retirements in blue, unfinished in gray
 
-> Among the sixteen finished retirements, the typical leanest year paid about fifty-eight thousand dollars. The worst, retiring in 1996, got by one year on forty-nine thousand.
+> Among the twenty finished retirements, the typical leanest year paid about sixty-four thousand dollars. The worst, retiring in 1996, got by one year on forty-nine thousand.
 
-*On screen:* “Typical leanest year, finished: $58K” · “1996: $49K”
+*On screen:* “Typical leanest year, finished: $64K” · “1996: $49K”
 
 > Those who retired around 2000 have already had years between thirty and thirty-seven thousand, and their median year paid only forty to fifty.
 
@@ -86,15 +86,15 @@ One track, no fork. Voiced with Kokoro (Heart) through Voicebox; about 5½ minut
 
 *On screen:* “Broke in 2013” · dashed line “S&P 500 alone: out in 2009”
 
-## 6. Every retirement since 1981
+## 6. Every retirement since 1977
 
-> Here's every retirement that started from 1981 on, each taking eighty thousand of today's dollars a year.
+> Here's every retirement that started from 1977 on, each taking eighty thousand of today's dollars a year.
 
-*On screen:* Years lasted for each start year 1981–2025: blue lasted 30, red ran out, gray still going
+*On screen:* Years lasted for each start year 1977–2025: blue lasted 30, red ran out, gray still going
 
-> All sixteen that have had a full thirty years made it, and thirteen of them ended with more than the million they started with.
+> All twenty that have had a full thirty years made it, and seventeen of them ended with more than the million they started with.
 
-*On screen:* “Finished 30 years: lasted 16 of 16” · “Least left after 30 years: $558K (1990)”
+*On screen:* “Finished 30 years: lasted 20 of 20” · “Least left after 30 years: $558K (1990)”
 
 > But ten of the twelve that started from 1997 to 2008 have already run out, most within twenty years.
 
@@ -120,13 +120,13 @@ One track, no fork. Voiced with Kokoro (Heart) through Voicebox; about 5½ minut
 
 ## 8. Where things stood in 2003
 
-> Now go back to when the book was written. Say its numbers stop at the start of 2003: twenty-two retirements had begun since 1981, each taking eighty thousand a year, and not one had run out.
+> Now go back to when the book was written. Say its numbers stop at the start of 2003: twenty-six retirements had begun since 1977, each taking eighty thousand a year, and not one had run out.
 
-*On screen:* One bar per retirement year, 1981–2002: the balance on January 1, 2003 (returns through 2002), today's dollars, $80,000 a year raised with inflation · dashed line at the $1,000,000 start · “Ran out by 2003: 0 of 22”
+*On screen:* One bar per retirement year, 1977–2002: the balance on January 1, 2003 (returns through 2002), today's dollars, $80,000 a year raised with inflation · dashed line at the $1,000,000 start · “Ran out by 2003: 0 of 26”
 
-> Fifteen still had more than the million they started with, three of them more than two million.
+> Nineteen still had more than the million they started with, seven of them more than two million.
 
-*On screen:* The fifteen above $1M stay bright · “1982: $2.93M” · “Above $1,000,000: 15 of 22”
+*On screen:* The nineteen above $1M stay bright · “1982: $2.92M” · “Above $1,000,000: 19 of 26”
 
 > But the five that started from 1998 to 2002 were already down to between about five hundred fifty and eight hundred thousand. All five later ran out.
 
@@ -136,29 +136,29 @@ One track, no fork. Voiced with Kokoro (Heart) through Voicebox; about 5½ minut
 
 > So far, every retirement has had to last thirty years. What if it only had to last twenty, close to the average life expectancy at sixty-five?
 
-*On screen:* Two rows of 45 cells, one per start year 1981–2025, labeled “30 years” and “20 years”, each with a bracket over the retirements that have had the whole span (16 and 26)
+*On screen:* Two rows of 49 cells, one per start year 1977–2025, labeled “30 years” and “20 years”, each with a bracket over the retirements that have had the whole span (20 and 30)
 
-> At thirty years, all sixteen finished retirements lasted. But ten others ran out before reaching thirty, and nineteen are too recent to tell.
+> At thirty years, all twenty finished retirements lasted. But ten others ran out before reaching thirty, and nineteen are too recent to tell.
 
-*On screen:* The 30-year row fills: blue for lasted, red for ran out, gray for too soon · “16 lasted · 10 ran out · 19 too soon to tell” · table row “$80,000 a year, raised with inflation: finished retirements that lasted”: 16 of 16
+*On screen:* The 30-year row fills: blue for lasted, red for ran out, gray for too soon · “20 lasted · 10 ran out · 19 too soon to tell” · table row “$80,000 a year, raised with inflation: finished retirements that lasted”: 20 of 20
 
-> At twenty years, twenty-six have finished, and only nineteen of them lasted. Nearly the same retirements run out either way; twenty years just finishes more of them.
+> At twenty years, thirty have finished, and only twenty-three of them lasted. Nearly the same retirements run out either way; twenty years just finishes more of them.
 
-*On screen:* The 20-year row fills · “19 lasted · 9 ran out · 17 too soon to tell” · table: 19 of 26 · “1998 ran out in its 25th year: failed at 30, lasted at 20”
+*On screen:* The 20-year row fills · “23 lasted · 9 ran out · 17 too soon to tell” · table: 23 of 30 · “1998 ran out in its 25th year: failed at 30, lasted at 20”
 
 > Taking eight percent of what's left, the money never runs out, but the worst leanest year falls from forty-nine thousand to thirty-four. And at forty thousand a year, every finished retirement lasted at both lengths.
 
-*On screen:* Table rows “8% of what's left: worst leanest year”: $49K (1996) · $34K (2000); “$40,000 a year, raised with inflation”: 16 of 16 · 26 of 26
+*On screen:* Table rows “8% of what's left: worst leanest year”: $49K (1996) · $34K (2000); “$40,000 a year, raised with inflation”: 20 of 20 · 30 of 30
 
 ## 10. What the four funds show
 
 > Taking eight percent of what's left, as the book lays out, the money never ran out, but many years paid far less than the eighty thousand planned.
 
-*On screen:* Card: “The book's way: 8% of what's left: $58K, typical leanest year” · “against the $80,000 planned”
+*On screen:* Card: “The book's way: 8% of what's left: $64K, typical leanest year” · “against the $80,000 planned”
 
 > Taking eighty thousand with a raise every year lasted for every retirement that has had thirty years, and ran out for many that started near the 2000 peak.
 
-*On screen:* Card: “$80,000, raised with inflation: 16 of 16” · “but 10 of 12 that started 1997–2008 already ran out”
+*On screen:* Card: “$80,000, raised with inflation: 20 of 20” · “but 10 of 12 that started 1997–2008 already ran out”
 
 > At eight percent, the order of the years decides, over thirty years or twenty.
 
