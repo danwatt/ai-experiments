@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Did stocks make 12%? Every 5, 10, 20, 30 and 40-year window</title>
 <link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
-<link rel="stylesheet" href="../style.css?v=22">
+<link rel="stylesheet" href="../style.css?v=24">
 <script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
-  .back { font-size: 14px; }
-  .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; }
+  .opts { gap: 10px 24px; margin: 0; }
   .opts .row { gap: 8px; }
   .opts small { color: var(--muted); }
   .target input { width: 200px; accent-color: var(--bluebonnet); }
@@ -18,25 +17,6 @@
   .ramp .bar { width: 220px; height: 12px; border-radius: 3px; }
   .ramp .ticks { display: flex; justify-content: space-between; width: 220px; font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .ramp .scale { display: flex; flex-direction: column; gap: 2px; }
-  .sw { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
-  .sw i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
-  svg.windows { width: 100%; height: auto; display: block; overflow: visible; }
-  svg.windows text { fill: var(--text-secondary); font-size: 12px; font-family: var(--font-body); }
-  svg.windows text.fund { fill: var(--text-primary); font-size: 12.5px; }
-  svg.windows text.group { fill: var(--text-primary); font-size: 13.5px; font-weight: 700; }
-  svg.windows text.hits { font-variant-numeric: tabular-nums; font-weight: 600; fill: var(--text-primary); }
-  svg.windows rect.cell.linked { cursor: pointer; }
-  svg.windows a:focus-visible rect.cell { stroke: var(--text-primary); stroke-width: 2.5; }
-  svg.windows rect.cell:hover, svg.windows rect.cell.on { stroke: var(--text-primary); stroke-width: 1.5; }
-  table.rates { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; width: 100%; max-width: 760px; }
-  table.rates th, table.rates td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: right; }
-  table.rates th:first-child, table.rates td:first-child { text-align: left; }
-  table.rates thead th { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
-  table.rates td small { color: var(--muted); font-size: 12px; margin-left: 4px; }
-  .costs { margin: 4px 0 14px; padding: 10px 14px; border-left: 4px solid var(--bluebonnet); background: var(--surface-sunken); border-radius: 0 8px 8px 0; max-width: 90ch; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
-  .costs b { color: var(--text-primary); }
-  .notes ul { margin: 6px 0 0; padding-left: 20px; color: var(--text-secondary); font-size: 14px; max-width: 90ch; }
-  .notes li { margin: 4px 0; }
   /* the options stay in view while scrolling, so a change shows in whichever chart is on screen */
   .controls .note { margin: 6px 0 2px; }
   .controls .ramp { margin-bottom: 0; }
@@ -80,20 +60,20 @@
     <h2 id="h-funds">Ramsey's four funds and an S&amp;P 500 index fund, 1977–2025</h2>
     <p class="note">One row per fund, one square per window, placed at the year it ended. Longer windows start further right: the first 30-year window, 1977–2006, ends in 2006, and the first 40-year window, 1977–2016, in 2016. The count on the right is how many windows reached <span class="tgt">12%</span>. The dashed line marks <i>The Total Money Makeover</i>, published in September 2003: every window to its left had already ended, the record a reader of the book could have checked. Hover a square for its numbers.</p>
     <p class="costs"><b>Yearly fund costs are already in these returns.</b> Each fund pays its expenses out of its own assets, so every fund figure on this page is after them: 0.55% to 0.83% a year for the American Funds' Class A shares (about 0.24 of that a 12b-1 fee that pays the broker who sold them) and 0.14% to 0.18% for VFINX, per their prospectuses and annual reports from 1998 to 2025. Left out is the sales charge of up to 5.75% paid when buying Class A shares, except where the lifetime hover shows it. The S&amp;P 500 index rows further down carry no costs at all.</p>
-    <div class="scroll"><svg class="windows" id="funds" role="img" aria-label="Rolling windows for each fund, colored by whether they reached the target a year"></svg></div>
+    <div class="scroll"><svg class="chart windows" id="funds" role="img" aria-label="Rolling windows for each fund, colored by whether they reached the target a year"></svg></div>
   </section>
 
   <section class="card" aria-labelledby="h-life">
     <h2 id="h-life">Lifetime returns at every year-end since 1998</h2>
     <p class="note">What each fund had made since it began, through the end of each year from 1998 to 2025: the "lifetime average annual return" fund reports print. These are always the compound rate, as the funds report them, whatever the Measure setting. The dashed line falls between 2002 and 2003: <i>The Total Money Makeover</i> came out in September 2003. Colored against <span class="tgt">12%</span> like the squares above, dotted where it was at or above. Hover a square for its figure; click it to open the fund's own filing for that year.</p>
-    <div class="scroll"><svg class="windows" id="life" role="img" aria-label="Each fund's lifetime return through the end of each year from 1998 to 2025, colored by whether it reached the target"></svg></div>
+    <div class="scroll"><svg class="chart windows" id="life" role="img" aria-label="Each fund's lifetime return through the end of each year from 1998 to 2025, colored by whether it reached the target"></svg></div>
     <p class="note">Each fund's growth since it began comes from one figure the fund published, then moves a year at a time with the yearly returns used above. For the four American Funds they match, within 0.01 point, the lifetime figure each fund printed in its prospectus every year from 1998 to 2025 (New Perspective's for 2025 is not out yet). From 2009 the prospectuses print it only with the 5.75% sales charge, so the hover shows that version too. Starting figures: <span id="life-src"></span></p>
   </section>
 
   <section class="card" aria-labelledby="h-sp">
     <h2 id="h-sp">The S&amp;P 500 itself, since 1872</h2>
     <p class="note">The index with dividends reinvested and no fund costs: the "historical averages" Ramsey points to. The three figures on the right count the windows that start in or after 1872, 1928 (Damodaran's series) and 1977 (the funds' era).</p>
-    <div class="scroll"><svg class="windows" id="sp" role="img" aria-label="Rolling windows for the S&amp;P 500 since 1872, colored by whether they reached the target a year"></svg></div>
+    <div class="scroll"><svg class="chart windows" id="sp" role="img" aria-label="Rolling windows for the S&amp;P 500 since 1872, colored by whether they reached the target a year"></svg></div>
   </section>
 
   <section class="card" aria-labelledby="h-rates">
@@ -117,7 +97,7 @@
 <div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="../data.js?v=1"></script>
 <script src="../explainer-4/funds.js?v=7"></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=22"></script>
 <script>
   // light/dark, shared with the simulator and explainers through the same saved setting
   (function () {

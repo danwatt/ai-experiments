@@ -79,6 +79,7 @@ button {
   padding: 5px 11px; cursor: pointer;
 }
 button:hover { border-color: var(--text-secondary); }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
 button[aria-pressed="true"], button[aria-checked="true"] { background: var(--accent-bg); border-color: var(--ok); }
 .seg { display: inline-flex; }
 .seg button { border-radius: 0; margin-left: -1px; }
@@ -99,9 +100,18 @@ button[aria-pressed="true"], button[aria-checked="true"] { background: var(--acc
 .tile .status { display: inline-flex; align-items: center; gap: 5px; }
 #verdict { margin: 12px 0 0; font-size: 15px; max-width: 80ch; }
 
-/* legend */
-.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-secondary); }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
+/* legend; a legend inside a card head sits flush with the title */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; font-size: 13px; color: var(--text-secondary); }
+.card-head > .legend { margin: 0; }
+.legend span, .sw { display: inline-flex; align-items: center; gap: 6px; }
+.legend span span { display: inline; }
+.sw { white-space: nowrap; }
+/* the article pages' swatches are bare <i>s (the simulator's are .key, below). Zero specificity, so a page's
+   own color or width for one swatch always wins. */
+:where(.legend i:not(.key), .sw i) { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
+:where(.legend i:is(.line, .dash):not(.key)) { height: 0; width: 18px; border-radius: 0; border-top: 2px solid var(--text-primary); }
+:where(.legend i.dash:not(.key)) { border-top-style: dashed; border-top-color: var(--infl-high); }
+:where(.legend i.book:not(.key)) { height: 14px; width: 0; border-radius: 0; border-left: 1.5px dashed var(--text-secondary); }
 .key { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
 .key.line { height: 2px; border-radius: 1px; }
 .key.dash { height: 0; border-top: 2px dashed var(--text-primary); background: none !important; }
@@ -186,7 +196,6 @@ code { font-size: 0.92em; }
 .filters .n { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .filters button[aria-pressed="false"] { color: var(--text-secondary); }
 .filters button[aria-pressed="false"] .key { opacity: 0.3; }
-.filters button:disabled { opacity: 0.45; cursor: not-allowed; }
 .filters .count { font-size: 13px; color: var(--text-secondary); margin-left: auto; }
 
 /* the detailed settings fold away under the presets */
@@ -201,7 +210,6 @@ code { font-size: 0.92em; }
 /* step through retirement years from the sticky bar */
 .year-step { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .year-step button { padding: 3px 10px; font-size: 15px; line-height: 1.2; }
-.year-step button:disabled { opacity: 0.4; cursor: not-allowed; }
 .year-step input[type=range] { width: 140px; }
 .year-out { display: inline-flex; align-items: baseline; gap: 8px; width: 16em; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
 .year-out .yo { overflow: hidden; text-overflow: ellipsis; }
@@ -263,14 +271,14 @@ a.term:hover { color: var(--bluebonnet); text-decoration-style: solid; }
 .watch__item b { font-size: 14.5px; }
 .watch__item small { font-size: 12.5px; color: var(--text-secondary); }
 
-/* the book's quote and the two readings of 8% */
-.tmmo { margin: 10px 0 4px; padding: 12px 16px; border-left: 4px solid var(--firewheel); background: var(--surface-sunken); border-radius: 0 8px 8px 0; max-width: 90ch; }
-.tmmo p { margin: 0; font-size: 15.5px; line-height: 1.55; }
-.tmmo b { color: var(--text-primary); }
-.tmmo footer { margin-top: 8px; font-size: 13px; color: var(--muted); }
+/* quotes (every page: the book, the mission statement) and the two readings of 8% */
+blockquote { margin: 10px 0 4px; padding: 12px 16px; border-left: 4px solid var(--firewheel); background: var(--surface-sunken); border-radius: 0 8px 8px 0; max-width: 90ch; font-size: 15.5px; line-height: 1.55; }
+blockquote p { margin: 0; }
+blockquote b { color: var(--text-primary); }
+blockquote footer { margin-top: 8px; font-size: 13px; line-height: 1.5; color: var(--muted); }
 .book h3 { margin-top: 16px; }
 .readings { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin: 6px 0 8px; }
-.reading { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; }
+.reading { display: flex; flex-direction: column; gap: 6px; } /* box: with .def, below */
 .reading h4 { margin: 0; font-size: 15px; }
 .reading p { margin: 0; font-size: 14px; color: var(--text-secondary); }
 .reading button { align-self: flex-start; margin-top: auto; }
@@ -287,8 +295,35 @@ a.term:hover { color: var(--bluebonnet); text-decoration-style: solid; }
 
 .back { font-size: 13px; }
 .scroll { overflow-x: auto; }
-ul.src { margin: 4px 0 0; padding-left: 20px; font-size: 14px; color: var(--text-secondary); max-width: 80ch; }
-ul.src li { margin: 3px 0; }
+/* option rows above a chart */
+.opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0; }
+
+/* bulleted notes: sources, fixes, the case for a claim */
+ul.src, ul.fixes, ul.case, .notes ul { padding-left: 20px; font-size: 14px; color: var(--text-secondary); max-width: 80ch; }
+:is(ul.src, ul.fixes, ul.case, .notes ul) li { margin: 4px 0; }
+:is(ul.fixes, ul.case, .notes ul) b { color: var(--text-primary); }
+ul.src { margin: 4px 0 0; }
+ul.fixes { margin: 4px 0 10px; }
+ul.case { margin: 8px 0 0; }
+.notes ul { margin: 6px 0 0; max-width: 90ch; }
+
+/* callouts: a colored edge on a tinted box. A verdict takes its status color (--v); the default is bluebonnet on
+   sunken. (div.verdict: the simulator's p#verdict and the landing page's span.verdict pills are other things.) */
+div.verdict, .costs { margin: 14px 0 2px; padding: 10px 14px; border-left: 4px solid var(--v, var(--bluebonnet)); background: var(--v-soft, var(--surface-sunken)); border-radius: 0 8px 8px 0; max-width: 90ch; font-size: 14px; color: var(--text-secondary); }
+:is(div.verdict, .costs) b { color: var(--text-primary); }
+.costs { margin: 4px 0 14px; }
+div.verdict p { margin: 0; }
+div.verdict p + p { margin-top: 4px; }
+.verdict__head { display: flex; align-items: baseline; gap: 8px; font-size: 15px; }
+.verdict__icon { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--v); color: var(--surface-raised); font-size: 12px; font-weight: 700; flex: none; align-self: center; margin-right: 6px; vertical-align: -4px; }
+.verdict__head .verdict__icon { margin-right: 0; }
+.verdict__claim { color: var(--text-secondary); font-size: 13.5px; }
+.verdict--good { --v: var(--success); --v-soft: var(--success-soft); }
+.verdict--mixed { --v: var(--warning); --v-soft: var(--warning-soft); }
+.verdict--bad { --v: var(--danger); --v-soft: var(--danger-soft); }
+
+/* share and social: the save status beside a button */
+.card.bar .status, .post .status { font-size: 13px; color: var(--muted); }
 
 /* expandable "more detail" blocks */
 details.more { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
@@ -298,15 +333,21 @@ details.more + details.more { margin-top: 4px; border-top: 0; padding-top: 0; }
 
 /* definition cards and the small worked-example tables */
 .defs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin: 12px 0 4px; }
-.def { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
-.def h3 { margin: 0 0 4px; font-size: 15px; color: var(--text-primary); }
+.def, .math-box, .reading { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); }
+.def h3, .math-box h3 { margin: 0 0 4px; font-size: 15px; color: var(--text-primary); }
+.math-box { margin: 10px 0; max-width: 80ch; font-size: 14px; color: var(--text-secondary); }
+.math-box p { margin: 6px 0 0; }
+.math-box .eq { font-variant-numeric: tabular-nums; color: var(--text-primary); }
 .def h3 small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
 .def p { margin: 0; font-size: 14px; color: var(--text-secondary); }
 .def p b { color: var(--text-primary); }
-table.ex { width: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; margin: 6px 0 8px; background: var(--surface-1); border-radius: 8px; }
-table.ex th, table.ex td { padding: 5px 14px; text-align: right; border-bottom: 1px solid var(--border); }
-table.ex th:first-child, table.ex td:first-child { text-align: left; }
-table.ex thead th { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
+/* small number tables: worked examples, the timing table, twelve's success rates, the inflation years */
+:is(table.ex, table.timing, table.rates, table.years) { width: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; }
+:is(table.ex, table.timing, table.rates, table.years) :is(th, td) { text-align: right; border-bottom: 1px solid var(--border); }
+:is(table.ex, table.rates) :is(th, td):first-child, table.timing th:first-child { text-align: left; }
+:is(table.ex, table.timing, table.rates, table.years) thead th { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
+table.ex { margin: 6px 0 8px; background: var(--surface-1); border-radius: 8px; }
+table.ex th, table.ex td { padding: 5px 14px; }
 table.ex tfoot th, table.ex tfoot td { font-weight: 700; color: var(--text-primary); border-bottom: 0; }
 table.ex tfoot td[colspan] { font-weight: 400; color: var(--muted); text-align: left; font-size: 13px; }
 
@@ -332,6 +373,17 @@ svg.chart .tline { fill: none; stroke-width: 2; stroke-linejoin: round; }
 svg.chart text.tlabel { fill: var(--text-primary); font-weight: 600; }
 svg.chart .seq-dot { stroke: var(--surface-1); stroke-width: 2; pointer-events: none; }
 svg.chart .cross { stroke: var(--text-secondary); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+svg.chart .leader { stroke: var(--text-secondary); stroke-width: 1; }
+/* rolling averages */
+svg.chart .roll { fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-linejoin: round; }
+/* rolling-window heatmaps (half-wrong's 12% section, twelve): a group title, a name per row, cells, hit counts */
+svg.chart text.group { fill: var(--text-primary); font-size: 13.5px; font-weight: 700; }
+svg.chart text.series { fill: var(--text-primary); font-size: 12.5px; }
+svg.chart text.series.fund { fill: var(--text-secondary); font-size: 12px; }
+svg.chart text.hits { fill: var(--text-primary); font-weight: 600; }
+svg.chart rect.cell.linked { cursor: pointer; }
+svg.chart rect.cell:hover, svg.chart rect.cell.on { stroke: var(--text-primary); stroke-width: 1.5; }
+svg.chart rect.cell:focus-visible, svg.chart a:focus-visible rect.cell { outline: none; stroke: var(--text-primary); stroke-width: 2.5; }
 
 /* line keys drawn as tiny SVGs, and the tooltip grid that uses them */
 svg.lkey { width: 22px; height: 10px; margin-right: 6px; vertical-align: middle; flex: none; }
@@ -344,10 +396,8 @@ svg.lkey line[stroke-dasharray] { stroke-linecap: round; }
 .tip:has(.t-grid) { max-width: none; }
 
 /* the timing table (good years first vs bad years first) */
-table.timing { width: auto; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 14px; margin: 10px 0 6px; background: var(--surface-1); }
-table.timing th, table.timing td { padding: 6px 14px; text-align: right; border-bottom: 1px solid var(--border); }
-table.timing th:first-child { text-align: left; }
-table.timing thead th { font-size: 12.5px; color: var(--text-secondary); font-weight: 600; }
+table.timing { margin: 10px 0 6px; background: var(--surface-1); }
+table.timing th, table.timing td { padding: 6px 14px; }
 table.timing thead th[rowspan] { vertical-align: bottom; }
 table.timing th svg.lkey { width: 18px; }
 table.timing th.seq-group { text-align: center; color: var(--text-primary); border-bottom: 0; }
@@ -356,6 +406,13 @@ table.timing tbody th small { display: block; margin-left: 16px; font-size: 12.5
 table.timing td.yr, table.timing th.yr { text-align: left; color: var(--text-secondary); padding-left: 22px; }
 table.timing tfoot th, table.timing tfoot td { font-weight: 700; color: var(--text-primary); border-bottom: 0; }
 table.timing tfoot th { text-align: left; }
+table.rates { width: 100%; max-width: 760px; }
+table.rates th, table.rates td { padding: 6px 10px; }
+table.rates td small { color: var(--muted); font-size: 12px; margin-left: 4px; }
+table.years { width: 100%; font-size: 13px; margin-top: 8px; }
+table.years th, table.years td { padding: 3px 8px; }
+table.years tbody th { text-align: left; color: var(--text-secondary); font-weight: 600; }
+table.years td.high { color: var(--text-primary); font-weight: 700; }
 
 /* share and social: the option bar and one post (picture, caption, actions) */
 .card.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px; padding: 12px 18px; }

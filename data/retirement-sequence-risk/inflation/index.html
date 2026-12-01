@@ -5,25 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Do prices rise 4% a year? · Checking the 8% rule</title>
 <link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
-<link rel="stylesheet" href="../style.css?v=22">
+<link rel="stylesheet" href="../style.css?v=24">
 <script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
   /* rolling-average lines: 5-year in paintbrush, 10-year in bluebonnet */
   :root { --r5: var(--series-2); --r10: var(--series-1); }
   svg.chart { min-width: 620px; }
   .card-head .seg { flex: none; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 12px 0 4px; font-size: 13px; color: var(--text-secondary); }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
-  .legend i.line { height: 0; width: 18px; border-top: 3px solid var(--text-primary); border-radius: 0; }
+  .legend i.line { border-top-width: 3px; }
   .legend i.r5 { border-top-color: var(--r5); }
   .legend i.r10 { border-top-color: var(--r10); }
-  .legend i.dash { height: 0; width: 18px; border-top: 2px dashed var(--infl-high); border-radius: 0; }
-  .legend i.book { height: 14px; width: 0; border-left: 1.5px dashed var(--text-secondary); border-radius: 0; }
   svg.chart .avg { stroke: var(--text-primary); stroke-width: 3.5; }
   svg.chart .leader { stroke: var(--text-primary); stroke-width: 1; }
   svg.chart text.avg-label { fill: var(--text-primary); font-size: 13px; font-weight: 700; }
-  svg.chart .roll { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+  svg.chart .roll { stroke-width: 2.5; }
   svg.chart .roll.r5 { stroke: var(--r5); }
   svg.chart .roll.r10 { stroke: var(--r10); }
   svg.chart .above { fill: color-mix(in srgb, var(--infl-high) 14%, transparent); }
@@ -31,21 +26,12 @@
   svg.chart text.end-label.r5 { fill: var(--r5); }
   svg.chart text.end-label.r10 { fill: var(--r10); }
   svg.chart .cursor { stroke: var(--text-secondary); stroke-width: 1; }
-  svg.chart .dot { stroke: var(--surface-1); stroke-width: 2; }
   svg.chart .dot.r5 { fill: var(--r5); }
   svg.chart .dot.r10 { fill: var(--r10); }
   .tip .t-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-  .verdict { margin: 14px 0 2px; padding: 10px 14px; border-left: 4px solid var(--success); background: var(--success-soft); border-radius: 0 8px 8px 0; max-width: 90ch; font-size: 14px; color: var(--text-secondary); }
-  .verdict p { margin: 0; }
-  .verdict p + p { margin-top: 4px; }
-  .verdict b { color: var(--text-primary); }
-  .verdict__icon { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--success); color: var(--success-soft); font-size: 11px; font-weight: 700; margin-right: 6px; vertical-align: -3px; }
   .bb-table-wrap { margin-top: 14px; }
   .bb-table caption { text-align: left; font-weight: 600; color: var(--text-primary); padding-bottom: 6px; }
   .bb-table td small { display: block; color: var(--text-secondary); font-size: 12px; }
-  .case { margin: 8px 0 0; padding-left: 20px; max-width: 80ch; color: var(--text-secondary); }
-  .case li { margin: 6px 0; }
-  .case b { color: var(--text-primary); }
 </style>
 </head>
 <body>
@@ -101,7 +87,7 @@
   <section class="card" aria-labelledby="h-case">
     <h2 id="h-case">The case for 4%</h2>
     <ul class="case" id="case"></ul>
-    <div class="verdict" role="note" aria-label="Verdict on the book's 4 percent inflation">
+    <div class="verdict verdict--good" role="note" aria-label="Verdict on the book's 4 percent inflation">
       <p><span class="verdict__icon" aria-hidden="true">✓</span><b>Holds up, as a planning number.</b> Ten-year stretches have run above 4% only around the two world wars and from the 1970s into the late 1980s, none since 1990. Planning on 4% is the safe side to miss on. Five-year stretches run above it more often, including the one that just ended, so a retiree’s check can still rise faster than planned for a while.</p>
     </div>
   </section>

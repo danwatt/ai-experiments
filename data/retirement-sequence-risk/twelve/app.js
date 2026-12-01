@@ -57,7 +57,7 @@
   const BOOK = 2003;
   function bookMark(svg, X, y1, y2, label) {
     svg.appendChild(el("line", { x1: X, x2: X, y1, y2, stroke: PAL.ink, "stroke-width": 1.75, "stroke-dasharray": "4 3", "pointer-events": "none" }));
-    svg.appendChild(el("text", { x: X + 5, y: 12, "font-size": 11.5, "font-weight": 700, style: "fill: var(--text-primary)" }, label));
+    svg.appendChild(el("text", { x: X + 5, y: 12, "font-size": 11.5, style: "fill: var(--text-primary); font-weight: 700" }, label));
   }
 
   // ---------- tooltip
@@ -103,7 +103,7 @@
       svg.appendChild(el("text", { x: W - R + 12, y: y + 14 }, `reached ${tgt()}`));
       y += 22;
       FUND_ROWS.forEach((s) => {
-        const name = el("text", { class: "fund", x: 0, y: y + h - 3 }, s.name);
+        const name = el("text", { class: "series", x: 0, y: y + h - 3 }, s.name);
         name.appendChild(el("title", {}, s.sub)); svg.appendChild(name);
         const c = drawRow(svg, s, w, null, y, h, x, cw, true);
         svg.appendChild(el("text", { class: "hits", x: W - R + 12, y: y + h - 3 }, hitText(c)));
@@ -124,7 +124,7 @@
     let y = 34; // room above for the markers' labels, then the count header
     svg.appendChild(el("text", { x: W - R + 14, y: y - 6 }, `reached ${tgt()}: from 1872 · 1928 · ${F.first}`));
     WINDOWS.forEach((w) => {
-      svg.appendChild(el("text", { class: "fund", x: 0, y: y + h / 2 + 4 }, `${w}-year windows`));
+      svg.appendChild(el("text", { class: "series", x: 0, y: y + h / 2 + 4 }, `${w}-year windows`));
       drawRow(svg, SP, w, null, y, h, x, cw, false);
       const pctOf = (from) => { const ws = windows(SP, w, from); return Math.round((100 * ws.filter((v) => v.v >= state.target).length) / ws.length) + "%"; };
       svg.appendChild(el("text", { class: "hits", x: W - R + 14, y: y + h / 2 + 4 }, `${pctOf(1872)} · ${pctOf(1928)} · ${pctOf(F.first)}`));
@@ -226,7 +226,7 @@
     axis(y - 6);
     svg.appendChild(el("text", { x: W - R + 12, y: y - 6 }, `at ${tgt()} or more`));
     LIFE.forEach((L) => {
-      svg.appendChild(el("text", { class: "fund", x: 0, y: y + h / 2 + 4 }, `${L.t} · ${role(L.t)}`));
+      svg.appendChild(el("text", { class: "series", x: 0, y: y + h / 2 + 4 }, `${L.t} · ${role(L.t)}`));
       svg.appendChild(el("text", { x: L0 - 8, y: y + h / 2 + 4, "font-size": 11.5, "text-anchor": "end" }, `since ${L.since.slice(-4)}`));
       let hits = 0;
       LIFE_YEARS.forEach((Y) => {
@@ -254,7 +254,7 @@
     });
     axis(y + 12);
     svg.appendChild(el("line", { x1: x(BOOK), x2: x(BOOK), y1: 16, y2: y + 20, stroke: PAL.ink, "stroke-width": 1.75, "stroke-dasharray": "4 3", "pointer-events": "none" }));
-    svg.appendChild(el("text", { x: x(BOOK) + 5, y: 12, "font-size": 11.5, "font-weight": 700, style: "fill: var(--text-primary)" }, "The Total Money Makeover, Sept 2003"));
+    svg.appendChild(el("text", { x: x(BOOK) + 5, y: 12, "font-size": 11.5, style: "fill: var(--text-primary); font-weight: 700" }, "The Total Money Makeover, Sept 2003"));
     svg.appendChild(el("text", { x: x(BOOK) - 5, y: y + 32, "text-anchor": "end" }, "← before the book"));
     svg.appendChild(el("text", { x: x(BOOK) + 5, y: y + 32 }, "after it came out →"));
     svg.setAttribute("viewBox", `0 0 ${W} ${y + 40}`);

@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The first two years, check by check · What if I’m half wrong?</title>
 <link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
-<link rel="stylesheet" href="../style.css?v=22">
+<link rel="stylesheet" href="../style.css?v=24">
 <script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
   /* options */
-  .opts { display: flex; flex-direction: column; gap: 12px; }
+  .opt-stack { display: flex; flex-direction: column; gap: 12px; }
   .opt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
   .opt > .lbl { font-size: 14px; font-weight: 600; color: var(--text-secondary); min-width: 110px; }
   .opt .seg { flex-wrap: wrap; }
@@ -22,7 +22,6 @@
   .inputs .unit span { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
   .inputs .unit.pre span { left: 10px; } .inputs .unit.pre input { padding-left: 22px; }
   .inputs .unit.post span { right: 10px; } .inputs .unit.post input { padding-right: 26px; }
-  button[disabled] { opacity: .45; cursor: not-allowed; }
   /* on a phone the choices become separate buttons, and the inputs go two across */
   @media (max-width: 640px) {
     .opt .seg { gap: 6px; }
@@ -90,8 +89,7 @@
   .bb-table tr:has(> td.c-gap:is(:hover, :focus-visible)) td.c-gap::before { content: "="; font-weight: 700; margin-right: 4px; }
   .bb-table tr:has(> td.c-gap:is(:hover, :focus-visible)) td.c-gap .dash { display: none; }
   .bb-table tr:has(> td.c-gap:is(:hover, :focus-visible)) td.c-gap .zero { display: inline; }
-  .tip { position: absolute; z-index: 20; max-width: 300px; padding: 6px 10px; font-size: 13px; line-height: 1.4; color: var(--ink); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.15); pointer-events: none; font-variant-numeric: tabular-nums; }
-  .tip[hidden] { display: none; }
+  .tip { position: absolute; z-index: 20; max-width: 300px; } /* the rest from style.css */
   #compare tbody tr { cursor: pointer; }
 
   /* summary */
@@ -121,7 +119,7 @@
   </header>
   <script src="../wip.js?v=2"></script>
 
-  <section class="card opts" aria-label="Options">
+  <section class="card opt-stack" aria-label="Options">
     <div class="opt"><span class="lbl" id="l-when">Withdrawals</span>
       <div class="seg" role="radiogroup" aria-labelledby="l-when">
         <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" role="radio" data-when="jan">Once a year, Jan 1</button>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What if I’m half wrong?</title>
 <link rel="stylesheet" href="../../../design/bluebonnet-design-system/dist/bluebonnet.css">
-<link rel="stylesheet" href="../style.css?v=22">
+<link rel="stylesheet" href="../style.css?v=24">
 <script>try { const t = localStorage.getItem("retire-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}</script>
 <style>
   .claims { list-style: none; max-width: none; margin: 10px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
@@ -18,27 +18,8 @@
   .math { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 12px 0 2px; font-size: 15px; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
   .math b { color: var(--text-primary); }
   .claim a { margin-top: auto; padding-top: 4px; font-size: 13.5px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; font-size: 13px; color: var(--text-secondary); }
-  .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend span span { display: inline; }
-  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; }
-  .legend i.line { height: 0; width: 18px; border-top: 2px solid var(--text-primary); border-radius: 0; }
-  .legend i.dash { height: 0; width: 18px; border-top: 2px dashed var(--infl-high); border-radius: 0; }
-  .legend i.book { height: 14px; width: 0; border-left: 1.5px dashed var(--text-secondary); border-radius: 0; }
-  svg.chart .roll { fill: none; stroke: var(--text-primary); stroke-width: 2; stroke-linejoin: round; }
   details.table { margin-top: 10px; font-size: 14px; }
   details.table summary { cursor: pointer; color: var(--bluebonnet); }
-  table.years { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; margin-top: 8px; }
-  table.years th, table.years td { padding: 3px 8px; text-align: right; border-bottom: 1px solid var(--border); }
-  table.years thead th { color: var(--muted); font-weight: 600; }
-  table.years tbody th { text-align: left; color: var(--text-secondary); font-weight: 600; }
-  table.years td.high { color: var(--text-primary); font-weight: 700; }
-  .opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 4px 0; }
-  svg.chart text.group { fill: var(--text-primary); font-size: 13.5px; font-weight: 700; }
-  svg.chart text.series { fill: var(--text-primary); font-size: 12.5px; }
-  svg.chart text.series.fund { fill: var(--text-secondary); font-size: 12px; }
-  svg.chart text.hits { fill: var(--text-primary); font-weight: 600; }
-  svg.chart rect.cell:hover, svg.chart rect.cell.on { stroke: var(--text-primary); stroke-width: 1.5; }
   /* the aside: average year vs compounded */
   .aside { background: var(--surface-sunken); border-left: 4px solid var(--bluebonnet); }
   /* a pointer to a concept page, placed where the page leans on it */
@@ -54,11 +35,6 @@
   .aside > h3 { margin-top: 16px; color: var(--text-primary); }
   /* the 8% section: monthly (blue, three rates told apart by dash) and January 1 */
   :root { --t-m: var(--series-1); --t-start: var(--series-2); }
-  .math-box { margin: 10px 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-1); max-width: 80ch; font-size: 14px; color: var(--text-secondary); }
-  .math-box h3 { margin: 0 0 6px; font-size: 15px; color: var(--text-primary); }
-  .math-box p { margin: 6px 0 0; }
-  .math-box .eq { font-variant-numeric: tabular-nums; color: var(--text-primary); }
-  /* verdict at the end of each claim's section: status color on the edge and icon, text in ink */
   svg.chart rect.cell.partial { opacity: 0.5; }
   .legend i.partial { opacity: 0.5; outline: 1px dashed var(--text-secondary); outline-offset: 1px; }
   /* the year-by-year dialog for one real retirement */
@@ -79,8 +55,7 @@
   .rw-d-table td { padding: 4px 10px; }
   .rw-d-table tr.behind td:nth-child(5) { color: var(--danger); }
   svg.chart rect.cell { cursor: pointer; }
-  svg.chart rect.cell:focus-visible { outline: none; stroke: var(--text-primary); stroke-width: 2.5; }
-  /* expandable "more detail" blocks */
+  /* the early-retirement checkbox */
   .opts label.early { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--text-secondary); cursor: pointer; margin-left: 8px; }
   .opts label.early input { accent-color: var(--bluebonnet); }
   .opts label.early small { color: var(--muted); }
@@ -91,22 +66,7 @@
   svg.chart .goal--book { stroke: var(--text-primary); stroke-width: 2; }
   svg.chart .goal--half { stroke: var(--series-gold); stroke-width: 2; stroke-dasharray: 2 3; }
   svg.chart text.tlabel.half { fill: var(--series-gold); }
-  .verdict { margin: 14px 0 2px; padding: 10px 14px; border-left: 4px solid var(--v); background: var(--v-soft); border-radius: 0 8px 8px 0; max-width: 90ch; font-size: 14px; color: var(--text-secondary); }
-  .verdict p { margin: 0; }
-  .verdict p + p { margin-top: 4px; }
-  .verdict b { color: var(--text-primary); }
-  .verdict__head { display: flex; align-items: baseline; gap: 8px; font-size: 15px; }
-  .verdict__icon { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--v); color: var(--surface-raised); font-size: 12px; font-weight: 700; flex: none; align-self: center; }
-  .verdict__claim { color: var(--text-secondary); font-size: 13.5px; }
-  .verdict--good { --v: var(--success); --v-soft: var(--success-soft); }
-  .verdict--mixed { --v: var(--warning); --v-soft: var(--warning-soft); }
-  .verdict--bad { --v: var(--danger); --v-soft: var(--danger-soft); }
-  ul.fixes { margin: 4px 0 10px; padding-left: 20px; max-width: 80ch; font-size: 14px; color: var(--text-secondary); }
-  ul.fixes li { margin: 4px 0; }
-  ul.fixes b { color: var(--text-primary); }
   svg.chart .gone { stroke: var(--surface-sunken); stroke-width: 2; }
-  svg.chart .leader { stroke: var(--text-secondary); stroke-width: 1; }
-  i.key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
 </style>
 </head>
 <body>
@@ -125,7 +85,7 @@
 
   <section class="card" aria-labelledby="h-book">
     <h2 id="h-book">What the book says</h2>
-    <blockquote class="tmmo">
+    <blockquote>
       <p>“How much do you need to retire with dignity and security? How long will it take you to get there? … You are secure and will leave a nice inheritance when you can live off of 8 percent of your nest egg per year. If you make <b>12 percent on your money [on] average</b> and <b>inflation steals 4 percent</b>, <b>8 percent is a dream number</b>. If you make <b>12 percent</b> and only <b>pull out 8 percent</b>, you <b>grow your nest egg by 4 percent per year</b>. That 4 percent <b>keeps your nest egg, and therefore your income, ahead of inflation</b> ’til death do you part. You get a <b>cost-of-living raise from your nest egg every year</b>. If you can live with dignity on $40,000, you need a nest egg of only $500,000.”</p>
       <footer>Ramsey, <cite>The Total Money Makeover</cite>, chapter 9 (first published 2003). Bold added; the ellipsis marks a cut.</footer>
     </blockquote>
@@ -225,7 +185,7 @@
   <section class="card" aria-labelledby="h-saving">
     <h2 id="h-saving">“What if I’m half wrong?” Saving $625 a month</h2>
     <p class="note">The title of this page comes from a passage in the book where a young couple saves for retirement:</p>
-    <blockquote class="tmmo">
+    <blockquote>
       <p>“If Joe and Suzy invest $625 per month with no match into Roth IRAs from age thirty to age seventy, they will have <b>$7,588,545</b> tax-FREE! That is almost $8 million. <b>What if I’m half wrong?</b> What if you end up with only $4 million? <b>What if I’m six times wrong?</b> Sure beats the 97 out of 100 sixty-five-year-olds who can’t write a check for $600!”</p>
       <footer>Ramsey, <cite>The Total Money Makeover</cite>. Bold added.</footer>
     </blockquote>
