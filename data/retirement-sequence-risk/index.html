@@ -17,6 +17,9 @@
   .claim .big { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--bluebonnet); }
   .claim .big small { display: block; font-size: 14px; font-weight: 600; }
   .claim h3 { margin: 0; font-size: 17px; color: var(--text-primary); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .claim p { margin: 6px 0 0; max-width: 64ch; color: var(--text-secondary); }
+  .verdict { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12.5px; line-height: 18px; font-weight: 600; font-family: var(--font-body); white-space: nowrap; }
+  .verdict.holds { background: var(--success-soft); color: var(--success); }
   .claim .where { margin: 0; padding: 0; list-style: none; font-size: 14px; display: grid; gap: 4px; align-content: start; }
   .claim .where::before { content: "Where it’s checked"; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
 
@@ -78,7 +81,13 @@
     <ol class="claims">
       <li class="claim">
         <span class="big">4%</span>
-        <div><h3>Prices rise 4% a year</h3></div>
+        <div>
+          <h3>Prices rise 4% a year <span class="verdict holds">Holds up</span></h3>
+          <p>Inflation ran 2.9% a year from 1926 to 2025: 3.0% before the book, 2.6% since. A quarter of those years topped 4%. Planning on 4% is the safe side to miss on.</p>
+        </div>
+        <ul class="where">
+          <li><a href="inflation/">Every year, and every 5 and 10-year stretch</a></li>
+        </ul>
       </li>
       <li class="claim">
         <span class="big">12%</span>
