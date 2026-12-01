@@ -423,3 +423,18 @@ table.years td.high { color: var(--text-primary); font-weight: 700; }
 .post .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .post textarea { width: 100%; min-height: 84px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.45; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; }
 .post h2 { font-size: 15px; color: var(--text-secondary); font-weight: 600; margin: 0; }
+
+/* share dialog (social/share.js), opened from a chart's Share button */
+.head-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.share-dialog { width: min(54rem, calc(100vw - 24px)); }
+.share-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.share-head .bb-dialog__title { font-size: 18px; line-height: 1.3; }
+.share-opts { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 12px; }
+.share-opts .grp { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text-secondary); }
+.share-dialog .stage { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; line-height: 0; margin: 0 auto; }
+.share-dialog .stage svg { width: 100%; height: auto; display: block; }
+.share-dialog.square .stage { max-width: 440px; }
+.share-cap-label { display: block; margin: 12px 0 4px; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+.share-dialog textarea { width: 100%; min-height: 96px; resize: vertical; font: inherit; font-size: 14px; line-height: 1.45; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--axis); border-radius: 8px; padding: 8px 10px; }
+.share-dialog .bb-dialog__foot { align-items: center; }
+.share-dialog .status { margin-right: auto; font-size: 13px; color: var(--muted); }

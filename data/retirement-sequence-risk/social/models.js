@@ -21,6 +21,8 @@
     century: inflRate(Y0, LAST), before: inflRate(Y0, BOOK.year - 1), since: inflRate(BOOK.year, LAST), seventies: inflRate(1973, BOOK.year - 1),
     above: range(Y0, LAST).filter((y) => infl(y) > BOOK.infl),
     aboveSince: range(BOOK.year, LAST).filter((y) => infl(y) > BOOK.infl),
+    // every 5, 10, 30 and 40-year stretch since 1926, placed at the year it ends
+    roll: Object.fromEntries([5, 10, 30, 40].map((n) => [n, range(Y0 + n - 1, LAST).map((end) => ({ start: end - n + 1, end, v: inflRate(end - n + 1, end) }))])),
   };
 
   // ---------- returns: simple average against compounded

@@ -172,6 +172,33 @@
     caption: () => `Ramsey's advice assumes prices rise 4% a year. Over the last 100 years (1926–${LAST}) they rose ${pct(I.century)} a year: ${pct(I.before)} before The Total Money Makeover came out and ${pct(I.since)} since. Only ${I.aboveSince.length} years since 2003 ran above 4% (${I.aboveSince.join(", ")}). This part of the advice holds up, and guessing a little high is the safe way to be wrong.`,
   };
 
+  // ---------- 2b. inflation over 5, 10, 30 and 40-year stretches
+  const runs = (ys) => { const out = []; ys.forEach((y) => { const r = out[out.length - 1]; if (r && y === r[1] + 1) r[1] = y; else out.push([y, y]); }); return out.map(([a, b]) => (a === b ? String(a) : `${a}–${b}`)).join(", "); };
+  const RL = [5, 10, 30, 40].map((n) => { const ws = I.roll[n], up = ws.filter((w) => w.v > B.infl); return { n, ws, up, last: ws[ws.length - 1] }; });
+  const rl = (n) => RL.find((o) => o.n === n);
+  const stretches = {
+    id: "stretches", verdict: null, kicker: "Inflation over 5 to 40 years",
+    title: "Over 40 years, 4% was often too low",
+    sub: () => `The steady yearly rate prices rose over every 5, 10, 30 and 40 years ending that year. ${rl(40).up.length} of ${rl(40).ws.length} forty-year stretches ran above 4%, all ending ${runs(rl(40).up.map((w) => w.end))}, because each takes in the mid-1970s.`,
+    draw(g, box, p, sq) {
+      const ls = sq ? 17 : 15, dark = p === PAL.dark;
+      const col = { 5: p.s2, 10: p.s1, 30: dark ? mix(p.s3, "#ffffff", 0.35) : p.s3, 40: p.ink };
+      const ly = legend(g, [...RL.map((o) => ({ label: `${o.n} years`, color: col[o.n], line: true })), { label: "Ramsey’s 4%", color: p.gold, line: true, dash: "8 5" }], box.x, box.y + ls, p, ls, box.w);
+      const c = { x: box.x + 50, y: ly + 22, w: box.w - 50 - (sq ? 96 : 112), h: 0 }; c.h = box.y + box.h - (ls * 2.4 + 16) - c.y;
+      const yv = yAxis(g, c, -0.06, 0.12, 0.02, (v) => pct(v, 0), p, ls);
+      const Y0 = M.Y0, x = (y) => c.x + ((y - Y0) / (LAST - Y0)) * c.w;
+      for (let y = 1930; y <= LAST; y += sq ? 20 : 10) txt(g, x(y), c.y + c.h + ls + 8, String(y), { fill: p.muted, size: ls, anchor: "middle" });
+      el(g, "line", { x1: c.x, x2: c.x + c.w, y1: yv(B.infl), y2: yv(B.infl), stroke: p.gold, "stroke-width": 2.5, "stroke-dasharray": "8 5" });
+      [...RL].reverse().forEach((o) => el(g, "path", { d: path(o.ws.map((w) => [x(w.end), yv(w.v)])), fill: "none", stroke: col[o.n], "stroke-width": o.n >= 30 ? 3.5 : 2.5, "stroke-linejoin": "round" }));
+      // end labels, top to bottom, nudged apart
+      const labs = RL.map((o) => ({ y: yv(o.last.v) + 5, n: o.n, v: o.last.v })).sort((a, b) => a.y - b.y);
+      labs.forEach((l, i) => { if (i && l.y - labs[i - 1].y < ls + 3) l.y = labs[i - 1].y + ls + 3; });
+      labs.forEach((l) => txt(g, c.x + c.w + 10, l.y, `${l.n} yr ${pct(l.v)}`, { fill: col[l.n], size: ls, weight: 700 }));
+      txt(g, c.x - 50, box.y + box.h, `Each point is one stretch, plotted at its last year. Forty years is the book’s saving example, $625 a month from age 30 to 70.`, { fill: p.muted, size: ls - 1 });
+    },
+    caption: () => `Ramsey's advice assumes prices rise 4% a year. Over short stretches that's cautious: no 10-year stretch has run above 4% since the one ending in ${rl(10).up[rl(10).up.length - 1].end}. Over long ones it often wasn't. Since 1926, ${rl(30).up.length} of ${rl(30).ws.length} thirty-year stretches and ${rl(40).up.length} of ${rl(40).ws.length} forty-year stretches ran above 4%, every one taking in 1974 to 1978. Forty years is the book's saving example, $625 a month from age 30 to 70. The latest 40 years, ${rl(40).last.start}–${rl(40).last.end}, ran ${pct(rl(40).last.v)} a year; the latest five, ${rl(5).last.start}–${rl(5).last.end}, ran ${pct(rl(5).last.v)}.`,
+  };
+
   // ---------- 4. $10,000, average against compounded
   const tenK = {
     id: "ten-thousand", verdict: null, kicker: "Why the kind of average matters",
@@ -324,6 +351,6 @@
       `3. Paid monthly, the book's 8% runs out in year ${mon.gone}. Taken all on January 1, it runs out in year ${jan.gone}.`,
   };
 
-  const LIST = [inflation, tenK, timing, yearOne, factor, whenCard, insideAll];
+  const LIST = [inflation, stretches, tenK, timing, yearOne, factor, whenCard, insideAll];
   window.CARDS = { list: LIST, render, PAL };
 })();

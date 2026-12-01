@@ -9,6 +9,7 @@ const p = (v, d = 1) => (100 * v).toFixed(d) + "%", $ = (v) => "$" + Math.round(
 const { inflation: I, returns: R, timing: Tm } = M;
 console.log("INFLATION 1926-" + M.LAST, p(I.century), "| before", p(I.before), "| 1973-2002", p(I.seventies), "| since", p(I.since));
 console.log("  years above 4%:", I.above.length, "of", I.years.length, "| since book:", I.aboveSince.join(","));
+for (const n of [5, 10, 30, 40]) { const w = I.roll[n], up = w.filter((o) => o.v > 0.04), l = w[w.length - 1]; console.log("  " + n + "y stretches above 4%:", up.length, "of", w.length, "| last above ends", up.length ? up[up.length - 1].end : "-", "| latest", l.start + "-" + l.end, p(l.v)); }
 console.log("RETURNS S&P 1926-2002 avg", p(R.spBefore.avg), "cagr", p(R.spBefore.cagr), "| since avg", p(R.spSince.avg), "cagr", p(R.spSince.cagr));
 console.log("  $10k 1926-2002 actual", $(R.tenK.actual), "at avg", $(R.tenK.atAvg));
 console.log("TIMING safe", p(Tm.safeRate, 2), $(Tm.safe.first), "| monthly 8% gone yr", Tm.monthly.gone, "| jan1 gone yr", Tm.jan1.gone, "| safe gone", Tm.safe.gone, "| need for 40k", $(Tm.needFor40k), "| yr1 growth", p(Tm.firstYearGrowth, 2));

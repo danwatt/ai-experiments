@@ -48,45 +48,9 @@
   pick("data-shape", (v) => { state.square = v === "square"; });
   pick("data-look", (v) => { state.theme = v; });
 
-  // ---------- export: the SVG with the fonts embedded, drawn onto a canvas at 2x
-  const FONT_CSS = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Public+Sans:ital,wght@0,400..700;1,400&display=swap";
-  let fonts = null;
-  async function embeddedFonts() {
-    if (fonts != null) return fonts;
-    try {
-      const css = await (await fetch(FONT_CSS)).text();
-      const blocks = css.split(/\/\*\s*/).filter((b) => /^latin\s*\*\//.test(b)).map((b) => b.replace(/^latin\s*\*\//, ""));
-      const out = [];
-      for (const blk of blocks) {
-        const url = /url\((https:[^)]+)\)/.exec(blk)[1], buf = new Uint8Array(await (await fetch(url)).arrayBuffer());
-        let bin = ""; for (let k = 0; k < buf.length; k += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(k, k + 0x8000));
-        out.push(blk.replace(url, "data:font/woff2;base64," + btoa(bin)));
-      }
-      fonts = out.join("\n");
-    } catch (e) { fonts = ""; }
-    return fonts;
-  }
-  async function toPng(i, scale = 2) {
-    const src = posts[i].stage.querySelector("svg"), W = +src.getAttribute("width"), H = +src.getAttribute("height"), svg = src.cloneNode(true);
-    const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
-    style.textContent = await embeddedFonts(); svg.insertBefore(style, svg.firstChild);
-    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml;charset=utf-8" }));
-    const img = new Image();
-    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error("Could not draw the picture.")); img.src = url; });
-    const cv = document.createElement("canvas"); cv.width = W * scale; cv.height = H * scale;
-    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
-    URL.revokeObjectURL(url);
-    return new Promise((res) => cv.toBlob(res, "image/png"));
-  }
-  function save(blob, card) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob); a.download = `ramsey-${card.id}-${card.sections ? "portrait" : state.square ? "square" : "wide"}-${state.theme}.png`;
-    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  }
-  async function copyImage(i) {
-    if (!window.ClipboardItem || !navigator.clipboard?.write) throw new Error("Copying a picture isn’t available here; use Download.");
-    await navigator.clipboard.write([new ClipboardItem({ "image/png": toPng(i) })]);
-  }
+  // ---------- export (share.js)
+  const K = window.ShareKit, svgOf = (i) => posts[i].stage.querySelector("svg");
+  const toPng = (i) => K.toPng(svgOf(i)), copyImage = (i) => K.copyImage(svgOf(i)), save = (blob, card) => K.save(blob, K.fileName(card, state));
   $("#all").addEventListener("click", async () => {
     const st = $("#all-status");
     for (let i = 0; i < posts.length; i++) { st.textContent = `Saving ${i + 1} of ${posts.length}…`; save(await toPng(i), posts[i].card); await new Promise((r) => setTimeout(r, 400)); }
