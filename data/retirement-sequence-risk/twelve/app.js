@@ -1,11 +1,11 @@
-// Did stocks make 12%? Every rolling 5, 10, 20 and 30-year window, for Ramsey's four American Funds, an S&P 500
+// Did stocks make 12%? Every rolling 5, 10, 20, 30 and 40-year window, for Ramsey's four American Funds, an S&P 500
 // index fund (1977-2025) and the S&P 500 itself (1872-2025), colored by whether it reached a target: 12% a year,
 // Ramsey's figure, unless the slider moves it (10% to 13%).
 // Also each fund's lifetime (since-inception) return at every year-end from 1998, five before the book.
 // Reads HIST (../data.js) and FUNDS (../explainer-4/funds.js).
 (function () {
   "use strict";
-  const H = window.HIST, F = window.FUNDS, WINDOWS = [5, 10, 20, 30];
+  const H = window.HIST, F = window.FUNDS, WINDOWS = [5, 10, 20, 30, 40];
   const state = { measure: "avg", target: 0.12 };
 
   // ---------- data: each series is { name, sub, first, r: [yearly returns] }
