@@ -19,8 +19,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 HERE = Path(__file__).resolve().parent.parent
-DEFAULT_XML = 'https://results.enr.clarityelections.com/TX/Tarrant/127297/385548/reports/detailxml.zip'
-DEFAULT_XLSX = 'https://results.enr.clarityelections.com/TX/Tarrant/127297/385548/reports/detailxlsx.zip'
+DEFAULT_XML = 'https://results.enr.clarityelections.com/TX/Tarrant/127297/387105/reports/detailxml.zip'
+DEFAULT_XLSX = 'https://results.enr.clarityelections.com/TX/Tarrant/127297/387105/reports/detailxlsx.zip'
 
 
 def localname(tag):

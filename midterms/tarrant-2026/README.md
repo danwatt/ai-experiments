@@ -47,6 +47,10 @@ From `~/git/ai-experiments/tarrant-2026`:
 # otherwise tries the linked detailxlsx.zip report. Both are cached.
 uv run python scripts/build_results.py --inspect
 
+# Refresh the countywide race tables (election-data JSON) from the same export.
+# Exact name matching only; stops without writing if any race/candidate is unmatched.
+uv run python scripts/update_countywide.py data/source/detailxml.zip
+
 # Verify data/precinct_results_manifest.json and its unmatched-cell counts.
 # Once verified, package the vote rows into a standalone HTML file:
 uv run python scripts/embed_results.py
@@ -109,10 +113,14 @@ that export also gzip-compresses rows inside the HTML.
 
 - `data/precinct_results_manifest.json` reports accepted cells, unmatched
   precincts/contests/candidates, geographic coverage, and a sample of differences
-  between aggregated precinct counts and the dashboard's older countywide snapshot.
-- The existing headline/race tables are from the **Nov 4, 2026, 2:37 a.m.**
-  cumulative snapshot. The detailed source may be **newer**. Do not assume
-  those two report timestamps match. The new data only powers the precinct explorer.
+  between aggregated precinct counts and the dashboard's countywide totals.
+- Headline/race tables and precinct rows both come from the **official canvass**:
+  Clarity version 387105 (detail XML timestamp Nov 17, 2026, 8:00 a.m. CST), which
+  matches the county's official cumulative report (run Nov 17, 2026, 8:04 a.m.,
+  734,929 ballots). Before Dec 2026 the page used the unofficial Nov 4, 2:37 a.m. snapshot.
+- Precinct sums run about 0.25% below countywide totals: suffixed reporting units
+  such as `1005 - F99` are not matched to the 707 mapped precincts (the manifest's
+  `unrecognized precinct` cells). Every reconciliation difference is negative.
 - TopoJSON boundaries are from the **2026 primary precinct** file. Validate
   identifiers against the general-election report; if boundaries changed, reconcile
   them before interpreting the map.
@@ -124,7 +132,7 @@ that export also gzip-compresses rows inside the HTML.
 ## Source references
 
 - [Tarrant County November 3, 2026 election reports](https://www.tarrantcountytx.gov/en/elections/past-election-information/2026-archives/november-3--2026--joint-general-and-special-election-results.html)
-- [Clarity XLSX detail ZIP supplied for this project](https://results.enr.clarityelections.com/TX/Tarrant/127297/385548/reports/detailxlsx.zip)
+- [Clarity detail XML, official canvass version 387105](https://results.enr.clarityelections.com/TX/Tarrant/127297/387105/reports/detailxml.zip)
 - [OpenElections Clarify XML parser/schema](https://github.com/openelections/clarify)
 - [Texas Legislative Council precinct GIS](https://data.capitol.texas.gov/dataset/precincts)
 
