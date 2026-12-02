@@ -234,7 +234,7 @@ A report is an `<article class="bb-report">`. Every child sits in the reading co
 7. **Methods.** `.bb-methods`, folded.
 8. **Sources.** `.bb-sources`, numbered. `footnotes()` numbers the markers to match and adds back links.
 
-Data explorers add `.bb-controls` (segmented control, year range, search) and keep the view in the URL with `urlState()`, so a link reopens the same filters. Give them a "Copy link to this view" button (`copyLink`) and a CSV download for the rows on screen.
+Data explorers add `.bb-controls` (segmented control, year range, search; `--grid` when there are more than four) and keep the view in the URL with `urlState()`, so a link reopens the same filters. Notes about the current view ("Gillespie County routes start in 2004") go under the controls in `.bb-notice`, and a selected row's details in a `dl.bb-facts`. Give them a "Copy link to this view" button (`copyLink`) and a CSV download for the rows on screen.
 
 Printing: reports print in the light palette whatever the screen theme. Controls and tools drop out, figures don't split across pages, folded methods and data tables open (`printReady()`), and source links print their address. A brief (`templates/brief.html`) is laid out to fit one sheet.
 

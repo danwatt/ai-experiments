@@ -283,6 +283,59 @@
         </div>
       </div>
 
+      <div class="part part--wide"><h3>Dense filters, notices</h3>
+        <div class="part__demo">
+          <div class="bb-controls bb-controls--grid">
+            <label class="bb-control"><span class="bb-control__label">Measure</span><select class="bb-field__control"><option>Peak bloom day</option><option>Reports filed</option><option>Share of route in bloom</option></select></label>
+            <label class="bb-control"><span class="bb-control__label">Region</span><select class="bb-field__control"><option>Hill Country</option><option>Brazos Valley</option><option>North Texas</option><option>Central</option></select></label>
+            <label class="bb-control"><span class="bb-control__label">Compare to</span><select class="bb-field__control"><option>2000–2020 average</option><option>Last spring</option></select></label>
+            <label class="bb-control"><span class="bb-control__label">Satellite greenness</span><select class="bb-field__control" disabled><option>Not available for routes</option></select></label>
+            <div class="bb-controls__row">
+              <label class="bb-choice"><input type="checkbox" checked><span class="bb-choice__text">Show preliminary counties</span></label>
+              <div class="bb-seg" role="group" aria-label="Chart type"><button aria-pressed="true">Line</button><button aria-pressed="false">Bars</button></div>
+            </div>
+            <details class="bb-controls__more"><summary>Late-report settings</summary><p>Settings most readers can skip go here, such as how many days to wait for late reports.</p></details>
+          </div>
+          <p class="bb-notice">Gillespie County routes start in 2004; earlier springs show no data.</p>
+          <p class="bb-notice bb-notice--warning"><b>1 of 12 counties is preliminary</b> (Kendall): late reports are still being checked.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Facts for a selected row</h3>
+        <div class="part__demo">
+          <h4 style="margin:0">Kendall County · Hill Country <span class="bb-badge bb-badge--prelim">Preliminary</span></h4>
+          <dl class="bb-facts">
+            <div><dt>Reports filed</dt><dd>58 <i>(est.)</i></dd><dd class="bb-facts__note">Up from 40 in 2025</dd></div>
+            <div><dt>Peak bloom</dt><dd>Mar 29</dd><dd class="bb-facts__note">8 days earlier than 2025</dd></div>
+            <div><dt>Route in bloom at peak</dt><dd>49%</dd></div>
+            <div><dt>Route surveyed</dt><dd>15.6 mi</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="part"><h3>Floating chart tip</h3>
+        <div class="part__demo">
+          <div class="bb-tip" style="position: static; display: inline-block"><span class="bb-tip__title">Kendall County, 2026 <span class="bb-badge bb-badge--prelim">Preliminary</span></span><div><span class="bb-tip__value">Mar 29</span> peak bloom</div><div class="bb-tip__row">Hill Country · 58 reports</div><div class="bb-tip__note">Late reports still being checked.</div></div>
+          <p style="margin-top: var(--space-3)"><code>floatingTip()</code> in <code>report.js</code> places it beside the pointer, or under a focused mark.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>Table: group rows, preliminary rows</h3>
+        <div class="part__demo">
+          <div class="bb-table-wrap"><table class="bb-table">
+            <thead><tr><th scope="col">Hill Country</th><th scope="col" class="bb-num">2025</th><th scope="col" class="bb-num">2026 <span class="bb-badge bb-badge--prelim">Prelim</span></th><th scope="col" class="bb-num">Change</th></tr></thead>
+            <tbody>
+              <tr class="bb-group"><th scope="colgroup" colspan="4">Region</th></tr>
+              <tr><td>Reports filed</td><td class="bb-num">404</td><td class="bb-num bb-est">555</td><td class="bb-num">+37%</td></tr>
+              <tr><td>Median peak bloom</td><td class="bb-num">Apr 5</td><td class="bb-num">Mar 27</td><td class="bb-num">9 days earlier</td></tr>
+              <tr class="bb-group"><th scope="colgroup" colspan="4">Reports by county</th></tr>
+              <tr><td>Llano</td><td class="bb-num">118</td><td class="bb-num">164</td><td class="bb-num">+39%</td></tr>
+              <tr class="is-prelim"><td>Kendall <span class="bb-badge bb-badge--prelim">Prelim</span></td><td class="bb-num">40</td><td class="bb-num bb-est">58</td><td class="bb-num">+45%</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
       <div class="part"><h3>Labeled bars with a focus row</h3>
         <div class="part__demo">
           <ol class="bb-bars bb-bars--focus" aria-label="Reports by county">
@@ -304,6 +357,12 @@
             <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--band"></span>Drought</li>
             <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--hatch"></span>Estimated</li>
             <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="background:var(--chart-1)"></span>County</li>
+          </ul></div>
+          <div class="bb-legend bb-legend--inline" style="margin-top: var(--space-3)"><ul class="bb-legend__items">
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot"></span>Volunteer report</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--diamond"></span>Park ranger survey</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square"></span>Photo submission</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot bb-legend__swatch--hollow"></span>Late report, estimated</li>
           </ul></div>
           <p style="margin-top: var(--space-4)">Inline sparkline: Llano reports, 2022–26 <span style="color:var(--chart-1)" class="spark-inline" data-values="118,131,126,150,164"></span> 164</p>
         </div>

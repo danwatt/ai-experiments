@@ -1,10 +1,11 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
 //   import { fmt, sparkline, bars, dataTable, downloadCSV, urlState, segmented, yearRange,
-//            copyLink, footnotes, printReady } from "./bluebonnet-report.js";
+//            copyLink, footnotes, printReady, floatingTip } from "./bluebonnet-report.js";
 //
 // Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
-// wiring for the segmented control and year range, footnote numbering and print preparation.
+// wiring for the segmented control and year range, footnote numbering, print preparation and a
+// floating tip for hand-drawn charts.
 // Everything here works on GitHub Pages with no build step.
 
 const MINUS = "−";
@@ -273,4 +274,27 @@ export function printReady(root = document) {
     opened.forEach((d) => (d.open = true));
   });
   addEventListener("afterprint", () => { opened.forEach((d) => (d.open = false)); opened = []; });
+}
+
+/**
+ * A floating tip for hand-drawn SVG charts, styled by .bb-tip. Returns { show(html, x, y), showFor(el, html), hide() }.
+ * x/y are viewport coordinates (event.clientX/Y); the tip flips to stay on screen. showFor() places it under a
+ * focused element, for keyboard users.
+ */
+export function floatingTip({ offset = 14, margin = 8 } = {}) {
+  const el = document.createElement("div");
+  el.className = "bb-tip"; el.hidden = true; el.setAttribute("role", "status");
+  document.body.append(el);
+  const show = (html, x, y) => {
+    el.innerHTML = html; el.hidden = false;
+    const r = el.getBoundingClientRect();
+    let left = x + offset, top = y + offset;
+    if (left + r.width > innerWidth - margin) left = x - r.width - offset;
+    if (top + r.height > innerHeight - margin) top = y - r.height - offset;
+    el.style.left = `${Math.max(margin, left)}px`; el.style.top = `${Math.max(margin, top)}px`;
+  };
+  const showFor = (target, html) => { const b = target.getBoundingClientRect(); show(html, b.left + b.width / 2, b.bottom); };
+  const hide = () => { el.hidden = true; };
+  addEventListener("scroll", hide, { passive: true });
+  return { el, show, showFor, hide };
 }

@@ -14,7 +14,8 @@ Bluebonnet is now built for data analysis, reporting and commentary. 1.2 lives i
 - **The story color.** New tokens `chart-focus` (paintbrush), `chart-context`, `chart-band` and `chart-annotation`, and `focus()` in `bluebonnet-charts.js`.
 - **`bluebonnet-marks.js`** (new): `refLine`, `span`, `callout`, `endLabels`, `uncertainty` and `hatch` annotations, drawn as decorative marks so they never take a tooltip; `slopeChart` and `dumbbellChart` recipes; `figureTools` and `figurePNG` for a PNG with title and source, and CSV.
 - **`bluebonnet-report.js`** (new): `fmt` number formats with true minus signs, `sparkline`, `bars`, `dataTable`, `downloadCSV`, `urlState` for shareable views, `copyLink`, `segmented`, `yearRange`, `footnotes` and `printReady`.
-- **Controls.** `.bb-controls` toolbar, `.bb-seg` segmented control, `.bb-slider`, `.bb-range` year range and `.bb-search`.
+- **Controls.** `.bb-controls` toolbar, `--grid` for dense filter panels with `__row` and `__more`, `.bb-seg` segmented control, `.bb-slider`, `.bb-range` year range and `.bb-search`. `.bb-notice` for one-line notes about the current view.
+- **Selected-row details and tips.** `dl.bb-facts` for labeled values, `.bb-tip` and `floatingTip()` for hand-drawn SVG charts, `tr.is-prelim` hatched rows, and legend swatches for marker shapes (`--square`, `--diamond`, `--hollow`).
 - **Print.** Reports print in the light palette whatever the screen theme, without controls, with figures kept whole and source URLs printed.
 - **React.** `StatStrip`, `Sparkline`, `ReportHeader`, `Takeaway`, `Caveat`, `Update`, `Methods`, `Sources`, `Cite`, `Segmented` and `Bars`; `Stat` takes `compare`, `meter`, `spark` and `focus`.
 - **Templates.** An analysis article, a data explorer, a one-page brief and a social card replace the trail dashboard.

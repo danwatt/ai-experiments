@@ -156,7 +156,7 @@ A trend without axes: in a table cell, beside a number in text, under a stat. Al
 
 ## Legend
 
-For maps and charts drawn without TanStack's own legend. Pass `items` for categories or `ramp` with `min` and `max` for a scale, and `noData` for the gray swatch. State the measure in `title`, including units ("Share of roadside in bloom"). Bin a ramp at round numbers.
+For maps and charts drawn without TanStack's own legend. In plain HTML, swatches come shaped like their marks: `--line`, `--dash`, `--dot`, `--square`, `--diamond`, `--band`, `--hatch`, `--ref`; add `--hollow` to a shape for an estimate. Set the color with `--bb-swatch`. Pass `items` for categories or `ramp` with `min` and `max` for a scale, and `noData` for the gray swatch. State the measure in `title`, including units ("Share of roadside in bloom"). Bin a ramp at round numbers.
 
 ## Density
 
@@ -188,3 +188,13 @@ A frame for a TanStack Charts plot: `figure.bb-chart` with `bb-chart__title`, `b
 - `.bb-table--cards` turns rows into cards under 600px. Give every `td` a `data-label`.
 - `.bb-cellbar` (with `--v` from 0 to 1) draws a bar beside a number; `data-heat="1"` to `"7"` fills a cell from the sequential ramp with readable text on every step.
 - Mark estimates with `.bb-est` on the cell and a `.bb-badge--prelim` on the row header.
+- `tr.is-prelim` hatches a row whose values are all preliminary, matching the `--hatch` legend swatch. Keep the badge in the row so the status is also in words.
+- `<tr class="bb-group"><th scope="colgroup" colspan="…">` starts a group of rows inside `tbody` ("Region", "Reports by county").
+
+## Dense controls, notices, facts and the floating tip (1.2, CSS only)
+
+- `.bb-controls--grid` lays a filter panel out in equal columns (13rem minimum, set `--bb-control-min` to change it). Each control is a `<label class="bb-control">` with a `.bb-control__label` span and the field; selects fill their cell. A disabled field dims its label.
+- `.bb-controls__row` is a full-width line inside the controls for checkboxes and segmented toggles. `<details class="bb-controls__more">` holds settings most readers can skip.
+- `.bb-notice` is a one-line note about the current view under the controls ("2 preliminary counties hidden"). `--warning` when the view shows something provisional. Use `.bb-alert` for errors and anything that needs action, `.bb-update` for dated changes to the report.
+- `dl.bb-facts` lists labeled values for one selected thing: a `<div>` per fact with `dt` and `dd`, and `dd.bb-facts__note` for a qualifier under the value.
+- `.bb-tip` is a floating tip for hand-drawn SVG charts, styled like the TanStack tooltip: `.bb-tip__title`, `.bb-tip__value`, `.bb-tip__row`, `.bb-tip__note`. `floatingTip()` in `bluebonnet-report.js` creates one and returns `show(html, x, y)`, `showFor(el, html)` for keyboard focus, and `hide()`.
