@@ -182,11 +182,12 @@
 
   function DataPanel() {
     var s = useState(true), loading = s[0], setLoading = s[1];
-    return h(Panel, { title: "Stat tile, skeleton and legend", wide: true },
+    return h(Panel, { title: "Stat strip, skeleton and legend", wide: true },
       h("div", { className: "stack" },
-        h("div", { className: "stats-grid" },
-          h(B.Stat, { label: "Reports this week", value: "42", delta: "8 more than last week", trend: "up", tone: "success" }),
-          h(B.Stat, { label: "Route miles", value: "116.4", unit: "mi", delta: "No change", trend: "flat" }),
+        h(B.StatStrip, { label: "Spring 2026 at a glance" },
+          h(B.Stat, { label: "Median peak bloom", value: "Mar 27", compare: h(React.Fragment, null, h("b", null, "10 days"), " before the Apr 6 average"), focus: true, spark: { values: [97, 95, 99, 94, 96, 93, 101, 95, 98, 92, 96, 104, 99, 103, 100, 94, 91, 95, 97, 93, 92, 96, 94, 90, 91, 92, 86], label: "Peak day since 2000", band: [92, 100] } }),
+          h(B.Stat, { label: "Reports filed", value: "1,030", delta: "+24% from 828 in 2025", trend: "up" }),
+          h(B.Stat, { label: "Route in bloom at peak", value: "55%", meter: { value: 0.55, ref: 0.45 }, compare: h(React.Fragment, null, "Line marks the ", h("b", null, "45%"), " typical year") }),
           h(B.Stat, { label: "Road closures", value: "3", delta: "2 more than last week", trend: "up", tone: "danger", note: "Burnet and Llano counties" })),
         h("div", { className: "skel-demo" },
           h("div", { className: "row" }, h(B.Choice, { label: "Show loading state", checked: loading, onChange: function (e) { setLoading(e.target.checked); } })),
@@ -198,13 +199,35 @@
           h(B.Legend, { title: "Bloom stage", items: [{ label: "Budding", color: "var(--chart-1)" }, { label: "Peak", color: "var(--chart-2)" }, { label: "Gone to seed", color: "var(--chart-3)" }], noData: "No report" }),
           h(B.Legend, { title: "Share of roadside in bloom", ramp: [1, 2, 3, 4, 5, 6, 7].map(function (i) { return "var(--chart-seq-" + i + ")"; }), min: "0%", max: "100%", noData: "No report" }))),
       h(Snippet, {
-        react: '<Stat label="Reports this week" value="42"\n  delta="8 more than last week" trend="up" tone="success" />\n\n// Skeletons are decorative. Put aria-busy on the region that is loading.\n<div aria-busy={loading}>\n  {loading ? <Skeleton lines={3} /> : <Report />}\n</div>\n\n<Legend title="Bloom stage" noData="No report"\n  items={[{ label: "Peak", color: "var(--chart-2)" }]} />\n<Legend title="Share in bloom" min="0%" max="100%"\n  ramp={["var(--chart-seq-1)", /* … */ "var(--chart-seq-7)"]} />',
-        html: '<div class="bb-stat">\n  <p class="bb-stat__label">Reports this week</p>\n  <p class="bb-stat__value">42</p>\n  <span class="bb-stat__delta bb-stat__delta--success">\n    <span aria-hidden="true">▲</span><span class="bb-sr-only">Up </span>8 more than last week\n  </span>\n</div>\n\n<div aria-busy="true">\n  <span class="bb-skeleton bb-skeleton--text" aria-hidden="true"></span>\n  <span class="bb-skeleton bb-skeleton--circle" style="width:48px;height:48px" aria-hidden="true"></span>\n</div>\n\n<div class="bb-legend">\n  <p class="bb-legend__title">Bloom stage</p>\n  <ul class="bb-legend__items">\n    <li class="bb-legend__item"><span class="bb-legend__swatch" style="background:var(--chart-2)"></span>Peak</li>\n  </ul>\n</div>\n<div class="bb-legend">\n  <p class="bb-legend__title">Share of roadside in bloom</p>\n  <div class="bb-legend__ramp"><i style="background:var(--chart-seq-1)"></i>…</div>\n  <div class="bb-legend__ends"><span>0%</span><span>100%</span></div>\n</div>'
+        react: '<StatStrip label="Spring 2026 at a glance">\n  <Stat label="Median peak bloom" value="Mar 27" focus\n    compare={<><b>10 days</b> before the Apr 6 average</>}\n    spark={{ values: peaks, label: "Peak day since 2000", band: [92, 100] }} />\n  <Stat label="Route in bloom at peak" value="55%"\n    meter={{ value: 0.55, ref: 0.45 }} compare="Line marks the 45% typical year" />\n  <Stat label="Reports filed" value="1,030" delta="+24% from 828 in 2025" trend="up" />\n</StatStrip>\n\n// Skeletons are decorative. Put aria-busy on the region that is loading.\n<div aria-busy={loading}>\n  {loading ? <Skeleton lines={3} /> : <Report />}\n</div>\n\n<Legend title="Bloom stage" noData="No report"\n  items={[{ label: "Peak", color: "var(--chart-2)" }]} />\n<Legend title="Share in bloom" min="0%" max="100%"\n  ramp={["var(--chart-seq-1)", /* … */ "var(--chart-seq-7)"]} />',
+        html: '<div class="bb-stats">\n  <div class="bb-stat is-focus">\n    <p class="bb-stat__label">Median peak bloom</p>\n    <p class="bb-stat__value">Mar 27</p>\n    <p class="bb-stat__compare"><b>10 days</b> before the Apr 6 average</p>\n    <span class="bb-stat__spark">${sparkline(peaks, { label: "…" })}</span>\n  </div>\n  <div class="bb-stat">\n    <p class="bb-stat__label">Route in bloom at peak</p>\n    <p class="bb-stat__value">55%</p>\n    <span class="bb-stat__meter" style="--v:.55; --ref:.45" aria-hidden="true"></span>\n    <p class="bb-stat__compare">Line marks the <b>45%</b> typical year</p>\n  </div>\n</div>\n\n<div aria-busy="true">\n  <span class="bb-skeleton bb-skeleton--text" aria-hidden="true"></span>\n  <span class="bb-skeleton bb-skeleton--circle" style="width:48px;height:48px" aria-hidden="true"></span>\n</div>\n\n<div class="bb-legend">\n  <p class="bb-legend__title">Bloom stage</p>\n  <ul class="bb-legend__items">\n    <li class="bb-legend__item"><span class="bb-legend__swatch" style="background:var(--chart-2)"></span>Peak</li>\n  </ul>\n</div>\n<div class="bb-legend">\n  <p class="bb-legend__title">Share of roadside in bloom</p>\n  <div class="bb-legend__ramp"><i style="background:var(--chart-seq-1)"></i>…</div>\n  <div class="bb-legend__ends"><span>0%</span><span>100%</span></div>\n</div>'
+      }));
+  }
+
+
+  function ReportPanel() {
+    var s = useState("Hill Country"), region = s[0], setRegion = s[1];
+    var ROWS = { "Hill Country": [["Llano", 164], ["Burnet", 141], ["Gillespie", 109], ["Blanco", 83], ["Kendall", 58, true]], "Brazos Valley": [["Washington", 122], ["Brazos", 80]], "North Texas": [["Ellis", 71], ["Navarro", 44]] };
+    var rows = ROWS[region].map(function (r) { return { label: r[0], value: r[1], estimate: !!r[2] }; });
+    return h(Panel, { title: "Report pieces", wide: true },
+      h("div", { className: "report-demo" },
+        h(B.ReportHeader, { kicker: "Wildflowers · Hill Country", title: "Peak bloom came 10 days early this spring", dek: "Across 12 counties the median peak fell on Mar 27, the earliest in 27 years of reports.", byline: [h(React.Fragment, null, "By ", h("b", null, "the field desk")), "Published Apr 14, 2026", "Data as of Apr 12, 2026"] }),
+        h(B.Update, { date: "Apr 15, 2026" }, "Kendall County reports that arrived late are now included."),
+        h(B.Takeaway, { items: ["Median peak bloom was Mar 27, 10 days earlier than average.", "Every county peaked earlier than last year.", "Reports rose 24%, to 1,030."] }),
+        h("p", null, "Peak bloom came on Mar 27 at the median county", h(B.Cite, { source: "spec-src-1", n: 1 }), ", ten days before the average."),
+        h("div", { className: "row", style: { marginTop: "var(--space-6)" } }, h(B.Segmented, { label: "Region", options: Object.keys(ROWS), value: region, onChange: setRegion })),
+        h(B.Bars, { rows: rows, focus: region === "Hill Country" ? "Llano" : undefined, label: "Reports by county", format: function (v, r) { return v + (r.estimate ? "*" : ""); } }),
+        h(B.Caveat, null, h("p", null, "Reports follow where volunteers drive, so busy highways are over-counted.")),
+        h(B.Methods, null, h("p", null, "Peak is the week with the highest median share of route in bloom.")),
+        h(B.Sources, { items: [{ id: "spec-src-1", title: "Field reports, 2000–2026", meta: "Sample data." }] })),
+      h(Snippet, {
+        react: 'import { ReportHeader, Update, Takeaway, Cite, Segmented, Bars, Caveat, Methods, Sources } from "bluebonnet";\n\n<ReportHeader kicker="Wildflowers · Hill Country"\n  title="Peak bloom came 10 days early this spring"\n  dek="Across 12 counties the median peak fell on Mar 27…"\n  byline={["By the field desk", "Published Apr 14, 2026", "Data as of Apr 12, 2026"]} />\n<Update date="Apr 15, 2026">Kendall County reports are now included.</Update>\n<Takeaway items={["Median peak bloom was Mar 27…", "Every county peaked earlier…"]} />\n<p>…at the median county<Cite source="src-reports" n={1} />…</p>\n<Segmented label="Region" options={regions} value={region} onChange={setRegion} />\n<Bars rows={[{ label: "Llano", value: 164 }, { label: "Kendall", value: 58, estimate: true }]} focus="Llano" />\n<Caveat><p>Reports follow where volunteers drive…</p></Caveat>\n<Methods><p>Peak is the week with…</p></Methods>\n<Sources items={[{ id: "src-reports", title: "Field reports, 2000–2026", href: "…" }]} />',
+        html: '<header class="bb-head">\n  <p class="bb-head__kicker">Wildflowers · Hill Country</p>\n  <h1 class="bb-head__title">Peak bloom came 10 days early this spring</h1>\n  <p class="bb-head__dek">Across 12 counties…</p>\n  <p class="bb-byline"><span>By <b>the field desk</b></span><span>Published <time datetime="2026-04-14">Apr 14, 2026</time></span></p>\n</header>\n<p class="bb-update"><b>Updated Apr 15, 2026.</b> Kendall County reports are now included.</p>\n<aside class="bb-takeaway"><p class="bb-takeaway__label">The short version</p><ul><li>…</li></ul></aside>\n<p>…at the median county<sup class="bb-fn"><a href="#src-reports"></a></sup>…\n  <span class="bb-margin">A margin note, beside the paragraph on wide screens.</span></p>\n<div class="bb-seg" role="group" aria-label="Region"><button aria-pressed="true">Hill Country</button><button aria-pressed="false">Brazos Valley</button></div>\n<ol class="bb-bars bb-bars--focus"><li class="is-focus" style="--v:1"><span class="bb-bars__label">Llano</span><span class="bb-bars__bar"></span><span class="bb-bars__value">164</span></li></ol>\n<div class="bb-caveat"><p class="bb-caveat__label">What this doesn\'t show</p><p>…</p></div>\n<details class="bb-methods"><summary>How we did this</summary><div class="bb-methods__body">…</div></details>\n<ol class="bb-sources"><li id="src-reports">Field reports…</li></ol>\n<script type="module">import { footnotes } from "./dist/bluebonnet-report.js"; footnotes();</script>'
       }));
   }
 
   function Components() {
-    return h(React.Fragment, null, h(ButtonsPanel), h(BadgesPanel), h(FormPanel), h(OverlaysPanel), h(TablePanel), h(NavPanel), h(DataPanel));
+    return h(React.Fragment, null, h(ReportPanel), h(DataPanel), h(ButtonsPanel), h(BadgesPanel), h(FormPanel), h(OverlaysPanel), h(TablePanel), h(NavPanel));
   }
   root("components").render(h(Components));
 
@@ -419,8 +442,10 @@
       box.textContent = "";
       var list = null;
       function inline(el, text) {
-        text.split(/(`[^`]+`)/).forEach(function (part) {
-          if (/^`.*`$/.test(part)) { var c = document.createElement("code"); c.textContent = part.slice(1, -1); el.appendChild(c); } else el.appendChild(document.createTextNode(part));
+        text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).forEach(function (part) {
+          if (/^`.*`$/.test(part)) { var c = document.createElement("code"); c.textContent = part.slice(1, -1); el.appendChild(c); }
+          else if (/^\*\*.*\*\*$/.test(part)) { var b = document.createElement("strong"); inline(b, part.slice(2, -2)); el.appendChild(b); }
+          else el.appendChild(document.createTextNode(part));
         });
       }
       md.split("\n").forEach(function (line) {

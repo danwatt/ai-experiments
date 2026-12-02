@@ -1,0 +1,360 @@
+/* Bluebonnet tokens — generated from tokens.json by build.py. Do not edit by hand. */
+
+:root, [data-theme="light"] {
+  --surface: #f4f5f7;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e9ebf0;
+  --line: #d5d8e0;
+  --line-strong: #767b90;
+  --ink: #1b2140;
+  --ink-muted: #4a4f68;
+  --bluebonnet: #3149a3;
+  --bluebonnet-deep: #1f2f73;
+  --bluebonnet-soft: #e3e7fb;
+  --on-bluebonnet: #ffffff;
+  --paintbrush: #bb3a20;
+  --paintbrush-soft: #fbe6df;
+  --on-paintbrush: #ffffff;
+  --firewheel: #f2b230;
+  --on-firewheel: #1b2140;
+  --winecup: #8e2a6b;
+  --link-visited: var(--winecup);
+  --success: #2f6b36;
+  --success-soft: #e2f0df;
+  --warning: #6b4a00;
+  --warning-soft: #fdf1d3;
+  --danger: #b3261e;
+  --danger-soft: #fbe4e0;
+  --on-danger: #ffffff;
+  --chart-1: #3149a3;
+  --chart-2: #bb3a20;
+  --chart-3: #0a938e;
+  --chart-4: #e2a520;
+  --chart-5: #8e2a6b;
+  --chart-6: #448335;
+  --chart-7: #7750b1;
+  --chart-8: #dc7d94;
+  --chart-9: #848f1e;
+  --chart-10: #50a9d9;
+  --chart-11: #f28e42;
+  --chart-12: #a864a2;
+  --chart-other: #8f95ad;
+  --chart-seq-1: #e3e7fb;
+  --chart-seq-2: #bbc5f6;
+  --chart-seq-3: #96a5e4;
+  --chart-seq-4: #7386cf;
+  --chart-seq-5: #5168ba;
+  --chart-seq-6: #3149a3;
+  --chart-seq-7: #1f2f73;
+  --chart-div-1: #b4381f;
+  --chart-div-2: #d17561;
+  --chart-div-3: #e4afa3;
+  --chart-div-4: #e5e7ec;
+  --chart-div-5: #adbde5;
+  --chart-div-6: #758fd6;
+  --chart-div-7: #4461be;
+  --chart-focus: #bb3a20;
+  --chart-context: #9fa1b0;
+  --chart-band: #e4e7ee;
+  --chart-annotation: var(--ink-muted);
+  --map-land: #e9ebf0;
+  --map-water: #cfe0f5;
+  --map-road: #ffffff;
+  --map-boundary: #a3a9c4;
+  --map-label: #4a4f68;
+  --shadow-1: 0 1px 2px rgba(27,33,64,0.08), 0 2px 6px rgba(27,33,64,0.06);
+  --shadow-2: 0 8px 24px rgba(27,33,64,0.16);
+  color-scheme: light;
+}
+
+/* Follow the OS unless a page sets data-theme explicitly. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #14171f;
+    --surface-raised: #1c202b;
+    --surface-sunken: #0e1016;
+    --line: #2d3240;
+    --line-strong: #6f7588;
+    --ink: #ece6d8;
+    --ink-muted: #aca799;
+    --bluebonnet: #8fa4ff;
+    --bluebonnet-deep: #c3cdff;
+    --bluebonnet-soft: #252c4f;
+    --on-bluebonnet: #14171f;
+    --paintbrush: #ff8a6b;
+    --paintbrush-soft: #3a1f17;
+    --on-paintbrush: #14171f;
+    --firewheel: #f6c453;
+    --on-firewheel: #14171f;
+    --winecup: #e58ac4;
+    --link-visited: var(--winecup);
+    --success: #8fd18a;
+    --success-soft: #17301c;
+    --warning: #f6c453;
+    --warning-soft: #2e2711;
+    --danger: #ff94a8;
+    --danger-soft: #3a1814;
+    --on-danger: #14171f;
+    --chart-1: #5f80e0;
+    --chart-2: #e36045;
+    --chart-3: #079a94;
+    --chart-4: #bf8909;
+    --chart-5: #b6508e;
+    --chart-6: #58994a;
+    --chart-7: #835cbe;
+    --chart-8: #d2748b;
+    --chart-9: #798205;
+    --chart-10: #439ccc;
+    --chart-11: #d67523;
+    --chart-12: #9b5896;
+    --chart-other: #666c8a;
+    --chart-seq-1: #232a5c;
+    --chart-seq-2: #36407e;
+    --chart-seq-3: #4a579d;
+    --chart-seq-4: #6070bd;
+    --chart-seq-5: #7789de;
+    --chart-seq-6: #8fa4ff;
+    --chart-seq-7: #c3cdff;
+    --chart-div-1: #fe8b6e;
+    --chart-div-2: #bc634d;
+    --chart-div-3: #7f4132;
+    --chart-div-4: #30333c;
+    --chart-div-5: #435187;
+    --chart-div-6: #667bc8;
+    --chart-div-7: #8ca5fe;
+    --chart-focus: #e36045;
+    --chart-context: #555b6d;
+    --chart-band: #242834;
+    --chart-annotation: var(--ink-muted);
+    --map-land: #1a1d26;
+    --map-water: #1b2a40;
+    --map-road: #333848;
+    --map-boundary: #4b5163;
+    --map-label: #aca799;
+    --shadow-1: 0 1px 2px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.35);
+    --shadow-2: 0 8px 24px rgba(0,0,0,0.55);
+    color-scheme: dark;
+  }
+}
+
+[data-theme="dark"] {
+  --surface: #14171f;
+  --surface-raised: #1c202b;
+  --surface-sunken: #0e1016;
+  --line: #2d3240;
+  --line-strong: #6f7588;
+  --ink: #ece6d8;
+  --ink-muted: #aca799;
+  --bluebonnet: #8fa4ff;
+  --bluebonnet-deep: #c3cdff;
+  --bluebonnet-soft: #252c4f;
+  --on-bluebonnet: #14171f;
+  --paintbrush: #ff8a6b;
+  --paintbrush-soft: #3a1f17;
+  --on-paintbrush: #14171f;
+  --firewheel: #f6c453;
+  --on-firewheel: #14171f;
+  --winecup: #e58ac4;
+  --link-visited: var(--winecup);
+  --success: #8fd18a;
+  --success-soft: #17301c;
+  --warning: #f6c453;
+  --warning-soft: #2e2711;
+  --danger: #ff94a8;
+  --danger-soft: #3a1814;
+  --on-danger: #14171f;
+  --chart-1: #5f80e0;
+  --chart-2: #e36045;
+  --chart-3: #079a94;
+  --chart-4: #bf8909;
+  --chart-5: #b6508e;
+  --chart-6: #58994a;
+  --chart-7: #835cbe;
+  --chart-8: #d2748b;
+  --chart-9: #798205;
+  --chart-10: #439ccc;
+  --chart-11: #d67523;
+  --chart-12: #9b5896;
+  --chart-other: #666c8a;
+  --chart-seq-1: #232a5c;
+  --chart-seq-2: #36407e;
+  --chart-seq-3: #4a579d;
+  --chart-seq-4: #6070bd;
+  --chart-seq-5: #7789de;
+  --chart-seq-6: #8fa4ff;
+  --chart-seq-7: #c3cdff;
+  --chart-div-1: #fe8b6e;
+  --chart-div-2: #bc634d;
+  --chart-div-3: #7f4132;
+  --chart-div-4: #30333c;
+  --chart-div-5: #435187;
+  --chart-div-6: #667bc8;
+  --chart-div-7: #8ca5fe;
+  --chart-focus: #e36045;
+  --chart-context: #555b6d;
+  --chart-band: #242834;
+  --chart-annotation: var(--ink-muted);
+  --map-land: #1a1d26;
+  --map-water: #1b2a40;
+  --map-road: #333848;
+  --map-boundary: #4b5163;
+  --map-label: #aca799;
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.35);
+  --shadow-2: 0 8px 24px rgba(0,0,0,0.55);
+  color-scheme: dark;
+}
+
+/* Reports print in the light palette whatever the screen theme. The id selector outranks the rules above. */
+@media print {
+  :root:not(#bb-never), [data-theme]:not(#bb-never) {
+    --surface: #f4f5f7;
+    --surface-raised: #ffffff;
+    --surface-sunken: #e9ebf0;
+    --line: #d5d8e0;
+    --line-strong: #767b90;
+    --ink: #1b2140;
+    --ink-muted: #4a4f68;
+    --bluebonnet: #3149a3;
+    --bluebonnet-deep: #1f2f73;
+    --bluebonnet-soft: #e3e7fb;
+    --on-bluebonnet: #ffffff;
+    --paintbrush: #bb3a20;
+    --paintbrush-soft: #fbe6df;
+    --on-paintbrush: #ffffff;
+    --firewheel: #f2b230;
+    --on-firewheel: #1b2140;
+    --winecup: #8e2a6b;
+    --link-visited: var(--winecup);
+    --success: #2f6b36;
+    --success-soft: #e2f0df;
+    --warning: #6b4a00;
+    --warning-soft: #fdf1d3;
+    --danger: #b3261e;
+    --danger-soft: #fbe4e0;
+    --on-danger: #ffffff;
+    --chart-1: #3149a3;
+    --chart-2: #bb3a20;
+    --chart-3: #0a938e;
+    --chart-4: #e2a520;
+    --chart-5: #8e2a6b;
+    --chart-6: #448335;
+    --chart-7: #7750b1;
+    --chart-8: #dc7d94;
+    --chart-9: #848f1e;
+    --chart-10: #50a9d9;
+    --chart-11: #f28e42;
+    --chart-12: #a864a2;
+    --chart-other: #8f95ad;
+    --chart-seq-1: #e3e7fb;
+    --chart-seq-2: #bbc5f6;
+    --chart-seq-3: #96a5e4;
+    --chart-seq-4: #7386cf;
+    --chart-seq-5: #5168ba;
+    --chart-seq-6: #3149a3;
+    --chart-seq-7: #1f2f73;
+    --chart-div-1: #b4381f;
+    --chart-div-2: #d17561;
+    --chart-div-3: #e4afa3;
+    --chart-div-4: #e5e7ec;
+    --chart-div-5: #adbde5;
+    --chart-div-6: #758fd6;
+    --chart-div-7: #4461be;
+    --chart-focus: #bb3a20;
+    --chart-context: #9fa1b0;
+    --chart-band: #e4e7ee;
+    --chart-annotation: var(--ink-muted);
+    --map-land: #e9ebf0;
+    --map-water: #cfe0f5;
+    --map-road: #ffffff;
+    --map-boundary: #a3a9c4;
+    --map-label: #4a4f68;
+    --shadow-1: 0 1px 2px rgba(27,33,64,0.08), 0 2px 6px rgba(27,33,64,0.06);
+    --shadow-2: 0 8px 24px rgba(27,33,64,0.16);
+    color-scheme: light;
+  }
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-pill: 999px;
+  --measure-text: 40rem;
+  --measure-wide: 68rem;
+  --gutter: 20px;
+  --control-h: 40px;
+  --control-h-md: 36px;
+  --control-h-sm: 32px;
+  --font-display: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-body: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --font-ui: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --text-display: 700 56px/58px var(--font-display);
+  --text-display-tracking: -0.02em;
+  --text-h1: 700 40px/44px var(--font-display);
+  --text-h1-tracking: -0.015em;
+  --text-h2: 600 26px/32px var(--font-display);
+  --text-h2-tracking: -0.005em;
+  --text-h3: 600 20px/26px var(--font-display);
+  --text-quote: italic 400 26px/35px var(--font-display);
+  --text-dek: 400 21px/31px var(--font-body);
+  --text-body: 400 18px/29px var(--font-body);
+  --text-small: 400 15px/23px var(--font-body);
+  --text-kicker: 600 15px/20px var(--font-body);
+  --text-kicker-tracking: 0.04em;
+  --text-ui: 500 15px/20px var(--font-ui);
+  --text-data: 400 15px/22px var(--font-ui);
+  --text-input: 400 16px/22px var(--font-ui);
+  --text-control: 500 14px/20px var(--font-ui);
+  --text-caption: 400 13px/18px var(--font-ui);
+  --text-figure: 600 36px/40px var(--font-ui);
+  --text-figure-tracking: -0.01em;
+  --text-label: 600 12px/16px var(--font-ui);
+  --text-label-tracking: 0.06em;
+  --text-mono: 400 14px/22px var(--font-mono);
+}
+
+:root, [data-theme] {
+  --rule-hair: 1px solid var(--line);
+  --rule-thin: 1px solid var(--ink);
+  --rule-heavy: 2px solid var(--ink);
+  --rule-double: 3px double var(--ink);
+  --border-control: 1px solid var(--line-strong);
+  --focus-ring: 2px solid var(--bluebonnet);
+  --focus-offset: 2px;
+}
+
+[data-density="compact"] {
+  --control-h: 32px;
+  --control-h-md: 30px;
+  --control-h-sm: 28px;
+  --text-figure: 600 28px/32px var(--font-ui);
+  --text-input: 400 15px/22px var(--font-ui);
+}
+
+.text-display { font-family: var(--font-display); font-size: 56px; line-height: 58px; font-weight: 700; letter-spacing: -0.02em; }
+.text-h1 { font-family: var(--font-display); font-size: 40px; line-height: 44px; font-weight: 700; letter-spacing: -0.015em; }
+.text-h2 { font-family: var(--font-display); font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.005em; }
+.text-h3 { font-family: var(--font-display); font-size: 20px; line-height: 26px; font-weight: 600; }
+.text-quote { font-family: var(--font-display); font-size: 26px; line-height: 35px; font-weight: 400; font-style: italic; }
+.text-dek { font-family: var(--font-body); font-size: 21px; line-height: 31px; font-weight: 400; }
+.text-body { font-family: var(--font-body); font-size: 18px; line-height: 29px; font-weight: 400; }
+.text-small { font-family: var(--font-body); font-size: 15px; line-height: 23px; font-weight: 400; }
+.text-kicker { font-family: var(--font-body); font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: 0.04em; font-variant-caps: all-small-caps; }
+.text-ui { font-family: var(--font-ui); font-size: 15px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.text-data { font-family: var(--font-ui); font-size: 15px; line-height: 22px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.text-input { font-family: var(--font-ui); font-size: 16px; line-height: 22px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.text-control { font-family: var(--font-ui); font-size: 14px; line-height: 20px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.text-caption { font-family: var(--font-ui); font-size: 13px; line-height: 18px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.text-figure { font-family: var(--font-ui); font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.text-label { font-family: var(--font-ui); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.text-mono { font-family: var(--font-mono); font-size: 14px; line-height: 22px; font-weight: 400; }

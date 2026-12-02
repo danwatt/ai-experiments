@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peak bloom came 10 days early this spring · Bluebonnet field reports</title>
+<meta name="description" content="Median peak bloom across 12 counties fell on Mar 27, 10 days ahead of normal. Sample data.">
+<meta property="og:title" content="Peak bloom came 10 days early this spring">
+<meta property="og:description" content="Median peak bloom across 12 counties fell on Mar 27, 10 days ahead of normal.">
+<meta property="og:image" content="og-card.png">
+<link rel="stylesheet" href="../dist/1.2/bluebonnet.css">
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
+</head>
+<body>
+<nav class="bb-nav" aria-label="Site">
+  <a class="bb-nav__brand" href="#">Field reports</a>
+  <ul class="bb-nav__links">
+    <li><a class="bb-nav__link" href="#" aria-current="page">Analysis</a></li>
+    <li><a class="bb-nav__link" href="explorer.html">Explore the data</a></li>
+    <li><a class="bb-nav__link" href="brief.html">One-page brief</a></li>
+  </ul>
+</nav>
+
+<article class="bb-report bb-report--numbered">
+  <header class="bb-head">
+    <p class="bb-head__kicker"><a href="#">Wildflowers</a> · Hill Country and Brazos Valley</p>
+    <h1 class="bb-head__title">Peak bloom came 10 days early this spring</h1>
+    <p class="bb-head__dek">Across 12 counties the median peak fell on Mar 27, the earliest in 27 years of reports. A warm February did most of the work, and the Hill Country led the way.</p>
+    <p class="bb-byline"><span>By <b>the field desk</b></span><span>Published <time datetime="2026-04-14">Apr 14, 2026</time></span><span>Data as of <time datetime="2026-04-12">Apr 12, 2026</time></span></p>
+  </header>
+
+  <p class="bb-update"><b>Updated Apr 15, 2026.</b> Kendall County reports that arrived late are now included. The 2026 total rose by 9; no finding changed.</p>
+
+  <aside class="bb-takeaway" aria-label="The short version">
+    <p class="bb-takeaway__label">The short version</p>
+    <ul>
+      <li>Median peak bloom was Mar 27, 10 days earlier than the 2000–2020 average of Apr 6.</li>
+      <li>Every county peaked earlier than last year, by 6 to 10 days.</li>
+      <li>Volunteers filed 1,030 reports, up 24% from 2025. Llano County alone filed 164.</li>
+    </ul>
+  </aside>
+
+  <div class="bb-stats" id="stats"></div>
+
+  <h2>Earlier than any spring on record</h2>
+  <p>Peak bloom is the week when the most roadside along a reported route is in flower. This year it came on Mar 27 at the median county,<sup class="bb-fn"><a href="#src-reports"></a></sup> ten days before the average for 2000 to 2020. The previous earliest was Mar 31, in 2023.
+    <span class="bb-margin"><b>Day of year.</b> Dates here are days counted from Jan 1, so a leap year doesn't shift them. Day 86 is Mar 27.</span>
+  </p>
+  <p>The middle half of counties peaked between Mar 21 and Apr 2, a tighter window than most years. In the drought springs of 2011 to 2014 the median slipped to mid-April and the spread widened, because dry counties bloomed late and thin.</p>
+
+  <figure class="bb-chart bb-wide" id="fig-peak">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title">2026 broke a 27-year record for an early peak</h3>
+        <p class="bb-chart__note">Median day of peak bloom across reporting counties. Shading is the middle half of counties. Lower is earlier.</p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot" id="chart-peak"></div>
+    <p class="bb-chart__source">Source: field reports, 2000–2026 (sample data)<sup class="bb-fn"><a href="#src-reports"></a></sup></p>
+  </figure>
+
+  <p>Field volunteers point to February. Llano County logged <a class="bb-cite" href="#src-reports">17 days above 75°F</a> in February, against a typical 6. Bluebonnets that germinate in fall respond to warmth in late winter by flowering early, as long as the soil holds enough water.<sup class="bb-fn"><a href="#src-ladybird"></a></sup></p>
+
+  <blockquote class="bb-pullquote">
+    <p>“We had plants in full color on Mar 20 along FM 2900. Most years that road doesn't turn until April.”</p>
+    <footer>Volunteer route lead, Llano County (sample quote)</footer>
+  </blockquote>
+
+  <h2>The Hill Country led, and filed the most reports</h2>
+  <p>Five Hill Country counties account for more than half of all reports. Llano and Burnet each sit on long state-highway routes that draw weekend drivers, so they get more eyes than rural Navarro or Ellis.
+    <span class="bb-margin">More reports doesn't mean more flowers. It means more people looked. The share of route in bloom, in Table 1, is the better measure of a good year.</span>
+  </p>
+
+  <figure class="bb-chart" id="fig-bars">
+    <h3 class="bb-chart__title">Llano County filed one report in six</h3>
+    <p class="bb-chart__note">Field reports filed in spring 2026, by county. Kendall is preliminary.</p>
+    <ol class="bb-bars" id="bars" aria-label="Reports by county, 2026"></ol>
+    <p class="bb-chart__source">Source: field reports (sample data)</p>
+  </figure>
+
+  <p>Every county peaked earlier than in 2025, from 6 days earlier in Williamson to 10 days in Llano, Burnet and Gillespie. The northern counties still trail the south by about a week, the same gap as most years.</p>
+
+  <figure class="bb-chart bb-wide" id="fig-dumbbell">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title">Every county peaked earlier than last year</h3>
+        <p class="bb-chart__note">Day of peak bloom, 2025 (open) and 2026 (filled), by county.</p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot" id="chart-dumbbell"></div>
+    <p class="bb-chart__source">Source: field reports (sample data)</p>
+  </figure>
+
+  <h3>Week by week</h3>
+  <p>Reports rose and fell fastest in the Hill Country, where the peak week brought 131 reports. North Texas peaked a week later and never passed 30.</p>
+
+  <figure class="bb-chart bb-wide bb-chart--multiples">
+    <h3 class="bb-chart__title">The Hill Country peaked first and hardest</h3>
+    <p class="bb-chart__note">Reports per week, Feb 23 to Apr 27, 2026. Same scale in every panel.</p>
+    <div class="bb-multiples" id="multiples"></div>
+    <p class="bb-chart__source">Source: field reports (sample data)</p>
+  </figure>
+
+  <h2>County by county</h2>
+  <p>The table has every reporting county, most reports first. The header and county column stay in view as it scrolls; on a phone each county becomes a card.</p>
+
+  <div class="bb-table-wrap bb-table-wrap--scroll bb-wide">
+    <table class="bb-table bb-table--sticky bb-table--cards" id="county-table">
+      <caption>Twelve counties, most reports first</caption>
+      <thead>
+        <tr>
+          <th scope="col">County</th>
+          <th scope="col">Region</th>
+          <th scope="col" class="bb-num">Reports<span class="bb-unit">2026</span></th>
+          <th scope="col" class="bb-num">Change<span class="bb-unit">vs 2025</span></th>
+          <th scope="col" class="bb-num">Peak<span class="bb-unit">2026</span></th>
+          <th scope="col" class="bb-num">Earlier<span class="bb-unit">days vs 2025</span></th>
+          <th scope="col" class="bb-num">In bloom<span class="bb-unit">share of route at peak</span></th>
+          <th scope="col" class="bb-num">Route<span class="bb-unit">mi</span></th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot></tfoot>
+    </table>
+  </div>
+  <p class="bb-wide" style="margin-top: var(--space-2)"><small><span class="bb-badge bb-badge--prelim">Prelim</span> Kendall County reports are still being checked. <button class="bb-download" type="button" id="csv">Download the county table (CSV)</button></small></p>
+
+  <div class="bb-caveat">
+    <p class="bb-caveat__label">What this doesn't show</p>
+    <p>Reports come from volunteers who choose where to drive, so busy highways are over-counted and back roads are missed. Peak dates are the week with the most reports, which can lag the true peak by a few days when weather keeps people home.</p>
+  </div>
+
+  <details class="bb-methods">
+    <summary>How we did this</summary>
+    <div class="bb-methods__body">
+      <p>Each report records a route segment, a date and the share of that segment in bloom. For each county and year we take the week with the highest median share as the peak, and report its midpoint as a day of year. The statewide figure is the median of county peaks; the shaded band in Fig. 1 is the 25th to 75th percentile.</p>
+      <p>Counties with fewer than 30 reports in a year are left out of that year. Kendall County's 2026 figures are preliminary until all late reports are checked. The scripts and data are in <code>templates/sample-data.js</code>.</p>
+    </div>
+  </details>
+
+  <h2 id="sources">Sources</h2>
+  <ol class="bb-sources">
+    <li id="src-reports">Field reports, 2000–2026. <span class="bb-sources__meta">Sample dataset bundled with this template; not real observations.</span></li>
+    <li id="src-ladybird">Lady Bird Johnson Wildflower Center, <a href="https://www.wildflower.org/plants/result.php?id_plant=LUTE">Lupinus texensis plant profile</a>. <span class="bb-sources__meta">Background on germination and bloom timing.</span></li>
+  </ol>
+</article>
+
+<script type="module">
+import { defineChart, lineY, dot, mountChart } from "@tanstack/charts";
+import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { scalePoint } from "@tanstack/charts/scales/point";
+import { tooltip } from "@tanstack/charts/tooltip";
+import { theme, story } from "../dist/1.2/bluebonnet-charts.js";
+import { refLine, span, callout, uncertainty, dumbbellChart, figureTools } from "../dist/1.2/bluebonnet-marks.js";
+import { fmt, sparkline, bars, dataTable, downloadCSV, footnotes, printReady } from "../dist/1.2/bluebonnet-report.js";
+import { peakByYear, NORMAL_DOY, COUNTIES, REGIONS, WEEKS, weekly, doyLabel } from "./sample-data.js";
+
+const total = (k) => COUNTIES.reduce((s, c) => s + c[k], 0);
+const t25 = total("r2025"), t26 = total("r2026");
+const now = peakByYear[peakByYear.length - 1];
+
+// ---------- Stat strip: each figure with its comparison ----------
+const bloomAvg = COUNTIES.reduce((s, c) => s + c.bloom * c.miles, 0) / total("miles");
+document.getElementById("stats").innerHTML = `
+  <div class="bb-stat is-focus">
+    <p class="bb-stat__label">Median peak bloom</p>
+    <p class="bb-stat__value">${doyLabel(now.doy)}</p>
+    <p class="bb-stat__compare"><b>10 days</b> before the Apr 6 average</p>
+    <span class="bb-stat__spark" style="color:var(--chart-focus)">${sparkline(peakByYear.map((d) => d.doy), { label: "Peak day each year, 2000 to 2026, ending at its lowest", band: [92, 100] })}</span>
+  </div>
+  <div class="bb-stat">
+    <p class="bb-stat__label">Reports filed</p>
+    <p class="bb-stat__value">${fmt.num(t26)}</p>
+    <span class="bb-stat__delta"><span aria-hidden="true">▲</span><span class="bb-sr-only">Up </span>${fmt.change((t26 - t25) / t25, { unit: "%", digits: 0 })} from ${fmt.num(t25)} in 2025</span>
+  </div>
+  <div class="bb-stat">
+    <p class="bb-stat__label">Route in bloom at peak</p>
+    <p class="bb-stat__value">${fmt.pct(bloomAvg, { digits: 0 })}</p>
+    <span class="bb-stat__meter" style="--v:${bloomAvg}; --ref:.45" aria-hidden="true"></span>
+    <p class="bb-stat__compare">Line marks the <b>45%</b> typical year</p>
+  </div>
+  <div class="bb-stat">
+    <p class="bb-stat__label">Route surveyed</p>
+    <p class="bb-stat__value">${fmt.num(total("miles"), { digits: 1 })}<span class="bb-stat__unit">mi</span></p>
+    <p class="bb-stat__compare">in <b>12 counties</b>, same as 2025</p>
+  </div>`;
+
+// ---------- Fig. 1: line + uncertainty band + reference + span + callout ----------
+const yFmt = (v) => doyLabel(v);
+const peakChart = defineChart({
+  marks: [
+    ...span(2011, 2014, { y: [76, 114], label: "Drought, 2011–14", labelAt: 114 }),
+    ...uncertainty(peakByYear, { x: "year", low: "lo", high: "hi" }),
+    ...refLine(NORMAL_DOY, { label: "2000–20 average, Apr 6", at: 2026, anchor: "end", dx: -4 }),
+    lineY(peakByYear, { x: "year", y: "doy", strokeWidth: 2, stroke: "var(--chart-1)" }),
+    ...callout(now, { x: "year", y: "doy", text: "Mar 27, the earliest yet", labelX: 2020.5, labelY: 80, anchor: "end" }),
+  ],
+  scales: {
+    x: { scale: scaleLinear().domain([2000, 2026]), axis: { ticks: { format: (v) => String(v), count: 7 } } },
+    y: { scale: scaleLinear().domain([76, 114]), grid: true, axis: { label: "Peak bloom", ticks: { format: yFmt, values: [80, 88, 96, 104, 112] } } },
+  },
+  margin: { right: 16 },
+  theme,
+  tooltip: { use: tooltip, format: (p) => `${p.datum.year}: ${doyLabel(p.datum.doy)} (middle half ${doyLabel(p.datum.lo)}–${doyLabel(p.datum.hi)})` },
+});
+mountChart(document.getElementById("chart-peak"), { definition: peakChart, height: 360, ariaLabel: "Median peak bloom day, 2000 to 2026, with the 2026 record early peak called out", idPrefix: "peak" });
+const figPeak = document.getElementById("fig-peak");
+figPeak.insertAdjacentHTML("beforeend", dataTable(peakByYear, [
+  { key: "year", label: "Year" }, { key: "doy", label: "Median peak", numeric: true, format: doyLabel },
+  { key: "lo", label: "Earliest quarter", numeric: true, format: doyLabel }, { key: "hi", label: "Latest quarter", numeric: true, format: doyLabel },
+], { caption: "Peak bloom by year" }));
+figureTools(figPeak, { rows: peakByYear.map(({ year, doy, lo, hi }) => ({ year, peak_day: doy, q1_day: lo, q3_day: hi })), name: "peak-bloom-by-year" });
+
+// ---------- Fig. 2: HTML bars with a focus row ----------
+const byReports = [...COUNTIES].sort((a, b) => b.r2026 - a.r2026);
+bars(document.getElementById("bars"), byReports, { label: "county", value: "r2026", focus: "Llano", est: (r) => r.prelim, format: (v, r) => fmt.num(v) + (r.prelim ? "*" : "") });
+
+// ---------- Fig. 3: dumbbell ----------
+const byPeak = [...COUNTIES].sort((a, b) => a.peak2026 - b.peak2026);
+mountChart(document.getElementById("chart-dumbbell"), {
+  definition: dumbbellChart(byPeak, { label: "county", a: "peak2025", b: "peak2026", names: ["2025", "2026"], focus: "Llano", format: yFmt, axisLabel: "Day of peak bloom" }),
+  height: 400, ariaLabel: "Peak bloom day by county, 2025 and 2026", idPrefix: "dumb",
+});
+figureTools(document.getElementById("fig-dumbbell"), { rows: byPeak.map(({ county, peak2025, peak2026 }) => ({ county, peak_day_2025: peak2025, peak_day_2026: peak2026 })), name: "peak-by-county" });
+
+// ---------- Fig. 4: small multiples on one scale ----------
+const host = document.getElementById("multiples");
+const yMax = Math.max(...weekly.map((d) => d.reports));
+REGIONS.forEach((region, k) => {
+  const rows = weekly.filter((d) => d.region === region);
+  const peak = rows.reduce((a, b) => (b.reports > a.reports ? b : a));
+  const item = document.createElement("div");
+  item.className = "bb-multiples__item" + (k === 0 ? " is-focus" : "");
+  item.innerHTML = `<p class="bb-multiples__title">${region}</p><p class="bb-multiples__note">Peak ${peak.week}, ${peak.reports} reports</p><div class="bb-chart__plot"></div>`;
+  host.appendChild(item);
+  mountChart(item.querySelector(".bb-chart__plot"), {
+    definition: defineChart({
+      marks: [
+        lineY(rows, { x: "week", y: "reports", strokeWidth: 2, stroke: k === 0 ? story.focus : "var(--chart-1)" }),
+        dot([peak], { x: "week", y: "reports", r: 3.5, fill: k === 0 ? story.focus : "var(--chart-1)" }),
+      ],
+      scales: {
+        x: { scale: () => scalePoint().domain(WEEKS).padding(0.05), axis: { ticks: { values: [WEEKS[0], WEEKS[5]] } } },
+        y: { scale: scaleLinear().domain([0, 140]), grid: true, axis: { ticks: { values: [0, 70, 140] } } },
+      },
+      margin: { left: 32, right: 8, top: 8 },
+      theme, tooltip,
+    }),
+    height: 150, ariaLabel: `${region}: reports per week, peaking ${peak.week}`, idPrefix: "sm" + k,
+  });
+});
+
+// ---------- Table 1: cell bars, heat cells, estimates, totals ----------
+const maxR = Math.max(...COUNTIES.map((c) => c.r2026));
+const heat = (v) => Math.min(7, Math.max(1, Math.ceil((v - 0.25) / 0.07)));
+const tbody = document.querySelector("#county-table tbody");
+tbody.innerHTML = byReports.map((c) => `
+  <tr${c.county === "Llano" ? ' class="is-highlight"' : ""}>
+    <th scope="row">${c.county}${c.prelim ? ' <span class="bb-badge bb-badge--prelim">Prelim</span>' : ""}</th>
+    <td data-label="Region">${c.region}</td>
+    <td class="bb-num${c.prelim ? " bb-est" : ""}" data-label="Reports 2026"><span class="bb-cellbar" style="--v:${c.r2026 / maxR}">${fmt.num(c.r2026)}</span></td>
+    <td class="bb-num" data-label="Change vs 2025">${fmt.change((c.r2026 - c.r2025) / c.r2025, { unit: "%", digits: 0 })}</td>
+    <td class="bb-num" data-label="Peak 2026">${doyLabel(c.peak2026)}</td>
+    <td class="bb-num" data-label="Days earlier">${c.peak2025 - c.peak2026}</td>
+    <td class="bb-num" data-label="In bloom" data-heat="${heat(c.bloom)}">${fmt.pct(c.bloom, { digits: 0 })}</td>
+    <td class="bb-num" data-label="Route mi">${fmt.num(c.miles, { digits: 1 })}</td>
+  </tr>`).join("");
+document.querySelector("#county-table tfoot").innerHTML = `<tr><th scope="row">All counties</th><td></td>
+  <td class="bb-num">${fmt.num(t26)}</td><td class="bb-num">${fmt.change((t26 - t25) / t25, { unit: "%", digits: 0 })}</td>
+  <td class="bb-num">${doyLabel(now.doy)}</td><td class="bb-num">9</td><td class="bb-num">${fmt.pct(bloomAvg, { digits: 0 })}</td><td class="bb-num">${fmt.num(total("miles"), { digits: 1 })}</td></tr>`;
+document.getElementById("csv").addEventListener("click", () => downloadCSV(COUNTIES.map(({ id, ...r }) => r), "counties-2026.csv"));
+
+footnotes();
+printReady();
+</script>
+</body>
+</html>

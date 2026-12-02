@@ -8,7 +8,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { scaleThreshold } from "d3-scale";
-import { categorical, diverging, sequential, theme } from "./dist/bluebonnet-charts.js";
+import { categorical, dash, diverging, focus, sequential, theme } from "./dist/1.2/bluebonnet-charts.js";
 
 const WEEKS = ["Mar 2", "Mar 9", "Mar 16", "Mar 23", "Mar 30", "Apr 6", "Apr 13", "Apr 20", "Apr 27", "May 4"];
 
@@ -145,3 +145,63 @@ const TABLES = {
 for (const [id, html] of Object.entries(TABLES)) {
   document.getElementById(id)?.closest(".bb-chart")?.insertAdjacentHTML("beforeend", html);
 }
+
+// ---------- 1.2: annotations, the story color, recipes ----------
+import { defineChart as define2, lineY as line2, mountChart as mount2 } from "@tanstack/charts";
+import { refLine, span, callout, endLabels, uncertainty, dumbbellChart, slopeChart, figureTools } from "./dist/1.2/bluebonnet-marks.js";
+import { COUNTIES, regionTotals, doyLabel } from "./templates/sample-data.js";
+
+const PEAKS = {
+  Llano: [92, 96, 90, 91, 85], Burnet: [94, 95, 92, 96, 86], Washington: [93, 97, 93, 94, 86], Ellis: [99, 103, 97, 101, 93],
+};
+const yrs = [2022, 2023, 2024, 2025, 2026];
+const peakRows = Object.entries(PEAKS).flatMap(([county, v]) => v.map((doy, i) => ({ id: `${county}-${yrs[i]}`, county, year: yrs[i], doy })));
+const names = Object.keys(PEAKS);
+const annotChart = define2({
+  marks: [
+    ...span(2022.5, 2023.5, { y: [82, 106], label: "Dry spring", labelAt: 106 }),
+    ...refLine(96, { label: "Average", at: 2026, anchor: "end", dx: -4 }),
+    line2(peakRows, { x: "year", y: "doy", z: "county", strokeWidth: 2 }),
+    ...callout({ year: 2026, doy: 85 }, { x: "year", y: "doy", text: "Mar 26, earliest yet", labelX: 2024.6, labelY: 84, anchor: "end" }),
+    ...endLabels(peakRows, { x: "year", y: "doy", z: "county", focus: "Llano" }),
+  ],
+  scales: {
+    x: { scale: scaleLinear().domain([2022, 2026]), axis: { ticks: { values: yrs, format: String } } },
+    y: { scale: scaleLinear().domain([82, 106]), grid: true, axis: { ticks: { format: doyLabel, values: [84, 90, 96, 102] } } },
+  },
+  color: focus(names, "Llano"),
+  margin: { right: 84 },
+  focus: "group-x",
+  theme,
+  tooltip: { use: tooltip, format: (p) => `${p.datum.county} ${p.datum.year}: ${doyLabel(p.datum.doy)}` },
+});
+
+const actual = [610, 655, 702, 828, 1030].map((n, i) => ({ year: yrs[i], n }));
+const proj = [{ year: 2026, n: 1030, lo: 1030, hi: 1030 }, { year: 2027, n: 1120, lo: 990, hi: 1260 }, { year: 2028, n: 1190, lo: 960, hi: 1430 }];
+const rangeChart = define2({
+  marks: [
+    ...uncertainty(proj, { x: "year", low: "lo", high: "hi" }),
+    line2(actual, { x: "year", y: "n", strokeWidth: 2, stroke: "var(--chart-1)" }),
+    line2(proj, { x: "year", y: "n", strokeWidth: 2, stroke: "var(--chart-1)", strokeDasharray: dash.projected }),
+    ...refLine(2026, { axis: "x", label: "Projected", at: 1400, dx: 6 }),
+  ],
+  scales: {
+    x: { scale: scaleLinear().domain([2022, 2028]), axis: { ticks: { format: String, count: 6 } } },
+    y: { scale: scaleLinear().domain([0, 1500]), grid: true, axis: { label: "Reports" } },
+  },
+  theme,
+  tooltip: { use: tooltip, format: (p) => `${p.datum.year}: ${p.datum.n}${p.datum.lo != null && p.datum.year > 2026 ? ` (${p.datum.lo}–${p.datum.hi})` : ""}` },
+});
+
+const top6 = [...COUNTIES].sort((a, b) => a.peak2026 - b.peak2026).slice(0, 6);
+for (const [id, definition, height, ariaLabel] of [
+  ["chart-annot", annotChart, 320, "Peak bloom day for four counties, 2022 to 2026, Llano highlighted"],
+  ["chart-range", rangeChart, 300, "Reports per spring with a projected range to 2028"],
+  ["chart-dumbbell", dumbbellChart(top6, { label: "county", a: "peak2025", b: "peak2026", names: ["2025", "2026"], focus: "Llano", format: doyLabel, axisLabel: "Peak bloom" }), 300, "Peak day by county, 2025 and 2026"],
+  ["chart-slope", slopeChart(regionTotals, { label: "region", before: "r2025", after: "r2026", names: ["2025", "2026"], focus: "Hill Country", margin: 118 }), 300, "Reports by region, 2025 and 2026"],
+]) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = ""; mount2(el, { definition, height, ariaLabel, idPrefix: id }); }
+}
+const fa = document.getElementById("fig-annot");
+if (fa) figureTools(fa, { rows: peakRows.map(({ county, year, doy }) => ({ county, year, peak_day: doy })), name: "peak-by-county" });

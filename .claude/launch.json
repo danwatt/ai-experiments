@@ -365,6 +365,18 @@
       ],
       "port": 8837,
       "url": "http://localhost:8837"
+    },
+    {
+      "name": "bluebonnet",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8829",
+        "-d",
+        "."
+      ],
+      "port": 8829
     }
   ]
 }

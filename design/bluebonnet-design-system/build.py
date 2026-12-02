@@ -3,11 +3,16 @@
 
   python3 build.py
 
-Writes:
-  dist/bluebonnet-tokens.css  custom properties only (light, dark, prefers-color-scheme)
-  dist/bluebonnet.css         tokens + classless base + bb- components, ready to link
-  dist/tailwind.preset.js     Tailwind preset that points at the CSS variables
-  dist/tokens.figma.json      Tokens Studio (Figma) format: global, light and dark sets
+Writes into dist/<version>/ (the version comes from tokens.json):
+  bluebonnet-tokens.css  custom properties only (light, dark, prefers-color-scheme, print)
+  bluebonnet.css         tokens + classless base + bb- components, ready to link
+  tailwind.preset.js     Tailwind preset that points at the CSS variables
+  tokens.figma.json      Tokens Studio (Figma) format: global, light and dark sets
+
+Each version keeps its own folder so pages pinned to an older version never change under them.
+dist/*.css and dist/*.js at the top level are 1.1, frozen for pages that link them; don't rebuild them.
+The JavaScript files in dist/<version>/ (bluebonnet.js, bluebonnet-charts.js, bluebonnet-marks.js,
+bluebonnet-report.js) are hand-maintained there.
 """
 import json
 import re
@@ -15,6 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 tokens = json.loads((ROOT / "tokens.json").read_text())
+OUT = ROOT / "dist" / tokens["version"]
 
 ALIAS = re.compile(r"^\{([A-Za-z0-9_.-]+)\}$")
 
@@ -71,14 +77,52 @@ lines = [
     "  color-scheme: dark;",
     "}",
     "",
+    "/* Reports print in the light palette whatever the screen theme. The id selector outranks the rules above. */",
+    "@media print {",
+    "  :root:not(#bb-never), [data-theme]:not(#bb-never) {",
+    decls(colors[light_id] + shadows[light_id], "    "),
+    "    color-scheme: light;",
+    "  }",
+    "}",
+    "",
     ":root {",
 ]
-for fam in ("spacing", "radius"):
-    lines.append(decls([(t["name"], t["value"]) for t in tokens[fam]["tokens"]]))
+for fam in ("spacing", "radius", "layout", "size"):
+    lines.append(decls([(t["name"], t["value"]) for t in tokens.get(fam, {"tokens": []})["tokens"]]))
 for key, stack in tokens["type"]["families"].items():
     lines.append(f"  --font-{key}: {stack};")
+# One font shorthand per type style, so components write `font: var(--text-label)`.
+for group in tokens["type"]["groups"]:
+    for st in group["styles"]:
+        fam = st.get("family", group["family"])
+        style = "italic " if st.get("fontStyle") == "italic" else ""
+        lines.append(f"  --{st['name']}: {style}{st['fontWeight']} {st['fontSize']}/{st['lineHeight']} var(--font-{fam});")
+        if "letterSpacing" in st:
+            lines.append(f"  --{st['name']}-tracking: {st['letterSpacing']};")
 lines.append("}")
 lines.append("")
+# Rules and the focus ring reference color tokens, so they are declared wherever a theme can be set.
+REF = re.compile(r"\{([A-Za-z0-9_.-]+)\}")
+lines.append(':root, [data-theme] {')
+lines.append(decls([(t["name"], REF.sub(r"var(--\1)", t["value"])) for t in tokens.get("rule", {"tokens": []})["tokens"]]))
+lines.append("}")
+lines.append("")
+# Density: compact redefines control heights and some type sizes; components need no overrides.
+compact = tokens.get("density", {}).get("compact", {})
+if compact:
+    styles = {st["name"]: (st, g) for g in tokens["type"]["groups"] for st in g["styles"]}
+    out = []
+    for name, val in compact.items():
+        if name in styles:
+            st, g = styles[name]
+            fam = st.get("family", g["family"])
+            out.append((name, f"{st['fontWeight']} {val} var(--font-{fam})"))
+        else:
+            out.append((name, val))
+    lines.append('[data-density="compact"] {')
+    lines.append(decls(out))
+    lines.append("}")
+    lines.append("")
 
 # one utility class per type style
 for group in tokens["type"]["groups"]:
@@ -94,19 +138,25 @@ for group in tokens["type"]["groups"]:
             props.append(f"letter-spacing: {st['letterSpacing']}")
         if st["name"] == "text-label":
             props.append("text-transform: uppercase")
+        if st["name"] == "text-kicker":
+            props.append("font-variant-caps: all-small-caps")
+        if st.get("fontStyle"):
+            props.append(f"font-style: {st['fontStyle']}")
+        if fam == "ui" or st["name"] == "text-figure":
+            props.append("font-variant-numeric: tabular-nums")
         lines.append(f".{st['name']} {{ " + "; ".join(props) + "; }")
 
 tokens_css = "\n".join(lines) + "\n"
-(ROOT / "dist").mkdir(exist_ok=True)
-(ROOT / "dist" / "bluebonnet-tokens.css").write_text(tokens_css)
+OUT.mkdir(parents=True, exist_ok=True)
+(OUT / "bluebonnet-tokens.css").write_text(tokens_css)
 
 components = (ROOT / "src" / "components.css").read_text()
 # @import must stay first in the combined file
 imports = [l for l in components.splitlines() if l.startswith("@import")]
 rest = "\n".join(l for l in components.splitlines() if not l.startswith("@import")).lstrip()
 combined = "\n".join(imports) + "\n\n" + tokens_css + "\n" + rest
-(ROOT / "dist" / "bluebonnet.css").write_text(combined)
-print("wrote dist/bluebonnet-tokens.css and dist/bluebonnet.css")
+(OUT / "bluebonnet.css").write_text(combined)
+print(f"wrote {OUT.relative_to(ROOT)}/bluebonnet-tokens.css and bluebonnet.css")
 
 
 # ---------- exports for other tools ----------
@@ -131,12 +181,13 @@ tw = {
             "spacing": {"bb-" + t["name"].replace("space-", ""): f"var(--{t['name']})" for t in tokens["spacing"]["tokens"]},
             "boxShadow": {t["name"].replace("shadow-", ""): f"var(--{t['name']})" for t in tokens.get("shadow", {"tokens": []})["tokens"]},
             "fontFamily": {k: [f"var(--font-{k})"] for k in tokens["type"]["families"]},
+            "maxWidth": {t["name"]: f"var(--{t['name']})" for t in tokens.get("layout", {"tokens": []})["tokens"] if t["name"].startswith("measure")},
         }
     }
 }
-(ROOT / "dist" / "tailwind.preset.js").write_text(
+(OUT / "tailwind.preset.js").write_text(
     f"/* {tokens['name']} {tokens['version']} Tailwind preset, generated from tokens.json by build.py. Do not edit by hand.\n"
-    "   Load dist/bluebonnet-tokens.css too: these values are var() references to its custom properties.\n"
+    f"   Load dist/{tokens['version']}/bluebonnet-tokens.css too: these values are var() references to its custom properties.\n"
     "   Spacing keys are prefixed (p-bb-4) so they do not replace Tailwind's own scale. */\n"
     "module.exports = " + json.dumps(tw, indent=2) + ";\n"
 )
@@ -180,5 +231,5 @@ figma = {
     "$themes": [],
     "$metadata": {"tokenSetOrder": ["global", light_id, dark_id]},
 }
-(ROOT / "dist" / "tokens.figma.json").write_text(json.dumps(figma, indent=2) + "\n")
-print("wrote dist/tailwind.preset.js and dist/tokens.figma.json")
+(OUT / "tokens.figma.json").write_text(json.dumps(figma, indent=2) + "\n")
+print(f"wrote {OUT.relative_to(ROOT)}/tailwind.preset.js and tokens.figma.json")

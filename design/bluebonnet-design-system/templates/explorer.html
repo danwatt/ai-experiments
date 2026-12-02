@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explore peak bloom by county · Bluebonnet field reports</title>
+<link rel="stylesheet" href="../dist/1.2/bluebonnet.css">
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
+</head>
+<body>
+<nav class="bb-nav" aria-label="Site">
+  <a class="bb-nav__brand" href="article.html">Field reports</a>
+  <ul class="bb-nav__links">
+    <li><a class="bb-nav__link" href="article.html">Analysis</a></li>
+    <li><a class="bb-nav__link" href="#" aria-current="page">Explore the data</a></li>
+    <li><a class="bb-nav__link" href="brief.html">One-page brief</a></li>
+  </ul>
+</nav>
+
+<main class="bb-report">
+  <header class="bb-head" style="padding-top: var(--space-6); margin-bottom: var(--space-4)">
+    <p class="bb-head__kicker">Data explorer</p>
+    <h1 class="bb-head__title">Peak bloom by county, 2000–2026</h1>
+    <p class="bb-byline"><span class="bb-stamp">Data as of Apr 12, 2026 · refreshed weekly in spring</span><span>Sample data</span></p>
+  </header>
+
+  <div class="bb-controls" role="group" aria-label="Filters">
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-region">Region</span>
+      <div class="bb-seg" id="region" aria-labelledby="l-region">
+        <button data-value="all">All</button><button data-value="Hill Country">Hill Country</button><button data-value="Brazos Valley">Brazos Valley</button><button data-value="North Texas">North Texas</button><button data-value="Central">Central</button>
+      </div>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label">Years</span>
+      <div id="years"></div>
+    </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="county">Highlight a county</label>
+      <input class="bb-field__control bb-search" id="county" list="counties" placeholder="Llano" autocomplete="off">
+      <datalist id="counties"></datalist>
+    </div>
+    <div class="bb-controls__end"><button class="bb-btn bb-btn--secondary bb-btn--sm" id="share" type="button">Copy link to this view</button></div>
+  </div>
+
+  <figure class="bb-chart bb-wide bb-chart--unnumbered" id="fig">
+    <div class="bb-chart__head">
+      <div>
+        <h2 class="bb-chart__title" id="title"></h2>
+        <p class="bb-chart__note" id="note"></p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot" id="chart"></div>
+    <p class="bb-chart__source">Source: field reports (sample data). Each line is one county; lower is earlier.</p>
+  </figure>
+
+  <div class="bb-table-wrap bb-table-wrap--scroll bb-wide">
+    <table class="bb-table bb-table--sticky bb-table--cards bb-table--unnumbered" id="table">
+      <caption id="caption"></caption>
+      <thead><tr>
+        <th scope="col">County</th><th scope="col">Region</th>
+        <th scope="col" class="bb-num">Median peak<span class="bb-unit">selected years</span></th>
+        <th scope="col" class="bb-num">Earliest<span class="bb-unit">year, date</span></th>
+        <th scope="col" class="bb-num">Latest<span class="bb-unit">year, date</span></th>
+        <th scope="col">Trend</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="bb-wide"><button class="bb-download" type="button" id="csv">Download these rows (CSV)</button></p>
+</main>
+
+<script type="module">
+import { defineChart, lineY, mountChart } from "@tanstack/charts";
+import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { tooltip } from "@tanstack/charts/tooltip";
+import { theme, focus } from "../dist/1.2/bluebonnet-charts.js";
+import { endLabels, refLine, figureTools } from "../dist/1.2/bluebonnet-marks.js";
+import { fmt, sparkline, urlState, segmented, yearRange, copyLink, downloadCSV } from "../dist/1.2/bluebonnet-report.js";
+import { COUNTIES, peakByYear, NORMAL_DOY, doyLabel } from "./sample-data.js";
+
+// County series: the statewide median shifted by each county's offset, with a fixed wobble.
+const series = COUNTIES.flatMap((c, k) => peakByYear.map((p, i) => ({
+  id: `${c.county}-${p.year}`, county: c.county, region: c.region, year: p.year,
+  doy: p.doy + (c.peak2026 - 86) + Math.round(Math.sin(i * 1.7 + k) * 2.5),
+})));
+document.getElementById("counties").innerHTML = COUNTIES.map((c) => `<option value="${c.county}">`).join("");
+
+const view = urlState({ region: "all", from: 2010, to: 2026, county: "" });
+const seg = segmented(document.getElementById("region"), { value: view.get().region, onChange: (region) => view.set({ region }) });
+const range = yearRange(document.getElementById("years"), { min: 2000, max: 2026, from: view.get().from, to: view.get().to, label: "Years", onChange: ([from, to]) => view.set({ from, to }) });
+const input = document.getElementById("county");
+input.value = view.get().county;
+input.addEventListener("change", () => { const c = COUNTIES.find((x) => x.county.toLowerCase() === input.value.trim().toLowerCase()); view.set({ county: c ? c.county : "" }); });
+copyLink(document.getElementById("share"));
+
+let shown = [];
+function render(s) {
+  seg.set(s.region); range.set([s.from, s.to]); input.value = s.county;
+  const counties = COUNTIES.filter((c) => s.region === "all" || c.region === s.region).map((c) => c.county);
+  const rows = series.filter((r) => counties.includes(r.county) && r.year >= s.from && r.year <= s.to);
+  const hot = counties.includes(s.county) ? s.county : null;
+  const order = hot ? [...counties.filter((c) => c !== hot), hot] : counties;
+  document.getElementById("title").textContent = hot
+    ? `${hot} County against the rest of ${s.region === "all" ? "the field" : "the " + s.region}`
+    : `${s.region === "all" ? "Every county" : s.region} peaked earlier in recent springs`;
+  document.getElementById("note").textContent = `Day of peak bloom, ${s.from}–${s.to}. ${counties.length} counties.`;
+
+  const el = document.getElementById("chart"); el.textContent = "";
+  const lo = Math.min(...rows.map((r) => r.doy)), hi = Math.max(...rows.map((r) => r.doy));
+  mountChart(el, {
+    definition: defineChart({
+      marks: [
+        ...refLine(NORMAL_DOY, { label: "Statewide average", at: s.to, anchor: "end", dx: -4 }),
+        lineY(rows, { x: "year", y: "doy", z: "county", strokeWidth: 2 }),
+        ...endLabels(rows, { x: "year", y: "doy", z: "county", focus: hot ?? undefined, gap: (hi - lo) * 0.05 }),
+      ],
+      scales: {
+        x: { scale: scaleLinear().domain([s.from, s.to]), axis: { ticks: { format: String } } },
+        y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "Peak bloom", ticks: { format: doyLabel } } },
+      },
+      color: hot ? focus(order, hot) : { domain: order, range: order.map(() => "var(--chart-1)") },
+      margin: { right: 96 },
+      focus: "group-x",
+      theme,
+      tooltip: { use: tooltip, format: (p) => `${p.datum.county}: ${doyLabel(p.datum.doy)}` },
+    }),
+    height: 380, ariaLabel: `Peak bloom day by county, ${s.from} to ${s.to}`, idPrefix: "ex",
+  });
+
+  shown = counties.map((county) => {
+    const r = rows.filter((x) => x.county === county), sorted = [...r].sort((a, b) => a.doy - b.doy);
+    const med = [...r.map((x) => x.doy)].sort((a, b) => a - b)[Math.floor(r.length / 2)];
+    return { county, region: COUNTIES.find((c) => c.county === county).region, median: med, earliest: sorted[0], latest: sorted[sorted.length - 1], values: r.map((x) => x.doy) };
+  }).sort((a, b) => a.median - b.median);
+  document.getElementById("caption").textContent = `${shown.length} counties, earliest median first`;
+  document.querySelector("#table tbody").innerHTML = shown.map((c) => `
+    <tr${c.county === hot ? ' class="is-highlight"' : ""}>
+      <th scope="row">${c.county}</th><td data-label="Region">${c.region}</td>
+      <td class="bb-num" data-label="Median peak">${doyLabel(c.median)}</td>
+      <td class="bb-num" data-label="Earliest">${c.earliest.year}, ${doyLabel(c.earliest.doy)}</td>
+      <td class="bb-num" data-label="Latest">${c.latest.year}, ${doyLabel(c.latest.doy)}</td>
+      <td data-label="Trend" style="color:${c.county === hot ? "var(--chart-focus)" : "var(--chart-1)"}">${sparkline(c.values, { label: `${c.county} peak day, ${s.from} to ${s.to}` })}</td>
+    </tr>`).join("");
+}
+view.subscribe(render);
+render(view.get());
+
+figureTools(document.getElementById("fig"), { name: "peak-by-county" });
+document.getElementById("csv").addEventListener("click", () => {
+  const s = view.get();
+  downloadCSV(series.filter((r) => shown.some((c) => c.county === r.county) && r.year >= s.from && r.year <= s.to).map(({ id, ...r }) => r), `peak-bloom-${s.region}-${s.from}-${s.to}.csv`.replace(/\s+/g, "-").toLowerCase());
+});
+</script>
+</body>
+</html>

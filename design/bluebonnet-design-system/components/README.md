@@ -122,13 +122,37 @@ A short message about something that already happened and needs no answer ("Repo
 - Never put the only copy of an error in a toast. Show it in the form too.
 - At most three at once; the oldest goes first.
 
-## Stat
+## Stat and StatStrip
 
-A single number with its label, for the top of a report.
+A number with the comparison that gives it meaning, for the top of a report. In 1.2 a stat is a figure under a rule, not a boxed tile. Put three or four in a `StatStrip` (`.bb-stats`), which draws one ruled strip with hairlines between them.
 
 - Label names the measure, the value is the number, `unit` holds the unit.
-- `trend` says the direction (an arrow plus hidden text). `tone` says whether that is good: more reports is `success`, more closures is `danger`. Up is not always good.
-- Put the comparison in `delta` ("8 more than last week"), not a bare percentage.
+- Every stat needs a comparison. Use `compare` for the reference in words ("**10 days** before the Apr 6 average"), `meter` (`{ value, ref }`, both 0 to 1) to show the value against a typical level, or `spark` for the trend behind it.
+- `trend` says the direction (an arrow plus hidden text). `tone` says whether that is good: more reports is `success`, more closures is `danger`. Up is not always good, so leave `tone` off when it isn't clear-cut.
+- `focus` draws the meter and sparkline in the story color. Use it on the one stat the report leads with.
+
+## Report pieces
+
+`ReportHeader`, `Update`, `Takeaway`, `Caveat`, `Methods`, `Sources` and `Cite` are the parts of a report in reading order. Each has a plain HTML version (`.bb-head`, `.bb-update`, `.bb-takeaway`, `.bb-caveat`, `.bb-methods`, `.bb-sources`, `.bb-fn`); the order and the writing rules are in [Reports](../README.md#reports).
+
+- `ReportHeader`: `title` is the finding. `kicker` is topic · place. `byline` is a list of parts (author, published, data as of), joined with middots.
+- `Update`: `date` and `correction`. Say what changed and whether any finding changed.
+- `Takeaway`: three or four `items`; `ordered` for numbered findings.
+- `Caveat`: what the data doesn't show. Put it near the finding it limits.
+- `Sources`: `{ id, title, href, meta }` per source. `Cite` puts a numbered marker in the text that links to a source `id`.
+- Margin notes have no component: put `<span class="bb-margin">` at the end of a paragraph inside `.bb-report`.
+
+## Segmented
+
+One choice from two to six options, all visible: region, measure, time grain. `options`, `value`, `onChange` and a `label` for the group. Arrow keys move between options. For more than six, use `Select`. Keep the selected option in the URL with `urlState()` so a link reopens the same view.
+
+## Bars
+
+Labeled horizontal bars in plain HTML, for ranked lists that must read on a phone. `rows` of `{ label, value, estimate }`, a `format` for the values, and `focus` for the row the text is about (paintbrush; the rest go to context gray). Estimated rows are hatched; say so in the note. Use a TanStack chart instead when you need axes, a tooltip or more than about 15 rows.
+
+## Sparkline
+
+A trend without axes: in a table cell, beside a number in text, under a stat. Always give `label` when it carries meaning ("Peak day since 2000, ending at its lowest"). `band` shades a normal range. It draws in `currentColor`, so set the color on its parent: `chart-1`, or `chart-focus` for the series the text is about. Never use a sparkline alone for a number the reader needs exactly.
 
 ## Legend
 
@@ -153,3 +177,14 @@ A frame for a TanStack Charts plot: `figure.bb-chart` with `bb-chart__title`, `b
 - Put a `<details class="bb-chart__table">` with a `Table` under the plot, so every value can be read without color.
 - Up to eight series by default. Stacked bars and directly labeled lines can opt into twelve with `categorical(domain, { extended: true })`.
 - Colors, series limits and ramps are covered in [Charts](../README.md#charts).
+- Inside `.bb-report` the title gets its figure number. Add `.bb-chart--unnumbered` to skip it.
+- Put annotations on the chart with `bluebonnet-marks.js` and PNG and CSV buttons in `.bb-chart__tools` with `figureTools()`. Wrap the title, note and tools in `.bb-chart__head` so the tools sit to the right.
+
+## Table additions (1.2, CSS only)
+
+- `.bb-unit` inside a `th` puts the unit under the header: `Reports<span class="bb-unit">2026</span>`.
+- `<th scope="row">` for the first cell of each row; `tfoot` for totals; `tr.is-highlight` for the row the text is about.
+- `.bb-table--sticky` in a `.bb-table-wrap--scroll` keeps the header and first column in view.
+- `.bb-table--cards` turns rows into cards under 600px. Give every `td` a `data-label`.
+- `.bb-cellbar` (with `--v` from 0 to 1) draws a bar beside a number; `data-heat="1"` to `"7"` fills a cell from the sequential ramp with readable text on every step.
+- Mark estimates with `.bb-est` on the cell and a `.bb-badge--prelim` on the row header.

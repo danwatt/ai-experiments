@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brief: spring 2026 bloom · Bluebonnet field reports</title>
+<link rel="stylesheet" href="../dist/1.2/bluebonnet.css">
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
+<style>
+  /* A brief is one printed page: a narrower measure, two columns on screen, and the print button. */
+  .brief { --measure-wide: 58rem; --measure-text: 58rem; }
+  .brief .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: var(--space-8); align-items: start; }
+  .brief .cols > * { margin-top: 0; }
+  @media (max-width: 760px) { .brief .cols { grid-template-columns: 1fr; } }
+  .brief .bb-head { padding-top: var(--space-6); margin-bottom: var(--space-4); }
+  .brief .bb-head__title { font-size: 34px; max-width: none; }
+  .brief-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding-top: var(--space-4); }
+  @media print { .brief .cols { grid-template-columns: 1.25fr 1fr; } .brief { font-size: 10pt; } }
+</style>
+</head>
+<body>
+<main class="bb-report brief">
+  <div class="brief-bar bb-noprint">
+    <a href="article.html">← Full analysis</a>
+    <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" onclick="print()">Print or save as PDF</button>
+  </div>
+  <header class="bb-head">
+    <p class="bb-head__kicker">Brief · Spring 2026 bloom</p>
+    <h1 class="bb-head__title">Peak bloom came 10 days early, and reports rose 24%</h1>
+    <p class="bb-byline"><span>Field desk</span><span>Apr 14, 2026</span><span>Data as of Apr 12, 2026</span></p>
+  </header>
+
+  <div class="bb-stats" id="stats"></div>
+
+  <div class="cols">
+    <div>
+      <aside class="bb-takeaway" aria-label="Findings" style="margin-top: 0">
+        <p class="bb-takeaway__label">Findings</p>
+        <ol>
+          <li>Median peak bloom was Mar 27, the earliest in 27 years of reports.</li>
+          <li>All 12 counties peaked 6 to 10 days earlier than in 2025.</li>
+          <li>The Hill Country filed 555 of 1,030 reports and gained the most.</li>
+        </ol>
+      </aside>
+      <p class="bb-caveat"><span class="bb-caveat__label" style="display:block">Limits</span>Reports follow where volunteers drive. Kendall County is preliminary.</p>
+    </div>
+    <figure class="bb-chart" id="fig">
+      <h2 class="bb-chart__title">The Hill Country gained the most</h2>
+      <p class="bb-chart__note">Reports by region, 2025 and 2026.</p>
+      <div class="bb-chart__plot" id="chart"></div>
+      <p class="bb-chart__source">Source: field reports (sample data)</p>
+    </figure>
+  </div>
+
+  <div class="bb-table-wrap">
+    <table class="bb-table bb-table--compact" id="table">
+      <caption>Five counties with the most reports</caption>
+      <thead><tr><th scope="col">County</th><th scope="col" class="bb-num">Reports</th><th scope="col" class="bb-num">Change</th><th scope="col" class="bb-num">Peak</th><th scope="col" class="bb-num">Earlier by</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <ol class="bb-sources">
+    <li>Field reports, 2000–2026. <span class="bb-sources__meta">Sample dataset bundled with Bluebonnet; not real observations.</span></li>
+  </ol>
+</main>
+<script type="module">
+import { mountChart } from "@tanstack/charts";
+import { slopeChart } from "../dist/1.2/bluebonnet-marks.js";
+import { fmt, sparkline, printReady } from "../dist/1.2/bluebonnet-report.js";
+import { COUNTIES, regionTotals, peakByYear, doyLabel } from "./sample-data.js";
+
+const t25 = COUNTIES.reduce((s, c) => s + c.r2025, 0), t26 = COUNTIES.reduce((s, c) => s + c.r2026, 0);
+document.getElementById("stats").innerHTML = `
+  <div class="bb-stat is-focus"><p class="bb-stat__label">Median peak</p><p class="bb-stat__value">Mar 27</p><p class="bb-stat__compare"><b>10 days</b> early</p>
+    <span class="bb-stat__spark" style="color:var(--chart-focus)">${sparkline(peakByYear.map((d) => d.doy), { label: "Peak day each year since 2000" })}</span></div>
+  <div class="bb-stat"><p class="bb-stat__label">Reports</p><p class="bb-stat__value">${fmt.num(t26)}</p><p class="bb-stat__compare"><b>${fmt.change((t26 - t25) / t25, { unit: "%", digits: 0 })}</b> from 2025</p></div>
+  <div class="bb-stat"><p class="bb-stat__label">Counties</p><p class="bb-stat__value">12</p><p class="bb-stat__compare">all peaked earlier</p></div>`;
+
+mountChart(document.getElementById("chart"), {
+  definition: slopeChart(regionTotals, { label: "region", before: "r2025", after: "r2026", names: ["2025", "2026"], focus: "Hill Country", format: (v) => fmt.num(v), margin: 118 }),
+  height: 260, ariaLabel: "Reports by region in 2025 and 2026", idPrefix: "slope",
+});
+
+document.querySelector("#table tbody").innerHTML = [...COUNTIES].sort((a, b) => b.r2026 - a.r2026).slice(0, 5).map((c) => `
+  <tr><th scope="row">${c.county}</th><td class="bb-num">${fmt.num(c.r2026)}</td><td class="bb-num">${fmt.change((c.r2026 - c.r2025) / c.r2025, { unit: "%", digits: 0 })}</td>
+  <td class="bb-num">${doyLabel(c.peak2026)}</td><td class="bb-num">${c.peak2025 - c.peak2026} days</td></tr>`).join("");
+printReady();
+</script>
+</body>
+</html>

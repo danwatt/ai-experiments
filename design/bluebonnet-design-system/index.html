@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bluebonnet Design System</title>
-<meta name="description" content="Texas wildflower design tokens, a classless base layer and twenty-one React components.">
-<link rel="stylesheet" href="dist/bluebonnet.css">
+<meta name="description" content="A design system for data analysis, reporting and commentary: Texas wildflower colors, report layout, annotated charts and thirty-two React components.">
+<link rel="stylesheet" href="dist/1.2/bluebonnet.css">
 <!-- TanStack Charts as the package's own ES modules, so charts.js imports read like app code. -->
 <script type="importmap">
 {
   "imports": {
     "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
     "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
     "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
     "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
@@ -27,30 +29,32 @@
   .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
   .topbar a { font-weight: 600; }
   .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-md); overflow: hidden; }
-  .seg button { appearance: none; border: 0; background: var(--surface-raised); color: var(--ink-muted); font: 600 14px/20px var(--font-body); padding: 6px var(--space-3); cursor: pointer; }
+  .seg button { appearance: none; border: 0; background: var(--surface-raised); color: var(--ink-muted); font: var(--text-control); font-weight: 600; padding: 6px var(--space-3); cursor: pointer; }
   .seg button + button { border-left: 1px solid var(--line); }
   .seg button[aria-pressed="true"] { background: var(--bluebonnet); color: var(--on-bluebonnet); }
 
-  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: var(--space-6); align-items: end; margin-top: var(--space-8); }
-  .hero h1 { font-size: clamp(48px, 9vw, 88px); line-height: .92; letter-spacing: -.02em; margin: 0; }
-  .hero p { color: var(--ink-muted); margin: var(--space-3) 0 0; }
-  .hero svg { width: 100%; height: auto; display: block; }
-  .brand { fill: var(--bluebonnet); } .deep { fill: var(--bluebonnet-deep); } .warm { fill: var(--paintbrush); } .gold { fill: var(--firewheel); } .tip { fill: var(--surface-raised); }
-  @media (max-width: 720px) { .hero { grid-template-columns: 1fr; } .hero .art { order: -1; } }
-
+  .masthead { margin-top: var(--space-8); padding-bottom: var(--space-6); border-bottom: 3px double var(--ink); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-6); align-items: end; }
+  .masthead h1 { margin: 0; font-size: clamp(52px, 9vw, 96px); line-height: .9; letter-spacing: -.03em; }
+  .masthead .bb-head__dek { margin-top: var(--space-4); }
+  .masthead__art { width: 132px; height: auto; display: block; }
+  .masthead__art .deep { fill: var(--bluebonnet-deep); } .masthead__art .tip { fill: var(--surface-raised); stroke: var(--line-strong); }
+  .masthead__art .stem { stroke: var(--chart-6); stroke-width: 3; }
+  @media (max-width: 640px) { .masthead { grid-template-columns: 1fr; } .masthead__art { display: none; } }
+  .tpl-stage.sample-stage { --tpl-w: 1180px; }
+  .tpl-stage.sample-stage iframe { height: 920px; }
   section { margin-top: var(--space-12); }
   section > h2 { margin-top: 0; }
   .eyebrow { color: var(--ink-muted); margin: 0 0 var(--space-2); }
 
   .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-4); }
-  .sw { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); overflow: hidden; min-width: 0; }
-  .sw__chip { height: 64px; border-bottom: 1px solid var(--line); }
-  .sw__body { padding: var(--space-3); display: grid; gap: var(--space-1); }
+  .sw { border-top: 1px solid var(--ink); overflow: hidden; min-width: 0; }
+  .sw__chip { height: 56px; margin-top: var(--space-2); border: 1px solid var(--line); }
+  .sw__body { padding: var(--space-3) 0; display: grid; gap: var(--space-1); }
   .sw__name { font: 600 14px/20px var(--font-mono); color: var(--ink); }
   .sw__val { font: 400 12px/16px var(--font-mono); color: var(--ink-muted); }
   .sw__use { font-size: 13px; line-height: 19px; color: var(--ink-muted); }
   .flowers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
-  .flower { padding: var(--space-4); border-radius: var(--radius-md); min-height: 120px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .flower { padding: var(--space-4); border-radius: var(--radius-sm); min-height: 120px; display: flex; flex-direction: column; justify-content: flex-end; }
   .flower b { font-family: var(--font-display); font-size: 19px; line-height: 24px; }
   .flower span { font-size: 13px; line-height: 18px; opacity: .9; }
 
@@ -66,7 +70,7 @@
   .radii div { width: 88px; height: 64px; border: 2px solid var(--bluebonnet); background: var(--bluebonnet-soft); display: grid; place-items: center; font: 500 12px/16px var(--font-mono); color: var(--bluebonnet); }
 
   .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--space-6); }
-  .panel { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); padding: var(--space-6); min-width: 0; }
+  .panel { border-top: 2px solid var(--ink); padding: var(--space-4) 0 var(--space-6); min-width: 0; }
   .panel > h3 { margin-top: 0; }
   .panel--wide { grid-column: 1 / -1; }
   .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
@@ -89,7 +93,7 @@
   .toc ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; max-width: none; }
   .toc a { font-weight: 600; }
   .sw__actions { display: flex; gap: var(--space-1); margin-top: var(--space-1); }
-  .sw__copy { appearance: none; border: 1px solid var(--line); background: none; color: var(--ink-muted); border-radius: var(--radius-sm); font: 500 12px/16px var(--font-mono); padding: 2px var(--space-2); cursor: pointer; }
+  .sw__copy { appearance: none; border: var(--rule-hair); background: none; color: var(--ink-muted); border-radius: var(--radius-sm); font: 500 12px/16px var(--font-mono); padding: 2px var(--space-2); cursor: pointer; }
   .sw__copy:hover { border-color: var(--bluebonnet); color: var(--bluebonnet); }
   .sw__copy:focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: 2px; }
 
@@ -113,14 +117,14 @@
   .states .bb-choice { width: max-content; }
   .states .na { color: var(--ink-muted); }
   .states .bb-tabs__tab { margin-bottom: 0; }
-  .states .specimen-th { background: var(--surface-sunken); padding: var(--space-1) var(--space-2); font: 600 12px/16px var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-muted); }
+  .states .specimen-th { padding: var(--space-1) 0; border: 0; font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 
-  .contrast-sample { display: inline-grid; place-items: center; width: 44px; height: 28px; border: 1px solid var(--line); border-radius: var(--radius-sm); font: 700 15px/20px var(--font-display); }
+  .contrast-sample { display: inline-grid; place-items: center; width: 44px; height: 28px; border: 1px solid var(--line); border-radius: var(--radius-sm); font: var(--text-kicker); font-weight: 700; }
   .contrast-cell { display: inline-flex; align-items: center; gap: var(--space-2); justify-content: flex-end; }
   #contrast .bb-alert { margin-bottom: var(--space-4); max-width: none; }
 
   .dd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
-  .dd { margin: 0; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+  .dd { margin: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-raised); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
   .dd--do { border-top: 3px solid var(--success); }
   .dd--dont { border-top: 3px solid var(--danger); }
   .dd__demo { padding: var(--space-6) var(--space-4); flex: 1; display: flex; align-items: center; background: var(--surface); }
@@ -131,7 +135,7 @@
   .map-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-6); margin-top: var(--space-6); align-items: start; }
   @media (max-width: 800px) { .map-grid { grid-template-columns: 1fr; } }
   .map-wrap svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: var(--radius-md); }
-  .map-label { font: 600 11px/14px var(--font-body); fill: var(--map-label); paint-order: stroke; stroke: var(--map-land); stroke-width: 3px; stroke-linejoin: round; }
+  .map-label { font: 600 11px/14px var(--font-ui); fill: var(--map-label); paint-order: stroke; stroke: var(--map-land); stroke-width: 3px; stroke-linejoin: round; }
   .map-label--num { font-weight: 500; font-variant-numeric: tabular-nums; }
   .map-label--city { font-style: italic; font-size: 10px; }
   .map-note { font-size: 14px; color: var(--ink-muted); margin: 0; }
@@ -146,6 +150,15 @@
   #changelog ul { max-width: 70ch; }
   .exports { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: var(--space-4); }
   .exports .panel p { margin: 0 0 var(--space-3); font-size: 15px; line-height: 24px; }
+  .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--space-8) var(--space-8); margin-top: var(--space-6); }
+  .part { border-top: 2px solid var(--ink); padding-top: var(--space-3); min-width: 0; }
+  .part--wide { grid-column: 1 / -1; }
+  .part > h3 { margin: 0 0 var(--space-4); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
+  .part__demo > :last-child { margin-bottom: 0; }
+  .part__demo .bb-margin { margin-top: var(--space-3); }
+  .report-demo { max-width: 42rem; }
+  .report-demo .bb-head { padding-top: 0; }
+  .versions td code { white-space: nowrap; }
   footer { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 14px; }
 </style>
 </head>
@@ -166,35 +179,137 @@
     </div>
   </div>
 
-  <header class="hero">
+  <header class="masthead">
     <div>
-      <p class="text-label eyebrow">Design system · v<span id="ds-version">1.1</span></p>
+      <p class="bb-head__kicker">Design system · version <span id="ds-version">1.2</span></p>
       <h1>Bluebonnet</h1>
-      <p>Texas wildflower colors for calm, legible interfaces. Bluebonnet blue for everything that matters; paintbrush, firewheel and winecup scattered through it the way they grow along a roadside in April.</p>
+      <p class="bb-head__dek">For data analysis, reporting and commentary. Serif for reading, condensed sans for numbers, bluebonnet blue for everything that matters, and paintbrush for the one thing a chart is about.</p>
       <p class="row" style="margin-top: var(--space-4)">
-        <a class="bb-btn bb-btn--primary" href="README.html" style="text-decoration:none">Read the guide</a>
-        <a class="bb-btn bb-btn--secondary" href="tokens.json" style="text-decoration:none">tokens.json</a>
+        <a class="bb-btn bb-btn--primary" href="README.html">Read the guide</a>
+        <a class="bb-btn bb-btn--secondary" href="templates/article.html">Open the sample report</a>
+        <a class="bb-btn bb-btn--quiet" href="tokens.json">tokens.json</a>
       </p>
     </div>
-    <div class="art" aria-hidden="true">
-      <svg viewBox="0 0 480 288">
-        <rect class="gold" x="0" y="152" width="96" height="112" rx="8"/>
-        <rect class="brand" x="112" y="-16" width="160" height="280" rx="8"/>
-        <rect class="warm" x="288" y="64" width="96" height="200" rx="8"/>
-        <rect class="deep" x="400" y="120" width="80" height="144" rx="8"/>
-        <g id="raceme"></g>
-      </svg>
-    </div>
+    <svg class="masthead__art" viewBox="0 0 120 200" aria-hidden="true"><line class="stem" x1="60" y1="200" x2="60" y2="40"/><g id="raceme"></g></svg>
   </header>
 
   <nav class="toc" aria-label="On this page">
     <ul>
-      <li><a href="#h-color">Color</a></li><li><a href="#h-type">Type</a></li><li><a href="#h-space">Space</a></li>
+      <li><a href="#h-sample">Sample report</a></li><li><a href="#h-versions">Versions</a></li><li><a href="#h-parts">Report parts</a></li><li><a href="#h-color">Color</a></li><li><a href="#h-type">Type</a></li><li><a href="#h-space">Space</a></li>
       <li><a href="#h-comp">Components</a></li><li><a href="#h-states">States</a></li><li><a href="#h-maps">Maps</a></li>
-      <li><a href="#h-charts">Charts</a></li><li><a href="#h-a11y">Contrast</a></li><li><a href="#h-guidance">Do and don't</a></li>
+      <li><a href="#h-charts">Charts</a></li><li><a href="#h-annot">Annotations</a></li><li><a href="#h-a11y">Contrast</a></li><li><a href="#h-guidance">Do and don't</a></li>
       <li><a href="#h-templates">Templates</a></li><li><a href="#h-classless">Base layer</a></li><li><a href="#h-export">Export</a></li><li><a href="#h-changelog">Changelog</a></li>
     </ul>
   </nav>
+
+  <section aria-labelledby="h-sample">
+    <p class="text-label eyebrow">Start here</p>
+    <h2 id="h-sample">A report, start to finish</h2>
+    <p>Everything new in 1.2 in one page: the report header, a takeaway, a stat strip with comparisons, margin notes, footnotes, four annotated figures, a table with cell bars and heat cells, a caveat, methods and sources. Built from <code>dist/1.2/</code> and invented field-report data.</p>
+    <div class="tpl-stage sample-stage"><iframe title="Sample report" src="templates/article.html" loading="lazy"></iframe></div>
+    <p><a href="templates/article.html">Open the report on its own</a>, the <a href="templates/explorer.html">data explorer</a>, the <a href="templates/brief.html">one-page brief</a> or the <a href="templates/og-card.html">social card</a>.</p>
+  </section>
+
+  <section aria-labelledby="h-versions">
+    <p class="text-label eyebrow">Versions</p>
+    <h2 id="h-versions">Pin a version</h2>
+    <p>Each version has its own folder, so a page never changes under you. Link the folder you built against. The top-level <code>dist/</code> files are 1.1 and stay frozen for pages that already link them; move those pages to a numbered folder when you're ready.</p>
+    <div class="bb-table-wrap versions"><table class="bb-table bb-table--unnumbered">
+      <thead><tr><th scope="col">Version</th><th scope="col">Stylesheet</th><th scope="col">What it is</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">1.2</th><td><code>dist/1.2/bluebonnet.css</code></td><td>Reports and analysis: serif text, ruled tables and stats, report layout, annotations, the story color. Adds <code>bluebonnet-report.js</code> and <code>bluebonnet-marks.js</code>.</td></tr>
+        <tr><th scope="row">1.1</th><td><code>dist/1.1/bluebonnet.css</code></td><td>Interface components on Public Sans and Bricolage Grotesque, boxed tables and tiles.</td></tr>
+        <tr><th scope="row">1.0, 1.1</th><td><code>dist/bluebonnet.css</code></td><td>Frozen at 1.1 for pages that already link it. 1.1 only added to 1.0, so 1.0 pages work unchanged.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="h-parts">
+    <p class="text-label eyebrow">Report parts</p>
+    <h2 id="h-parts">Plain HTML for analysis and commentary</h2>
+    <p>Each specimen is live markup from <code>dist/1.2/bluebonnet.css</code>, with its code underneath. Helpers marked <code>report.js</code> come from <code>dist/1.2/bluebonnet-report.js</code>.</p>
+
+    <div class="parts">
+      <div class="part"><h3>Margin note, footnote, cited number</h3>
+        <div class="part__demo spec-report">
+          <p>Peak bloom came on Mar 27 at the median county,<sup class="bb-fn"><a href="#spec-src-a"></a></sup> ten days early. Llano County logged <a class="bb-cite" href="#spec-src-a">17 days above 75°F</a> in February.<span class="bb-margin"><b>Day of year.</b> Counted from Jan 1, so leap years don't shift it.</span></p>
+          <ol class="bb-sources"><li id="spec-src-a">Field reports, 2000–2026. <span class="bb-sources__meta">Sample data.</span></li></ol>
+        </div>
+      </div>
+
+      <div class="part"><h3>Takeaway, caveat, update, correction</h3>
+        <div class="part__demo">
+          <p class="bb-update"><b>Updated Apr 15, 2026.</b> Late Kendall County reports are included.</p>
+          <p class="bb-update bb-update--correction"><b>Correction Apr 16, 2026.</b> An earlier version gave Burnet's peak as Mar 29. It was Mar 27.</p>
+          <aside class="bb-takeaway"><p class="bb-takeaway__label">The short version</p><ol><li>Peak bloom came 10 days early.</li><li>Every county peaked earlier than last year.</li></ol></aside>
+          <div class="bb-caveat"><p class="bb-caveat__label">What this doesn't show</p><p>Reports follow where volunteers drive.</p></div>
+        </div>
+      </div>
+
+      <div class="part"><h3>Pull quote, estimates, methods</h3>
+        <div class="part__demo">
+          <blockquote class="bb-pullquote"><p>“Most years that road doesn't turn until April.”</p><footer>Volunteer route lead, Llano County</footer></blockquote>
+          <p>Kendall filed <span class="bb-est" title="Estimate: late reports still being checked">about 58 reports (est.)</span> <span class="bb-badge bb-badge--prelim">Prelim</span></p>
+          <details class="bb-methods"><summary>How we did this</summary><div class="bb-methods__body"><p>Peak is the week with the highest median share of route in bloom.</p></div></details>
+        </div>
+      </div>
+
+      <div class="part"><h3>Controls for exploring</h3>
+        <div class="part__demo">
+          <div class="bb-controls">
+            <div class="bb-control"><span class="bb-control__label">Region</span>
+              <div class="bb-seg" role="group" aria-label="Region" id="spec-seg"><button data-value="all" aria-pressed="true">All</button><button data-value="hill" aria-pressed="false">Hill Country</button><button data-value="brazos" aria-pressed="false">Brazos</button></div></div>
+            <div class="bb-control"><span class="bb-control__label">Years</span><div id="spec-range"></div></div>
+            <div class="bb-control"><label class="bb-control__label" for="spec-search">County</label><input class="bb-field__control bb-search" id="spec-search" list="spec-counties" placeholder="Llano"><datalist id="spec-counties"><option value="Llano"><option value="Burnet"><option value="Washington"></datalist></div>
+          </div>
+          <p class="bb-stamp">Data as of Apr 12, 2026</p> <p class="bb-stamp bb-stamp--stale">Data as of Oct 1, 2025: refresh overdue</p>
+          <p><button class="bb-download" type="button">Download these rows (CSV)</button></p>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>Table: units, cell bars, heat cells, totals, cards on phones</h3>
+        <div class="part__demo">
+          <div class="bb-table-wrap"><table class="bb-table bb-table--cards">
+            <caption>Four counties</caption>
+            <thead><tr><th scope="col">County</th><th scope="col" class="bb-num">Reports<span class="bb-unit">2026</span></th><th scope="col" class="bb-num">Change<span class="bb-unit">vs 2025</span></th><th scope="col" class="bb-num">In bloom<span class="bb-unit">share at peak</span></th><th scope="col">Trend</th></tr></thead>
+            <tbody>
+              <tr class="is-highlight"><th scope="row">Llano</th><td class="bb-num" data-label="Reports"><span class="bb-cellbar" style="--v:1">164</span></td><td class="bb-num" data-label="Change">+39%</td><td class="bb-num" data-label="In bloom" data-heat="7">71%</td><td data-label="Trend" class="spark-cell" data-values="118,131,126,150,164" style="color:var(--chart-focus)"></td></tr>
+              <tr><th scope="row">Burnet</th><td class="bb-num" data-label="Reports"><span class="bb-cellbar" style="--v:.86">141</span></td><td class="bb-num" data-label="Change">+45%</td><td class="bb-num" data-label="In bloom" data-heat="6">64%</td><td data-label="Trend" class="spark-cell" data-values="97,99,112,120,141" style="color:var(--chart-1)"></td></tr>
+              <tr><th scope="row">Ellis</th><td class="bb-num" data-label="Reports"><span class="bb-cellbar" style="--v:.43">71</span></td><td class="bb-num" data-label="Change">+8%</td><td class="bb-num" data-label="In bloom" data-heat="3">41%</td><td data-label="Trend" class="spark-cell" data-values="66,60,72,69,71" style="color:var(--chart-1)"></td></tr>
+              <tr><th scope="row">Kendall <span class="bb-badge bb-badge--prelim">Prelim</span></th><td class="bb-num bb-est" data-label="Reports"><span class="bb-cellbar" style="--v:.35">58</span></td><td class="bb-num" data-label="Change">+45%</td><td class="bb-num" data-label="In bloom" data-heat="4">49%</td><td data-label="Trend" class="spark-cell" data-values="40,44,47,51,58" style="color:var(--chart-1)"></td></tr>
+            </tbody>
+            <tfoot><tr><th scope="row">Four counties</th><td class="bb-num">434</td><td class="bb-num">+33%</td><td class="bb-num">58%</td><td></td></tr></tfoot>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="part"><h3>Labeled bars with a focus row</h3>
+        <div class="part__demo">
+          <ol class="bb-bars bb-bars--focus" aria-label="Reports by county">
+            <li class="is-focus" style="--v:1"><span class="bb-bars__label">Llano</span><span class="bb-bars__bar"></span><span class="bb-bars__value">164</span></li>
+            <li style="--v:.86"><span class="bb-bars__label">Burnet</span><span class="bb-bars__bar"></span><span class="bb-bars__value">141</span></li>
+            <li style="--v:.74"><span class="bb-bars__label">Washington</span><span class="bb-bars__bar"></span><span class="bb-bars__value">122</span></li>
+            <li class="is-est" style="--v:.35; --bb-bar-color: var(--chart-context)"><span class="bb-bars__label">Kendall</span><span class="bb-bars__bar"></span><span class="bb-bars__value">58*</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="part"><h3>Legend swatches that match the mark</h3>
+        <div class="part__demo">
+          <div class="bb-legend bb-legend--inline"><ul class="bb-legend__items">
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--chart-focus)"></span>2026</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--chart-context)"></span>Other years</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dash" style="--bb-swatch:var(--chart-1)"></span>Projected</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--ref"></span>Average</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--band"></span>Drought</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--hatch"></span>Estimated</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="background:var(--chart-1)"></span>County</li>
+          </ul></div>
+          <p style="margin-top: var(--space-4)">Inline sparkline: Llano reports, 2022–26 <span style="color:var(--chart-1)" class="spark-inline" data-values="118,131,126,150,164"></span> 164</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section aria-labelledby="h-color">
     <p class="text-label eyebrow">Color</p>
@@ -212,7 +327,7 @@
   <section aria-labelledby="h-type">
     <p class="text-label eyebrow">Typography</p>
     <h2 id="h-type">Type scale</h2>
-    <p>Bricolage Grotesque for headings, Public Sans for reading, IBM Plex Mono for code and coordinates.</p>
+    <p>Two voices. Source Serif 4 for anything you read: headlines, body, notes. IBM Plex Sans Condensed for anything you operate or compare: controls, tables, chart labels, figures. IBM Plex Mono for code and coordinates.</p>
     <div id="type"></div>
   </section>
 
@@ -226,7 +341,7 @@
   <section aria-labelledby="h-comp">
     <p class="text-label eyebrow">Components</p>
     <h2 id="h-comp">Live components</h2>
-    <p>Rendered by React from <code>dist/bluebonnet.js</code>. Open <em>Code</em> under any panel for the React and plain HTML versions. The density switch at the top of the page tightens every control at once. Guidelines are in <a href="components/README.html">the component guide</a>.</p>
+    <p>Rendered by React from <code>dist/1.2/bluebonnet.js</code>. Open <em>Code</em> under any panel for the React and plain HTML versions. The density switch at the top of the page tightens every control at once. Guidelines are in <a href="components/README.html">the component guide</a>.</p>
     <div class="demo-grid" id="components"><p>Loading React…</p></div>
   </section>
 
@@ -283,6 +398,40 @@
     </div>
   </section>
 
+  <section aria-labelledby="h-annot">
+    <p class="text-label eyebrow">Annotations</p>
+    <h2 id="h-annot">Commentary on the chart</h2>
+    <p>From <code>dist/1.2/bluebonnet-marks.js</code>. Annotations draw in line-strong, chart-band and italic ink-muted, never a series color, and never take a tooltip. <code>focus()</code> from <code>bluebonnet-charts.js</code> puts the series the text is about in paintbrush and the rest in context gray.</p>
+    <div class="chart-grid">
+      <figure class="bb-chart panel" id="fig-annot">
+        <div class="bb-chart__head"><div>
+          <h3 class="bb-chart__title">Llano peaked first in four of the last five springs</h3>
+          <p class="bb-chart__note">Day of peak bloom. <code>focus</code>, <code>endLabels</code>, <code>refLine</code>, <code>span</code>, <code>callout</code>.</p>
+        </div><div class="bb-chart__tools"></div></div>
+        <div class="bb-chart__plot" id="chart-annot"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">Reports should keep rising, within a wide range</h3>
+        <p class="bb-chart__note">Reports per spring, with a projected range. <code>uncertainty</code>, <code>dash.projected</code>.</p>
+        <div class="bb-chart__plot" id="chart-range"></div>
+        <p class="bb-chart__source">Sample data · projection is illustrative</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">Every county moved earlier</h3>
+        <p class="bb-chart__note">Peak day, 2025 (open) to 2026 (filled). <code>dumbbellChart</code>.</p>
+        <div class="bb-chart__plot" id="chart-dumbbell"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">The Hill Country gained the most</h3>
+        <p class="bb-chart__note">Reports by region, 2025 and 2026. <code>slopeChart</code>.</p>
+        <div class="bb-chart__plot" id="chart-slope"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+    </div>
+  </section>
+
   <section aria-labelledby="h-a11y">
     <p class="text-label eyebrow">Accessibility</p>
     <h2 id="h-a11y">Contrast, checked</h2>
@@ -299,10 +448,12 @@
   <section aria-labelledby="h-templates">
     <p class="text-label eyebrow">Templates</p>
     <h2 id="h-templates">Whole pages, plain HTML</h2>
-    <p>Three pages built only from <code>dist/bluebonnet.css</code> and the <code>bb-</code> classes, with a few lines of script. They follow the theme and density switches above. Use the width buttons to see each at phone, tablet and desktop size.</p>
+    <p>Five pages built from <code>dist/1.2/bluebonnet.css</code>, the <code>bb-</code> classes and the two report modules: an analysis article, a data explorer whose filters live in the URL, a one-page brief that prints to one sheet, a form, and empty and loading states. A sixth, <a href="templates/og-card.html">the social card</a>, is a fixed 1200 × 630 frame to screenshot. They follow the theme and density switches above. Use the width buttons to see each at phone, tablet and desktop size.</p>
     <div class="tpl-bar">
       <div class="seg" role="group" aria-label="Template" id="tpl-pick">
-        <button type="button" data-tpl="report" aria-pressed="true">Data report</button>
+        <button type="button" data-tpl="article" aria-pressed="true">Article</button>
+        <button type="button" data-tpl="explorer" aria-pressed="false">Explorer</button>
+        <button type="button" data-tpl="brief" aria-pressed="false">Brief</button>
         <button type="button" data-tpl="form" aria-pressed="false">Form</button>
         <button type="button" data-tpl="empty" aria-pressed="false">Empty and loading</button>
       </div>
@@ -312,8 +463,8 @@
         <button type="button" data-w="1080px" aria-pressed="false">Desktop</button>
       </div>
     </div>
-    <div class="tpl-stage" id="tpl-stage"><iframe id="tpl-frame" title="Template preview" src="templates/report.html"></iframe></div>
-    <p><a href="templates/report.html">Open the data report on its own</a>, or the <a href="templates/form.html">form</a> or <a href="templates/empty.html">empty state</a>.</p>
+    <div class="tpl-stage" id="tpl-stage"><iframe id="tpl-frame" title="Template preview" src="templates/article.html"></iframe></div>
+    <p>Open the <a href="templates/article.html">article</a>, <a href="templates/explorer.html">explorer</a>, <a href="templates/brief.html">brief</a>, <a href="templates/form.html">form</a> or <a href="templates/empty.html">empty state</a> on its own.</p>
   </section>
 
   <section aria-labelledby="h-classless">
@@ -323,7 +474,7 @@
       <h3>Ennis Bluebonnet Trails</h3>
       <p>The Ennis Garden Club maps more than 40 miles of roadside trails each April. Peak bloom usually lands in the second or third week; <a href="#h-classless">check the field report</a> before you drive, and <a href="#">visited links</a> turn winecup once you have read them.</p>
       <p>Coordinates for the downtown trailhead: <code>32.3293° N, 96.6253° W</code>.</p>
-      <pre><code>&lt;link rel="stylesheet" href="dist/bluebonnet.css"&gt;</code></pre>
+      <pre><code>&lt;link rel="stylesheet" href="dist/1.2/bluebonnet.css"&gt;</code></pre>
       <hr>
       <small>Select any text on this page to see firewheel gold.</small>
     </div>
@@ -334,9 +485,9 @@
     <h2 id="h-export">Export</h2>
     <p>Rebuilt from <code>tokens.json</code> by <code>python3 build.py</code>, so they never drift from the page.</p>
     <div class="exports">
-      <div class="panel"><h3>CSS variables</h3><p>Every token as a custom property, light and dark, with no component styles.</p><a href="dist/bluebonnet-tokens.css">dist/bluebonnet-tokens.css</a></div>
-      <div class="panel"><h3>Tailwind preset</h3><p>Colors, radii, spacing, shadows and fonts that point at the CSS variables, so dark mode follows the theme.</p><a href="dist/tailwind.preset.js">dist/tailwind.preset.js</a></div>
-      <div class="panel"><h3>Figma, Tokens Studio</h3><p>A light set and a dark set, plus shared spacing, radii and type styles.</p><a href="dist/tokens.figma.json">dist/tokens.figma.json</a></div>
+      <div class="panel"><h3>CSS variables</h3><p>Every token as a custom property, light and dark, with no component styles.</p><a href="dist/1.2/bluebonnet-tokens.css">dist/1.2/bluebonnet-tokens.css</a></div>
+      <div class="panel"><h3>Tailwind preset</h3><p>Colors, radii, spacing, shadows and fonts that point at the CSS variables, so dark mode follows the theme.</p><a href="dist/1.2/tailwind.preset.js">dist/1.2/tailwind.preset.js</a></div>
+      <div class="panel"><h3>Figma, Tokens Studio</h3><p>A light set and a dark set, plus shared spacing, radii and type styles.</p><a href="dist/1.2/tokens.figma.json">dist/1.2/tokens.figma.json</a></div>
     </div>
   </section>
 
@@ -347,13 +498,13 @@
   </section>
 
   <footer>
-    Bluebonnet is free to use in any project. Source: <code>tokens.json</code>, <code>src/components.css</code>, <code>dist/bluebonnet.js</code>, <code>showcase.js</code>. Rebuild with <code>python3 build.py</code>.
+    Bluebonnet is free to use in any project. Source: <code>tokens.json</code>, <code>src/components.css</code>, <code>dist/1.2/</code>, <code>showcase.js</code>. Rebuild with <code>python3 build.py</code>.
   </footer>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<script src="dist/bluebonnet.js"></script>
+<script src="dist/1.2/bluebonnet.js"></script>
 <script src="showcase.js"></script>
 <script>
 (function () {
@@ -423,13 +574,13 @@
   }
 
   // Cover raceme: discs stacked up the bluebonnet slab, white at the tip.
-  var rows = [[240,[168,192,216]],[216,[168,192,216]],[192,[168,192,216]],[168,[180,204]],[144,[180,204]],[120,[180,204]],[96,[180,204]],[72,[192]],[48,[192]]];
+  var rows = [[176,[38,60,82]],[156,[38,60,82]],[136,[38,60,82]],[116,[48,72]],[96,[48,72]],[76,[48,72]],[56,[60]],[38,[60]]];
   var g = document.getElementById("raceme"), NS = "http://www.w3.org/2000/svg";
   rows.forEach(function (r) {
     r[1].forEach(function (x) {
       var c = document.createElementNS(NS, "circle");
-      c.setAttribute("cx", x); c.setAttribute("cy", r[0]); c.setAttribute("r", 8);
-      c.setAttribute("class", r[0] <= 96 ? "tip" : "deep");
+      c.setAttribute("cx", x); c.setAttribute("cy", r[0]); c.setAttribute("r", 9);
+      c.setAttribute("class", r[0] <= 56 ? "tip" : "deep");
       g.appendChild(c);
     });
   });
@@ -506,6 +657,21 @@
   });
 
 })();
+</script>
+<script type="module">
+import { sparkline, segmented, yearRange, footnotes } from "./dist/1.2/bluebonnet-report.js";
+// Capture each demo's markup before the helpers fill it in, for the code under each part.
+const SOURCE = new Map([...document.querySelectorAll(".part__demo")].map((d) => [d, d.innerHTML]));
+document.querySelectorAll(".spark-cell, .spark-inline").forEach((el) => { el.innerHTML = sparkline(el.dataset.values.split(",").map(Number), { label: "Trend, 2022 to 2026" }); });
+segmented(document.getElementById("spec-seg"));
+yearRange(document.getElementById("spec-range"), { min: 2000, max: 2026, from: 2010, to: 2026 });
+footnotes(document.querySelector(".spec-report"));
+// Code under each part: the demo's own markup.
+const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+SOURCE.forEach((html, d) => {
+  const clean = html.replace(/\n\s{10}/g, "\n").trim();
+  d.insertAdjacentHTML("afterend", `<details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>${esc(clean)}</code></pre></div></details>`);
+});
 </script>
 <script type="module" src="charts.js"></script>
 </body>

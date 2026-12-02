@@ -1,18 +1,32 @@
 # Bluebonnet design system
 
-Calm, legible interfaces in the colors of a Texas roadside in April: bluebonnet blue for everything that matters, with Indian paintbrush, firewheel gold and winecup used sparingly, the way they grow scattered through a field of blue.
+A design system for data analysis, reporting and commentary, in the colors of a Texas roadside in April: bluebonnet blue for everything that matters, with Indian paintbrush, firewheel gold and winecup used sparingly, the way they grow scattered through a field of blue. Paintbrush also marks the one thing a chart is about.
 
-Bluebonnet follows the Pico CSS approach. A classless base layer in `components/bundle.css` makes plain semantic HTML (`h1`–`h3`, `p`, `a`, `code`, `pre`, `hr`, `small`) look right with no classes, and a short set of `bb-` components covers controls. Every base rule sits inside `:where()`, so it has zero specificity and any class you write wins.
+Version 1.2 reads like a printed report: serif text, ruled tables and figures, margin notes, numbered figures, sources at the end. It also has the parts an analysis needs: annotated charts, numbers with their comparisons, estimates marked as estimates, and views you can share by link.
+
+Bluebonnet follows the Pico CSS approach. A classless base layer makes plain semantic HTML (`h1`–`h3`, `p`, `a`, `code`, `pre`, `hr`, `small`) look right with no classes, and a short set of `bb-` components covers controls. Every base rule sits inside `:where()`, so it has zero specificity and any class you write wins.
 
 - **Demo and specimen page:** [index.html](index.html)
 - **Claude design system:** [Bluebonnet on claude.ai](https://claude.ai/artifact/ErAUuMP6rR6fDjwrewPu7m) (private until shared). Point Claude at it when you want a page built in this style.
+
+## Versions
+
+Each version has its own folder under `dist/`, so a page never changes under you. Link the folder you built against.
+
+| Folder | Version | Notes |
+| --- | --- | --- |
+| `dist/1.2/` | 1.2 | Reports and analysis. The current version. |
+| `dist/1.1/` | 1.1 | Interface components on Public Sans and Bricolage Grotesque. |
+| `dist/*.css`, `dist/*.js` | 1.1 | Frozen for pages that already link them. 1.1 only added to 1.0, so 1.0 pages work too. Move them to a numbered folder when you're ready; don't rebuild these files. |
+
+`python3 build.py` writes into `dist/<version>/`, with the version taken from `tokens.json`. The JavaScript in each folder is hand-maintained there. To change an older version, edit its files in place; its source is in git history.
 
 ## Use it
 
 Plain HTML: link one stylesheet. It includes the tokens, the classless base layer and the `bb-` component classes, and loads the fonts from Google Fonts.
 
 ```html
-<link rel="stylesheet" href="dist/bluebonnet.css">
+<link rel="stylesheet" href="dist/1.2/bluebonnet.css">
 
 <button class="bb-btn bb-btn--primary">Save report</button>
 <span class="bb-badge bb-badge--success"><span class="bb-badge__dot"></span>Peak bloom</span>
@@ -20,52 +34,64 @@ Plain HTML: link one stylesheet. It includes the tokens, the classless base laye
 
 The theme follows the OS. Set `data-theme="light"` or `data-theme="dark"` on `<html>` to force one.
 
-React 18: load React, then `dist/bluebonnet.js`, which assigns `window.Bluebonnet`.
+React 18: load React, then `dist/1.2/bluebonnet.js`, which assigns `window.Bluebonnet`.
 
 ```html
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<script src="dist/bluebonnet.js"></script>
+<script src="dist/1.2/bluebonnet.js"></script>
 <script>
   const { Button, Alert } = window.Bluebonnet;
 </script>
 ```
 
-Only need the variables (for Tailwind, another component library, or native apps)? Use `dist/bluebonnet-tokens.css`, or read `tokens.json` directly.
+Only need the variables (for Tailwind, another component library, or native apps)? Use `dist/1.2/bluebonnet-tokens.css`, or read `tokens.json` directly.
+
+Reports and charts: two ES modules sit beside the stylesheet. `bluebonnet-report.js` has no dependencies (number formats, sparklines, HTML bars, data tables, CSV, URL state, controls, footnotes, print). `bluebonnet-marks.js` adds annotations and chart recipes to TanStack Charts and needs an import map; copy the one in `templates/article.html`.
+
+```js
+import { fmt, sparkline, urlState, footnotes } from "./dist/1.2/bluebonnet-report.js";
+import { refLine, span, callout, endLabels, figureTools } from "./dist/1.2/bluebonnet-marks.js";
+import { theme, focus } from "./dist/1.2/bluebonnet-charts.js";
+```
 
 ## Files
 
 | Path | What |
 | --- | --- |
-| `tokens.json` | Source of truth: colors per theme, type styles, spacing, radii, shadows, each with a usage note. |
+| `tokens.json` | Source of truth for the current version: colors per theme, type styles, spacing, radii, layout widths, shadows, each with a usage note. |
 | `src/components.css` | Classless base layer and `bb-` component styles. Edit this, not `dist/`. |
-| `dist/bluebonnet.css` | Built: tokens + `src/components.css`. |
-| `dist/bluebonnet-tokens.css` | Built: custom properties and `text-*` classes only. |
-| `dist/bluebonnet.js`, `dist/bluebonnet.d.ts` | React components (`Button`, `Field`, `Select`, `Choice`, `Badge`, `Alert`, `Tabs`, `Table`, `Pagination`, `Dialog`, `Tooltip`, `Popover`, `Navbar`, `Breadcrumbs`, `SideNav`, `Toast`, `Toaster`, `Stat`, `Legend`, `Skeleton`, `Spinner`) and their prop types. |
-| `dist/tailwind.preset.js` | Tailwind preset whose values are `var()` references, so dark mode follows the theme. Load `dist/bluebonnet-tokens.css` too. |
-| `dist/tokens.figma.json` | Tokens Studio (Figma) export: `global`, `light` and `dark` sets. |
-| `showcase.js` | The demo page: live components with code, the states matrix, contrast checks, do and don't pairs, the map specimen and template previews. |
-| `templates/` | Three plain-HTML pages (data report, form, empty and loading) built only from `dist/bluebonnet.css`. |
-| `CHANGELOG.md` | What changed in each version. Also shown on the demo page. |
-| `dist/bluebonnet-charts.js` | ES module of chart colors for TanStack Charts: `palette`, `extendedPalette`, `theme`, `categorical()`, `sequential`, `diverging`. |
-| `charts.js` | The four example charts on the demo page, with the import map in `index.html` that loads TanStack Charts from jsDelivr. |
+| `dist/1.2/bluebonnet.css` | Built: tokens + `src/components.css`. |
+| `dist/1.2/bluebonnet-tokens.css` | Built: custom properties and `text-*` classes only. |
+| `dist/1.2/bluebonnet.js`, `bluebonnet.d.ts` | React components and their prop types: the 1.1 set plus `StatStrip`, `Sparkline`, `ReportHeader`, `Takeaway`, `Caveat`, `Update`, `Methods`, `Sources`, `Cite`, `Segmented` and `Bars`. |
+| `dist/1.2/bluebonnet-charts.js` | Chart colors for TanStack Charts: `palette`, `extendedPalette`, `theme`, `categorical()`, `focus()`, `story`, `dash`, `sequential`, `diverging`. |
+| `dist/1.2/bluebonnet-marks.js` | Annotations and recipes for TanStack Charts: `refLine`, `span`, `callout`, `endLabels`, `uncertainty`, `hatch`, `slopeChart`, `dumbbellChart`, `figureTools`, `figurePNG`. |
+| `dist/1.2/bluebonnet-report.js` | No dependencies: `fmt`, `sparkline`, `bars`, `dataTable`, `toCSV`, `downloadCSV`, `urlState`, `copyLink`, `segmented`, `yearRange`, `footnotes`, `printReady`. |
+| `dist/1.2/tailwind.preset.js`, `tokens.figma.json` | Tailwind preset whose values are `var()` references, and the Tokens Studio (Figma) export. |
+| `dist/1.1/`, `dist/*` | Version 1.1, frozen. |
+| `templates/` | An analysis article, a data explorer, a one-page brief, a social card, a form and empty states, all on 1.2, with invented data in `sample-data.js`. |
+| `index.html`, `showcase.js`, `charts.js` | The 1.2 specimen page: sample report, versions, report parts, live components with code, annotated charts, states, contrast checks, do and don't pairs, maps, templates. |
 | `components/README.md` | Usage guidelines for each component. |
-| `build.py` | Rebuilds `dist/*.css`, the Tailwind preset and the Figma tokens from `tokens.json` and `src/`. |
+| `build.py` | Rebuilds `dist/<version>/*.css`, the Tailwind preset and the Figma tokens from `tokens.json` and `src/`. |
 
-After changing `tokens.json` or `src/components.css`, run `python3 build.py`. Keep the Claude design system in step by sending the same `tokens.json`, `components.css` (as `bundle.css`) and `bluebonnet.js` (as `bundle.js`).
+After changing `tokens.json` or `src/components.css`, run `python3 build.py`. Keep the Claude design system in step by sending the same `tokens.json`, `components.css` (as `bundle.css`) and `dist/1.2/bluebonnet.js` (as `bundle.js`).
 
 ## Content fundamentals
 
 - Write in plain, friendly English, the way a knowledgeable neighbor would explain it. Address the reader as "you"; the product says "we" only when a person on the team is speaking.
 - Sentence case for everything: headings, buttons, tabs, labels. "Save report", not "Save Report".
 - Lead with the fact, then the detail: "Peak bloom is about 10 days out." Then where the reports came from.
-- Use real units and formats: "38.2 mi", "Mar 30, 2026", "2.5 acres". Numbers are digits, never spelled out in data.
+- Use real units and formats: "38.2 mi", "Mar 30, 2026", "2.5 acres". Numbers are digits, never spelled out in data. Negative numbers take a true minus sign (−), changes take a plus sign, percentage-point changes say "pp". `fmt` in `bluebonnet-report.js` does all of this.
+- Every number comes with what it's compared to: "10 days before the Apr 6 average", not just "Mar 27". A number without a comparison is a fact, not a finding.
+- Headlines and chart titles state the finding ("Peak bloom came 10 days early"), not the topic ("Peak bloom timing"). The dek and chart note carry the measure and the units.
+- Say what the data can't show, in a `.bb-caveat`, near the finding it limits. Mark estimates and preliminary figures where they appear, not only in the methods.
+- Corrections and updates go at the top with a date, in `.bb-update`. Say what changed and whether any finding changed.
 - Errors say what happened and how to fix it, with no apology: "The photo is larger than 20 MB. Choose a smaller file and try again."
 - No emoji in UI copy. No "y'all", cowboy hats or lone stars as decoration; the Texas character comes from the colors and the content, not costume.
 
 ## Color
 
-- Ground every page in `surface`; put inputs, tables and panels on `surface-raised`; use `surface-sunken` for code and header rows.
+- Ground every page in `surface`, a cool near-white. Inputs, menus and dialogs sit on `surface-raised`; code and the chart shading use `surface-sunken` and `chart-band`. Panels on the page don't get their own fill: separate them with rules and space.
 - Body text is `ink`. Secondary text is `ink-muted`. Both read at 6:1 or better on all three surfaces in both themes.
 - `bluebonnet` is the brand and the only color for primary actions, links, the selected tab and the focus ring. Hover and pressed states use `bluebonnet-deep`. Text on a bluebonnet fill is `on-bluebonnet`.
 - Keep the wildflower accents rare. On any one screen, `bluebonnet` should outweigh all other hues combined.
@@ -112,6 +138,24 @@ Eight series colors in a fixed order, plus four more you opt into. Assign them i
 - Series colors are for identity only. A series that means good or bad (error rate, pass/fail) uses `success`, `warning` and `danger`, always with an icon or a word.
 - Text never takes a series color. Values, labels and legends stay `ink` or `ink-muted`; the mark beside them carries the color.
 
+### The story color
+
+Most charts in a report are about one thing. Draw that series in `chart-focus` (paintbrush) and everything else in `chart-context` (a quiet gray-blue): `color: focus(domain, "Llano")`. Label the focus series directly and say in the title why it matters. Up to three focus series are allowed: the second and third take `chart-1` and `chart-3`. Use the full categorical palette only when every series matters equally.
+
+### Annotations
+
+Put the commentary on the chart. `bluebonnet-marks.js` draws annotations in their own tokens so they never read as data:
+
+- `refLine(value, { label, at })`: a dashed `line-strong` rule for an average, a target or a threshold.
+- `span(from, to, { y, label })`: a `chart-band` shading for a period (a drought, a policy, a forecast window), always labeled.
+- `callout(datum, { x, y, text, labelX, labelY })`: a ring on one point and an italic note, with a leader line when the note sits away from it.
+- `endLabels(rows, { x, y, z, focus })`: labels at the end of each line, nudged apart. Use them instead of a legend for four lines or fewer.
+- `uncertainty(rows, { x, low, high })`: a shaded range. Draw projected stretches with `strokeDasharray: dash.projected` and estimated bars with `hatch()`.
+
+Annotation text is italic `chart-annotation` (ink-muted). Annotations are TanStack decorative marks, so they set the scales but never take a tooltip or focus. Give tooltips a `format` that reads as a sentence: "2005: Apr 3 (middle half Mar 28–Apr 10)".
+
+`figureTools(figure, { rows, name })` adds PNG and CSV buttons. The PNG includes the figure number, title, note and source, so a chart pasted into a slide still says where it came from.
+
 ### Ramps
 
 - `chart-seq-1` to `chart-seq-7` are a single bluebonnet hue for magnitude (counts, rates, heatmaps), from low to high. Step 6 is `bluebonnet`. In dark mode the ramp runs dark to light, so low values recede into the night ground.
@@ -120,10 +164,12 @@ Eight series colors in a fixed order, plus four more you opt into. Assign them i
 
 ### Marks and layout
 
-- Lines 2px. Bars and stacked segments get a 1px `surface-raised` stroke so neighbors separate, and 4px rounding on the value end only.
+- Lines 2px. Bars and stacked segments get a 1px `surface-raised` stroke so neighbors separate, and 2px rounding on the value end only.
 - Grid and axes stay quiet: TanStack draws them in `currentColor` at low opacity, so put the chart inside `.bb-chart` (which sets `color: var(--ink)`).
 - With two or more series, show a legend. With four or fewer, also label the lines directly. One series needs no legend; the title names it.
-- Write the title as the finding ("Peak bloom moves north through April"), with the measure and units in the note below it.
+- Write the title as the finding ("Peak bloom moves north through April"), with the measure and units in the note below it. Inside `.bb-report`, figures and tables are numbered for you ("Fig. 3", "Table 1"); refer to them by number in the text.
+- A chart is a figure on the page, not a card: no border, no fill, the title hanging left.
+- Small multiples (`.bb-multiples`) share one scale; say so in the note. For labeled bars a phone can read, use `.bb-bars` in plain HTML instead of a chart.
 - Every chart gets a tooltip and a data table (`<details>` under the plot), so no value depends on color alone.
 - One y-axis per chart. Two measures with different units go in two charts.
 
@@ -166,22 +212,66 @@ In React, pass the same definition to `<Chart definition={chart} height={320} ar
 
 ## Typography
 
-- Headings use `--font-display` (Bricolage Grotesque): `text-h1` for page titles, `text-h2` for sections, `text-h3` for subsections and dialog titles. `text-display` appears at most once per page.
-- All running text uses `--font-body` (Public Sans) at `text-body`, 16/26. Keep lines near 65 characters. Captions and hints use `text-small`.
-- `text-label` is the uppercase eyebrow and table-header style. Write the source text in sentence case and let CSS uppercase it.
-- `--font-mono` (IBM Plex Mono) is for code, coordinates and IDs. Numbers in tables stay in Public Sans with tabular figures; the base layer turns `tabular-nums` on for the whole page.
-- Fonts load from Google Fonts through the `@import` at the top of `bundle.css`. Each family has a system fallback, so nothing breaks offline.
+Two voices, one for reading and one for data.
+
+- **Source Serif 4** (`--font-display` and `--font-body`) for anything you read: headlines, body, the dek, margin notes, sources. `text-h1` (40/44) for headlines; `.bb-head__title` scales up to 48px. `text-h2` for sections, `text-h3` for subsections. Body text is 18/29 at `text-body`; keep lines near 65 characters, which `measure-text` (40rem) does for you.
+- **IBM Plex Sans Condensed** (`--font-ui`) for anything you operate or compare: buttons, fields, tabs, table cells, axis labels, tooltips, stat figures. Condensed figures fit more columns and read as data. Tabular figures are on wherever this font is.
+- **IBM Plex Mono** (`--font-mono`) for code, coordinates and IDs.
+- `text-kicker` is small caps in the serif: the topic and place above a headline. `text-label` is the uppercase sans eyebrow for column headers and stat labels. Write both in sentence case and let CSS set the caps.
+- `text-dek` (21/31) is the summary under a headline. `text-figure` (36/40, condensed, semibold) is the number in a stat.
+- Fonts load from Google Fonts through the `@import` at the top of `bluebonnet.css`. Each family has a fallback (Iowan Old Style or Georgia, Arial Narrow), so nothing breaks offline.
+
+## Reports
+
+A report is an `<article class="bb-report">`. Every child sits in the reading column; add `.bb-wide` to a figure or table to break out to 68rem, `.bb-full` for edge to edge. `.bb-stats` and `.bb-controls` are wide by default.
+
+1. **Header.** `.bb-head`: kicker, headline (the finding), dek (one or two sentences), `.bb-byline` with author, published date and "data as of". It closes with a double rule.
+2. **Update or correction**, if any, dated, in `.bb-update`.
+3. **The short version.** `.bb-takeaway` with three or four findings. Someone who reads only this should get the story.
+4. **Stat strip.** `.bb-stats`, three or four figures, each with its comparison (`.bb-stat__compare`), a meter against a reference, or a sparkline.
+5. **Body.** Sections under `h2`, figures between paragraphs. Add `bb-report--numbered` to number sections almanac-style. Margin notes (`.bb-margin`, at the end of a paragraph) sit beside it on screens 72rem and up, and under it on smaller ones. Footnote markers (`.bb-fn`) point at sources; `.bb-cite` links a number in the text straight to its source.
+6. **Caveat.** `.bb-caveat`: what the data doesn't show.
+7. **Methods.** `.bb-methods`, folded.
+8. **Sources.** `.bb-sources`, numbered. `footnotes()` numbers the markers to match and adds back links.
+
+Data explorers add `.bb-controls` (segmented control, year range, search) and keep the view in the URL with `urlState()`, so a link reopens the same filters. Give them a "Copy link to this view" button (`copyLink`) and a CSV download for the rows on screen.
+
+Printing: reports print in the light palette whatever the screen theme. Controls and tools drop out, figures don't split across pages, folded methods and data tables open (`printReady()`), and source links print their address. A brief (`templates/brief.html`) is laid out to fit one sheet.
+
+### Type in CSS
+
+Every style is also a custom property holding a `font` shorthand, so components never write pixel sizes:
+
+```css
+.my-note { font: var(--text-caption); color: var(--ink-muted); }
+.my-label { font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; }
+```
+
+Set `font-weight` after the shorthand when you need a different weight. Styles with tracking have a matching `-tracking` variable.
+
+| Style | Size | Use |
+| --- | --- | --- |
+| `--text-label` | 12/16 sans 600 | Column headers, stat labels, eyebrows (uppercase) |
+| `--text-caption` | 13/18 sans | Sources, tooltips, legends, compact tables, badges |
+| `--text-control` | 14/20 sans 500 | Small buttons, segmented controls, hints, byline |
+| `--text-ui` | 15/20 sans 500 | Buttons, tabs, nav links |
+| `--text-data` | 15/22 sans | Table cells, chart notes, alerts |
+| `--text-input` | 16/22 sans | Fields and selects (16px so phones don't zoom) |
+| `--text-figure` | 36/40 sans 600 | The number in a stat |
+| `--text-small`, `--text-body`, `--text-dek` | 15/23, 18/29, 21/31 serif | Notes, body, summary |
+| `--text-kicker`, `--text-h3`, `--text-h2`, `--text-h1`, `--text-quote` | serif | Kicker, headings, pull quotes |
 
 ## Space, shape and depth
 
 - Spacing runs on a 4px base: `space-1` 4, `space-2` 8, `space-3` 12, `space-4` 16, `space-6` 24, `space-8` 32, `space-12` 48. Lay out groups with flex or grid `gap` using these steps instead of margins.
 - Page gutters are at least `space-4` on phones and `space-6` from tablet width up.
-- Corners: `radius-sm` for checkboxes, badges and inline code; `radius-md` for buttons, inputs, alerts and tables; `radius-lg` for dialogs; `radius-pill` for radios and dots. Never round a full-width panel more than `radius-md`.
-- Separate things with a `line` border or a change of surface. Shadows are only for things that float above the page: `shadow-1` for menus and popovers, `shadow-2` for dialogs.
+- Corners are nearly square: `radius-sm` (2px) for checkboxes, badges and bars; `radius-md` (3px) for buttons, inputs and alerts; `radius-lg` (4px) for dialogs and popovers; `radius-pill` for radios and dots.
+- Separate things with rules, not boxes, and use the rule tokens rather than writing borders: `--rule-heavy` (2px ink) opens a table, a stat strip, a takeaway or a figure group; `--rule-thin` (1px ink) closes a table header and a table; `--rule-hair` (1px line) separates rows; `--rule-double` closes a report header. `--border-control` is the edge of anything a person operates.
+- Control heights: `--control-h` (40px) for buttons and fields, `--control-h-md` (36px) for toolbar fields, segmented controls, page buttons and nav links, `--control-h-sm` (32px) for small buttons. Compact density lowers all three. Shadows are only for things that float above the page: `shadow-1` for menus and popovers, `shadow-2` for dialogs.
 
 ## States and motion
 
-- Focus: a solid 2px `bluebonnet` outline with a 2px offset on every interactive element. It reads at 3:1 or better on every surface in both themes. Never remove it.
+- Focus: `outline: var(--focus-ring); outline-offset: var(--focus-offset)`, a solid 2px `bluebonnet` outline with a 2px offset on every interactive element. It reads at 3:1 or better on every surface in both themes. Never remove it.
 - Hover darkens fills to `bluebonnet-deep` or tints quiet controls with `bluebonnet-soft`. Disabled is 50% opacity with a not-allowed cursor.
 - Motion is limited to 120ms color transitions. Nothing slides, bounces or fades in. Honor `prefers-reduced-motion` by turning transitions off.
 

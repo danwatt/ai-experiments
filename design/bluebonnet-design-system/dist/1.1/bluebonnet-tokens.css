@@ -1,0 +1,219 @@
+/* Bluebonnet tokens — generated from tokens.json by build.py. Do not edit by hand. */
+
+:root, [data-theme="light"] {
+  --surface: #f6f7fb;
+  --surface-raised: #ffffff;
+  --surface-sunken: #eceef6;
+  --line: #d5d9e8;
+  --line-strong: #7c84a8;
+  --ink: #1b2140;
+  --ink-muted: #4d5478;
+  --bluebonnet: #3149a3;
+  --bluebonnet-deep: #1f2f73;
+  --bluebonnet-soft: #e3e7fb;
+  --on-bluebonnet: #ffffff;
+  --paintbrush: #bb3a20;
+  --paintbrush-soft: #fbe6df;
+  --on-paintbrush: #ffffff;
+  --firewheel: #f2b230;
+  --on-firewheel: #1b2140;
+  --winecup: #8e2a6b;
+  --link-visited: var(--winecup);
+  --success: #2f6b36;
+  --success-soft: #e2f0df;
+  --warning: #6b4a00;
+  --warning-soft: #fdf1d3;
+  --danger: #b3261e;
+  --danger-soft: #fbe4e0;
+  --on-danger: #ffffff;
+  --chart-1: #3149a3;
+  --chart-2: #bb3a20;
+  --chart-3: #0a938e;
+  --chart-4: #e2a520;
+  --chart-5: #8e2a6b;
+  --chart-6: #448335;
+  --chart-7: #7750b1;
+  --chart-8: #dc7d94;
+  --chart-9: #848f1e;
+  --chart-10: #50a9d9;
+  --chart-11: #f28e42;
+  --chart-12: #a864a2;
+  --chart-other: #8f95ad;
+  --chart-seq-1: #e3e7fb;
+  --chart-seq-2: #bbc5f6;
+  --chart-seq-3: #96a5e4;
+  --chart-seq-4: #7386cf;
+  --chart-seq-5: #5168ba;
+  --chart-seq-6: #3149a3;
+  --chart-seq-7: #1f2f73;
+  --chart-div-1: #b4381f;
+  --chart-div-2: #d17561;
+  --chart-div-3: #e4afa3;
+  --chart-div-4: #e7e9ef;
+  --chart-div-5: #adbde5;
+  --chart-div-6: #758fd6;
+  --chart-div-7: #4461be;
+  --map-land: #eceef6;
+  --map-water: #cfe0f5;
+  --map-road: #ffffff;
+  --map-boundary: #a3a9c4;
+  --map-label: #4d5478;
+  --shadow-1: 0 1px 2px rgba(27,33,64,0.08), 0 2px 6px rgba(27,33,64,0.06);
+  --shadow-2: 0 8px 24px rgba(27,33,64,0.16);
+  color-scheme: light;
+}
+
+/* Follow the OS unless a page sets data-theme explicitly. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface: #11142a;
+    --surface-raised: #1a1e38;
+    --surface-sunken: #0b0d1e;
+    --line: #2c3156;
+    --line-strong: #6a72a3;
+    --ink: #e8eaf5;
+    --ink-muted: #a6acc9;
+    --bluebonnet: #8fa4ff;
+    --bluebonnet-deep: #c3cdff;
+    --bluebonnet-soft: #232a5c;
+    --on-bluebonnet: #11142a;
+    --paintbrush: #ff8a6b;
+    --paintbrush-soft: #3a1c14;
+    --on-paintbrush: #11142a;
+    --firewheel: #f6c453;
+    --on-firewheel: #11142a;
+    --winecup: #e58ac4;
+    --link-visited: var(--winecup);
+    --success: #8fd18a;
+    --success-soft: #16301a;
+    --warning: #f6c453;
+    --warning-soft: #2e2610;
+    --danger: #ff94a8;
+    --danger-soft: #3a1712;
+    --on-danger: #11142a;
+    --chart-1: #5f80e0;
+    --chart-2: #e36045;
+    --chart-3: #079a94;
+    --chart-4: #bf8909;
+    --chart-5: #b6508e;
+    --chart-6: #58994a;
+    --chart-7: #835cbe;
+    --chart-8: #d2748b;
+    --chart-9: #798205;
+    --chart-10: #439ccc;
+    --chart-11: #d67523;
+    --chart-12: #9b5896;
+    --chart-other: #666c8a;
+    --chart-seq-1: #232a5c;
+    --chart-seq-2: #36407e;
+    --chart-seq-3: #4a579d;
+    --chart-seq-4: #6070bd;
+    --chart-seq-5: #7789de;
+    --chart-seq-6: #8fa4ff;
+    --chart-seq-7: #c3cdff;
+    --chart-div-1: #fe8b6e;
+    --chart-div-2: #bc634d;
+    --chart-div-3: #7f4132;
+    --chart-div-4: #2e3242;
+    --chart-div-5: #435187;
+    --chart-div-6: #667bc8;
+    --chart-div-7: #8ca5fe;
+    --map-land: #181c3a;
+    --map-water: #1b3050;
+    --map-road: #2f3566;
+    --map-boundary: #4a5185;
+    --map-label: #a6acc9;
+    --shadow-1: 0 1px 2px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.35);
+    --shadow-2: 0 8px 24px rgba(0,0,0,0.55);
+    color-scheme: dark;
+  }
+}
+
+[data-theme="dark"] {
+  --surface: #11142a;
+  --surface-raised: #1a1e38;
+  --surface-sunken: #0b0d1e;
+  --line: #2c3156;
+  --line-strong: #6a72a3;
+  --ink: #e8eaf5;
+  --ink-muted: #a6acc9;
+  --bluebonnet: #8fa4ff;
+  --bluebonnet-deep: #c3cdff;
+  --bluebonnet-soft: #232a5c;
+  --on-bluebonnet: #11142a;
+  --paintbrush: #ff8a6b;
+  --paintbrush-soft: #3a1c14;
+  --on-paintbrush: #11142a;
+  --firewheel: #f6c453;
+  --on-firewheel: #11142a;
+  --winecup: #e58ac4;
+  --link-visited: var(--winecup);
+  --success: #8fd18a;
+  --success-soft: #16301a;
+  --warning: #f6c453;
+  --warning-soft: #2e2610;
+  --danger: #ff94a8;
+  --danger-soft: #3a1712;
+  --on-danger: #11142a;
+  --chart-1: #5f80e0;
+  --chart-2: #e36045;
+  --chart-3: #079a94;
+  --chart-4: #bf8909;
+  --chart-5: #b6508e;
+  --chart-6: #58994a;
+  --chart-7: #835cbe;
+  --chart-8: #d2748b;
+  --chart-9: #798205;
+  --chart-10: #439ccc;
+  --chart-11: #d67523;
+  --chart-12: #9b5896;
+  --chart-other: #666c8a;
+  --chart-seq-1: #232a5c;
+  --chart-seq-2: #36407e;
+  --chart-seq-3: #4a579d;
+  --chart-seq-4: #6070bd;
+  --chart-seq-5: #7789de;
+  --chart-seq-6: #8fa4ff;
+  --chart-seq-7: #c3cdff;
+  --chart-div-1: #fe8b6e;
+  --chart-div-2: #bc634d;
+  --chart-div-3: #7f4132;
+  --chart-div-4: #2e3242;
+  --chart-div-5: #435187;
+  --chart-div-6: #667bc8;
+  --chart-div-7: #8ca5fe;
+  --map-land: #181c3a;
+  --map-water: #1b3050;
+  --map-road: #2f3566;
+  --map-boundary: #4a5185;
+  --map-label: #a6acc9;
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.5), 0 2px 6px rgba(0,0,0,0.35);
+  --shadow-2: 0 8px 24px rgba(0,0,0,0.55);
+  color-scheme: dark;
+}
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --font-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Public Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+
+.text-display { font-family: var(--font-display); font-size: 48px; line-height: 52px; font-weight: 700; letter-spacing: -0.02em; }
+.text-h1 { font-family: var(--font-display); font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.01em; }
+.text-h2 { font-family: var(--font-display); font-size: 24px; line-height: 30px; font-weight: 600; }
+.text-h3 { font-family: var(--font-display); font-size: 19px; line-height: 26px; font-weight: 600; }
+.text-body { font-family: var(--font-body); font-size: 16px; line-height: 26px; font-weight: 400; }
+.text-small { font-family: var(--font-body); font-size: 14px; line-height: 22px; font-weight: 400; }
+.text-label { font-family: var(--font-body); font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.text-mono { font-family: var(--font-mono); font-size: 14px; line-height: 22px; font-weight: 400; }

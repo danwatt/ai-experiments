@@ -1,0 +1,276 @@
+// Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
+//
+//   import { fmt, sparkline, bars, dataTable, downloadCSV, urlState, segmented, yearRange,
+//            copyLink, footnotes, printReady } from "./bluebonnet-report.js";
+//
+// Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
+// wiring for the segmented control and year range, footnote numbering and print preparation.
+// Everything here works on GitHub Pages with no build step.
+
+const MINUS = "−";
+const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+const signed = (s, v, plus = true) => (v < 0 ? MINUS + s.replace(/^-/, "") : v > 0 && plus ? "+" + s : s);
+const dash = "–";
+
+function fixed(v, digits) {
+  return Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+/** Three significant figures in compact form: 18.0B, 3.76B, 116M, 12.5K. */
+function compact(v, { digits } = {}) {
+  const a = Math.abs(v);
+  const [div, suffix] = a >= 1e12 ? [1e12, "T"] : a >= 1e9 ? [1e9, "B"] : a >= 1e6 ? [1e6, "M"] : a >= 1e4 ? [1e3, "K"] : [1, ""];
+  const n = a / div;
+  const d = digits ?? (suffix === "" ? 0 : n >= 100 ? 0 : n >= 10 ? 1 : 2);
+  return fixed(n, d) + suffix;
+}
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function toDate(d) {
+  if (d instanceof Date) return d;
+  if (typeof d === "string" && /^\d{4}-\d{2}(-\d{2})?$/.test(d)) { const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day || 1); }
+  return new Date(d);
+}
+
+/**
+ * Number formats for reports. Negative numbers use a true minus sign (−), changes carry a + sign,
+ * missing values print as an en dash. Every function takes a number and returns a string.
+ */
+export const fmt = Object.freeze({
+  /** 1,234 or 1,234.5 with `digits` decimals. */
+  num(v, { digits = 0 } = {}) { return isNum(v) ? signed(fixed(v, digits), v, false) : dash; },
+  /** 18.0B, 3.76B, 116M, 12.5K: three significant figures. */
+  compact(v, opts) { return isNum(v) ? signed(compact(v, opts), v, false) : dash; },
+  /** $18.0B, or $1,234 with { compact: false }. */
+  money(v, { compact: c = true, digits } = {}) {
+    if (!isNum(v)) return dash;
+    const body = c ? compact(v, { digits }) : fixed(v, digits ?? 0);
+    return (v < 0 ? MINUS : "") + "$" + body;
+  },
+  /** A ratio as a percent: 0.208 → 20.8%. Pass { from: "percent" } when the value is already 20.8. */
+  pct(v, { digits = 1, from = "ratio" } = {}) { return isNum(v) ? signed(fixed(from === "ratio" ? v * 100 : v, digits), v, false) + "%" : dash; },
+  /** A signed change: +8, −1.2%, +$4.1M. unit is "", "%" (ratio in), "pp" (points in) or "$". */
+  change(v, { digits = 1, unit = "" } = {}) {
+    if (!isNum(v)) return dash;
+    if (v === 0) return "No change";
+    if (unit === "%") return signed(fixed(v * 100, digits), v) + "%";
+    if (unit === "pp") return signed(fixed(v, digits), v) + " pp";
+    if (unit === "$") return (v < 0 ? MINUS : "+") + "$" + compact(v);
+    return signed(fixed(v, digits), v);
+  },
+  /** Percentage points: +1.4 pp. */
+  pp(v, { digits = 1 } = {}) { return fmt.change(v, { digits, unit: "pp" }); },
+  /** A value with its unit: 38.2 mi. */
+  unit(v, unit, { digits = 1 } = {}) { return isNum(v) ? signed(fixed(v, digits), v, false) + " " + unit : dash; },
+  /** A range with an en dash: 12–18%, $3.1B–$3.8B. Pass the formatter for both ends. */
+  range(a, b, f = (x) => fmt.num(x)) { return f(a) + dash + f(b); },
+  /** Mar 30, 2026 */
+  date(d) { const x = toDate(d); return `${MONTHS[x.getMonth()]} ${x.getDate()}, ${x.getFullYear()}`; },
+  /** Mar 2026 */
+  month(d) { const x = toDate(d); return `${MONTHS[x.getMonth()]} ${x.getFullYear()}`; },
+  /** FY2024 */
+  fy(year) { return "FY" + year; },
+  /** Ordinals for ranks: 1st, 2nd, 23rd. */
+  ordinal(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); },
+});
+
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/**
+ * A sparkline as an SVG string: <span>…${sparkline(values)}</span>. Colored with currentColor,
+ * so set `color` on a parent (chart-1, or chart-focus for the story series).
+ * Options: label (aria-label, required for meaning), min, max, dot (end dot, default true),
+ * band: [lo, hi] shades a normal range, width/height in viewBox units.
+ */
+export function sparkline(values, { label = "", min, max, dot = true, band, width = 100, height = 24 } = {}) {
+  const pts = values.map((v, i) => [i, v]).filter(([, v]) => isNum(v));
+  if (pts.length < 2) return "";
+  const lo = min ?? Math.min(...pts.map((p) => p[1]), ...(band || [])), hi = max ?? Math.max(...pts.map((p) => p[1]), ...(band || []));
+  const pad = 2, x = (i) => pad + (i / (values.length - 1)) * (width - pad * 2);
+  const y = (v) => (hi === lo ? height / 2 : pad + (1 - (v - lo) / (hi - lo)) * (height - pad * 2));
+  const d = pts.map(([i, v], k) => `${k ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  const last = pts[pts.length - 1];
+  const bandRect = band ? `<rect class="bb-spark__band" x="0" width="${width}" y="${y(band[1]).toFixed(1)}" height="${Math.max(0, y(band[0]) - y(band[1])).toFixed(1)}"/>` : "";
+  const end = dot ? `<circle cx="${x(last[0]).toFixed(1)}" cy="${y(last[1]).toFixed(1)}" r="2.5" vector-effect="non-scaling-stroke"/>` : "";
+  const a11y = label ? `role="img" aria-label="${esc(label)}"` : `aria-hidden="true"`;
+  return `<svg class="bb-spark" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" ${a11y}>${bandRect}<path d="${d}"/>${end}</svg>`;
+}
+
+/**
+ * Labeled horizontal bars in plain HTML (.bb-bars). rows are objects; label and value are keys or functions.
+ * focus: a label (or array, or predicate) drawn in the story color with everything else in context gray.
+ * est: predicate for estimated rows (hatched). max: shared maximum for small multiples.
+ */
+export function bars(el, rows, { label = "label", value = "value", format = (v) => fmt.num(v), focus, est, max, ariaLabel } = {}) {
+  const get = (k) => (typeof k === "function" ? k : (r) => r[k]);
+  const L = get(label), V = get(value);
+  const top = max ?? Math.max(...rows.map(V).filter(isNum));
+  const isFocus = typeof focus === "function" ? focus : (r) => [].concat(focus ?? []).includes(L(r));
+  el.classList.add("bb-bars");
+  el.classList.toggle("bb-bars--focus", focus != null);
+  if (ariaLabel) el.setAttribute("aria-label", ariaLabel);
+  el.innerHTML = rows.map((r) => {
+    const v = V(r), cls = [focus != null && isFocus(r) ? "is-focus" : "", est && est(r) ? "is-est" : ""].filter(Boolean).join(" ");
+    return `<li${cls ? ` class="${cls}"` : ""} style="--v:${isNum(v) && top ? Math.max(0, v / top) : 0}"><span class="bb-bars__label">${esc(L(r))}</span><span class="bb-bars__bar" aria-hidden="true"></span><span class="bb-bars__value">${esc(format(v, r))}</span></li>`;
+  }).join("");
+  return el;
+}
+
+/**
+ * The data behind a chart as a folded table: returns HTML for <details class="bb-chart__table">.
+ * cols: [{ key, label, numeric, format }]. Put it at the end of the .bb-chart figure.
+ */
+export function dataTable(rows, cols, { caption = "", summary = "Show data table" } = {}) {
+  const head = cols.map((c) => `<th scope="col"${c.numeric ? ' class="bb-num"' : ""}>${esc(c.label ?? c.key)}</th>`).join("");
+  const body = rows.map((r) => "<tr>" + cols.map((c) => {
+    const v = typeof c.key === "function" ? c.key(r) : r[c.key];
+    return `<td${c.numeric ? ' class="bb-num"' : ""}>${esc(c.format ? c.format(v, r) : v)}</td>`;
+  }).join("") + "</tr>").join("");
+  return `<details class="bb-chart__table"><summary>${esc(summary)}</summary><div class="bb-table-wrap"><table class="bb-table bb-table--compact">${caption ? `<caption>${esc(caption)}</caption>` : ""}<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div></details>`;
+}
+
+/** CSV text from rows. cols as in dataTable; without cols, every key of the first row. Raw values, not formatted. */
+export function toCSV(rows, cols) {
+  const list = cols ?? Object.keys(rows[0] ?? {}).map((key) => ({ key }));
+  const cell = (v) => { const s = v == null ? "" : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  return [list.map((c) => cell(c.label ?? c.key)).join(","), ...rows.map((r) => list.map((c) => cell(typeof c.key === "function" ? c.key(r) : r[c.key])).join(","))].join("\n") + "\n";
+}
+
+/** Download rows as a CSV file. */
+export function downloadCSV(rows, filename = "data.csv", cols) {
+  const url = URL.createObjectURL(new Blob([toCSV(rows, cols)], { type: "text/csv;charset=utf-8" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: filename });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * The current view in the URL, so a link reopens the same filters.
+ *   const view = urlState({ year: 2024, county: "Llano", show: ["peak"] });
+ *   view.get().year; view.set({ year: 2025 }); view.subscribe((s) => render(s));
+ * Types follow the defaults: numbers, booleans, strings, arrays (comma-separated).
+ * Values equal to their default are left out of the URL.
+ */
+export function urlState(defaults, { push = false } = {}) {
+  const subs = new Set();
+  const parse = () => {
+    const q = new URLSearchParams(location.search), out = {};
+    for (const [k, d] of Object.entries(defaults)) {
+      if (!q.has(k)) { out[k] = d; continue; }
+      const raw = q.get(k);
+      out[k] = Array.isArray(d) ? (raw ? raw.split(",") : []) : typeof d === "number" ? (Number.isFinite(+raw) ? +raw : d) : typeof d === "boolean" ? raw === "1" || raw === "true" : raw;
+    }
+    return out;
+  };
+  let state = parse();
+  const write = () => {
+    const q = new URLSearchParams(location.search);
+    for (const [k, d] of Object.entries(defaults)) {
+      const v = state[k], same = Array.isArray(d) ? String(v) === String(d) : v === d;
+      if (same) q.delete(k); else q.set(k, Array.isArray(v) ? v.join(",") : typeof v === "boolean" ? (v ? "1" : "0") : String(v));
+    }
+    const s = q.toString(), url = location.pathname + (s ? "?" + s : "") + location.hash;
+    history[push ? "pushState" : "replaceState"](null, "", url);
+  };
+  addEventListener("popstate", () => { state = parse(); subs.forEach((f) => f(state)); });
+  return {
+    get: () => ({ ...state }),
+    set(patch) { state = { ...state, ...patch }; write(); subs.forEach((f) => f(state)); },
+    subscribe(f) { subs.add(f); return () => subs.delete(f); },
+  };
+}
+
+/** Wire a "Copy link" button: copies the current URL (with its view state) and confirms in the label. */
+export function copyLink(button, { url = () => location.href, done = "Link copied" } = {}) {
+  const label = button.textContent;
+  const live = document.createElement("span"); live.className = "bb-sr-only"; live.setAttribute("role", "status"); button.after(live);
+  button.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(url()); } catch {
+      const t = Object.assign(document.createElement("textarea"), { value: url() }); t.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(t); t.select(); try { document.execCommand("copy"); } catch {} t.remove();
+    }
+    button.textContent = done; live.textContent = done;
+    setTimeout(() => { button.textContent = label; live.textContent = ""; }, 1500);
+  });
+}
+
+/**
+ * Wire a .bb-seg of buttons: one pressed at a time, arrow keys move between them.
+ * Returns { value, set(value) }. Each button needs data-value.
+ */
+export function segmented(root, { onChange, value } = {}) {
+  const btns = [...root.querySelectorAll("button[data-value]")];
+  if (!root.getAttribute("role")) root.setAttribute("role", "group");
+  const api = {
+    value: value ?? (btns.find((b) => b.getAttribute("aria-pressed") === "true") || btns[0])?.dataset.value,
+    set(v, fire = false) {
+      api.value = v;
+      btns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === v)));
+      if (fire && onChange) onChange(v);
+    },
+  };
+  btns.forEach((b, i) => {
+    b.type = "button";
+    b.addEventListener("click", () => api.set(b.dataset.value, true));
+    b.addEventListener("keydown", (e) => {
+      const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!d) return;
+      e.preventDefault(); const n = btns[(i + d + btns.length) % btns.length]; n.focus(); api.set(n.dataset.value, true);
+    });
+  });
+  api.set(api.value);
+  return api;
+}
+
+/**
+ * A from–to year range on one track. Builds the markup inside root (a .bb-range).
+ *   yearRange(el, { min: 2000, max: 2025, from: 2010, to: 2025, label: "Years", onChange: ([a, b]) => … })
+ */
+export function yearRange(root, { min, max, from = min, to = max, step = 1, label = "Years", onChange } = {}) {
+  root.classList.add("bb-range");
+  root.innerHTML = `<output class="bb-range__out" aria-live="polite"></output><div class="bb-range__track"><span class="bb-range__fill"></span>
+    <input class="bb-slider" type="range" min="${min}" max="${max}" step="${step}" value="${from}" aria-label="${esc(label)}, from">
+    <input class="bb-slider" type="range" min="${min}" max="${max}" step="${step}" value="${to}" aria-label="${esc(label)}, to"></div>`;
+  const [a, b] = root.querySelectorAll("input"), out = root.querySelector("output"), track = root.querySelector(".bb-range__track");
+  const sync = (moved) => {
+    if (+a.value > +b.value) { if (moved === a) b.value = a.value; else a.value = b.value; }
+    const span = max - min || 1;
+    track.style.setProperty("--from", (a.value - min) / span);
+    track.style.setProperty("--to", (b.value - min) / span);
+    out.textContent = a.value === b.value ? a.value : a.value + dash + b.value;
+  };
+  const fire = (e) => { sync(e.target); onChange?.([+a.value, +b.value]); };
+  a.addEventListener("input", fire); b.addEventListener("input", fire);
+  sync();
+  return { get: () => [+a.value, +b.value], set([x, y]) { a.value = x; b.value = y; sync(); } };
+}
+
+/**
+ * Number footnote markers by the source they point to. Markup:
+ *   <sup class="bb-fn"><a href="#src-bls"></a></sup> … <ol class="bb-sources"><li id="src-bls">…</li></ol>
+ * Each marker gets the number of its source in the list and an id; each source gets a back link
+ * to its first marker.
+ */
+export function footnotes(root = document) {
+  const seen = new Map();
+  root.querySelectorAll(".bb-fn a[href^='#']").forEach((a, i) => {
+    const target = root.querySelector(a.getAttribute("href"));
+    if (!target || !target.parentElement) return;
+    const n = [...target.parentElement.children].indexOf(target) + 1;
+    a.textContent = n; a.id ||= `ref-${i + 1}`;
+    a.setAttribute("aria-label", `Source ${n}`);
+    if (!seen.has(target)) seen.set(target, a.id);
+  });
+  seen.forEach((refId, li) => {
+    if (li.querySelector(".bb-sources__back")) return;
+    li.insertAdjacentHTML("beforeend", ` <a class="bb-sources__back" href="#${refId}" aria-label="Back to text">↩</a>`);
+  });
+}
+
+/** Open every <details> before printing (methods, data tables) and close them again after. */
+export function printReady(root = document) {
+  let opened = [];
+  addEventListener("beforeprint", () => {
+    opened = [...root.querySelectorAll("details:not([open])")];
+    opened.forEach((d) => (d.open = true));
+  });
+  addEventListener("afterprint", () => { opened.forEach((d) => (d.open = false)); opened = []; });
+}

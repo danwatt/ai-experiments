@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>Social preview card · Bluebonnet</title>
+<link rel="stylesheet" href="../dist/1.2/bluebonnet.css">
+<style>
+  /* Open at 1200 × 630 and screenshot the card, then point og:image at the PNG.
+     The card is fixed-size on purpose; the page around it only centers it for previewing. */
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--surface-sunken); }
+  @media (max-width: 1240px) { body { place-items: start; } }
+</style>
+</head>
+<body>
+<div class="bb-og">
+  <p class="bb-og__kicker">Wildflowers · Hill Country</p>
+  <h1 class="bb-og__title">Peak bloom came 10 days early this spring</h1>
+  <div class="bb-og__foot">
+    <div><span class="bb-og__figure">Mar 27</span><br>median peak, 12 counties</div>
+    <div style="text-align:right">Field reports<br>Apr 14, 2026</div>
+  </div>
+</div>
+</body>
+</html>

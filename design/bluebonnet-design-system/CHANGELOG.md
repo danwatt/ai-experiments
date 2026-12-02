@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.2 · Dec 1, 2026
+Bluebonnet is now built for data analysis, reporting and commentary. 1.2 lives in `dist/1.2/`; `dist/bluebonnet.css` and the other top-level `dist/` files stay at 1.1 for pages that link them, and `dist/1.1/` is a pinnable copy.
+
+- **New look.** Source Serif 4 for everything you read (headlines, body, notes) and IBM Plex Sans Condensed for everything you operate or compare (controls, tables, chart labels, figures), replacing Bricolage Grotesque and Public Sans. A cool near-white ground, a slate dark theme with warm chalk text, and corners of 2 to 4px.
+- **Rules, not cards.** Tables open with a heavy ink rule and close with a thin one; header rows lose their fill. `.bb-stat` is a figure under a rule instead of a boxed tile, and `.bb-stats` is a ruled strip with hairlines between columns. Charts are figures with no box.
+- **Report layout.** `.bb-report` sets a 40rem reading column with `.bb-wide` and `.bb-full` breakouts, numbers figures and tables ("Fig. 1", "Table 1"), and with `--numbered` numbers sections. `.bb-margin` puts notes in the margin on wide screens.
+- **Report header.** `.bb-head` with kicker (small caps, a paintbrush rule above), headline, dek, `.bb-byline` and a closing double rule. `.bb-stamp` for "data as of".
+- **Commentary.** `.bb-takeaway`, `.bb-caveat`, `.bb-update` (and `--correction`), `.bb-pullquote`, `.bb-est` for estimates and `.bb-badge--prelim`.
+- **Sources.** `.bb-fn` footnote markers, `.bb-cite` for a number linked to its source, `.bb-sources`, `.bb-methods` and `.bb-download`.
+- **Tables.** Units under headers (`.bb-unit`), `tfoot` totals, `.is-highlight` rows, `--sticky` header and first column in `.bb-table-wrap--scroll`, `--cards` rows on phones, `.bb-cellbar` bars in cells and `data-heat` cells on the sequential ramp.
+- **Charts.** `.bb-bars` labeled bars in plain HTML, `.bb-multiples` small multiples, `.bb-spark` sparklines, legend swatches shaped like their marks (line, dash, dot, band, hatch, reference).
+- **The story color.** New tokens `chart-focus` (paintbrush), `chart-context`, `chart-band` and `chart-annotation`, and `focus()` in `bluebonnet-charts.js`.
+- **`bluebonnet-marks.js`** (new): `refLine`, `span`, `callout`, `endLabels`, `uncertainty` and `hatch` annotations, drawn as decorative marks so they never take a tooltip; `slopeChart` and `dumbbellChart` recipes; `figureTools` and `figurePNG` for a PNG with title and source, and CSV.
+- **`bluebonnet-report.js`** (new): `fmt` number formats with true minus signs, `sparkline`, `bars`, `dataTable`, `downloadCSV`, `urlState` for shareable views, `copyLink`, `segmented`, `yearRange`, `footnotes` and `printReady`.
+- **Controls.** `.bb-controls` toolbar, `.bb-seg` segmented control, `.bb-slider`, `.bb-range` year range and `.bb-search`.
+- **Print.** Reports print in the light palette whatever the screen theme, without controls, with figures kept whole and source URLs printed.
+- **React.** `StatStrip`, `Sparkline`, `ReportHeader`, `Takeaway`, `Caveat`, `Update`, `Methods`, `Sources`, `Cite`, `Segmented` and `Bars`; `Stat` takes `compare`, `meter`, `spark` and `focus`.
+- **Templates.** An analysis article, a data explorer, a one-page brief and a social card replace the trail dashboard.
+- **Specimen page.** Opens with the sample report and a version table, then report parts and annotations, each with code.
+- Type styles `text-dek`, `text-kicker`, `text-quote`, `text-ui`, `text-data`, `text-input`, `text-control`, `text-caption` and `text-figure`; tokens `space-10`, `space-16`, `measure-text`, `measure-wide` and `gutter`.
+- **Tokens all the way down.** Every type style is also a `font` shorthand variable (`font: var(--text-label)`, with `--text-label-tracking` where it has tracking), and the stylesheet uses them instead of pixel sizes. New `rule-hair`, `rule-thin`, `rule-heavy`, `rule-double`, `border-control`, `focus-ring` and `focus-offset` tokens, and control heights `control-h`, `control-h-md` and `control-h-sm`. Compact density now redefines those variables instead of overriding each component. Hardcoded pixel values in the stylesheet fell from 424 to 198, most of what's left being 1–4px geometry.
+
 ## 1.1 · Nov 27, 2026
 - Added `Select`, `Dialog`, `Tooltip`, `Popover`, `Pagination`, `Navbar`, `Breadcrumbs`, `SideNav`, `Toast` and `Toaster`, `Stat`, `Legend`, `Skeleton` and `Spinner`. Each has a plain HTML version.
 - `Table` columns take `sortable`, with controlled or uncontrolled sorting and `aria-sort` on the header. `Table` also takes `compact`.
