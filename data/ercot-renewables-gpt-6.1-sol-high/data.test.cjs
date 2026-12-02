@@ -9,8 +9,8 @@ const fuels = ['wind', 'solar', 'hydro', 'biomass', 'nuclear', 'gas', 'coal', 'o
 
 test('history has consecutive, unique months and no fabricated future records', () => {
   assert.equal(months[0].date, '2007-01');
-  assert.equal(months.at(-1).date, '2026-09');
-  assert.equal(months.length, 237);
+  assert.equal(months.at(-1).date, '2026-10');
+  assert.equal(months.length, 238);
   const start = 2007 * 12;
   months.forEach((r, i) => {
     assert.equal(+r.date.slice(0, 4) * 12 + +r.date.slice(5) - 1, start + i);

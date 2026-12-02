@@ -1,6 +1,6 @@
 # Gridshift — The changing Texas energy mix
 
-A single-page, buildless HTML/CSS/JavaScript visualization of **237 actual months of ERCOT generation, January 2007–September 2026**. The bundled snapshot was retrieved November 4, 2026. No API key, build step, JavaScript library, or backend is needed.
+A single-page, buildless HTML/CSS/JavaScript visualization of **238 actual months of ERCOT generation, January 2007–October 2026**. The bundled snapshot was retrieved December 1, 2026. No API key, build step, JavaScript library, or backend is needed.
 
 The Grid Control Room theme uses charcoal instrument panels, condensed headings, monospaced readouts, cyan wind/renewable accents, and amber solar/selection accents. The generation monitor comes first, followed by long-term indicators and a cyan seasonal matrix. The archive is explicitly marked as historical, not live telemetry.
 
@@ -43,9 +43,9 @@ Reports used for this snapshot:
 - **Renewables:** Wind + Solar + Hydro + separately reported Biomass. Nuclear remains a separate source. Early workbooks do not report solar and biomass separately, so the harmonized fields are zero then; some such generation may be part of Other. The early renewable series is therefore the identifiable renewable share, not an estimate of unclassified renewables.
 - **Storage:** preserve the signed `WSL` figure as `storageNet`. ERCOT includes this (generally negative storage charging load) in its published Total. The visualization’s generation denominator sums the eight primary generation categories and **excludes WSL**, rather than dividing generation by a total reduced by charging. Therefore generation shares can differ from those derived using ERCOT’s reported net Total. The detail panel reports WSL separately whenever nonzero. This is net storage load, not a measurement of gross battery discharge or charge efficiency.
 - **Signed energy:** a few historical Other values are slightly negative. Preserve them in the dataset and percentage calculations; the SVG uses a signed baseline for them. They are usually too small to distinguish at chart scale.
-- **Annual shares:** sum each source’s monthly GWh, then divide by annual generation. Never average monthly percentages. Headline comparisons use the latest **complete** year, 2025. The 2026 annual column covers **January–September only** and is labeled YTD.
-- **Missing months:** October–December 2026 have no published observations in this snapshot. They are hatched in the heatmap, omitted from the charts and CSV, and never treated as zero generation.
-- **Settlement:** an asterisk on a modern monthly summary column denotes Final settlements; unstarred published modern columns are Initial. September and August 2026 remain Initial in this snapshot. Older files without the modern indicator are labeled Historical.
+- **Annual shares:** sum each source’s monthly GWh, then divide by annual generation. Never average monthly percentages. Headline comparisons use the latest **complete** year, 2025. The 2026 annual column covers **January–October only** and is labeled YTD.
+- **Missing months:** November–December 2026 have no published observations in this snapshot. They are hatched in the heatmap, omitted from the charts and CSV, and never treated as zero generation.
+- **Settlement:** an asterisk on a modern monthly summary column denotes Final settlements; unstarred published modern columns are Initial. October and September 2026 remain Initial in this snapshot. Older files without the modern indicator are labeled Historical.
 - **Coverage:** the ERCOT grid region, not the entirety of Texas; no emissions or installed capacity claims are inferred from generation.
 
 ## Refreshing the snapshot
