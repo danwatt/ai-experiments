@@ -1,6 +1,6 @@
 # RPR1 / YLK1 Codec Lab
 
-The look of the six demo pages in `danwatt/repair-compress-demo` — an instrument panel for two text codecs, built to make a 1993 Game Boy's compression legible. Dark ground, two faces, one blue ramp, and one amber accent that marks whatever the reader is meant to look at. Everything here was read out of the repository's `design-system.css` at `light-theme-larger-type@5b3ed73` ([PR #2](https://github.com/danwatt/repair-compress-demo/pull/2)), which added the light theme, the larger type scale and the contrast fixes.
+The look of the six demo pages in `danwatt/repair-compress-demo` — an instrument panel for two text codecs, built to make a 1993 Game Boy's compression legible. Dark ground, two faces, one blue ramp, and one amber accent that marks whatever the reader is meant to look at. Everything here was read out of the repository's `design-system.css` at `master@02ca97f` ([PR #2](https://github.com/danwatt/repair-compress-demo/pull/2)), which added the light theme, the larger type scale and the contrast fixes.
 
 Build like the instrument, not like a product page: flat panels on a dark field, hairlines instead of shadows, tabular figures, colour reserved for encoding meaning.
 
