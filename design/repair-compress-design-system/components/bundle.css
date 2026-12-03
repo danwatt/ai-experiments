@@ -35,11 +35,11 @@
 }
 .cl-tabs__label {
   font-family: var(--font-pixel);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.06em;
   color: var(--dmg-3);
 }
-.cl-tabs__note { font-size: 10px; color: var(--ink-soft); }
+.cl-tabs__note { font-size: 12px; color: var(--ink-soft); }
 .cl-tabs__tab:hover { background: var(--panel); border-color: var(--rule); }
 .cl-tabs__tab:hover .cl-tabs__label { color: var(--dmg-4); }
 .cl-tabs__tab[aria-current="page"] {
@@ -58,7 +58,7 @@
   align-items: baseline;
   gap: var(--space-5);
   font-family: var(--font-pixel);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--dmg-3);
@@ -67,7 +67,7 @@
 .cl-stage__num { color: var(--hot); }
 .cl-stage__hint {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0;
   text-transform: none;
   color: var(--ink-soft);
@@ -83,20 +83,20 @@
   font-family: var(--font-mono);
 }
 .cl-stats__k {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-soft);
 }
 .cl-stats__v {
-  font-size: 19px;
+  font-size: 22px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .cl-stats__v--hot { color: var(--hot); }
 .cl-stats__v--good { color: var(--good); }
 .cl-stats__v--warn { color: var(--warn); }
-.cl-stats__n { font-size: 10px; color: var(--ink-soft); }
+.cl-stats__n { font-size: 12px; color: var(--ink-soft); }
 
 /* Legend ----------------------------------------------------------------- */
 
@@ -105,12 +105,12 @@
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-8);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 13px;
 }
 .cl-legend__item { display: flex; align-items: center; gap: var(--space-3); color: var(--ink-soft); }
 .cl-legend__swatch {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
   display: inline-block;
   border-radius: var(--radius-xs);
 }
@@ -132,6 +132,12 @@
   border-radius: var(--radius-device);
   padding: var(--space-9);
   box-shadow: var(--shadow-device);
+  /* The hardware does not change with the page: inside the case the
+     theme-dependent tokens it uses keep their dark values. */
+  color-scheme: dark;
+  --ink: #f2f4fa;
+  --ink-soft: #8b96b3;
+  --dmg-3: #3d7fd9;
   max-width: 860px;
 }
 .cl-lcd__frame {
@@ -157,7 +163,7 @@
 .cl-lcd__line {
   position: relative;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: 15px;
   line-height: 1.6;
   color: var(--lcd-ink);
   white-space: pre;
@@ -168,7 +174,7 @@
 .cl-lcd__label {
   margin-top: var(--space-4);
   font-family: var(--font-pixel);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-soft);

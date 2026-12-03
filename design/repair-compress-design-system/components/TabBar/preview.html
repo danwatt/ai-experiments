@@ -15,7 +15,7 @@
     var state = React.useState("demo-ylk1.html");
     return h("div", { style: { fontFamily: "var(--font-mono)" } },
       h(TabBar, { items: PAGES, current: state[0], onSelect: function (item) { state[1](item.href); } }),
-      h("div", { style: { marginTop: "var(--space-9)", fontSize: "11px", color: "var(--ink-soft)" } }, "Current tab lifts onto panel and takes a 2px accent rule along its top.")
+      h("div", { style: { marginTop: "var(--space-9)", fontSize: "13px", color: "var(--ink-soft)" } }, "Current tab lifts onto panel and takes a 2px accent rule along its top.")
     );
   }
   ReactDOM.createRoot(document.getElementById("root")).render(h(Demo));
