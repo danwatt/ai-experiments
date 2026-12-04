@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electrocop: taking an Atari Lynx cartridge apart</title>
+<style>
+  :root {
+    --bg: #0e1014; --panel: #161a21; --line: #262c36; --ink: #e6e8ec; --dim: #9aa3b2;
+    --green: #5fd36a; --gold: #f2c14e; --cyan: #5fd3ff; --red: #ff5a5a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); }
+  body { margin: 0; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--cyan); }
+  code { font-family: var(--mono); font-size: .88em; background: #1d222b; padding: .05em .35em; border-radius: 4px; }
+  header { border-bottom: 1px solid var(--line); background: var(--panel); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding-top: 14px; padding-bottom: 18px; }
+  .crumb { font-size: 14px; color: var(--dim); }
+  .crumb a { color: var(--dim); }
+  h1 { font-size: 30px; line-height: 1.2; margin: 10px 0 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; margin-top: 10px; }
+  .tag { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--dim); }
+  .tag b { color: var(--ink); font-weight: 600; }
+  main { padding-bottom: 60px; }
+  h2 { font-size: 22px; margin: 44px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h2 .n { color: var(--gold); font-family: var(--mono); font-size: 16px; margin-right: 8px; }
+  h3 { font-size: 16px; margin: 22px 0 4px; }
+  p, li { color: #d3d7de; }
+  ul { padding-left: 22px; }
+  li { margin: 3px 0; }
+  figure { margin: 18px 0 22px; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px; background: #000; }
+  .video { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #000; }
+  .video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  figcaption { font-size: 14px; color: var(--dim); margin-top: 6px; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .pair figure { margin: 0; }
+  .note { border-left: 3px solid var(--gold); background: var(--panel); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 15px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+  td.mono { font-family: var(--mono); white-space: nowrap; }
+  .route { font-family: var(--mono); color: var(--gold); }
+  .toc { columns: 2; font-size: 15px; margin: 18px 0 0; padding-left: 20px; }
+  @media (max-width: 700px) {
+    h1 { font-size: 24px; }
+    .pair { grid-template-columns: 1fr; gap: 18px; }
+    .toc { columns: 1; }
+    td.mono { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="crumb"><a href="../../">ai-experiments</a> / games</div>
+    <h1>Electrocop: taking an Atari Lynx cartridge apart</h1>
+    <p style="margin:0;color:var(--dim)">I was going down a rabbit hole one day, and was remembering the Atari Lynx system I had as a kid (and still do in storage). One game I never finished was Electrocop. So, I had Opus attempt to parse it.</p>
+    <p style="margin:0;color:var(--dim)">Starting from a ROM dump, Claude worked out how the levels are stored, then built 2D maps, a 3D viewer, a full disassembly and a walkthrough video of the shortest route to the end.</p>
+    <div class="meta">
+      <span class="tag">Model <b>Opus 5.5</b></span>
+      <span class="tag">Effort <b>high</b></span>
+      <span class="tag">Claude Code</span>
+      <span class="tag">Atari Lynx · 65SC02</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="note">This page only describes the work. The ROM, the extracted maps, code, graphics, music and the tools' output stay on my machine. The screenshots show the viewers, which draw with the game's own sprites and wall art.</p>
+
+  <ol class="toc">
+    <li><a href="#cart">Reading the cartridge</a></li>
+    <li><a href="#maps">2D maps</a></li>
+    <li><a href="#walls">Walls are thinner than they look</a></li>
+    <li><a href="#doors">Door codes and doors</a></li>
+    <li><a href="#graph">How the levels connect</a></li>
+    <li><a href="#v3d">3D viewer</a></li>
+    <li><a href="#disasm">Disassembly</a></li>
+    <li><a href="#video">Walkthrough video</a></li>
+    <li><a href="#blender">Blender walkthrough</a></li>
+    <li><a href="#fixes">Course corrections</a></li>
+  </ol>
+
+  <h2 id="cart"><span class="n">01</span>Reading the cartridge</h2>
+  <p>Electrocop was a 1989 launch title for the Lynx: a 2D game with a semi-3D look, where you run left and right along corridors and push "into" the screen through doorways. There was no telling at first how a level would be stored.</p>
+  <ul>
+    <li>The 128 KB cartridge has a directory at <code>0x200</code>: 121 entries of 8 bytes giving each file's block, offset, load address and length.</li>
+    <li>Most files are packed with chained byte-pair-encoding blocks, so a small decoder (<code>bpe.py</code>) came first.</li>
+    <li>Files 16–27 are the twelve level maps and files 28–39 their objects. A map is two 32×32 grids: a wall grid (wall texture, doorway pieces, a "side" bit) and a floor grid (floor type in the top two bits: plain, light, ice, hazard; the object slot in the low six).</li>
+    <li>An object file loads at <code>$7D55</code>: 13 arrays of 64 bytes (type, X, Y, handler class, state, sprite…), followed by that level's own 65C02 code for its robots and doors.</li>
+  </ul>
+  <figure>
+    <a href="img/cartridge.webp"><img src="img/cartridge.webp" alt="Cartridge layout page: a bar of how the 128 KB is used, and a block map of every file in ROM order" loading="lazy"></a>
+    <figcaption>The cartridge map page: what every file is, where it sits in ROM, where it loads in RAM and which code loads it, with the compression explained.</figcaption>
+  </figure>
+
+  <h2 id="maps"><span class="n">02</span>2D maps</h2>
+  <p>The first viewer draws each level top-down: walls in the colour of the level's wall art (green circuit boards on odd levels, grey machinery on even ones), floor types, and every object classified from its handler class and sprite.</p>
+  <ul>
+    <li>Walkers (Yellow Jacket, Blue Bird, Viper, Red Disruptor), mines, Viruses, the Python, Stingrays, wall cannons and the rogue robot. The names come from the robot pages in the in-game door computer, matched to what each handler does.</li>
+    <li>Iris and laser doors, door computers with their code on a tag, weapon lockers with the weapon inside, and EXITs labelled with the level they lead to.</li>
+    <li>Floor cells that open a wall cannon are tinted, taken from the box the cannon's code tests.</li>
+    <li>A gold ring marks the EXIT on the shortest way to the rogue robot; a blue ring marks the start.</li>
+  </ul>
+  <figure>
+    <a href="img/viewer2d.webp"><img src="img/viewer2d.webp" alt="2D viewer showing level 5 with walls, hazard floor, doors, computers with codes and robots" loading="lazy"></a>
+    <figcaption>Level 5, where the rogue robot is: eight locked doors, each with its computer and code beside it.</figcaption>
+  </figure>
+  <figure>
+    <a href="img/poster.webp"><img src="img/poster.webp" alt="All twelve levels on one image, three across and four down" loading="lazy"></a>
+    <figcaption>All twelve levels as one shareable image, drawn by the viewer's own drawing code in headless Chrome.</figcaption>
+  </figure>
+
+  <h2 id="walls"><span class="n">03</span>Walls are thinner than they look</h2>
+  <p>Late on I noticed a Yellow Jacket on level 1 standing inside a wall. The map had drawn every wall cell as a solid block. Reading the four player move routines settled what a wall really is:</p>
+  <ul>
+    <li><b>Across the screen:</b> <code>move_in</code> ($2E10) and <code>move_out</code> ($2EFE) stop you half a cell short of a wall cell's back edge, from either side. So a wall row is a thin line between that row and the next, and the front half of the cell is floor. The walker was standing in front of the wall, where the game puts it.</li>
+    <li><b>Into the screen:</b> <code>move_left</code> and <code>move_right</code> only look at the side bit <code>$10</code>, a barrier on a cell's left edge. A column of wall cells with side cells to its right has barriers on both edges, so those walls really are a full cell wide.</li>
+  </ul>
+  <p>Both maps, the 3D viewer, its collision and the walkthrough video were redrawn to match.</p>
+
+  <h2 id="doors"><span class="n">04</span>Door codes and doors</h2>
+  <p>The door codes are not random. 36 four-digit BCD codes sit in the main program at <code>$394E</code>, and nothing ever writes there. The door computer program numbers a level's computers by object slot and indexes the table with a per-level offset, so every code could be read straight out of the ROM. Each computer sits right next to the door it opens.</p>
+  <ul>
+    <li>Doors without a computer open and close on timers. Iris doors (odd levels) open, then slam shut, and hurt if they close on you. Laser doors (even levels) rotate a three-beam mask every four ticks.</li>
+    <li>The computer also offers Med Pack, Weapon Repair, Ice Breaker (counts the code up for you), Stasis, robot and weapon reference pages, and three mini-games.</li>
+    <li>One quirk in the computer's code: <code>stasis</code> has a <code>STA</code> where an <code>LDA</code> looks intended, so in one case choosing Stasis restarts the freeze instead of stopping it.</li>
+  </ul>
+
+  <h2 id="graph"><span class="n">05</span>How the levels connect</h2>
+  <p>Each EXIT's first byte is the level it leads to. You start on level 1 and the story puts the rogue robot on level 5. The only way into level 5 is from level 6, and the only way into 6 is from 8, so the fewest EXITs to the end is eight.</p>
+  <figure>
+    <a href="img/levels.webp"><img src="img/levels.webp" alt="Flowchart of the twelve levels with arrows for each EXIT and the shortest routes to level 5 in gold" loading="lazy"></a>
+    <figcaption>The level flowchart. Gold arrows are on a shortest route to level 5; dashed arrows lead back.</figcaption>
+  </figure>
+  <p>The disassembly also turned up a hidden level select: with the music muted, hold A, B and Right while a level loads, then pick any level with Up and Down.</p>
+
+  <h2 id="v3d"><span class="n">06</span>3D viewer</h2>
+  <p>A WebGL viewer, with no libraries, that builds each level from the game's own wall textures and sprites. It rebuilds each level's RAM the way the loader does, then reads sprites through the object file's own tables.</p>
+  <ul>
+    <li><b>Colours:</b> the first textures came out wrong. A screenshot of the real level 1 showed green walls with circuits; the fix was that the game copies a sprite's pen bytes last-to-first, so the table has to be read reversed.</li>
+    <li><b>Voxels:</b> robots are "inflated" from their sprites (each pixel's depth is its distance to the outline). The player is a hull carved from the front and side frames, so it keeps a back, front and sides from any angle.</li>
+    <li><b>Robots run their level code:</b> walkers patrol their row with the game's stride table, mines bob, Viruses make knight-move hops and repaint the floor where they land, Stingrays slide to line up with you, Pythons rise out of the floor, and wall cannons open and fire rockets.</li>
+    <li><b>Player:</b> W/A/S/D walks with the game's walk speed and the right walk-cycle frames. Doors open as you approach (an approximation: the game needs the computer for locked doors). Walls between you and the camera turn see-through, as the game does.</li>
+    <li><b>Building view:</b> the levels stack as floors of one building. Floors below show as dimmed shells, with a clickable floor number for each.</li>
+  </ul>
+  <div class="pair">
+    <figure>
+      <a href="img/viewer3d.webp"><img src="img/viewer3d.webp" alt="3D viewer at the game angle on level 1" loading="lazy"></a>
+      <figcaption>Level 1 in the 3D viewer.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/building.webp"><img src="img/building.webp" alt="Building view with levels stacked as floors" loading="lazy"></a>
+      <figcaption>Building view on floor 6, with floors 1–5 below.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="disasm"><span class="n">07</span>Disassembly</h2>
+  <p>I had never decompiled Lynx code, so this started with "what would it take?". The answer was a tracer that follows every code path from known entry points, then <code>da65</code> source files that <code>ca65</code>/<code>ld65</code> rebuild into the exact original bytes, checked on every run.</p>
+  <ul>
+    <li>Covered: the main program, the door computer, the cutscene player, the three mini-games (an Asteroids-style Meteors, a sliding Letter Puzzle, a Breakout-style Out Break) and all twelve level files.</li>
+    <li>Every routine, variable and table the code refers to has a name. The tricky parts: about 20 places of self-modifying code (<code>JMP $FFFF</code> patched just before it runs), and jump tables that start inside another instruction's operand.</li>
+    <li>The music sequencer was decoded (patterns, loops, instruments) and exported to MIDI and WAV. The robot nearest the player picks the next tune.</li>
+    <li>All 15 sound effects were decoded and rendered through a model of the Lynx sound channel.</li>
+    <li>The cutscene scripting language was decoded, including how the endings are chosen on level 5.</li>
+  </ul>
+
+  <h2 id="video"><span class="n">08</span>Walkthrough video</h2>
+  <p>The last piece was a video of the shortest route to the end, rendered from the 3D viewer. The route is shortest by walking distance, not EXIT count: a search over each level (cell plus doors opened) and the level graph gives</p>
+  <p class="route">1 → 2 → 7 → 4 → 11 → 12 → 8 → 6 → 5</p>
+  <p>589 cells in all. The route through level 3 uses as few EXITs but is longer on foot.</p>
+  <figure>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/IQZnWkvsmLg" title="Electrocop walkthrough: the shortest route to the rogue robot" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>
+    <figcaption>The walkthrough, levels 1 to 5 along the shortest route (<a href="https://youtu.be/IQZnWkvsmLg">open on YouTube</a>).</figcaption>
+  </figure>
+  <ul>
+    <li>Headless Chrome steps the viewer one frame at a time and pipes frames to ffmpeg. The clock is the frame count and the random numbers are seeded, so every render is identical.</li>
+    <li>The camera stays high and tilted down and doesn't follow the player: each level is cut into fixed shots that glide from one to the next. The player gets a ring, a beam and a dashed gold path to the EXIT.</li>
+    <li>At each door computer the caption types in the real code and the door opens. Level 5 needed one more: the final door before the robot, code 9973.</li>
+    <li>3 minutes 12 seconds at 1080p, 30 fps.</li>
+  </ul>
+  <figure>
+    <a href="img/walk-code.webp"><img src="img/walk-code.webp" alt="Walkthrough frame on level 1 with the caption Door computer 1, code 2473, door open" loading="lazy"></a>
+    <figcaption>Level 1: the player stops at a door computer and the caption enters its code.</figcaption>
+  </figure>
+  <div class="pair">
+    <figure>
+      <a href="img/walk-ice.webp"><img src="img/walk-ice.webp" alt="Walkthrough frame on level 8 with ice and hazard floor" loading="lazy"></a>
+      <figcaption>Level 8: ice and hazard floor.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/walk-end.webp"><img src="img/walk-end.webp" alt="Walkthrough end card: The rogue robot, level 5, end of the route" loading="lazy"></a>
+      <figcaption>The end of the route, at the rogue robot on level 5.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="blender"><span class="n">09</span>Blender walkthrough</h2>
+  <p>A second video of the same route, made in a separate Claude Code session (also Opus 5.5) with Blender instead of the 3D viewer. Scripts export the level layout, door codes and robot motion from the cartridge, build a <code>.blend</code> scene, render it, and add captions with ffmpeg.</p>
+  <figure>
+    <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/qMaor-XCguM" title="Electrocop walkthrough rendered in Blender" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen loading="lazy"></iframe></div>
+    <figcaption>The Blender walkthrough (<a href="https://youtu.be/qMaor-XCguM">open on YouTube</a>).</figcaption>
+  </figure>
+  <ul>
+    <li><b>Own textures:</b> the walls and EXIT signs are original, drawn by a script in the spirit of the game: circuit boards on odd levels, machinery on even ones. The cartridge supplies only the layout, the door codes and the robot motion data. A switch puts the game's own wall art back.</li>
+    <li><b>Exterior:</b> it opens on an original megastructure at dusk, rendered at 480×270 and scaled up 4× for a pixel look.</li>
+    <li><b>Each level:</b> an overview with a title card, then a swoop down to a chase camera that follows a glowing probe along the gold route line. The camera is pulled back and looks into the level, so you can see where the probe is.</li>
+    <li><b>Doors:</b> locked doors stay shut until the probe reaches their computer, which shows the code. Doorways get a glass canopy at wall height.</li>
+    <li><b>Robots:</b> original low-poly models, moved by the level code's rules: walkers patrol and turn at walls, mines bob, Viruses hop knight moves, Stingrays slide toward the probe, Pythons rise as it passes, and wall cannon hatches open. Nothing fires.</li>
+    <li><b>Walls:</b> re-rendered after the thin-wall fix, so they match the maps.</li>
+    <li>The walk is rendered at 960×540 and scaled up with nearest-neighbour. Captions are drawn at full size so the text stays sharp. Level 5 ends at the rogue robot under a red beam, then an orbit and an end card.</li>
+  </ul>
+  <div class="pair">
+    <figure>
+      <a href="img/blender-exterior.webp"><img src="img/blender-exterior.webp" alt="Blender title card: The shortest route, over a pixel-art megastructure at dusk" loading="lazy"></a>
+      <figcaption>The opening exterior.</figcaption>
+    </figure>
+    <figure>
+      <a href="img/blender-door.webp"><img src="img/blender-door.webp" alt="Blender frame on level 5: door 3, code 9973, by the rogue robot" loading="lazy"></a>
+      <figcaption>Level 5: the last door before the rogue robot, code 9973.</figcaption>
+    </figure>
+  </div>
+
+  <h2 id="fixes"><span class="n">10</span>Course corrections</h2>
+  <p>Places where my memory of the game, or a look at the output, changed the result:</p>
+  <ul>
+    <li><b>Orientation.</b> I remembered starting at the bottom and pushing deeper, so the maps were turned 180°, and the 3D view was flipped to put the start in the lower left.</li>
+    <li><b>Wall colours.</b> A real screenshot of level 1 exposed the reversed pen table.</li>
+    <li><b>Walkers.</b> They first rendered as fragments. The fix was a per-level drawing routine that puts a head sprite on a leg sprite, with offsets per walk frame.</li>
+    <li><b>Robot names.</b> Virus, Python and Stingray were at first matched to the wrong handlers. The robot descriptions and which sprite files each level loads put them right.</li>
+    <li><b>Mines</b> were drawn at the front edge of their cells and fought with the walls. They now sit in the middle of the cell.</li>
+    <li><b>The last door.</b> The first video skipped the code for the door in front of the rogue robot.</li>
+    <li><b>Walls.</b> The walker "inside a wall" led to the thin-wall model above.</li>
+  </ul>
+</main>
+</body>
+</html>
