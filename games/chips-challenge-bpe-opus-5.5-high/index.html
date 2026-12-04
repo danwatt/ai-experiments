@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chip's Challenge on the Lynx: how a level unpacks</title>
+<style>
+  :root {
+    --bg: #0e1014; --panel: #161a21; --line: #262c36; --ink: #e6e8ec; --dim: #9aa3b2;
+    --green: #5fd36a; --gold: #f2c14e; --cyan: #5fd3ff; --red: #ff5a5a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); color: var(--ink); }
+  body { margin: 0; font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--cyan); }
+  code { font-family: var(--mono); font-size: .88em; background: #1d222b; padding: .05em .35em; border-radius: 4px; }
+  header { border-bottom: 1px solid var(--line); background: var(--panel); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+  header .wrap { padding-top: 14px; padding-bottom: 18px; }
+  .crumb { font-size: 14px; color: var(--dim); }
+  .crumb a { color: var(--dim); }
+  h1 { font-size: 30px; line-height: 1.2; margin: 10px 0 6px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; margin-top: 10px; }
+  .tag { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--dim); }
+  .tag b { color: var(--ink); font-weight: 600; }
+  main { padding-bottom: 60px; }
+  h2 { font-size: 22px; margin: 44px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  h2 .n { color: var(--gold); font-family: var(--mono); font-size: 16px; margin-right: 8px; }
+  p, li { color: #d3d7de; }
+  ul { padding-left: 22px; }
+  li { margin: 3px 0; }
+  figure { margin: 18px 0 22px; }
+  figure img { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 6px; background: #000; }
+  figcaption { font-size: 14px; color: var(--dim); margin-top: 6px; }
+  .note { border-left: 3px solid var(--gold); background: var(--panel); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 15px; }
+  .open { display: inline-block; margin: 18px 0 4px; padding: 10px 18px; border-radius: 8px; background: var(--gold); color: #1a1600; font-weight: 600; text-decoration: none; }
+  .open:hover { filter: brightness(1.08); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; }
+  td.mono, .mono { font-family: var(--mono); }
+  td.mono { white-space: nowrap; }
+  pre { font-family: var(--mono); font-size: 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; color: #d3d7de; }
+  .bars { display: grid; grid-template-columns: 4.5em 1fr 4em; gap: 3px 10px; align-items: center; font-family: var(--mono); font-size: 13px; color: var(--dim); margin: 12px 0; }
+  .bars i { display: block; height: 10px; background: var(--gold); border-radius: 0 4px 4px 0; }
+  .bars span:nth-child(3n) { text-align: right; color: var(--ink); }
+  .toc { columns: 2; font-size: 15px; margin: 18px 0 0; padding-left: 20px; }
+  @media (max-width: 700px) {
+    h1 { font-size: 24px; }
+    .toc { columns: 1; }
+    td.mono { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="crumb"><a href="../../">ai-experiments</a> / games</div>
+    <h1>Chip's Challenge on the Lynx: how a level unpacks</h1>
+    <p style="margin:0;color:var(--dim)">A side trip from the <a href="../electrocop-opus-5.5-high/">Electrocop teardown</a>. Epyx used the same byte-pair compression on Chip's Challenge, so Claude pulled the 148 levels out of that cartridge too, then built an animation of one level being unpacked, pair rule by pair rule.</p>
+    <div class="meta">
+      <span class="tag">Model <b>Opus 5.5</b></span>
+      <span class="tag">Effort <b>high</b></span>
+      <span class="tag">Claude Code</span>
+      <span class="tag">Atari Lynx · 65SC02</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <a class="open" href="viz.html">Open the visualizer ▸</a>
+  <p class="note">The visualizer carries the packed bytes of the first six levels and the game's tile and creature sprites, so it can draw what it unpacks. The ROM itself and the rest of the levels stay on my machine.</p>
+
+  <ol class="toc">
+    <li><a href="#file">The packed file</a></li>
+    <li><a href="#rules">Pair rules, last one first</a></li>
+    <li><a href="#passes">Watching it grow</a></li>
+    <li><a href="#lynx">How the Lynx actually does it</a></li>
+    <li><a href="#layout">What comes out</a></li>
+    <li><a href="#numbers">All 148 levels</a></li>
+    <li><a href="#repair">Compared with Re-Pair</a></li>
+    <li><a href="#use">Using the visualizer</a></li>
+  </ol>
+
+  <figure>
+    <a href="viz.html"><img src="img/rule-pass14.webp" alt="The visualizer on level 1, LESSON 1, after 14 of 17 passes. The middle of the map is unpacked tiles; the rest is pink bars labelled 05, each standing for 8 bytes of floor still to unpack." width="1400" height="1000"></a>
+    <figcaption>LESSON 1 after 14 of 17 passes. The room in the middle is already tiles. Each pink bar is one <code>05</code> byte that will become 8 bytes of floor, drawn as wide as those 8 bytes.</figcaption>
+  </figure>
+
+  <h2 id="file"><span class="n">01</span>The packed file</h2>
+  <p>Every file on an Epyx Lynx cartridge, program, music or level, is stored as one or more blocks of the same shape:</p>
+  <pre>[rule count u8] [more blocks? u8] [data length u16 LE]
+[rule count × (byte, left, right)]
+[data length bytes]</pre>
+  <p>Every Chip's Challenge level fits in one block. Level 1, LESSON 1, is 258 bytes on the cartridge: a 4-byte header, 17 rules of 3 bytes and 203 bytes of packed data. Unpacked, it is 1,487 bytes.</p>
+  <p>A rule says "this byte stands for these two bytes". The rule bytes are values the level never uses for anything else, so the decoder can tell a packed byte from a real one just by looking it up.</p>
+  <p class="note">This ground has been covered before. Brian Raiter's <a href="https://www.muppetlabs.com/~breadbox/txt/bure.html">Bootstrapping Understanding: An Introduction to Reverse Engineering</a> works out the same level format by hand, on the way to a level editor: he found that the MS-DOS port's level files appear byte for byte in the Lynx ROM, identified the compression as byte pair encoding, and decoded the map and tile codes from there.</p>
+
+  <h2 id="rules"><span class="n">02</span>Pair rules, last one first</h2>
+  <p>The encoder built the rules one at a time: find the most common pair of adjacent bytes, give it an unused byte, replace, repeat. So a later rule can be built out of earlier ones, and unpacking runs the list backwards: apply rule 17, then 16, and so on down to rule 1.</p>
+  <p>Most of a level is plain floor, tile <code>00</code>, and LESSON 1 shows what the encoder did with it. Seven of its rules form a doubling chain:</p>
+  <table>
+    <tr><th>Rule</th><th>Byte</th><th>Stands for</th><th>Fully unpacked</th></tr>
+    <tr><td>1</td><td class="mono">02</td><td class="mono">00 00</td><td>2 bytes of floor</td></tr>
+    <tr><td>2</td><td class="mono">04</td><td class="mono">02 02</td><td>4</td></tr>
+    <tr><td>3</td><td class="mono">05</td><td class="mono">04 04</td><td>8</td></tr>
+    <tr><td>4</td><td class="mono">07</td><td class="mono">05 05</td><td>16</td></tr>
+    <tr><td>5</td><td class="mono">08</td><td class="mono">07 07</td><td>32</td></tr>
+    <tr><td>8</td><td class="mono">0B</td><td class="mono">08 08</td><td>64</td></tr>
+    <tr><td>15</td><td class="mono">27</td><td class="mono">0B 0B</td><td>128</td></tr>
+  </table>
+  <p>One byte, <code>27</code>, stands for four rows of empty floor. The other ten rules mostly pair floor with other tiles.</p>
+
+  <h2 id="passes"><span class="n">03</span>Watching it grow</h2>
+  <p>In "rule by rule" mode each pass swaps every copy of one byte for its pair. LESSON 1 barely grows for the first dozen passes, then the last three, the bottom of the floor chain, do most of the work:</p>
+  <div class="bars" role="img" aria-label="Bytes in the buffer after each pass, from 203 at the start to 1487 after pass 17">
+    <span>start</span><span><i style="width:13.7%"></i></span><span>203</span>
+    <span>pass 1</span><span><i style="width:13.9%"></i></span><span>207</span>
+    <span>pass 4</span><span><i style="width:14.7%"></i></span><span>219</span>
+    <span>pass 8</span><span><i style="width:16.5%"></i></span><span>245</span>
+    <span>pass 12</span><span><i style="width:21.0%"></i></span><span>313</span>
+    <span>pass 13</span><span><i style="width:22.9%"></i></span><span>340</span>
+    <span>pass 14</span><span><i style="width:27.6%"></i></span><span>410</span>
+    <span>pass 15</span><span><i style="width:37.5%"></i></span><span>558</span>
+    <span>pass 16</span><span><i style="width:58.0%"></i></span><span>862</span>
+    <span>pass 17</span><span><i style="width:100%"></i></span><span>1,487</span>
+  </div>
+  <figure>
+    <img src="img/stills.webp" alt="Eight panels of LESSON 1 unpacking: rule passes 0, 12, 14, 15, 16 and 17, then the single-pass decoder at bytes 300 and 800." width="2424" height="1924" loading="lazy">
+    <figcaption>Stills from the visualizer: rule passes 0, 12, 14, 15, 16 and 17 (203, 313, 410, 558, 862 and 1,487 bytes), then the Lynx's single pass at bytes 300 and 800.</figcaption>
+  </figure>
+
+  <h2 id="lynx"><span class="n">04</span>How the Lynx actually does it</h2>
+  <p>The game doesn't make seventeen passes over a buffer. The decoder (Electrocop's copy is at <code>$3CF6</code> in its main program, and both games use the same format) reads the cartridge once and writes each output byte straight into RAM:</p>
+  <ul>
+    <li>Two 256-byte tables index the rules: one holds the newest rule for each byte value, the other chains back to older rules for the same value, since a byte can be reused as a rule symbol.</li>
+    <li>To expand a byte it looks up its rule, writes out the left half (expanding that too if it is itself a rule byte) and pushes the right half on the 65C02's hardware stack.</li>
+    <li>A self-modifying <code>CPX</code> keeps each lookup to rules older than the one being expanded, which is what "apply them last to first" means in a single pass.</li>
+  </ul>
+  <figure>
+    <img src="img/lynx-byte300.webp" alt="The visualizer in 'As the Lynx does it' mode at byte 300 of LESSON 1: the first rows of floor are drawn, the rest is still packed bytes, and a panel shows what the decoder is holding." width="1400" height="1000" loading="lazy">
+    <figcaption>"As the Lynx does it" at byte 300. The top rows are written; everything below is still packed. The panel on the right shows the byte being written and the right halves waiting on the stack.</figcaption>
+  </figure>
+  <p>Both modes in the visualizer are drawn from one expansion tree, and the script that builds it checks that the tree's output matches the decoder used for the level viewer, byte for byte.</p>
+
+  <h2 id="layout"><span class="n">05</span>What comes out</h2>
+  <table>
+    <tr><th>Offset</th><th>Contents</th></tr>
+    <tr><td class="mono">000–3FF</td><td>The 32 × 32 map, one tile code per byte</td></tr>
+    <tr><td class="mono">400–47F</td><td>Creature codes: kind in the high bits, facing in the low two (slot 0 is Chip)</td></tr>
+    <tr><td class="mono">480–4FF</td><td>Creature X × 8</td></tr>
+    <tr><td class="mono">500–57F</td><td>Creature Y × 8</td></tr>
+    <tr><td class="mono">580–</td><td>Time limit, then the title and hint text in the game's own character set (<code>01</code> space, <code>02</code>–<code>0B</code> digits, <code>0C</code>–<code>25</code> A–Z)</td></tr>
+  </table>
+  <p>The creature tables are mostly empty, so they pack down almost as well as the floor. In the visualizer the labels beside the map mark each section.</p>
+
+  <h2 id="numbers"><span class="n">06</span>All 148 levels</h2>
+  <ul>
+    <li>61,219 bytes on the cartridge unpack to 211,401: 3.45 to 1, more than twice Electrocop's 1.60 to 1 across its 56 packed files. Level maps are mostly floor; program code isn't.</li>
+    <li>17 to 62 rules per level, 36 on average, 5,326 in all.</li>
+    <li>Every one of those rules is used at least four times. A rule costs 3 bytes and saves 1 byte each time it is used, so the encoder seems to have stopped once a pair would no longer pay for itself.</li>
+    <li>No rule in any level stands for more than 128 bytes.</li>
+    <li>110 of the 148 levels reuse a byte as a rule symbol, the case the chained lookup table exists for.</li>
+  </ul>
+
+  <h2 id="repair"><span class="n">07</span>Compared with Re-Pair</h2>
+  <p>This is close kin to the Re-Pair compression I looked at in <a href="https://www.danwatt.org/2024/10/decoding-text-compression-on-a-gameboy/">decoding text compression on a Game Boy</a> and the <a href="https://danwatt.github.io/repair-compress-demo/demo.html">Re-Pair demo</a>. Both replace the most common pair with a new symbol and repeat. The differences come from what each was packing:</p>
+  <table>
+    <tr><th></th><th>Epyx BPE (Lynx)</th><th>Game Boy Bible (RPR1)</th></tr>
+    <tr><td>Symbols</td><td>Bytes: free byte values are recycled as rules</td><td>16-bit word tokens: rules get new numbers past the word list</td></tr>
+    <tr><td>Rule table</td><td>Per block, up to 255 rules, 3 bytes each</td><td>One grammar for the whole text, 29,642 rules, 4 bytes each</td></tr>
+    <tr><td>Break-even</td><td>4 or more uses</td><td>3 or more uses</td></tr>
+    <tr><td>Decoder</td><td>Single pass, right halves on the CPU stack</td><td>Single pass, a 14-deep stack</td></tr>
+  </table>
+
+  <h2 id="use"><span class="n">08</span>Using the visualizer</h2>
+  <ul>
+    <li><b>Level</b> picks one of the first six levels.</li>
+    <li><b>Rule by rule</b> steps through the passes. A byte still packed is drawn as a bar as wide as the bytes it will become, coloured by its value; a byte that is already final is drawn as its tile.</li>
+    <li><b>As the Lynx does it</b> steps through the output one byte at a time and shows the decoder's stack.</li>
+    <li>◀ ▶ step, space plays and pauses, the slider scrubs, and hovering a cell names it. The packed-file strip and the rule table follow along.</li>
+  </ul>
+  <a class="open" href="viz.html">Open the visualizer ▸</a>
+</main>
+</body>
+</html>
