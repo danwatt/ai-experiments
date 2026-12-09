@@ -62,7 +62,8 @@ const PIPS = {
   10: [[80, 100], [170, 100], [125, 125], [80, 150], [170, 150], [80, 200, 1], [170, 200, 1], [125, 225, 1], [80, 250, 1], [170, 250, 1]],
 };
 
-/** Top half of a court card, in a 158 x 105 box. The bottom half is the same, turned around. */
+/** Top half of a court card, in a 158 x 105 box. The bottom half is the same, turned around.
+ *  The robe bleeds a little past the middle and the halves overlap by a unit, so no hairline shows between them at fractional sizes. */
 function courtHalf(r, s, ink) {
   const robe = ROBE[s];
   const skin = '#f4d2b2', line = '#6e4b33', gold = '#d6a21e';
@@ -82,7 +83,7 @@ function courtHalf(r, s, ink) {
   }
   return (
     back +
-    `<path d="M12 105C16 81 40 70 79 68C118 70 142 81 146 105Z" fill="${robe}"/>` +
+    `<path d="M12 105C16 81 40 70 79 68C118 70 142 81 146 105Z" fill="${robe}"/><rect x="12" y="104" width="134" height="4" fill="${robe}"/>` +
     `<path d="M60 70L79 95L98 70" fill="none" stroke="${gold}" stroke-width="5"/>` +
     (r === 13 ? `<path d="M30 92C50 84 108 84 128 92" fill="none" stroke="#fff" stroke-width="7"/><path d="M40 89h0M56 87h0M72 86h0M88 86h0M104 87h0M120 89h0" stroke="#222" stroke-width="3.5" stroke-linecap="round"/>` : '') +
     `<rect x="73" y="55" width="12" height="15" fill="${skin}"/>` +
@@ -101,7 +102,7 @@ function court(card, ink) {
   const half = courtHalf(card.r, card.s, ink);
   return (
     `<rect x="${fx}" y="${fy}" width="${fw}" height="${fh}" rx="6" fill="#fbf3e1" stroke="#d6a21e" stroke-width="3"/>` +
-    `<clipPath id="cl"><rect x="${fx}" y="${fy}" width="${fw}" height="${fh / 2}"/></clipPath>` +
+    `<clipPath id="cl"><rect x="${fx}" y="${fy}" width="${fw}" height="${fh / 2 + 1}"/></clipPath>` +
     `<g clip-path="url(#cl)"><g transform="translate(${fx} ${fy})">${half}</g></g>` +
     `<g transform="rotate(180 125 177)"><g clip-path="url(#cl)"><g transform="translate(${fx} ${fy})">${half}</g></g></g>` +
     `<path d="M${fx + 4} 177H${fx + fw - 4}" stroke="${ink}" stroke-width="1.5" opacity=".6"/>` +

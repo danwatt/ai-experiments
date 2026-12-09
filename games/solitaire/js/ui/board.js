@@ -65,6 +65,10 @@ export class Board {
   positions(state) {
     const { W, H } = this.size();
     const lay = this.game.layout(state, W, H);
+    // Whole-pixel card size: fractional sizes and offsets leave 1px hairlines
+    // between composited layers in some browsers.
+    lay.cw = Math.round(lay.cw);
+    lay.ch = Math.round(lay.ch);
     const { cw, ch } = lay;
     const out = new Map();
     const where = new Map();
@@ -107,7 +111,7 @@ export class Board {
         } else if (spec.fan === 'fanLeft') {
           x -= (n - 1 - k) * Math.min(cw * 0.075, (cw * 1.8) / Math.max(1, n));
         }
-        out.set(c.id, { x, y: cy, z: base + k + 1, up: c.up, sc });
+        out.set(c.id, { x: Math.round(x), y: Math.round(cy), z: base + k + 1, up: c.up, sc });
         where.set(c.id, { pile: pid, i: k });
       });
     }
@@ -205,7 +209,7 @@ export class Board {
         this.slots.set(pid, s);
       }
       const sc = spec.scale || 1;
-      s.style.transform = `translate(${spec.x}px, ${spec.y}px) scale(${sc})`;
+      s.style.transform = `translate(${Math.round(spec.x)}px, ${Math.round(spec.y)}px) scale(${sc})`;
       let label = spec.label ?? { foundation: 'A', king: 'K' }[spec.slot] ?? '';
       if (spec.slot === 'stock' && this.game.stockLabel) label = this.game.stockLabel(state);
       if (s.textContent !== label) s.textContent = label;
