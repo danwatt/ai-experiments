@@ -377,6 +377,18 @@
         "."
       ],
       "port": 8829
+    },
+    {
+      "name": "defrag",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8839",
+        "-d",
+        "games/defrag-opus-5.5"
+      ],
+      "port": 8839
     }
   ]
 }
