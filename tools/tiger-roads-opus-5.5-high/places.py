@@ -9,11 +9,13 @@ other census-designated places (unincorporated communities such as The Woodlands
 Location: the internal point (INTPTLAT/INTPTLONG) from the 2024 Census Gazetteer place file.
 
 One GeometryCollection `places`, sorted by population, largest first, so a map can label from the
-top down. Each point has n (name without "city", "town", ...), s (state), p (population).
+top down. Each point has n (name without "city", "town", ...), s (state) and z, a size tier:
+1 = 500,000+, 2 = 250,000+, 3 = 100,000+, 4 = 50,000+, 5 = 25,000+ (6 = smaller, if PLACE_MIN is lowered).
 """
 import csv, json, re, sys
 
 TYPES = r"(city and borough|metro township|city|town|village|borough|municipality|CDP|plantation|comunidad|zona urbana)"
+TIERS = [500000, 250000, 100000, 50000, 25000]
 GOVT = r"\s+(unified government|consolidated government|metropolitan government|metro government|urban county|government)$"
 
 
@@ -26,6 +28,10 @@ def clean(name):
     name = re.sub(r"^Butte-Silver Bow$", "Butte", name)
     name = re.sub(r"^.*\((.+)\)$", r"\1", name)  # "San Buenaventura (Ventura)": the common name
     return re.sub(r"^Urban Honolulu$", "Honolulu", name)
+
+
+def tier(pop):
+    return next((i + 1 for i, t in enumerate(TIERS) if pop >= t), len(TIERS) + 1)
 
 
 def main(gaz, est, dst, minpop=25000, q=12000):
@@ -49,7 +55,7 @@ def main(gaz, est, dst, minpop=25000, q=12000):
     x0, y0 = min(xs), min(ys)
     kx, ky = (max(xs) - x0) / (q - 1) or 1, (max(ys) - y0) / (q - 1) or 1
     geoms = [{"type": "Point", "coordinates": [round((lon - x0) / kx), round((lat - y0) / ky)],
-              "properties": {"n": n, "s": st, "p": pop}} for pop, n, st, lon, lat in rows]
+              "properties": {"n": n, "s": st, "z": tier(pop)}} for pop, n, st, lon, lat in rows]
     topo = {"type": "Topology", "transform": {"scale": [kx, ky], "translate": [x0, y0]},
             "objects": {"places": {"type": "GeometryCollection", "geometries": geoms}}, "arcs": []}
     s = json.dumps(topo, separators=(",", ":"), ensure_ascii=False)

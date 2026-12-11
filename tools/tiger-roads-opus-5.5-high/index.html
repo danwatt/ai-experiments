@@ -66,7 +66,7 @@
       <button data-go="-118.2,34.1,5">Los Angeles</button>
     </div>
     <div class="stats" id="stats">Loading…</div>
-    <p style="margin-top:12px">Hover a road for its route, a river or lake for its name, or a place for its population. Sources: <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">Census TIGER/Line 2025</a>, <a href="https://www.usgs.gov/programs/national-geospatial-program/small-scale-data">USGS National Map small-scale hydrography</a>, <a href="https://www.census.gov/data/tables/time-series/demo/popest/2020s-total-cities-and-towns.html">Census city and town population estimates, July 2024</a> and the <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">2024 Gazetteer</a>, state outlines from <a href="https://github.com/topojson/us-atlas">us-atlas</a>. Built by <code>build.sh</code>.</p>
+    <p style="margin-top:12px">Hover a road for its route, a river or lake for its name, or a place for its size. Sources: <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">Census TIGER/Line 2025</a>, <a href="https://www.usgs.gov/programs/national-geospatial-program/small-scale-data">USGS National Map small-scale hydrography</a>, <a href="https://www.census.gov/data/tables/time-series/demo/popest/2020s-total-cities-and-towns.html">Census city and town population estimates, July 2024</a> and the <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">2024 Gazetteer</a>, state outlines from <a href="https://github.com/topojson/us-atlas">us-atlas</a>. Built by <code>build.sh</code>.</p>
   </aside>
 </div>
 <div class="tip" id="tip" hidden></div>
@@ -156,20 +156,29 @@
   const pfs = topojson.feature(ptopo, ptopo.objects.places).features
     .map((f) => ({ ...f, xy: proj(f.geometry.coordinates), inset: inset(f.geometry.coordinates) })).filter((f) => f.xy);
   const placesG = g.append("g").attr("class", "places places-layer");
-  const rpx = (f) => 1.2 + Math.sqrt(f.properties.p) / 600;
+  // z: size tier from places.py. 1 = 500,000+, 2 = 250,000+, 3 = 100,000+, 4 = 50,000+, 5 = 25,000+
+  const TIER = ["", "500,000+", "250,000+", "100,000+", "50,000+", "25,000+", "under 25,000"];
+  const rpx = (f) => [0, 5, 4, 3.2, 2.5, 1.9, 1.5][f.properties.z];
+  // zoom (scale k, 1 = whole U.S.) at which each tier's labels start, one zoom step (2x) per tier past
+  // 250,000; its dots appear DOT_LEAD zoom steps earlier, so zoomed out only the big places show
+  const LABEL_K = [0, 1, 1, 2.8, 5.6, 11.3, 11.3];
+  const DOT_LEAD = 1;
+  const labelOn = (f, k) => k >= LABEL_K[f.properties.z];
+  const dotOn = (f, k) => k >= LABEL_K[f.properties.z] / 2 ** DOT_LEAD;
   const dots = placesG.selectAll("circle").data(pfs).join("circle").classed("inset", (f) => f.inset)
     .attr("cx", (f) => f.xy[0]).attr("cy", (f) => f.xy[1])
-    .on("mousemove", (ev, f) => showTip(`${f.properties.n}, ${f.properties.s} · ${d3.format(",")(f.properties.p)}`)(ev))
+    .on("mousemove", (ev, f) => showTip(`${f.properties.n}, ${f.properties.s} · ${TIER[f.properties.z]}`)(ev))
     .on("mouseleave", () => (tip.hidden = true));
   const labels = placesG.selectAll("text").data(pfs).join("text").classed("inset", (f) => f.inset).text((f) => f.properties.n);
   function drawPlaces(t) {
     const k = t.k, boxes = [];
-    dots.attr("r", (f) => rpx(f) / k).attr("stroke-width", 0.8 / k);
+    dots.attr("r", (f) => rpx(f) / k).attr("stroke-width", 0.8 / k)
+      .style("display", (f) => ((f.inset && k > 1.15) || !dotOn(f, k) ? "none" : null));
     labels.attr("font-size", 11 / k).attr("stroke-width", 3 / k).attr("y", (f) => f.xy[1] + 4 / k);
     // biggest first; each label goes right of its dot, or left if that side is taken, or is hidden
     labels.each(function (f) {
       const el = d3.select(this);
-      if ((f.inset && k > 1.15) || f.properties.p < 250000 / (k * k)) return el.style("display", "none");
+      if ((f.inset && k > 1.15) || !labelOn(f, k)) return el.style("display", "none");
       const [x, y] = t.apply(f.xy), r = rpx(f), w = f.properties.n.length * 6.6;
       if (x < -w || y < -20 || x > W + w || y > H + 20) return el.style("display", "none");
       const sides = [[x + r + 2, x + r + 2 + w, "start", 1], [x - r - 2 - w, x - r - 2, "end", -1]];
@@ -181,8 +190,8 @@
     });
   }
   drawPlaces(d3.zoomIdentity);
-  const minp = d3.min(pfs, (f) => f.properties.p);
-  const prow = `<label class="row"><input type="checkbox" checked data-l="places-layer"><i style="border:1.5px solid var(--ink);border-radius:50%;width:9px;height:9px"></i><span>Places of ${d3.format(",")(Math.floor(minp / 5000) * 5000)}+</span><b>${d3.format(",")(pfs.length)}</b></label>`;
+  const minTier = TIER[d3.max(pfs, (f) => f.properties.z)];
+  const prow = `<label class="row"><input type="checkbox" checked data-l="places-layer"><i style="border:1.5px solid var(--ink);border-radius:50%;width:9px;height:9px"></i><span>Places of ${minTier}</span><b>${d3.format(",")(pfs.length)}</b></label>`;
   document.getElementById("layers").innerHTML = rows.join("") + wrows.join("") + prow;
   document.querySelectorAll("[data-l]").forEach((c) => c.tagName === "INPUT" && c.addEventListener("change", () => {
     g.select(`g.${c.dataset.l}`).style("display", c.checked ? null : "none");

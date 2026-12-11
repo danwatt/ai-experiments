@@ -23,6 +23,7 @@ CELL = float(os.environ.get("CELL", 0.004))          # dedupe grid, degrees (~40
 COVER = float(os.environ.get("COVER", 0.7))          # share of points already covered => duplicate
 MIN_RUN_KM = float(os.environ.get("MIN_RUN_KM", 1.0))  # drop leftover stretches shorter than this
 GAP_KM = float(os.environ.get("GAP_KM", 3))          # longest street edge used to bridge a gap
+ANGLE = math.radians(float(os.environ.get("ANGLE", 30)))  # a covering road must run within this of parallel
 SREF = os.environ.get("SREF", "1") == "1"        # keep state route numbers (one feature per route)
 KEEP = set(os.environ.get("KEEP", "i,u,f,s").split(","))
 RANK = {"i": 0, "u": 1, "f": 2, "s": 3}
@@ -70,6 +71,24 @@ def cells_of(line):
     return out
 
 
+def heading(a, b):
+    """Direction of a segment, 0..pi (a road has no direction here)."""
+    return math.atan2(b[1] - a[1], (b[0] - a[0]) * math.cos(math.radians(a[1]))) % math.pi
+
+
+def near_parallel(occh, c, h):
+    """Is a road running roughly the same way already drawn in or next to cell c?
+    Crossing roads don't count, or every freeway would get a hole where it crosses another."""
+    x, y = c
+    for dx in (-1, 0, 1):
+        for dy in (-1, 0, 1):
+            for h2 in occh.get((x + dx, y + dy), ()):
+                d = abs(h - h2)
+                if min(d, math.pi - d) <= ANGLE:
+                    return True
+    return False
+
+
 def near(occ, c):
     x, y = c
     return any((x + dx, y + dy) in occ for dx in (-1, 0, 1) for dy in (-1, 0, 1))
@@ -109,13 +128,14 @@ def main(src, dst):
     chains = [(k[0], k[1], k[2], c) for k, ls in by_route.items() for c in linemerge(ls)]
     chains.sort(key=lambda r: (RANK[r[0]], -km(r[3])))
     occ = {}
+    occh = defaultdict(list)  # cell -> headings of the drawn segments through it
     kept = []
     for r in chains:
         line = r[3]
         segcov = []
         for a, b in zip(line, line[1:]):
-            cs = cells_of([a, b])
-            segcov.append(sum(1 for c in cs if near(occ, c)) / len(cs) >= COVER)
+            cs, h = cells_of([a, b]), heading(a, b)
+            segcov.append(sum(1 for c in cs if near_parallel(occh, c, h)) / len(cs) >= COVER)
         runs, cur = [], None
         for i, cov in enumerate(segcov):
             if not cov:
@@ -132,8 +152,12 @@ def main(src, dst):
             new.append((r[0], r[1], r[2], run))
         kept += new
         for n in new:
-            for c in cells_of(n[3]):
-                occ.setdefault(c, n)
+            for a, b in zip(n[3], n[3][1:]):
+                h = heading(a, b)
+                for c in set(cells_of([a, b])):
+                    occ.setdefault(c, n)
+                    if all(abs(h - h2) > 0.05 for h2 in occh[c]):
+                        occh[c].append(h)
     print(f"after dedupe: {len(kept)} lines, {sum(km(r[3]) for r in kept):,.0f} km", file=sys.stderr)
 
     # gaps where a route follows a named street
