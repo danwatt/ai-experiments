@@ -6,9 +6,9 @@
 <title>Major U.S. roads from TIGER, under 1 MB</title>
 <style>
   :root { --bg: #f6f4ee; --surface: #fffdf8; --ink: #1e1c18; --muted: #6d675b; --line: #dcd6c6;
-    --i: #c0392b; --u: #2b2a27; --s: #8f8a7e; --ne: #1f6fd1; }
+    --i: #c0392b; --u: #2b2a27; --s: #8f8a7e; --ne: #1f6fd1; --w: #4a8fc0; --wf: #d3e5f1; }
   @media (prefers-color-scheme: dark) { :root { --bg: #15140f; --surface: #1e1c17; --ink: #eee8da; --muted: #a39c8b; --line: #3a3529;
-    --i: #ff6b57; --u: #e9e3d3; --s: #7d776a; --ne: #62a8ff; } }
+    --i: #ff6b57; --u: #e9e3d3; --s: #7d776a; --ne: #62a8ff; --w: #4f8fbd; --wf: #1d3446; } }
   * { box-sizing: border-box; }
   body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
   .app { display: grid; grid-template-columns: 1fr 300px; height: 100vh; }
@@ -20,6 +20,11 @@
   .roads .state { stroke: var(--s); stroke-width: .6; }
   .roads .us { stroke: var(--u); stroke-width: .9; }
   .roads .interstate, .roads .freeway { stroke: var(--i); stroke-width: 1.4; }
+  .water path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+  .water .rivers { fill: none; stroke: var(--w); stroke-width: .9; stroke-linecap: round; }
+  .water .lakes { fill: var(--wf); stroke: var(--w); stroke-width: .5; }
+  .places circle { fill: var(--surface); stroke: var(--ink); }
+  .places text { fill: var(--ink); stroke: var(--surface); paint-order: stroke; stroke-linejoin: round; font-weight: 600; pointer-events: none; }
   .roads .ne { stroke: var(--ne); stroke-width: 1.4; stroke-dasharray: 3 3; }
   aside { border-left: 1px solid var(--line); padding: 16px 18px; overflow: auto; background: var(--surface); }
   h1 { font-size: 17px; margin: 0 0 6px; }
@@ -48,7 +53,7 @@
   </div>
   <aside>
     <h1>Major U.S. roads from TIGER</h1>
-    <p>Census TIGER/Line 2025 primary and secondary roads, filtered to Interstates, U.S. highways, named freeways and state highways at least <span id="minkm">40</span> km long, with divided highways collapsed to one line. One TopoJSON file for the whole country. Scroll or pinch to zoom, drag to pan.</p>
+    <p>Census TIGER/Line 2025 primary and secondary roads, filtered to Interstates, U.S. highways, named freeways and state highways at least <span id="minkm">40</span> km long, with divided highways collapsed to one line. One TopoJSON file for the whole country, plus a second one with major rivers and lakes of at least 8 square miles from USGS 1:1,000,000 hydrography, and a third with incorporated places of 25,000 people or more. Scroll or pinch to zoom, drag to pan.</p>
     <div id="layers"></div>
     <label class="row"><input type="checkbox" id="neOn"><i style="border-color:var(--ne);border-top-style:dashed"></i><span>Natural Earth roads now on the corn-vs-solar map</span></label>
     <div class="go">
@@ -61,7 +66,7 @@
       <button data-go="-118.2,34.1,5">Los Angeles</button>
     </div>
     <div class="stats" id="stats">Loading…</div>
-    <p style="margin-top:12px">Hover a red or black line for its route. Sources: <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">Census TIGER/Line 2025</a>, state outlines from <a href="https://github.com/topojson/us-atlas">us-atlas</a>. Built by <code>build.sh</code>.</p>
+    <p style="margin-top:12px">Hover a road for its route, a river or lake for its name, or a place for its population. Sources: <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html">Census TIGER/Line 2025</a>, <a href="https://www.usgs.gov/programs/national-geospatial-program/small-scale-data">USGS National Map small-scale hydrography</a>, <a href="https://www.census.gov/data/tables/time-series/demo/popest/2020s-total-cities-and-towns.html">Census city and town population estimates, July 2024</a> and the <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">2024 Gazetteer</a>, state outlines from <a href="https://github.com/topojson/us-atlas">us-atlas</a>. Built by <code>build.sh</code>.</p>
   </aside>
 </div>
 <div class="tip" id="tip" hidden></div>
@@ -76,8 +81,10 @@
     ["state", "State highways", "var(--s)"],
   ];
   const W = 975, H = 610;
-  const [roadsRes, states] = await Promise.all([
+  const [roadsRes, waterRes, ptopo, states] = await Promise.all([
     fetch("roads.topojson"),
+    fetch("water.topojson"),
+    fetch("places.topojson").then((r) => r.json()),
     fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then((r) => r.json()),
   ]);
   const bytes = +roadsRes.headers.get("content-length") || 0;
@@ -93,11 +100,36 @@
   g.append("g").attr("class", "states").selectAll("path")
     .data(stateFs).join("path").attr("d", path)
     .classed("inset", (f) => f.id === "02" || f.id === "15");
+  const waterText = await waterRes.text();
+  const wtopo = JSON.parse(waterText);
+  const water = g.append("g").attr("class", "water");
   const roads = g.append("g").attr("class", "roads");
   const neG = roads.append("g").style("display", "none");
   const tip = document.getElementById("tip");
   const kmOf = (f) => d3.geoLength(f) * 6371.0088;
   const rows = [];
+  const showTip = (text) => (ev) => { tip.hidden = false; tip.textContent = text; tip.style.left = ev.clientX + 12 + "px"; tip.style.top = ev.clientY + 12 + "px"; };
+  // water: rivers and lakes from USGS 1:1M hydrography, split into lower-48 and inset parts like the roads
+  const wrows = [];
+  for (const [key, label] of [["lakes", "Lakes and reservoirs"], ["rivers", "Rivers"]]) {
+    const fc = topojson.feature(wtopo, wtopo.objects[key]);
+    const parts = [];
+    for (const f of fc.features) {
+      const t = f.geometry.type, multi = t.startsWith("Multi"), cs = multi ? f.geometry.coordinates : [f.geometry.coordinates];
+      const first = (c) => (t.endsWith("Polygon") ? c[0][0] : c[0]);
+      for (const isInset of [false, true]) {
+        const sub = cs.filter((c) => inset(first(c)) === isInset);
+        if (sub.length) parts.push({ type: "Feature", properties: f.properties, inset: isInset, geometry: { type: t.endsWith("Polygon") ? "MultiPolygon" : "MultiLineString", coordinates: sub } });
+      }
+    }
+    const lay = water.append("g").attr("class", key);
+    lay.selectAll("path").data(parts).join("path").attr("class", key).classed("inset", (f) => f.inset).attr("d", path)
+      .on("mousemove", (ev, f) => f.properties && f.properties.n && showTip(f.properties.n)(ev))
+      .on("mouseleave", () => (tip.hidden = true));
+    const sw = key === "lakes" ? `background:var(--wf);border:1px solid var(--w);height:10px` : `border-color:var(--w)`;
+    const n = key === "lakes" ? d3.format(",")(fc.features.length) : `${d3.format(",.0f")(d3.sum(parts, kmOf))} km`;
+    wrows.unshift(`<label class="row"><input type="checkbox" checked data-l="${key}"><i style="${sw}"></i><span>${label}</span><b>${n}</b></label>`);
+  }
   for (const [key, label, color] of LAYERS.slice().reverse()) {
     const obj = topo.objects[key];
     if (!obj) continue;
@@ -119,9 +151,41 @@
     rows.unshift(`<label class="row"><input type="checkbox" checked data-l="${key}"><i style="border-color:${color}"></i><span>${label}</span><b>${d3.format(",.0f")(km)} km</b></label>`);
     lay.node().dataset.l = key;
   }
-  document.getElementById("layers").innerHTML = rows.join("");
+  // places: incorporated places, largest first. Dots and labels keep their screen size when zoomed;
+  // labels go to the biggest places that fit, more of them as you zoom in
+  const pfs = topojson.feature(ptopo, ptopo.objects.places).features
+    .map((f) => ({ ...f, xy: proj(f.geometry.coordinates), inset: inset(f.geometry.coordinates) })).filter((f) => f.xy);
+  const placesG = g.append("g").attr("class", "places places-layer");
+  const rpx = (f) => 1.2 + Math.sqrt(f.properties.p) / 600;
+  const dots = placesG.selectAll("circle").data(pfs).join("circle").classed("inset", (f) => f.inset)
+    .attr("cx", (f) => f.xy[0]).attr("cy", (f) => f.xy[1])
+    .on("mousemove", (ev, f) => showTip(`${f.properties.n}, ${f.properties.s} · ${d3.format(",")(f.properties.p)}`)(ev))
+    .on("mouseleave", () => (tip.hidden = true));
+  const labels = placesG.selectAll("text").data(pfs).join("text").classed("inset", (f) => f.inset).text((f) => f.properties.n);
+  function drawPlaces(t) {
+    const k = t.k, boxes = [];
+    dots.attr("r", (f) => rpx(f) / k).attr("stroke-width", 0.8 / k);
+    labels.attr("font-size", 11 / k).attr("stroke-width", 3 / k).attr("y", (f) => f.xy[1] + 4 / k);
+    // biggest first; each label goes right of its dot, or left if that side is taken, or is hidden
+    labels.each(function (f) {
+      const el = d3.select(this);
+      if ((f.inset && k > 1.15) || f.properties.p < 250000 / (k * k)) return el.style("display", "none");
+      const [x, y] = t.apply(f.xy), r = rpx(f), w = f.properties.n.length * 6.6;
+      if (x < -w || y < -20 || x > W + w || y > H + 20) return el.style("display", "none");
+      const sides = [[x + r + 2, x + r + 2 + w, "start", 1], [x - r - 2 - w, x - r - 2, "end", -1]];
+      const side = sides.find(([a, b]) =>
+        !boxes.some((o) => Math.min(a, x - r) < o[2] && Math.max(b, x + r) > o[0] && y - 6 < o[3] && y + 6 > o[1]));
+      if (!side) return el.style("display", "none");
+      boxes.push([Math.min(side[0], x - r), y - 6, Math.max(side[1], x + r), y + 6]);
+      el.style("display", null).attr("text-anchor", side[2]).attr("x", f.xy[0] + side[3] * (r + 2) / k);
+    });
+  }
+  drawPlaces(d3.zoomIdentity);
+  const minp = d3.min(pfs, (f) => f.properties.p);
+  const prow = `<label class="row"><input type="checkbox" checked data-l="places-layer"><i style="border:1.5px solid var(--ink);border-radius:50%;width:9px;height:9px"></i><span>Places of ${d3.format(",")(Math.floor(minp / 5000) * 5000)}+</span><b>${d3.format(",")(pfs.length)}</b></label>`;
+  document.getElementById("layers").innerHTML = rows.join("") + wrows.join("") + prow;
   document.querySelectorAll("[data-l]").forEach((c) => c.tagName === "INPUT" && c.addEventListener("change", () => {
-    roads.select(`g.${c.dataset.l}`).style("display", c.checked ? null : "none");
+    g.select(`g.${c.dataset.l}`).style("display", c.checked ? null : "none");
   }));
   roads.node().appendChild(neG.node()); // comparison layer on top
 
@@ -142,11 +206,12 @@
   const arcs = topo.arcs.length, pts = d3.sum(topo.arcs, (a) => a.length);
   const size = bytes || new Blob([text]).size;
   document.getElementById("stats").innerHTML =
-    `roads.topojson ${d3.format(",")(size)} bytes<br>${d3.format(",")(arcs)} lines, ${d3.format(",")(pts)} points<br>grid ${topo.transform.scale.map((v) => (v * 111).toFixed(2)).join(" × ")} km (lon × lat)`;
+    `roads.topojson ${d3.format(",")(size)} bytes<br>${d3.format(",")(arcs)} lines, ${d3.format(",")(pts)} points<br>grid ${topo.transform.scale.map((v) => (v * 111).toFixed(2)).join(" × ")} km (lon × lat)<br>water.topojson ${d3.format(",")(+waterRes.headers.get("content-length") || new Blob([waterText]).size)} bytes`;
 
   const zoom = d3.zoom().scaleExtent([1, 80]).on("zoom", (ev) => {
     g.attr("transform", ev.transform);
     g.selectAll(".inset").style("display", ev.transform.k > 1.15 ? "none" : null);
+    drawPlaces(ev.transform);
   });
   svg.call(zoom).on("dblclick.zoom", null);
   document.getElementById("zin").onclick = () => svg.transition().duration(300).call(zoom.scaleBy, 2);
