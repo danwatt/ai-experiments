@@ -55,7 +55,7 @@ function renderSummary() {
   $('sign-year').textContent = row.year;
   $('sign-status').textContent = row.preliminary ? 'Preliminary estimate' : 'Historical proxy';
   $('sign-status').className = `status-tag ${row.preliminary ? 'preliminary' : 'historical'}`;
-  $('sign-input').textContent = `Price input: ${month(row.inputs.gas.month)} · monthly metro ${row.preliminary ? 'estimate' : 'average'}`;
+  $('sign-input').textContent = `Price input: ${month(row.inputs.gas.month)} · monthly metro ${row.inputs.gas.estimated ? 'estimate' : 'average'}`;
   const adjusted = adjustedPrice(row, 'inflation', baseRow(), state.cpi);
   const minutes = row.price && row.wage ? 60 * row.price / row.wage : null;
   $('summary').innerHTML = [

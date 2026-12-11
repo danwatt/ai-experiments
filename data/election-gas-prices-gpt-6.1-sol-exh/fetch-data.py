@@ -38,5 +38,5 @@ def fetch(item):
 
 if __name__ == '__main__':
     values = dict(fetch(item) for item in SERIES.items())
-    result = {'asOf': '2026-11-04', 'series': SERIES, 'observations': values}
+    result = {'asOf': '2026-12-10', 'series': SERIES, 'observations': values}
     (ROOT / 'observations.json').write_text(json.dumps(result, separators=(',', ':')))

@@ -48,9 +48,11 @@ test('Missing historical wages remain missing; estimates never use later observa
   assert.equal(metricValue(rows.find(r=>r.year===2006),'minutes','nominal',base,'cpiDfw'),null);
   const latest=rows.at(-1);
   assert.equal(latest.preliminary,true);
+  // December 10, 2026 snapshot: November price and CPI are published; DFW wages stop at October.
+  assert.ok(latest.inputs.wage.estimated);
   for(const input of Object.values(latest.inputs)){
-    assert.ok(input.estimated);
-    assert.ok(input.month<'2026-11-01');
+    if(input.estimated) assert.ok(input.month<'2026-11-01');
+    else assert.equal(input.month,'2026-11-01');
   }
   assert.deepEqual(observation({'2020-12-01':5},'2020-11-01',true),{value:null,month:null,estimated:false});
   assert.deepEqual(observation({'2020-10-01':5},'2020-11-01',false),{value:null,month:null,estimated:false});
