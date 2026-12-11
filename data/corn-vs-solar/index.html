@@ -132,6 +132,27 @@
   </div>
 </section>
 
+<section class="wrap block" id="ev">
+  <h2 class="sec">If every car in a state ran on solar</h2>
+  <p class="sec-lede">The square is the solar farm it would take to charge every mile driven on the state's roads in a year, at the per-acre output above. Pick a state, then drag the square anywhere inside it.</p>
+  <div class="ev">
+    <div class="card ev-mapcard">
+      <div class="ev-bar">
+        <select id="evState" aria-label="State for the map"></select>
+        <div class="ev-fleet" role="group" aria-label="Vehicles counted">
+          <button class="chip on" data-fleet="ld">Cars and light trucks</button>
+          <button class="chip" data-fleet="all">Plus trucks and buses</button>
+        </div>
+        <button class="ghost ev-us" id="evUS">Whole country</button>
+      </div>
+      <div id="evMap" class="ev-map"><p class="note">Loading map…</p></div>
+      <p class="small ev-hint">Drag the square, or tab to it and use the arrow keys. Click another state to move there. Zoom with the buttons, a pinch, or Ctrl/⌘ + scroll; drag the map to pan.</p>
+    </div>
+    <div class="card ev-side" id="evSide"></div>
+  </div>
+  <p class="small" id="evNotes"></p>
+</section>
+
 <section class="wrap block" id="national">
   <h2 class="sec">The national picture</h2>
   <p class="sec-lede">How much U.S. land grows corn, how much of it feeds ethanol plants, and how much is covered by utility-scale solar farms. Squares are drawn to scale by area.</p>
@@ -206,6 +227,8 @@
     <li>EPA, <a href="https://www.epa.gov/automotive-trends/highlights-automotive-trends-report">2025 Automotive Trends Report</a>: MY2024 new-vehicle fuel economy 25.5 mpg without EVs and plug-ins; Tesla fleet 117 MPGe.</li>
     <li>EIA, <a href="https://www.eia.gov/tools/faqs/faq.php?id=105&amp;t=3">transmission and distribution losses</a> (about 5%) and <a href="https://www.eia.gov/todayinenergy/detail.php?id=46756">utility battery round-trip efficiency</a> (about 82%).</li>
     <li>fueleconomy.gov, <a href="https://www.fueleconomy.gov/feg/atv.shtml">where the energy goes</a> (gasoline) and <a href="https://www.fueleconomy.gov/feg/atv-ev.shtml">all-electric vehicles</a>.</li>
+    <li>FHWA, Highway Statistics 2024: <a href="https://www.fhwa.dot.gov/policyinformation/statistics/2024/vm2.cfm">Table VM-2</a> (vehicle-miles by state and road type), <a href="https://www.fhwa.dot.gov/policyinformation/statistics/2024/vm4.cfm">Table VM-4</a> (share of those miles by vehicle type) and <a href="https://www.fhwa.dot.gov/policyinformation/statistics/2024/mv1.cfm">Table MV-1</a> (registered vehicles).</li>
+    <li>State outlines: <a href="https://github.com/topojson/us-atlas">us-atlas</a> (U.S. Census Bureau cartographic boundaries); roads and cities: <a href="https://www.naturalearthdata.com/">Natural Earth</a> 1:10m, public domain.</li>
   </ul>
 </section>
 </main>
@@ -215,7 +238,10 @@
 <div id="tip" class="tip" role="tooltip" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="data.js"></script>
+<script src="ev-data.js"></script>
+<script src="basemap.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -239,3 +239,57 @@ legend { font-weight: 700; font-size: 15px; padding: 0 6px; margin-left: -6px; }
 .art .glint { stroke: rgba(255,255,255,.55); stroke-width: .8; }
 .art .back { opacity: .5; }
 @media (max-width: 720px) { .art { width: 40%; top: 10px; right: 10px; } }
+
+/* every car electric: state map */
+.ev { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+.ev-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 10px; }
+.ev-bar select { min-width: 160px; }
+.ev-fleet { display: flex; gap: 6px; flex-wrap: wrap; }
+.ev-us { margin-left: auto; font-size: 13px; }
+.ev-map { position: relative; border-radius: 10px; overflow: hidden; background: color-mix(in srgb, var(--sun) 6%, var(--bg)); aspect-ratio: 960 / 600; }
+.ev-map > .note { padding: 16px; }
+.ev-svg { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; }
+.ev-states path { fill: var(--surface); stroke: color-mix(in srgb, var(--muted) 45%, transparent); stroke-width: .8; vector-effect: non-scaling-stroke; cursor: pointer; stroke-linejoin: round; }
+.ev-states path:hover { fill: color-mix(in srgb, var(--sun) 7%, var(--surface)); }
+.ev-states path.on { fill: color-mix(in srgb, var(--corn) 9%, var(--surface)); }
+.ev-roads path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.ev-roads .i { stroke: color-mix(in srgb, var(--bad) 55%, var(--surface)); stroke-width: 1.1; }
+.ev-roads .us { stroke: color-mix(in srgb, var(--muted) 35%, var(--surface)); stroke-width: .7; }
+.ev-selline { fill: none; stroke: var(--ink); stroke-width: 1.6; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; }
+.ev-cities { pointer-events: none; }
+.ev-cities circle { fill: var(--surface); stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ev-cities circle.cap { fill: var(--ink); }
+.ev-cities text { fill: var(--ink); font-family: var(--body); font-weight: 500; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.ev-sq { cursor: grab; touch-action: none; outline: none; }
+.ev-sq.dragging { cursor: grabbing; }
+.ev-sq .sq { fill: color-mix(in srgb, var(--sun) 80%, transparent); stroke: var(--sun); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.ev-sq .hit { fill: transparent; }
+.ev-sq .halo { fill: none; stroke: var(--sun); stroke-width: 1.5; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; pointer-events: none; }
+.ev-sq:focus-visible .sq { stroke: var(--ink); stroke-width: 2.5; }
+.ev-sq .sqlab { fill: var(--sun); text-anchor: middle; font-family: var(--mono); font-weight: 600; paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
+.ev-scale path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+.ev-scale text { font-family: var(--mono); font-weight: 500; fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.ev-hint { margin: 10px 0 0; }
+.ev-big { color: var(--sun); margin-top: 6px; }
+.ev-big span { font-size: .4em; font-weight: 600; margin-left: 4px; }
+.ev-share { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; margin: 14px 0 4px; font-size: 13px; color: var(--muted); }
+.ev-share .tr { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--line) 80%, transparent); overflow: hidden; }
+.ev-share .tr span { display: block; height: 100%; background: var(--sun); }
+.ev-share b { font: 600 13px var(--mono); color: var(--ink); }
+.ev-dl { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 14px 0 0; font-size: 14px; }
+.ev-dl dt { color: var(--muted); }
+.ev-dl dd { margin: 0; font: 600 13px var(--mono); text-align: right; }
+.ev-call, .ev-corn { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
+.ev-call { background: color-mix(in srgb, var(--sun) 10%, transparent); }
+.ev-corn { background: color-mix(in srgb, var(--corn) 12%, transparent); }
+.ev-call b, .ev-corn b { font-family: var(--mono); }
+@media (max-width: 860px) { .ev { grid-template-columns: 1fr; } .ev-us { margin-left: 0; } }
+.ev-states path.off { display: none; }
+.ev-svg { cursor: grab; }
+.ev-svg:active { cursor: grabbing; }
+.ev-zoom { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow); }
+.ev-zoom button { width: 34px; height: 34px; border: 0; background: none; font: 600 18px/1 var(--body); color: var(--ink); }
+.ev-zoom button + button { border-top: 1px solid var(--line); }
+.ev-zoom button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.ev-wheelhint { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 45%, transparent); color: var(--bg); font-weight: 600; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.ev-wheelhint.show { opacity: 1; }

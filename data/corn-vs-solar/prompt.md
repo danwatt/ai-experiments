@@ -1,10 +1,12 @@
 # Prompts
 
 - **Model:** claude-opus-5-5
-- **Effort:** medium
-- **Session(s):** fd267e89-a977-4043-93a7-b921e5874830
-- **Tokens:** input 230, output 113928, cache read 24533953, cache write 223171
-- **Cost (tokscale estimate):** $8.97
+- **Effort:** high, medium
+- **Session(s):** fd267e89-a977-4043-93a7-b921e5874830 fd8ef956-7137-41e0-9d26-21930c9e11e0
+- **Tokens:** input 350, output 184575, cache read 33359599, cache write 375350
+- **Cost (tokscale estimate):** $13.37
+
+<!-- prompt-md:base {"models": ["claude-opus-5-5"], "efforts": ["medium"], "sessions": ["fd267e89-a977-4043-93a7-b921e5874830"], "usage": {"input": 230, "output": 113928, "cacheRead": 24533953, "cacheWrite": 223171, "cost": 8.97}} -->
 
 ## You
 
@@ -332,3 +334,151 @@ I shrank the artwork to 40% of the card width so it stays clear of the big numbe
 </launch-selected-element>
 
 We can drop this section
+
+<!-- prompt-md:session {"id": "fd8ef956-7137-41e0-9d26-21930c9e11e0", "date": "2026-12-10", "models": ["claude-opus-5-5"], "efforts": ["high"], "usage": {"input": 120, "output": 70647, "cacheRead": 8825646, "cacheWrite": 152179, "cost": 4.395981199999999}} -->
+
+---
+
+*Session 2 · 2026-12-10 · claude-opus-5-5 · effort high*
+
+## You
+
+Lets update the corn-vs-solar page. I'd like to see how much land area we are actually talking about for solar usage. Lets add a map of the US, and then when a state is selected, lets draw a box inside that state representing how much area is needed for powering the cars in that state if they were 100% EVs.
+
+Do we have a data source that we can use for vehicles per state, or how many miles are driven in a state by all drivers per year?
+
+## Claude
+
+Checking FHWA tables for state data.
+
+Yes. The best source is **FHWA Highway Statistics 2024, Table VM-2**, released Oct 2025. It's official, it has all 50 states plus DC, and it comes as an xlsx ([vm2.xlsx](https://www.fhwa.dot.gov/policyinformation/statistics/2024/xls/vm2.xlsx)). It counts every mile driven on roads inside each state, in millions per year, so it fits "how many miles are driven in the state". I downloaded it and parsed it with a small stdlib script:
+
+- Texas: 308.5 billion miles
+- California: 326.0 billion
+- Vermont: 7.2 billion
+- US total: 3.31 trillion
+
+The vehicle count is in **Table MV-1** (registrations by state), same release. It now lives at highways.dot.gov. Miles are the better input, because the area depends on energy use, not car count. Registrations could go in a tooltip.
+
+**Rough check for Texas:** 308.5B miles × 0.31 kWh/mi, plus grid losses, comes to about 100 TWh. With Texas tracking yield and LBNL density, that's about 200k acres, roughly 310 sq mi. That's a square about 18 miles on a side, around 0.12% of the state. Drawn on the map it will look small, which is the point.
+
+**Things to settle in the build:**
+- **Trucks:** VM-2 counts all vehicles, including heavy trucks, which drive about 10% of miles and use much more energy per mile. My plan is to apply the national light-duty share from Table VM-1, with a toggle to include trucks at a higher kWh/mi.
+- **Missing states:** the page only has solar yield for the 41 states with NASS corn data. I'd extend `build-data.py` to get Open-Meteo irradiance for AK, HI, CT, MA, ME, NH, NV, RI, VT and DC, so every state can be selected. Their corn figures would show as "no corn".
+- **Map:** us-atlas TopoJSON with a simple base layer of interstates and major cities (your CLAUDE.md rule for maps). Clicking a state zooms to it and draws the square to scale at its centre. The square updates with the existing sliders (EV efficiency, acres per MW, losses).
+- **Data script:** VM-2 fetch and parse goes into `build-data.py` so the data can be refreshed without an LLM. The raw xlsx stays gitignored.
+
+Build it this way, with FHWA VM-2 2024 miles and the light-duty share as the default?
+
+## You
+
+yes. lets make it so the square can be moved within the state by the user.
+
+## Claude
+
+Parsing FHWA VM-4 (vehicle-type shares per state per road class) to split car vs truck miles.
+
+Data sources confirmed. Writing `build-ev.py`: FHWA miles and vehicle mix, irradiance for the 10 missing states, interstates and cities for the base map.
+
+Data built: 51 states, 3.29T vehicle-miles, 89.4% light-duty. Now the map UI.
+
+Now the HTML section, sources and scripts.
+
+Truck/bus efficiency fields next:
+
+Now the map module.
+
+CSS:
+
+Fonts must stay constant on screen at phone widths. Patching to scale by screen ratio.
+
+![screenshot 41](prompt-assets/fd8ef956-001.webp)
+
+Map renders. Testing drag.
+
+![screenshot 42](prompt-assets/fd8ef956-002.webp)
+
+Drag clamps at the border. Checking Texas with trucks, then NJ and DC (dense, small).
+
+![screenshot 43](prompt-assets/fd8ef956-003.webp)
+
+Hawaii's inset shows up next to Texas when zoomed. Hiding the AK/HI insets (states and roads) in zoomed views, and fixing the "0.00%" share for Alaska.
+
+![screenshot 44](prompt-assets/fd8ef956-004.webp)
+
+Alaska has no roads at the Interstate/federal level in Natural Earth. Adding its state highways (and Hawaii's).
+
+Now checking the whole-country view and phone width.
+
+![screenshot 45](prompt-assets/fd8ef956-005.webp)
+
+Zoom request noted. Adding scroll/pinch zoom, drag-to-pan and +/− buttons on the map.
+
+![screenshot 46](prompt-assets/fd8ef956-006.webp)
+
+![screenshot 47](prompt-assets/fd8ef956-007.webp)
+
+Zoom works. Checking a stray shape in the bottom-left corner.
+
+That's just Mexico (outside the map data) past the Texas border, so no bug. Checking phone width.
+
+![screenshot 48](prompt-assets/fd8ef956-008.webp)
+
+Phone layout works (FL and TX both come to 205,500 acres: same ratio of light-duty miles to solar yield, checked in the data). Resetting viewport, then appending this session to prompt.md.
+
+I added a US map to the corn-vs-solar page, below "Every state". Pick a state and the map zooms to it and draws a solar-farm square, to scale, big enough to charge every mile driven on that state's roads in a year. You can drag the square anywhere inside the state; it stops at the border. It also moves with arrow keys. You can zoom with the +/− buttons, a pinch, or Ctrl/⌘ + scroll, and drag the map to pan. I checked all of this in the browser at desktop and phone widths, with no console errors.
+
+**Results with the default assumptions (cars and light trucks only):**
+
+| State | Solar farm | Share of the state |
+|---|---|---|
+| Iowa | 44 sq mi, a square 6.6 mi on a side | 0.08% |
+| Texas | 321 sq mi | 0.12% |
+| Texas, with trucks and buses | 577 sq mi | 0.22% |
+| New Jersey | 121 sq mi | 1.6% |
+| DC | 5.6 sq mi | 8.4% |
+
+Florida and Texas both come out at exactly 205,500 acres. That looked like a bug, but I checked the data: their miles divided by their solar yield happen to give the same number.
+
+The side panel shows the miles, electricity, GW of panels, acres and registered vehicles. It also shows land per vehicle (about 2 parking spaces each in Iowa), and how far the same land in corn ethanol would drive you (about 1% of the miles in Iowa).
+
+**Data:** the new `build-ev.py` script builds the map data and can be re-run without an LLM. It runs after `build-data.py` and saves downloads in `raw/`, which I gitignored.
+- **Miles:** FHWA 2024 Table VM-2. I split them into cars versus trucks and buses with each state's own vehicle mix (Table VM-4), instead of the national share I first planned.
+- **Registered vehicles:** Table MV-1.
+- **Missing states:** solar yield for the 10 states without corn data uses the existing fit. For AK, ME, MA, NH and VT it is an estimate outside the range the fit was calibrated on, and the page says so.
+- **Base map:** interstates and cities from Natural Earth.
+
+**Choices to review:**
+- **Scroll zoom:** a plain mouse-wheel scroll doesn't zoom the map. It shows a "use Ctrl/⌘ + scroll" hint instead, so scrolling down the page doesn't get caught by the map. Easy to change if you want plain scroll to zoom.
+- **Truck figures:** with trucks and buses on, I assumed 1.4 kWh/mi for box trucks and buses and 2.0 kWh/mi for tractor-trailers. These are rough figures and the page labels them that way. Both are sliders under the Vehicles assumptions.
+- **Phone:** the map is only about 230 px tall, and the vehicle buttons wrap onto three rows.
+
+I appended this session to `prompt.md` (cost $4.14). Nothing is committed.
+
+Want me to commit the corn-vs-solar changes?
+
+## You
+
+what would it take to get a little more detail on the road network?
+
+## Claude
+
+Right now the map uses Natural Earth's 1:10m roads, filtered to Interstates and major US highways. My build script then simplifies the lines to about 2 km and rounds coordinates to 0.01°, about 1 km. At state zoom you see a handful of roads; at the zoom levels you can now reach, they look sparse and angular. Three ways to add detail, from smallest change to biggest:
+
+1. **Quick: get more out of Natural Earth.** Stop simplifying, keep 3 decimals, and add its "Secondary Highway" lines. That is about 5,000 more US and state routes. Cost: a small edit to `build-ev.py` and a re-run, with no new dependencies. `basemap.js` grows from about 250 KB to roughly 1–1.5 MB, loaded up front. Limit: Natural Earth is drawn for world maps, so when zoomed close the lines still look smoothed and the network looks thin.
+
+2. **Recommended: Census TIGER/Line roads, loaded one state at a time.** TIGER is the Census Bureau's official road file; its "primary and secondary roads" layer has every Interstate, US highway and state highway at survey accuracy. Keep Natural Earth for the whole-country view, and fetch that state's roads only when you zoom in.
+   - Build: a Docker step (mapshaper or GDAL, so nothing gets installed on your machine) reads the 51 state shapefiles, simplifies them a little, and writes `roads/TX.json` and so on.
+   - Size: my guess is 100–400 KB per state and 5–10 MB committed in total, but I haven't measured it.
+   - Also worth adding: Census places, so smaller towns get labels at close zoom.
+   - Cost: about an hour of work, a new Docker-based build step, and a lazy-load hook in the map code.
+
+3. **Biggest: switch to a real tiled basemap.** MapLibre with free vector tiles (OpenFreeMap or Protomaps) gives every road, water body and town label at every zoom. Cost: the map gets rebuilt on MapLibre with the square as an overlay, and the page depends on an outside tile host. It's the most detail, but it's a rewrite.
+
+Which one should I build: 1, 2, or 3?
+
+## You
+
+Lets commit what we have here
+
+<!-- /prompt-md:session -->

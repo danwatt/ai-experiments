@@ -32,6 +32,8 @@
       ["kwh100", "EV consumption at the wall", 31, 18, 55, 1, "kWh/100 mi", "EPA label basis, includes charging loss. 31 ≈ 109 MPGe."],
       ["chg", "Charging efficiency, wall to battery", 88, 70, 96, 1, "%", "EPA ratings assume about 88%. Level 1 is lower, DC fast higher."],
       ["carYear", "Miles a car drives in a year", 12000, 6000, 18000, 500, "mi", "Light-duty U.S. average is roughly 11,000–13,500 (FHWA)."],
+      ["kwhSu", "Electric box trucks and buses", 1.4, 0.6, 3, 0.05, "kWh/mi", "State map only, with trucks and buses on. Rough figure: delivery trucks run near 1 kWh/mi, transit buses about 2."],
+      ["kwhComb", "Electric tractor-trailers", 2.0, 1.2, 3.5, 0.05, "kWh/mi", "State map only. Rough figure: battery-electric Class 8 trucks in fleet trials have used roughly 1.7–2.3 kWh/mi loaded."],
     ],
   };
   const DEFAULTS = {};
@@ -105,7 +107,7 @@
     o.value = s.ab; o.textContent = s.name; sel.appendChild(o);
   });
   sel.value = state.ab;
-  sel.addEventListener("change", () => { state.ab = sel.value; setHash(); render(); });
+  sel.addEventListener("change", () => { state.ab = sel.value; setHash(); render(); if (typeof evFollow === "function") evFollow(state.ab); });
   $("#year").addEventListener("change", (e) => { state.year = e.target.value; render(); });
   $("#mount").addEventListener("change", (e) => { state.mount = e.target.value; render(); renderArt(); });
   $("#net").addEventListener("change", (e) => { state.net = e.target.checked; render(); });
@@ -189,6 +191,7 @@
     renderSankeys(s, m);
     renderStates();
     renderNational();
+    renderEV();
   }
 
   function grid(el, n) {
@@ -587,8 +590,361 @@
     }));
   }
 
+  // ---------- every car electric: state map with a draggable solar square
+  const EV = window.EV_STATES || [];
+  const R_EARTH = 6371008.8, M_MI = 1609.344, SQFT_ACRE = 43560, PARKING_SQFT = 162;
+  const MW = 960, MH = 600;
+  const evS = { ab: EV.some((e) => e.ab === state.ab) ? state.ab : "TX", fleet: "ld", pos: {}, k: 1, t: [0, 0], us: false };
+  const evById = Object.fromEntries(EV.map((e) => [e.ab, e]));
+  const evSel = $("#evState");
+  [...EV].sort((a, b) => a.name.localeCompare(b.name)).forEach((e) => {
+    const o = document.createElement("option");
+    o.value = e.ab; o.textContent = e.name; evSel.appendChild(o);
+  });
+  evSel.value = evS.ab;
+  evSel.addEventListener("change", () => evSelect(evSel.value));
+  document.querySelectorAll("[data-fleet]").forEach((b) => b.addEventListener("click", () => {
+    evS.fleet = b.dataset.fleet;
+    document.querySelectorAll("[data-fleet]").forEach((x) => x.classList.toggle("on", x === b));
+    renderEV();
+  }));
+  $("#evUS").addEventListener("click", () => { evS.us = evS.k > 1.05; if (G) evZoom(true); });
+  function evButtons() { $("#evUS").textContent = evS.k > 1.05 ? "Whole country" : `Zoom to ${evById[evS.ab].name}`; }
+
+  function evCalc(e) {
+    const m = model({ ...e, corn: { 2023: 0, 2024: 0, 2025: 0 } });
+    const f = EPA_CHG / (P.chg / 100); // same wall-plug scaling the car rating gets
+    const ldKwh = e.ld * 1e6 * (P.kwh100 / 100) * f;
+    const hvKwh = ((e.su + e.bus) * P.kwhSu + e.comb * P.kwhComb) * 1e6 * f;
+    const all = evS.fleet === "all";
+    const kwh = ldKwh + (all ? hvKwh : 0);
+    const acres = kwh / m.wallKwh;
+    const miles = (e.ld + (all ? e.su + e.bus + e.comb : 0)) * 1e6;
+    return { m, kwh, acres, miles, ldKwh, hvKwh, mwdc: acres * m.dens, genKwh: acres * m.acKwh };
+  }
+
+  let G = null; // map pieces once loaded
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs, parent) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); if (parent) parent.appendChild(el); return el; };
+
+  async function evInit() {
+    const host = $("#evMap");
+    if (!window.d3 || !window.topojson || !EV.length) { host.innerHTML = '<p class="note">Map libraries did not load.</p>'; return; }
+    let us;
+    try { us = await (await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json")).json(); }
+    catch (e) { host.innerHTML = '<p class="note">Could not load state outlines.</p>'; return; }
+    const fc = topojson.feature(us, us.objects.states);
+    const want = new Set(EV.map((e) => e.fips));
+    fc.features = fc.features.filter((f) => want.has(f.id));
+    const proj = d3.geoAlbersUsa().fitExtent([[10, 10], [MW - 10, MH - 10]], fc);
+    const path = d3.geoPath(proj);
+    const byFips = new Map(fc.features.map((f) => [f.id, f]));
+
+    host.innerHTML = "";
+    const svg = mk("svg", { viewBox: `0 0 ${MW} ${MH}`, class: "ev-svg", role: "img", "aria-label": "Map of U.S. states" }, host);
+    const zg = mk("g", {}, svg);
+    const gStates = mk("g", { class: "ev-states" }, zg);
+    const gRoads = mk("g", { class: "ev-roads" }, zg);
+    // Alaska and Hawaii are insets: their roads get their own group so a zoomed view can hide them
+    const inset = (l) => l[0][0] < -129;
+    const gRoadsX = mk("g", { class: "ev-roads inset" }, zg);
+    for (const [cls, lines] of Object.entries(BASEMAP.roads)) {
+      mk("path", { class: cls, d: path({ type: "MultiLineString", coordinates: lines.filter((l) => !inset(l)) }) || "" }, gRoads);
+      mk("path", { class: cls, d: path({ type: "MultiLineString", coordinates: lines.filter(inset) }) || "" }, gRoadsX);
+    }
+    const selOutline = mk("path", { class: "ev-selline" }, zg);
+    const gCities = mk("g", { class: "ev-cities" }, zg);
+    const gSq = mk("g", { class: "ev-sq", tabindex: "0", role: "slider", "aria-label": "Solar farm square; arrow keys move it" }, zg);
+    const halo = mk("circle", { class: "halo" }, gSq);
+    const hit = mk("rect", { class: "hit" }, gSq);
+    const rect = mk("rect", { class: "sq" }, gSq);
+    const lab = mk("text", { class: "sqlab" }, gSq);
+    const gScale = mk("g", { class: "ev-scale" }, svg);
+
+    for (const e of EV) {
+      const f = byFips.get(e.fips);
+      if (!f) continue;
+      e._f = f;
+      e._el = mk("path", { d: path(f), "data-ab": e.ab }, gStates);
+      mk("title", {}, e._el).textContent = e.name;
+      e._b = path.bounds(f);
+      e._c = path.centroid(f);
+      e._m2 = d3.geoArea(f) * R_EARTH * R_EARTH;
+      e._pxPerM = Math.sqrt(path.area(f) / e._m2);
+      e._el.addEventListener("click", () => { if (!G.dragged) evSelect(e.ab); });
+    }
+    const cities = BASEMAP.cities.map(([name, lon, lat, pop, cap]) => { const p = proj([lon, lat]); return p && { name, x: p[0], y: p[1], pop, cap, isl: lon < -129 }; }).filter(Boolean);
+    // zoom and pan: pinch, Ctrl/⌘ + scroll, drag the background, or the buttons
+    const ctl = document.createElement("div");
+    ctl.className = "ev-zoom";
+    ctl.innerHTML = '<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>';
+    host.appendChild(ctl);
+    const hint = document.createElement("div");
+    hint.className = "ev-wheelhint";
+    hint.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "Use ⌘ + scroll or pinch to zoom the map" : "Use Ctrl + scroll to zoom the map";
+    host.appendChild(hint);
+    const zb = d3.zoom().scaleExtent([1, 1000]).translateExtent([[-MW * 0.25, -MH * 0.25], [MW * 1.25, MH * 1.25]])
+      .filter((ev) => {
+        if (ev.type === "wheel") { if (ev.ctrlKey || ev.metaKey) return true; evWheelHint(); return false; }
+        if (ev.type === "touchstart") return ev.touches.length > 1;
+        return !ev.button;
+      })
+      .on("zoom", evOnZoom).on("end", evOnZoomEnd);
+    d3.select(svg).call(zb).on("dblclick.zoom", null);
+    svg.style.touchAction = "pan-x pan-y"; // one finger scrolls the page, two pinch the map
+    G = { svg, zg, zb, hint, gStates, gRoads, gRoadsX, gCities, gSq, halo, hit, rect, lab, gScale, selOutline, cities, path };
+    ctl.children[0].addEventListener("click", () => evZoomBy(2));
+    ctl.children[1].addEventListener("click", () => evZoomBy(0.5));
+    // the square is dragged, not the map under it
+    ["mousedown", "touchstart"].forEach((t) => gSq.addEventListener(t, (ev) => ev.stopPropagation()));
+
+    // dragging
+    const pt = svg.createSVGPoint();
+    const toMap = (ev) => { pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(zg.getScreenCTM().inverse()); };
+    let drag = null;
+    gSq.addEventListener("pointerdown", (ev) => {
+      const p = toMap(ev), pos = evS.pos[evS.ab];
+      drag = { id: ev.pointerId, dx: pos[0] - p.x, dy: pos[1] - p.y };
+      gSq.setPointerCapture(ev.pointerId); gSq.classList.add("dragging"); ev.preventDefault();
+    });
+    gSq.addEventListener("pointermove", (ev) => {
+      if (!drag || ev.pointerId !== drag.id) return;
+      const p = toMap(ev);
+      evMove(p.x + drag.dx, p.y + drag.dy);
+    });
+    const end = (ev) => { if (drag && ev.pointerId === drag.id) { drag = null; gSq.classList.remove("dragging"); evCities(); G.dragged = true; setTimeout(() => (G.dragged = false), 0); } };
+    gSq.addEventListener("pointerup", end);
+    gSq.addEventListener("pointercancel", end);
+    gSq.addEventListener("keydown", (ev) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+      if (!d) return;
+      ev.preventDefault();
+      const step = Math.max(G.side / (ev.shiftKey ? 1 : 4), 2 / evS.k);
+      const p = evS.pos[evS.ab];
+      evMove(p[0] + d[0] * step, p[1] + d[1] * step);
+    });
+
+    evSelect(evS.ab, false);
+  }
+
+  // point-in-state test in map coordinates, on the drawn outline
+  const tp = () => G.svg.createSVGPoint();
+  const scrOf = () => (G.svg.getBoundingClientRect().width || MW) / MW; // screen px per viewBox unit
+  function inside(e, x, y) { const p = tp(); p.x = x; p.y = y; return e._el.isPointInFill(p); }
+  function fits(e, x, y, s) {
+    const h = s / 2, n = 4;
+    if (!inside(e, x, y)) return false;
+    for (let i = 0; i <= n; i++) {
+      const t = -h + (s * i) / n;
+      if (!inside(e, x + t, y - h) || !inside(e, x + t, y + h) || !inside(e, x - h, y + t) || !inside(e, x + h, y + t)) return false;
+    }
+    return true;
+  }
+  function nearestFit(e, x0, y0, s) {
+    if (fits(e, x0, y0, s)) return [x0, y0];
+    const [[bx0, by0], [bx1, by1]] = e._b;
+    const step = Math.max(s / 3, Math.max(bx1 - bx0, by1 - by0) / 80);
+    const cand = [];
+    for (let x = bx0 + s / 2; x <= bx1 - s / 2; x += step)
+      for (let y = by0 + s / 2; y <= by1 - s / 2; y += step) cand.push([x, y, (x - x0) ** 2 + (y - y0) ** 2]);
+    cand.sort((a, b) => a[2] - b[2]);
+    for (const [x, y] of cand) if (fits(e, x, y, s)) return [x, y];
+    return null;
+  }
+
+  function evMove(x, y) {
+    const e = evById[evS.ab], s = G.side, p = evS.pos[evS.ab];
+    if (fits(e, x, y, s)) evS.pos[evS.ab] = [x, y];
+    else if (fits(e, x, p[1], s)) evS.pos[evS.ab] = [x, p[1]];
+    else if (fits(e, p[0], y, s)) evS.pos[evS.ab] = [p[0], y];
+    else return;
+    evDrawSquare();
+  }
+
+  function evSelect(ab, animate = true) {
+    if (!evById[ab]) return;
+    evS.ab = ab; evSel.value = ab; evS.us = false;
+    if (!G) { renderEV(); return; }
+    for (const e of EV) if (e._el) e._el.classList.toggle("on", e.ab === ab);
+    G.selOutline.setAttribute("d", evById[ab]._el.getAttribute("d"));
+    renderEV();
+    evZoom(animate);
+  }
+  // zoomed in, show only the selected side of the inset boundary (AK/HI vs. the lower 48)
+  function evInsets() {
+    const isl = (ab) => ab === "AK" || ab === "HI";
+    const selIsl = isl(evS.ab);
+    const zoomed = evS.k > 1.6;
+    for (const e of EV) if (e._el) e._el.classList.toggle("off", zoomed && (selIsl ? e.ab !== evS.ab : isl(e.ab)));
+    G.gRoads.style.display = zoomed && selIsl ? "none" : "";
+    G.gRoadsX.style.display = zoomed && !selIsl ? "none" : "";
+  }
+  function evFollow(ab) { if (evById[ab] && ab !== evS.ab) evSelect(ab); }
+
+  function evTarget() {
+    if (evS.us) return { k: 1, t: [0, 0] };
+    const [[x0, y0], [x1, y1]] = evById[evS.ab]._b;
+    const k = Math.min(0.86 * MW / (x1 - x0), 0.86 * MH / (y1 - y0), 150);
+    return { k, t: [MW / 2 - k * (x0 + x1) / 2, MH / 2 - k * (y0 + y1) / 2] };
+  }
+  function evZoom(animate) {
+    const to = evTarget();
+    const tr = d3.zoomIdentity.translate(to.t[0], to.t[1]).scale(to.k);
+    const sv = d3.select(G.svg).interrupt();
+    if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) sv.call(G.zb.transform, tr);
+    else sv.transition().duration(1000).ease(d3.easeCubicInOut).call(G.zb.transform, tr);
+  }
+  function evZoomBy(f) {
+    d3.select(G.svg).interrupt().transition().duration(300).call(G.zb.scaleBy, f);
+  }
+  function evOnZoom(ev) {
+    const { k, x, y } = ev.transform;
+    evS.k = k; evS.t = [x, y];
+    G.zg.setAttribute("transform", `translate(${x},${y}) scale(${k})`);
+    evScaleDraw(); evDrawSquare(); evCitySize();
+  }
+  function evOnZoomEnd() {
+    evS.us = evS.k < 1.05;
+    evInsets(); evButtons(); evCities();
+  }
+  let hintT;
+  function evWheelHint() {
+    const h = G.hint;
+    h.classList.add("show");
+    clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove("show"), 1400);
+  }
+
+  // city dots and labels: largest first in view, the selected state's cities favored, no overlaps
+  function evCities() {
+    const g = G.gCities, k = evS.k, [tx, ty] = evS.t, sc = scrOf(), u = 1 / (k * sc), e = evById[evS.ab];
+    g.textContent = "";
+    G.cityNodes = [];
+    const vx0 = -tx / k, vy0 = -ty / k, vx1 = (MW - tx) / k, vy1 = (MH - ty) / k;
+    const zoomed = k > 1.6, selIsl = evS.ab === "AK" || evS.ab === "HI";
+    const cand = G.cities
+      .filter((c) => c.x > vx0 && c.x < vx1 && c.y > vy0 && c.y < vy1 && !(zoomed && c.isl !== selIsl))
+      .map((c) => ({ c, w: inside(e, c.x, c.y) ? c.pop * 4 : c.pop }))
+      .sort((a, b) => b.w - a.w);
+    const fs = 12.5 * u, r = 2.8 * u;
+    const boxes = [];
+    const sqp = evS.pos[evS.ab];
+    if (sqp) {
+      const sh = Math.max(G.side / 2, 11 * u) + 4 * u;
+      boxes.push([sqp[0] - 60 * u, sqp[1] - sh - 22 * u, sqp[0] + 60 * u, sqp[1] - sh], [sqp[0] - sh, sqp[1] - sh, sqp[0] + sh, sqp[1] + sh]);
+    }
+    let n = 0;
+    for (const { c } of cand) {
+      if (n >= (zoomed ? 16 : 14)) break;
+      const w = c.name.length * fs * 0.56;
+      const left = c.x + r * 2 + w > vx1 - 4 * u;
+      const bx0 = left ? c.x - r * 2 - w : c.x - r, bx1 = left ? c.x + r : c.x + r * 2 + w;
+      const bb = [bx0, c.y - fs * 0.7, bx1, c.y + fs * 0.5];
+      if (boxes.some((b) => bb[0] < b[2] && bb[2] > b[0] && bb[1] < b[3] && bb[3] > b[1])) continue;
+      boxes.push(bb); n++;
+      const dot = mk("circle", { cx: c.x, cy: c.y, r: c.cap ? r * 1.25 : r, class: c.cap ? "cap" : "" }, g);
+      const t = mk("text", { x: left ? c.x - r * 2 : c.x + r * 2, y: c.y + fs * 0.35, "font-size": fs, "text-anchor": left ? "end" : "start" }, g);
+      t.textContent = c.name;
+      G.cityNodes.push({ c, dot, t, left });
+    }
+  }
+  // keep labels the same size on screen while zooming; positions are re-laid out when the zoom ends
+  function evCitySize() {
+    if (!G.cityNodes) return;
+    const u = 1 / (evS.k * scrOf()), fs = 12.5 * u, r = 2.8 * u;
+    for (const { c, dot, t, left } of G.cityNodes) {
+      dot.setAttribute("r", c.cap ? r * 1.25 : r);
+      t.setAttribute("font-size", fs);
+      t.setAttribute("x", left ? c.x - r * 2 : c.x + r * 2);
+      t.setAttribute("y", c.y + fs * 0.35);
+    }
+  }
+
+  function evScaleDraw() {
+    const g = G.gScale, e = evById[evS.ab];
+    g.textContent = "";
+    const perMi = e._pxPerM * M_MI * evS.k; // viewBox units per mile at this zoom
+    const sc = scrOf(), want = Math.min(110 / sc, 260) / perMi;
+    const p = Math.pow(10, Math.floor(Math.log10(want)));
+    const mi = [1, 2, 5, 10].map((m) => m * p).filter((v) => v <= want).pop() || p;
+    const w = mi * perMi, x = 12 / sc, y = MH - 12 / sc;
+    mk("path", { d: `M${x},${y - 6}V${y}H${x + w}V${y - 6}` }, g);
+    mk("text", { x: x + w + 6 / sc, y: y, "font-size": 12 / sc }, g).textContent = `${nf(mi)} mi${evS.us ? ` (at ${e.name}'s scale)` : ""}`;
+  }
+
+  function evDrawSquare() {
+    if (!G) return;
+    const e = evById[evS.ab], s = G.side, p = evS.pos[evS.ab], k = evS.k;
+    if (!p) return;
+    const scr = scrOf();
+    const onScreen = s * k * scr;
+    const hs = Math.max(s, 40 / (k * scr));
+    G.rect.setAttribute("x", p[0] - s / 2); G.rect.setAttribute("y", p[1] - s / 2);
+    G.rect.setAttribute("width", s); G.rect.setAttribute("height", s);
+    G.hit.setAttribute("x", p[0] - hs / 2); G.hit.setAttribute("y", p[1] - hs / 2);
+    G.hit.setAttribute("width", hs); G.hit.setAttribute("height", hs);
+    G.halo.setAttribute("cx", p[0]); G.halo.setAttribute("cy", p[1]);
+    G.halo.setAttribute("r", Math.max(s * 0.72, 11 / (k * scr)));
+    G.halo.style.display = onScreen < 16 ? "" : "none";
+    const fs = 13 / (k * scr);
+    G.lab.setAttribute("font-size", fs);
+    G.lab.setAttribute("x", p[0]);
+    G.lab.setAttribute("y", p[1] - Math.max(s / 2, 11 / (k * scr)) - 6 / (k * scr));
+    G.lab.textContent = `${sig(G.acres)} acres`;
+    G.gSq.setAttribute("aria-valuetext", `${sig(G.acres)} acres in ${e.name}`);
+  }
+
+  function renderEV() {
+    const e = evById[evS.ab];
+    if (!e) return;
+    const c = evCalc(e);
+    const sqMi = (c.acres * ACRE_M2) / (M_MI * M_MI);
+    const sideMi = Math.sqrt(sqMi);
+    const share = e._m2 ? (c.acres * ACRE_M2) / e._m2 : null;
+    const perVeh = (c.acres * SQFT_ACRE) / e.reg;
+    const twh = c.kwh / 1e9;
+    const corn = STATES.find((s) => s.ab === e.ab);
+    let cornTxt = "";
+    if (corn) {
+      const cm = model(corn);
+      cornTxt = `<div class="ev-corn">The same ${sig(c.acres)} acres in ${e.name} corn ethanol would drive <b>${pct((c.acres * cm.cornMiles) / c.miles)}</b> of those miles in gasoline cars.</div>`;
+    }
+    const all = evS.fleet === "all";
+    const extrap = e.src === "extrap" ? ` Solar yield here is extrapolated below the irradiance range the model was calibrated on, so treat it as approximate.` : "";
+    $("#evSide").innerHTML = `
+      <h3>${e.name}</h3>
+      <div class="big ev-big">${sqMi >= 100 ? nf(sqMi) : nf(sqMi, 1)}<span> sq mi</span></div>
+      <div class="unit">of solar farm, a square <b>${nf(sideMi, sideMi < 10 ? 1 : 0)} miles</b> on a side</div>
+      ${share != null ? `<div class="ev-share"><div class="tr"><span style="width:${Math.max(0.6, Math.min(100, share * 100))}%"></span></div><b>${share >= 1e-4 ? pct(share) : nf(share * 100, 3) + "%"}</b> of ${e.name}'s area</div>` : ""}
+      <dl class="ev-dl">
+        <dt>Miles driven, 2024</dt><dd>${nf(e.vmt / 1e3, 1)}B</dd>
+        <dt>${all ? "All vehicles counted" : "Cars, SUVs, pickups"}</dt><dd>${nf(c.miles / 1e9, 1)}B mi${all ? "" : ` (${pct(e.ld / e.vmt)})`}</dd>
+        <dt>Electricity at the plug</dt><dd>${nf(twh, twh < 10 ? 2 : 1)} TWh</dd>
+        <dt>Solar panels needed</dt><dd>${nf(c.mwdc / 1000, c.mwdc < 1e4 ? 2 : 1)} GWdc</dd>
+        <dt>Land</dt><dd>${sig(c.acres)} acres</dd>
+        <dt>Registered vehicles</dt><dd>${sig(e.reg)}</dd>
+        <dt>Land per vehicle</dt><dd>${nf(perVeh)} sq ft</dd>
+      </dl>
+      <div class="ev-call">About <b>${nf(perVeh / PARKING_SQFT, 1)} parking spaces</b> of panels per registered vehicle${all ? ", trucks included" : ""}.</div>
+      ${cornTxt}`;
+    $("#evNotes").textContent =
+      `Miles are every vehicle-mile on public roads in the state (FHWA VM-2), so they include visitors and through traffic and miss residents' out-of-state driving. ` +
+      `Vehicle mix is FHWA VM-4, by road type. Cars and light trucks use the EV rating in the assumptions (${P.kwh100} kWh/100 mi); trucks and buses use ${nf(P.kwhSu, 2)} and ${nf(P.kwhComb, 2)} kWh/mi. ` +
+      `Land uses ${state.mount === "trk" ? "single-axis tracking" : "fixed tilt"} at ${nf(c.m.dens, 2)} MWdc per acre and ${nf(c.m.yld)} kWh per kW in ${e.name}, through the same grid, storage and charging losses as above. ` +
+      `The square's size is true to scale on the map; state area is measured from the outline.${extrap}`;
+    if (!G || !e._el) return;
+    G.acres = c.acres;
+    G.side = Math.sqrt(c.acres * ACRE_M2) * e._pxPerM;
+    const prev = evS.pos[evS.ab];
+    const start = prev || (inside(e, e._c[0], e._c[1]) ? e._c : [(e._b[0][0] + e._b[1][0]) / 2, (e._b[0][1] + e._b[1][1]) / 2]);
+    evS.pos[evS.ab] = nearestFit(e, start[0], start[1], G.side) || start;
+    evDrawSquare();
+    evScaleDraw();
+  }
+
+  evInit();
+
   renderArt();
   let rz;
-  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 150); });
+  addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { render(); if (G) evCities(); }, 150); });
   render();
 })();
