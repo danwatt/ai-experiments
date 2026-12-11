@@ -9,8 +9,8 @@ const fuels = ['wind', 'solar', 'hydro', 'biomass', 'nuclear', 'gas', 'coal', 'o
 
 test('history has consecutive, unique months and no fabricated future records', () => {
   assert.equal(months[0].date, '2007-01');
-  assert.equal(months.at(-1).date, '2026-10');
-  assert.equal(months.length, 238);
+  assert.equal(months.at(-1).date, '2026-11');
+  assert.equal(months.length, 239);
   const start = 2007 * 12;
   months.forEach((r, i) => {
     assert.equal(+r.date.slice(0, 4) * 12 + +r.date.slice(5) - 1, start + i);
@@ -33,8 +33,8 @@ test('published source values survive conversion and category harmonization', ()
   assert.ok(Math.abs(jan2025.gas - 17286.335889) < .000001);
   assert.ok(Math.abs(jan2025.solar - 3339.764072) < .000001);
   assert.equal(jan2025.storageNet, -437.746121);
-  assert.equal(months.find(r => r.date === '2026-07').settlement, 'Final');
-  assert.equal(months.find(r => r.date === '2026-09').settlement, 'Initial');
+  assert.equal(months.find(r => r.date === '2026-09').settlement, 'Final');
+  assert.equal(months.find(r => r.date === '2026-10').settlement, 'Initial');
   const coal2007 = months.filter(r => r.date.startsWith('2007')).reduce((s, r) => s + r.coal, 0);
   assert.ok(Math.abs(coal2007 - 113912.25023) < .01);
 });
