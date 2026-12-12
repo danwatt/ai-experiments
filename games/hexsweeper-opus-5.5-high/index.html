@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hexsweeper</title>
+<meta name="theme-color" content="#080c18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpolygon points='42.2,13.5 42.2,34.5 24,45 5.8,34.5 5.8,13.5 24,3' fill='%23ffb547'/%3E%3Ccircle cx='24' cy='25' r='8' fill='%23141a32'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="midnight">
+<div id="app">
+  <header class="top">
+    <a class="icon-btn home" href="../../" title="All demos" aria-label="All demos">
+      <svg viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>
+    </a>
+    <h1 class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent-2)"/><stop offset="1" stop-color="var(--accent)"/></linearGradient></defs><polygon points="42.2,13.5 42.2,34.5 24,45 5.8,34.5 5.8,13.5 24,3" fill="url(#lg)"/><g fill="var(--panel)"><circle cx="24" cy="25" r="7.5"/><path d="M24 12.5v5M24 32.5v5M13.2 18.75l4.3 2.5M30.5 28.75l4.3 2.5M13.2 31.25l4.3-2.5M30.5 21.25l4.3-2.5" stroke="var(--panel)" stroke-width="3.2" stroke-linecap="round"/></g></svg>
+      <span>Hexsweeper</span>
+    </h1>
+    <nav class="icons">
+      <button class="icon-btn" id="btnDaily" title="Daily board" aria-label="Daily board"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M12 12.6l1.6 1v1.9L12 16.4l-1.6-.9v-1.9z"/></svg></button>
+      <button class="icon-btn" id="btnStats" title="Statistics" aria-label="Statistics"><svg viewBox="0 0 24 24"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg></button>
+      <button class="icon-btn" id="btnHelp" title="How to play" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .9-1 1.6v.5"/><path d="M12 17h.01"/></svg></button>
+      <button class="icon-btn" id="btnSound" title="Sound (M)" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on-only" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="off-only" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button class="icon-btn" id="btnSettings" title="Board settings" aria-label="Board settings"><svg viewBox="0 0 24 24"><path d="M12 2.8l7.9 4.6v9.2L12 21.2l-7.9-4.6V7.4z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+    </nav>
+  </header>
+
+  <section class="hud">
+    <div class="readout" id="mineBox" title="Mines left">
+      <svg viewBox="0 0 24 24" class="ico-mine"><circle cx="12" cy="12" r="5.5"/><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/></svg>
+      <span id="minesLeft">000</span>
+    </div>
+    <button class="face" id="btnNew" title="New board (N)" aria-label="New board"><svg viewBox="0 0 48 48" id="face"></svg></button>
+    <div class="readout" id="timeBox" title="Time">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V10M10 3h4M12 3v3"/></svg>
+      <span id="timer">000</span>
+    </div>
+  </section>
+  <button class="chip" id="chip" title="Change board">Hexagon · Medium · Normal</button>
+
+  <main class="board" id="boardWrap">
+    <canvas id="board" aria-label="Minefield"></canvas>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <footer class="toolbar">
+    <div class="mode" role="radiogroup" aria-label="Tap action">
+      <button id="modeDig" class="on" role="radio" aria-checked="true" title="Tap digs (long-press or right-click flags)">
+        <svg viewBox="0 0 24 24"><path d="M12 3.5l7.4 4.25v8.5L12 20.5l-7.4-4.25v-8.5z"/><path d="M12 9.5v5M9.5 12h5"/></svg><span>Dig</span>
+      </button>
+      <button id="modeFlag" role="radio" aria-checked="false" title="Tap flags (long-press digs)">
+        <svg viewBox="0 0 24 24"><path d="M6.5 21V4M6.5 4.5h11l-2.8 4 2.8 4h-11"/></svg><span>Flag</span>
+      </button>
+    </div>
+    <button class="tool" id="btnHint" title="Hint (H)"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.1h5c0-.8.4-1.6 1.1-2.1A6 6 0 0 0 12 3z"/></svg><span>Hint</span><b id="hintBadge" hidden>0</b></button>
+    <button class="tool icon-only" id="btnFit" title="Fit board (0)" aria-label="Fit board"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </footer>
+</div>
+
+<dialog id="dlgSettings">
+  <form method="dialog" class="sheet">
+    <h2>New board</h2>
+    <div class="field"><div class="label">Shape</div><div class="seg shapes" id="optShape"></div></div>
+    <div class="field"><div class="label">Size</div><div class="seg" id="optSize"></div></div>
+    <div class="field"><div class="label">Mines</div><div class="seg" id="optDiff"></div></div>
+    <div class="summary" id="optSummary"></div>
+    <label class="toggle"><span><b>No-guess boards</b><small>Every board can be cleared by logic alone</small></span><input type="checkbox" id="optNoGuess"><i></i></label>
+    <label class="toggle"><span><b>Count down numbers</b><small>Numbers drop as you flag around them</small></span><input type="checkbox" id="optSubtract"><i></i></label>
+    <div class="field"><div class="label">Theme</div><div class="seg themes" id="optTheme"></div></div>
+    <div class="actions">
+      <button class="btn" value="cancel">Close</button>
+      <button class="btn primary" value="start" id="btnStart">Start</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgResult">
+  <div class="sheet result">
+    <div class="res-icon" id="resIcon"></div>
+    <h2 id="resTitle">Cleared!</h2>
+    <p class="res-sub" id="resSub"></p>
+    <div class="grid-stats" id="resStats"></div>
+    <div class="actions">
+      <button class="btn" id="resView">View board</button>
+      <button class="btn" id="resRetry">Retry board</button>
+      <button class="btn primary" id="resNew">New board</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgStats">
+  <div class="sheet">
+    <h2>Statistics</h2>
+    <div id="statsBody"></div>
+    <div class="actions">
+      <button class="btn danger-text" id="statsReset">Reset</button>
+      <button class="btn primary" id="statsClose">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlgHelp">
+  <div class="sheet help">
+    <h2>How to play</h2>
+    <div class="help-row">
+      <svg viewBox="-60 -58 120 116" class="help-diagram" aria-hidden="true">
+        <g id="helpHexes"></g>
+      </svg>
+      <p>Every number counts the mines in the <b>six</b> hexes touching it. Open every hex that isn't a mine to win. Your first hex is always safe.</p>
+    </div>
+    <ul class="keys">
+      <li><span>Dig</span><em>Click / tap</em></li>
+      <li><span>Flag</span><em>Right-click / long-press</em></li>
+      <li><span>Open all neighbors of a number</span><em>Click it when its flags are placed</em></li>
+      <li><span>Pan / zoom</span><em>Drag, wheel, pinch</em></li>
+      <li><span>Keys</span><em><kbd>Space</kbd> flag · <kbd>D</kbd> dig · <kbd>H</kbd> hint · <kbd>N</kbd> new · <kbd>0</kbd> fit</em></li>
+    </ul>
+    <p class="fine">No-guess boards are checked by a solver before you see them: single-number logic, pairs of overlapping numbers, and the mine count. The daily board is the same for everyone each day.</p>
+    <div class="actions"><button class="btn primary" id="helpClose">Got it</button></div>
+  </div>
+</dialog>
+
+<script src="game.js"></script>
+</body>
+</html>
