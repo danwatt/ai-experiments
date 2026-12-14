@@ -1,6 +1,6 @@
 # Texas temperature since 1895: building the data
 
-The page loads `data.js`, `basemap.js` and, when a county is picked, `counties/<fips>.json` (its monthly values). All are built from official sources by scripts in this folder, in Docker:
+The page loads `data.js`, `basemap.js` and, when a county is picked, `counties/<fips>.json` (its monthly values). When a single month is picked it also loads `county-months.json`, the map's 10-year means for each calendar month (about 240 KB, kept out of `data.js`). All are built from official sources by scripts in this folder, in Docker:
 
 ```sh
 docker compose run --rm build                        # download what's missing into raw/, then rebuild
@@ -13,7 +13,7 @@ Downloads go to `raw/`, which is git-ignored. The county files are about 40 MB e
 |---|---|---|
 | 1 | `fetch.py` | Finds the newest nClimDiv file set in NOAA's [monthly/current](https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current/) directory and downloads statewide and county average, maximum and minimum temperature, the Texas lines of the tmax and tmin station inventories, the GHCN-Daily station list (for names), county outlines (us-atlas) and Natural Earth roads and cities. Writes `raw/manifest.json`. |
 | 2 | `build_basemap.py` | Projects counties, the state outline, Interstates, U.S. highways and cities into `basemap.js` (Albers, 900 px wide), and saves the projection to `raw/proj.json` for the stations. |
-| 3 | `build_data.py` | Turns monthly values into yearly and seasonal means (winter = Dec–Feb, labeled by January's year), writes statewide series, 10-year means for every county (for the map), station counts per year and every station (GHCN id, name, location, elevation and the runs of years it was used) into `data.js`, and one file per county into `counties/`. Monthly values are packed as text (two base-36 characters per month, tenths of a °F + 200, `--` for missing) to keep each county near 10 KB; `app.js` unpacks them and derives the seasons with the same rules. `data.js` also carries the build's statewide yearly values (`stateCheck`) to compare against. Prints a few statewide figures to check against NOAA's Climate at a Glance. |
+| 3 | `build_data.py` | Turns monthly values into yearly and seasonal means (winter = Dec–Feb, labeled by January's year), writes statewide series, 10-year means for every county (for the map), station counts per year and every station (GHCN id, name, location, elevation and the runs of years it was used) into `data.js`, one file per county into `counties/`, and per-month 10-year means for every county into `county-months.json` (packed the same way, months January–December, each with one value per block). Monthly values are packed as text (two base-36 characters per month, tenths of a °F + 200, `--` for missing) to keep each county near 10 KB; `app.js` unpacks them and derives the seasons with the same rules. `data.js` also carries the build's statewide yearly values (`stateCheck`) to compare against. Prints a few statewide figures to check against NOAA's Climate at a Glance. |
 
 ## Refresh
 

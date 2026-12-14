@@ -4,6 +4,9 @@
 .t-heat__rows { display: grid; gap: 3px; }
 .t-heat__row { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; }
 .t-heat__row--year { margin-bottom: var(--space-2); }
+.t-heat__row--month { margin-top: var(--space-2); }
+.t-month { width: auto; min-width: 9.5rem; }
+.t-month.is-on { background-color: var(--bluebonnet-soft); border-color: var(--bluebonnet); color: var(--bluebonnet-deep); font-weight: 600; }
 .t-heat__label { all: unset; cursor: pointer; font: 600 12px/1 var(--font-ui); color: var(--ink-muted); padding: 2px 0; }
 .t-heat__label:hover { color: var(--ink); text-decoration: underline; }
 .t-heat__label:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }

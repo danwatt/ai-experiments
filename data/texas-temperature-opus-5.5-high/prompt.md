@@ -3,8 +3,8 @@
 - **Model:** claude-opus-5-5
 - **Effort:** high
 - **Session(s):** a9b37168-0835-420b-afac-033d13c5a4ae
-- **Tokens:** input 276, output 126664, cache read 29720932, cache write 292549
-- **Cost (tokscale estimate):** $10.82
+- **Tokens:** input 408, output 162918, cache read 42788328, cache write 452604
+- **Cost (tokscale estimate):** $15.44
 
 ## You
 
@@ -341,3 +341,154 @@ lets wrap up
 ## Claude
 
 Running the prompt.md generator first.
+
+Transcript is complete; cost $10.82. The three prompts where you selected an element on the page carry the raw element dump (one is 130 lines of `<i />`). Trimming each to a one-line note.
+
+Now the landing-page screenshot (640×400 WebP, like the others), using headless Chrome against the local server.
+
+![screenshot 34](prompt-assets/034.webp)
+
+Page renders fully headless. Cropping the main figure (heatmap and chart) to 640×400.
+
+![screenshot 35](prompt-assets/035.webp)
+
+Screenshot good. Finishing the `demos.js` entry: prompt link and turn count.
+
+Only the ERCOT line (yours, uncommitted) and the new entry differ from HEAD now. Final check of what the demo folder would commit.
+
+Wrap-up is done except the commit, which you haven't asked for yet.
+
+1. **`prompt.md`** is generated: 9 turns, 33 screenshots, about $10.82 by tokscale's estimate. In the three prompts where you selected something on the page, I replaced the raw element dump with a one-line note. One of those dumps was 130 lines of stripe markup.
+2. **Landing screenshot** is at `screenshots/projects/texas-temperature-opus-5.5-high.webp` (640×400, 25 KB). It shows the main figure: the season heatmap and the yearly chart.
+3. **`demos.js` entry** now has the prompt, README and build-script links, with Opus 5.5 at high effort.
+   - The repo's turn-counting script also updated the turn counts on seven other demos' entries. I put those back, since they aren't this demo. The only other change in the file is your own uncommitted ERCOT queue line.
+
+A commit would include the demo folder (scripts, page, `data.js`, `basemap.js`, the 254 county files, `prompt.md` and its screenshots, about 4.7 MB) plus the landing screenshot. The 245 MB of raw NOAA downloads are gitignored. It would also need the new entry in `demos.js`, which shares the file with your ERCOT line, so I'd stage only that entry. I'd leave out `.claude/launch.json`: I added a preview server for this demo there, but the file already had other uncommitted edits.
+
+Should I commit it as "Add Texas Temperature Since 1895: 130 years of NOAA county temperatures, by season and station"?
+
+## You
+
+commit and push
+
+## Claude
+
+Staged: 303 files. `demos.js` stages only the new entry; your ERCOT line stays unstaged. Committing.
+
+I committed the Texas temperature demo to master as `d570c64` and pushed it to GitHub. Master is now in sync with origin, and the Pages build should pick it up from there.
+
+The commit has 303 files: the demo folder, its `prompt.md` and screenshots, and the landing-page image. From `demos.js` it takes only the new entry.
+
+Still uncommitted, as before:
+- **`demos.js`:** your ERCOT queue line.
+- **`.claude/launch.json`:** your earlier edits plus the `texas-temperature` preview server I added.
+
+## You
+
+Ive got a horizontal scrollbar showing up, and not sure why
+
+## Claude
+
+![screenshot 36](prompt-assets/036.webp)
+
+I fixed it with one rule in `data/texas-temperature-opus-5.5-high/style.css`. The page no longer scrolls sideways at 1440, 1160, 1000 or 375 px wide.
+
+The scrollbar came from the "Why the dip?" side note below the main chart. On wide windows that note is meant to sit in the right margin next to its paragraph. Bluebonnet only lines it up correctly when the paragraph is a direct child of the page body, and this one sits one level deeper. So the note got placed relative to the whole page and ran about 220px past the right edge. Narrower windows show the note under the paragraph instead, which is why the scrollbar only showed up on wide screens.
+
+The fix lines the note up against its own paragraph. It now sits beside the paragraph's first line, inside the window.
+
+The same thing would happen to any page that puts a side note inside a wrapper, so it could also be fixed in Bluebonnet itself. I left the shared file alone.
+
+Do you want me to commit this fix and push it?
+
+## You
+
+Commit and push
+
+## Claude
+
+I committed the scrollbar fix to master as `aa4e7a9` and pushed it, so master matches GitHub again. The commit contains only `style.css` from the Texas temperature demo. Your ERCOT line in `demos.js` and the edits in `.claude/launch.json` are still uncommitted.
+
+## You
+
+![screenshot 37](prompt-assets/037.webp)
+
+Im seeing double when mousing over on the chat in Fig 1
+
+## Claude
+
+`mountChart` returns a handle with `destroy()`. Keeping one handle per chart box and destroying it before each redraw.
+
+I fixed the doubled tooltip in `app.js`. Fig. 1 now shows a single tooltip, even after changing the season and temperature settings seven times and resizing the window. No console errors.
+
+**Cause:** the chart was never cleaned up on redraw. Each time you changed a setting or resized the window, the page cleared Fig. 1 and drew a new chart, but the old chart stayed alive and kept responding to the mouse. Every redraw added one more tooltip, so you were seeing two of them; by the time I checked there were six.
+
+**Fix:** the page now properly shuts down the old chart before drawing the new one. The two other charts (days vs. nights, and the station counts) are drawn the same way, so the fix covers them too.
+
+Do you want me to commit this fix and push it?
+
+## You
+
+Can we update fig 1 to have individual month selectors in addition to seasons?
+
+## Claude
+
+Month data is built and wired into the charts, map and URL. Adding the month dropdown and a highlighted month row to the heatmap next.
+
+![screenshot 38](prompt-assets/038.webp)
+
+![screenshot 39](prompt-assets/039.webp)
+
+Months work on desktop and phone, with a deep link (`?season=aug`). Updating the methods note and README.
+
+Fig. 1 now has an "Or one month" dropdown next to the season buttons. Picking January through December redraws everything for that month, and you can link to a month view directly (e.g. `?season=jan`). I checked it on desktop and phone with no console errors.
+
+- **Chart and heatmap:** the chart and text describe that month, e.g. "Harris County: Januarys in 2016–2025 ran 2.1°F warmer than the 20th-century average". The heatmap gets a sixth, outlined row for the month under the seasons.
+- **Controls:** the chosen month is highlighted in the dropdown and no season button is pressed. Clicking a season button clears the month again.
+- **Map and days-and-nights chart:** both follow the month too. For January the map shows 135 of 254 counties warmer than in the 1900s, with 99 cooler. Single months swing much more than seasons, so expect a busier map.
+- **New data file:** the map's month averages live in a new 240 KB file, `county-months.json`, built by `build_data.py`. The page loads it only the first time a month is picked, so `data.js` stays at 314 KB. The methods note and README mention it.
+
+The heatmap uses one color scale for all its rows. A month row widens that scale (±6°F for Harris County), so the season rows look a little paler while a month is selected.
+
+The days/nights fix from before is in the same uncommitted change.
+
+Should I commit and push both?
+
+## You
+
+![screenshot 40](prompt-assets/040.webp)
+
+Can we update the mouseover so it just shows all 3 data points for whatever year we are over? Show the 10 year average value, the straight-line trend, and the value for that specific year
+
+## Claude
+
+`nearest-x` snaps the hover to a year, and `content` can return a title plus rows. Writing the tooltip to look up all three values by year.
+
+![screenshot 41](prompt-assets/041.webp)
+
+The Fig. 1 tooltip now shows one box per year, wherever you hover. It shows the year's value with how far it is from the 1901–2000 average, the 10-year average ending that year, and where the trend line sits that year with its rate per decade. For example, Harris County summer highs in 2004 show 90.7°F (−1.2°F), a 1995–2004 average of 92.4°F, and the trend at 92.8°F (+0.70°F a decade). I checked it in the browser with no new console errors.
+
+- **Snapping:** the box now locks onto the nearest year as you move left and right, so you no longer have to land on a dot or line.
+- **Early years:** before the 10-year average has enough data, that line says "Not enough years". Before 1970, the trend line says "Starts in 1970".
+
+Should I commit and push this together with the month picker and the doubled-tooltip fix?
+
+## You
+
+Can we prioritize where the box gets drawn, so it does not move around as much? Straight-line first, then 10 year, then just the year's dot
+
+## Claude
+
+![screenshot 42](prompt-assets/042.webp)
+
+The Fig. 1 box now pins to the trend line in years after 1970, to the 10-year average line in earlier years, and to the year's dot only in the first few years before the average starts. I checked it in the browser.
+
+Moving the mouse up and down within a year no longer moves the box at all. Moving across years, it now follows a smooth line instead of jumping between scattered dots, so neighboring years move it only a few pixels. It still sits above the line where there's room and flips below near the top of the chart.
+
+The ring still marks that year's dot, so you can see which dot the "That year" value is.
+
+Should I commit and push this together with the month picker and the doubled-tooltip fix?
+
+## You
+
+Commit and push

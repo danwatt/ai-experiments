@@ -69,6 +69,10 @@
         <button data-value="year">Whole year</button><button data-value="winter">Winter</button><button data-value="spring">Spring</button><button data-value="summer">Summer</button><button data-value="fall">Fall</button>
       </div>
     </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="month">Or one month</label>
+      <select class="bb-field__control t-month" id="month"><option value="">Pick a month</option></select>
+    </div>
     <div class="bb-controls__end"><button class="bb-btn bb-btn--secondary bb-btn--sm" id="share" type="button">Copy link to this view</button></div>
   </div>
 
@@ -224,7 +228,7 @@
     <summary>How we did this</summary>
     <div class="bb-methods__body">
       <p><b>Data.</b> NOAA's Climate Divisional Database (nClimDiv) gives monthly average, mean daily high and mean daily low temperature for Texas as a whole and for every county, from January 1895. NOAA builds it from GHCN-Daily stations: it adjusts each station for changes in instruments, observing time and location, grids the values at about 5 km, then averages the grid over each county and the state. These are the same numbers behind NOAA's Climate at a Glance.</p>
-      <p><b>Seasons.</b> Winter is December through February and carries January's year, so winter 1896 is Dec 1895–Feb 1896. A year or season with any month missing is left out; the current year appears only once its last month is in.</p>
+      <p><b>Seasons.</b> Winter is December through February and carries January's year, so winter 1896 is Dec 1895–Feb 1896. A year or season with any month missing is left out; the current year appears only once its last month is in. A single month is that calendar month's average for each year.</p>
       <p><b>Baseline and averages.</b> Colors compare each year with that place's 1901–2000 average, the baseline NOAA uses. The 10-year average for a year covers that year and the nine before it. The trend line is an ordinary least-squares fit to the yearly values from 1970 on, when Texas's current warming began; the fit from 1895 is in the text.</p>
       <p><b>Map.</b> Each county's change is the mean of its yearly values in one period minus the mean in the other. A period needs at least 8 of its 10 years.</p>
       <p><b>Stations.</b> A station counts for a month only if it is in both the high and low temperature inventories, as NOAA requires. A year counts toward a station's record if it was used in at least one month of that year. Dots on the county map are stations used in any month of the chosen period. The station map covers stations inside Texas; NOAA's grid also draws on stations in neighboring states and Mexico near the border.</p>

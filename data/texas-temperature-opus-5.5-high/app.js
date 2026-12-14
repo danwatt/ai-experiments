@@ -14,6 +14,13 @@ const EL = { avg: "average temperature", max: "daytime high", min: "overnight lo
 const EL_SHORT = { avg: "Average", max: "Daytime high", min: "Overnight low" };
 const SEASON = { year: "the whole year", winter: "winter (Dec–Feb)", spring: "spring (Mar–May)", summer: "summer (Jun–Aug)", fall: "fall (Sep–Nov)" };
 const SEASON_ADJ = { year: "Yearly", winter: "Winter", spring: "Spring", summer: "Summer", fall: "Fall" };
+// Single months share the season key in the URL and state: season=jan … season=dec.
+const MONTH_KEYS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const isMonth = (k) => MONTH_KEYS.includes(k);
+MONTH_KEYS.forEach((k, i) => { SEASON[k] = MONTH_NAMES[i]; SEASON_ADJ[k] = MONTH_NAMES[i]; });
+/** "winter", "summer", "January": the period as it reads mid-sentence ("" for the whole year). */
+const periodWord = (k) => (k === "year" ? "" : isMonth(k) ? SEASON[k] : k);
 const TREND_FROM = 1970;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -126,6 +133,7 @@ function unpack(str) {
   return out;
 }
 const PERIOD_MONTHS = { year: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], winter: [-1, 0, 1], spring: [2, 3, 4], summer: [5, 6, 7], fall: [8, 9, 10] };
+MONTH_KEYS.forEach((k, i) => { PERIOD_MONTHS[k] = [i]; });
 // The same rules as build_data.py: a period with any month missing is null; winter takes December of the year before.
 function derive(packed) {
   const S = {};
@@ -211,6 +219,9 @@ const placeName = (fips) => (fips ? `${T.counties[fips]} County` : "Texas");
 const view = urlState({ place: "", el: "avg", season: "year", a: RECENT, b: 0, st: "off", sfrom: FIRST, sto: LAST, smin: 0, sid: "" });
 const segEl = segmented(document.getElementById("el"), { value: view.get().el, onChange: (el) => view.set({ el }) });
 const segSeason = segmented(document.getElementById("season"), { value: view.get().season, onChange: (season) => view.set({ season }) });
+const monthSel = document.getElementById("month");
+monthSel.insertAdjacentHTML("beforeend", MONTH_KEYS.map((k, i) => `<option value="${k}">${MONTH_NAMES[i]}</option>`).join(""));
+monthSel.addEventListener("change", () => view.set({ season: monthSel.value || "year" }));
 const placeInput = document.getElementById("place"), placeClear = document.getElementById("place-clear");
 const PLACE_OPTIONS = [{ value: "", label: "All of Texas", search: "statewide" },
   ...Object.entries(T.counties).sort((p, q) => p[1].localeCompare(q[1])).map(([f, n]) => ({ value: f, label: `${n} County` }))];
@@ -249,10 +260,13 @@ function niceStep(x) {
 }
 
 // ---------- Main chart ----------
+// One live chart per box: destroy the old one first, or its pointer listeners and tooltip stay behind.
+const mounted = new Map();
 function mount(id, definition, height, ariaLabel) {
   const el = document.getElementById(id);
+  mounted.get(id)?.destroy();
   el.textContent = "";
-  mountChart(el, { definition, height, ariaLabel, idPrefix: id });
+  mounted.set(id, mountChart(el, { definition, height, ariaLabel, idPrefix: id }));
 }
 const narrow = () => innerWidth < 640;
 
@@ -281,8 +295,8 @@ function drawMain(S, s) {
   const diff = recent - base;
   const SEASON_PL = { year: "", winter: "winters", spring: "springs", summer: "summers", fall: "falls" };
   const subject = s.el === "avg"
-    ? (s.season === "year" ? `${ra}–${rb}` : `${SEASON_PL[s.season]} in ${ra}–${rb}`)
-    : `${s.season === "year" ? "" : s.season + " "}${EL[s.el]}s in ${ra}–${rb}`;
+    ? (s.season === "year" ? `${ra}–${rb}` : `${SEASON_PL[s.season] ?? SEASON[s.season] + "s"} in ${ra}–${rb}`)
+    : `${s.season === "year" ? "" : periodWord(s.season) + " "}${EL[s.el]}s in ${ra}–${rb}`;
   document.getElementById("main-title").textContent = Math.abs(diff) < 0.15
     ? `${where}: ${subject} were about even with the 20th-century average`
     : `${where}: ${subject} ran ${deg(Math.abs(diff))} ${diff > 0 ? "warmer" : "cooler"} than the 20th-century average`;
@@ -303,15 +317,24 @@ function drawMain(S, s) {
       y: { scale: scaleLinear().domain([lo - pad, hi + pad]).nice(), grid: true, axis: { label: "°F", ticks: { format: (v) => `${fmt.num(v)}°` } } },
     },
     color: { domain: BIN_DOMAIN, range: BIN_RANGE },
-    focus: "nearest",
+    focus: "nearest-x",
     theme,
     tooltip: {
       use: tooltip,
-      format: (p) => {
-        const d = p.datum;
-        if (d.kind === "roll") return `${d.year - 9}–${d.year} average: ${deg(d.t)}`;
-        if (d.kind === "trend") return `Trend since ${TREND_FROM}: ${fmt.change(tr.slope * 10, { digits: 2 })}°F a decade`;
-        return `${d.year}: ${deg(d.t)}, ${ddeg(d.anom)} vs. 1901–2000`;
+      // Pin the box to one line so it doesn't jump between dots: the trend line where it exists, else the 10-year average, else the dot.
+      anchor: (points, { focus, scales }) => {
+        const y = Math.round(focus.primary.datum.year), i = y - FIRST;
+        const t = y >= tr.from ? tr.at(y) : roll[i] ?? vals[i];
+        return t == null ? null : { x: scales.x.map(y), y: scales.y.map(t) };
+      },
+      // Whatever mark is nearest, show the year's value, its 10-year average and the trend line at that year.
+      content: (points, ctx) => {
+        const y = Math.round((ctx.primaryPoint ?? points[0]).datum.year), i = y - FIRST;
+        const v = vals[i], r = roll[i];
+        const rows = [{ label: "That year", value: v == null ? "No data" : `${deg(v)} (${ddeg(v - base)})`, active: true }];
+        rows.push({ label: `10-year average, ${y - 9}–${y}`, value: r == null ? "Not enough years" : deg(r) });
+        rows.push({ label: `Trend line since ${TREND_FROM}`, value: y < tr.from ? "Starts in " + tr.from : `${deg(tr.at(y))} (${fmt.change(tr.slope * 10, { digits: 2 })}°F a decade)` });
+        return { title: String(y), rows };
       },
     },
   }), narrow() ? 300 : 380, `${word} in ${where} each year from ${FIRST} to ${lastY}, with a 10-year average and the trend since ${TREND_FROM}`);
@@ -346,7 +369,7 @@ let heatState = null;
 
 function drawHeat(S, s, where) {
   // each row against its own 1901–2000 average, so a warm winter and a warm summer read the same way
-  const rows = HEAT_ROWS.map(([key, label]) => {
+  const rows = [...HEAT_ROWS, ...(isMonth(s.season) ? [[s.season, SEASON[s.season]]] : [])].map(([key, label]) => {
     const vals = values(S[s.el][key]);
     const base = meanOver(vals, 1901, 2000);
     return { key, label, vals, base, anom: vals.map((v) => (v == null ? null : v - base)) };
@@ -358,7 +381,7 @@ function drawHeat(S, s, where) {
   const el = document.getElementById("heat");
   el.innerHTML = `
     <div class="t-heat__rows" role="group" aria-label="${esc(SEASON_ADJ.year)} and seasonal ${what} in ${esc(where)}, ${FIRST} to ${LAST}: one cell per year, blue for cooler and red for warmer than the 1901–2000 average">
-      ${rows.map((r) => `<div class="t-heat__row${r.key === "year" ? " t-heat__row--year" : ""}">
+      ${rows.map((r) => `<div class="t-heat__row${r.key === "year" ? " t-heat__row--year" : isMonth(r.key) ? " t-heat__row--month" : ""}">
         <button type="button" class="t-heat__label${r.key === s.season ? " is-on" : ""}" data-season="${r.key}" aria-pressed="${r.key === s.season}">${r.label}</button>
         <svg class="t-heat__svg" data-row="${r.key}" viewBox="0 0 ${N} 1" preserveAspectRatio="none" aria-hidden="true">${r.anom.map((a, i) => (a == null ? "" : `<rect x="${i}" y="0" width="1.04" height="1" fill="${interp(cols, (a + lim) / (2 * lim))}"/>`)).join("")}${r.key === s.season ? `<rect class="t-heat__sel" x="0" y="0" width="${N}" height="1"/>` : ""}</svg>
       </div>`).join("")}
@@ -402,9 +425,9 @@ function drawNights(S, s) {
   const d = Object.fromEntries(series.map(({ el, vals, base }) => [el, meanOver(vals, ra, rb) - base]));
   const lead = d.min > d.max ? "min" : "max";
   document.getElementById("nights-title").textContent = Math.abs(d.min - d.max) < 0.3
-    ? `${where}: ${d.min > 0.3 ? "days and nights have warmed by about the same amount" : "days and nights have changed by about the same amount"}${s.season === "year" ? "" : ` in ${s.season}`}`
-    : `${where}: ${lead === "min" ? "nights have warmed more than days" : "days have warmed more than nights"}${s.season === "year" ? "" : ` in ${s.season}`}`;
-  document.getElementById("nights-note").textContent = `10-year average of the ${s.season === "year" ? "yearly" : s.season} mean daily high and mean daily low, each compared with its own 1901–2000 average, °F. In ${ra}–${rb}: highs ${ddeg(d.max)}, lows ${ddeg(d.min)}.`;
+    ? `${where}: ${d.min > 0.3 ? "days and nights have warmed by about the same amount" : "days and nights have changed by about the same amount"}${s.season === "year" ? "" : ` in ${periodWord(s.season)}`}`
+    : `${where}: ${lead === "min" ? "nights have warmed more than days" : "days have warmed more than nights"}${s.season === "year" ? "" : ` in ${periodWord(s.season)}`}`;
+  document.getElementById("nights-note").textContent = `10-year average of the ${s.season === "year" ? "yearly" : periodWord(s.season)} mean daily high and mean daily low, each compared with its own 1901–2000 average, °F. In ${ra}–${rb}: highs ${ddeg(d.max)}, lows ${ddeg(d.min)}.`;
   const xTicks = narrow() ? [1910, 1950, 1990, 2020] : [1910, 1930, 1950, 1970, 1990, 2010];
   mount("chart-nights", defineChart({
     marks: [
@@ -446,14 +469,30 @@ const countyPaths = new Map([...mapEl.querySelectorAll(".t-counties path")].map(
 const tip = floatingTip();
 let mapState = null;
 
-function drawMap(s) {
+// Ten-year means per county. Seasons come with data.js; single months load from county-months.json the first time one is picked.
+let monthBlocks = null;
+const loadMonths = () => (monthBlocks ??= fetch("county-months.json").then((r) => {
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return r.json();
+}).then((M) => {
+  const nb = M.blocks, split = (str) => Object.fromEntries(M.months.map((k, i) => [k, unpack(str.slice(i * nb * 2, (i + 1) * nb * 2))]));
+  const byEl = (o) => Object.fromEntries(Object.entries(o).map(([el, str]) => [el, split(str)]));
+  return { state: byEl(M.state), counties: Object.fromEntries(Object.entries(M.counties).map(([f, o]) => [f, byEl(o)])) };
+}).catch((e) => { monthBlocks = null; throw e; }));
+function blocksFor(f, el, season, M) {
+  if (!isMonth(season)) return (f ? T.countyBlocks[f] : T.stateBlocks)[el][season];
+  return (f ? M.counties[f] : M.state)[el][season];
+}
+
+function drawMap(s, M) {
   const { a, b, el, season } = s;
   const change = {};
-  for (const [f, cb] of Object.entries(T.countyBlocks)) {
-    const A = cb[el][season][a], B = cb[el][season][b];
+  for (const f of Object.keys(T.countyBlocks)) {
+    const cb = blocksFor(f, el, season, M);
+    const A = cb[a], B = cb[b];
     change[f] = A == null || B == null ? null : (A - B) / 10;
   }
-  const sb = T.stateBlocks[el][season];
+  const sb = blocksFor("", el, season, M);
   const stateChange = sb[a] == null || sb[b] == null ? null : (sb[a] - sb[b]) / 10;
   const vals = Object.values(change).filter((v) => v != null);
   // Continuous diverging color, symmetric around zero, so a map where every county warmed still shows how much.
@@ -467,7 +506,7 @@ function drawMap(s) {
 
   const warmer = vals.filter((v) => v > 0).length, cooler = vals.filter((v) => v < 0).length;
   const sortedC = Object.entries(change).filter(([, v]) => v != null).sort((x, y) => y[1] - x[1]);
-  const what = `${season === "year" ? "" : season + " "}${el === "avg" ? "average temperature" : EL[el] + "s"}`;
+  const what = `${season === "year" ? "" : periodWord(season) + " "}${el === "avg" ? "average temperature" : EL[el] + "s"}`;
   document.getElementById("map-title").textContent = a === b ? "Pick two different periods to compare"
     : `${warmer} of 254 counties had warmer ${what} in ${blockLabel(a)} than in ${blockLabel(b)}`;
   document.getElementById("map-note").textContent = a === b ? "" : `Mean of each year's ${what} in ${blockLabel(a)} minus the mean in ${blockLabel(b)}. Statewide: ${ddeg(stateChange)}. Biggest rise: ${T.counties[sortedC[0][0]]} County (${ddeg(sortedC[0][1])}); ${sortedC.at(-1)[1] < 0 ? `biggest drop: ${T.counties[sortedC.at(-1)[0]]} County (${ddeg(sortedC.at(-1)[1])})` : `smallest: ${T.counties[sortedC.at(-1)[0]]} County (${ddeg(sortedC.at(-1)[1])})`}.${cooler ? ` ${cooler} cooled.` : ""}`;
@@ -484,12 +523,12 @@ function drawMap(s) {
     stLegend.hidden = false;
     stLegend.innerHTML = `<span class="bb-legend__item"><span class="t-stdot"></span><b>${fmt.num(used.length)}</b>&nbsp;weather stations used in ${blockLabel(showBlock)}</span>`;
   }
-  mapState = { change, a, b, el, season };
+  mapState = { change, a, b, el, season, M };
 }
 
 function countyTip(f) {
-  const { change, a, b, el, season } = mapState;
-  const cb = T.countyBlocks[f][el][season];
+  const { change, a, b, el, season, M } = mapState;
+  const cb = blocksFor(f, el, season, M);
   return `<p class="bb-tip__title">${esc(T.counties[f])} County</p><p class="bb-tip__value">${ddeg(change[f])}</p>
     <p class="bb-tip__row">${blockLabel(a)}: <b>${deg(cb[a] / 10)}</b></p><p class="bb-tip__row">${blockLabel(b)}: <b>${deg(cb[b] / 10)}</b></p><p class="bb-tip__note">Click to chart this county</p>`;
 }
@@ -681,20 +720,23 @@ async function render({ force = false } = {}) {
   const key = JSON.stringify([s.place, s.el, s.season, s.a, s.b, s.st]);
   if (key === lastKey && !force) return;
   lastKey = key;
+  if (!PERIOD_MONTHS[s.season]) s.season = "year";
   segEl.set(s.el); segSeason.set(s.season); segSt.set(s.st);
+  monthSel.value = isMonth(s.season) ? s.season : "";
+  monthSel.classList.toggle("is-on", isMonth(s.season));
   selA.value = String(s.a); selB.value = String(s.b);
   if (s.place && !T.counties[s.place]) s.place = "";
   placeInput.value = s.place ? `${T.counties[s.place]} County` : "";
   placeClear.hidden = !s.place;
   document.getElementById("sel").setAttribute("d", s.place ? BM.counties[s.place].d : "");
-  drawMap(s);
   const my = ++token;
-  let S;
-  try { S = await seriesFor(s.place); } catch (e) {
+  let S, M = null;
+  try { [S, M] = await Promise.all([seriesFor(s.place), isMonth(s.season) ? loadMonths() : null]); } catch (e) {
     document.getElementById("main-title").textContent = `Couldn't load ${placeName(s.place)} (${e.message})`;
     return;
   }
   if (my !== token) return;
+  drawMap(s, M);
   drawMain(S, s);
   drawNights(S, s);
   drawDetail(S, s);

@@ -28,6 +28,7 @@ CD = os.path.join(RAW, "climdiv")
 MANIFEST = json.load(open(os.path.join(RAW, "manifest.json")))
 ELEMENTS = {"avg": "tmpc", "max": "tmax", "min": "tmin"}
 PERIODS = {"year": list(range(12)), "winter": [-1, 0, 1], "spring": [2, 3, 4], "summer": [5, 6, 7], "fall": [8, 9, 10]}
+MONTHS = {m: [i] for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"])}
 FIRST = 1895
 
 
@@ -47,10 +48,23 @@ def pack(monthly, last_year):
     return "".join(out)
 
 
-def periods(monthly, last_year):
+def pack_tenths(vals):
+    """Values already in tenths, two base-36 characters each, the same encoding as pack()."""
+    out = []
+    for v in vals:
+        if v is None:
+            out.append("--")
+            continue
+        n = v + 200
+        assert 0 <= n < 36 * 36, v
+        out.append(B36[n // 36] + B36[n % 36])
+    return "".join(out)
+
+
+def periods(monthly, last_year, plist=PERIODS):
     """{period: [tenths or None for each year FIRST..last_year]}"""
     res = {}
-    for p, months in PERIODS.items():
+    for p, months in plist.items():
         arr = []
         for y in range(FIRST, last_year + 1):
             vals = []
@@ -112,12 +126,19 @@ os.makedirs(os.path.join(HERE, "counties"), exist_ok=True)
 for f in os.listdir(os.path.join(HERE, "counties")):
     os.remove(os.path.join(HERE, "counties", f))
 county_blocks = {}
+# Ten-year means for single months, loaded by the page only when a month is picked.
+# Per county and element: months jan..dec, each len(BLOCKS) values, packed like the monthly data.
+month_blocks = lambda monthly: pack_tenths([v for ser in periods(monthly, LAST_YEAR, MONTHS).values() for v in block_means(ser)])
+county_months = {}
 for fips in fips_list:
+    county_months[fips] = {el: month_blocks(county[el][fips]) for el in ELEMENTS}
     ser = {el: periods(county[el][fips], LAST_YEAR) for el in ELEMENTS}
     with open(os.path.join(HERE, "counties", f"{fips}.json"), "w") as fh:
         json.dump({el: pack(county[el][fips], LAST_YEAR) for el in ELEMENTS}, fh, separators=(",", ":"))
     county_blocks[fips] = {el: {p: block_means(ser[el][p]) for p in PERIODS} for el in ELEMENTS}
 state_blocks = {el: {p: block_means(state_series[el][p]) for p in PERIODS} for el in ELEMENTS}
+with open(os.path.join(HERE, "county-months.json"), "w") as fh:
+    json.dump({"months": list(MONTHS), "blocks": len(BLOCKS), "state": {el: month_blocks(state[el]) for el in ELEMENTS}, "counties": county_months}, fh, separators=(",", ":"))
 
 # --- stations ----------------------------------------------------------------------------------
 # A station counts for a month only if it is in both the tmax and tmin inventories.
