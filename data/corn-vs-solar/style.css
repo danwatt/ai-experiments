@@ -293,3 +293,23 @@ legend { font-weight: 700; font-size: 15px; padding: 0 6px; margin-left: -6px; }
 .ev-zoom button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .ev-wheelhint { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 45%, transparent); color: var(--bg); font-weight: 600; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .ev-wheelhint.show { opacity: 1; }
+
+/* sunlight overlay */
+.ev-sunimg { pointer-events: none; opacity: .88; image-rendering: auto; }
+:root[data-theme="dark"] .ev-sunimg { opacity: .72; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ev-sunimg { opacity: .72; } }
+.ev-svg.sun-on .ev-states path.on { fill: var(--surface); }
+.ev-sunbox { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin-top: 10px; font-size: 13px; }
+.ev-sunbox label { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+.ev-sunbox input { width: 16px; height: 16px; accent-color: var(--corn); }
+.ev-sunleg { width: 220px; max-width: 100%; }
+.ev-sunleg[hidden] { display: none; }
+.ev-sunleg .bar { height: 10px; border-radius: 3px; }
+.ev-sunleg .tk { position: relative; height: 15px; font: 500 11px var(--mono); color: var(--muted); }
+.ev-sunleg .tk span { position: absolute; top: 2px; transform: translateX(-50%); }
+.ev-sunleg .u { font-size: 11px; color: var(--muted); }
+.ev-sunnote { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-size: 14px; background: color-mix(in srgb, #f3ad44 16%, transparent); }
+.ev-sunnote b { font-family: var(--mono); }
+.ev-svg.sun-on .ev-roads .i { stroke: color-mix(in srgb, var(--ink) 60%, transparent); }
+.ev-svg.sun-on .ev-roads .us { stroke: color-mix(in srgb, var(--ink) 32%, transparent); }
+.ev-svg.sun-on .ev-states path { stroke: color-mix(in srgb, var(--ink) 40%, transparent); }

@@ -644,6 +644,7 @@
     const svg = mk("svg", { viewBox: `0 0 ${MW} ${MH}`, class: "ev-svg", role: "img", "aria-label": "Map of U.S. states" }, host);
     const zg = mk("g", {}, svg);
     const gStates = mk("g", { class: "ev-states" }, zg);
+    const gSun = mk("g", { class: "ev-sun" }, zg); // sunlight overlay, between state fills and roads
     const gRoads = mk("g", { class: "ev-roads" }, zg);
     // Alaska and Hawaii are insets: their roads get their own group so a zoomed view can hide them
     const inset = (l) => l[0][0] < -129;
@@ -693,6 +694,7 @@
     d3.select(svg).call(zb).on("dblclick.zoom", null);
     svg.style.touchAction = "pan-x pan-y"; // one finger scrolls the page, two pinch the map
     G = { svg, zg, zb, hint, gStates, gRoads, gRoadsX, gCities, gSq, halo, hit, rect, lab, gScale, selOutline, cities, path };
+    G.proj = proj; G.gSun = gSun; evSunInit(host);
     ctl.children[0].addEventListener("click", () => evZoomBy(2));
     ctl.children[1].addEventListener("click", () => evZoomBy(0.5));
     // the square is dragged, not the map under it
@@ -805,7 +807,7 @@
   }
   function evOnZoomEnd() {
     evS.us = evS.k < 1.05;
-    evInsets(); evButtons(); evCities();
+    evInsets(); evButtons(); evCities(); evSunRender();
   }
   let hintT;
   function evWheelHint() {
@@ -891,6 +893,7 @@
     G.lab.setAttribute("y", p[1] - Math.max(s / 2, 11 / (k * scr)) - 6 / (k * scr));
     G.lab.textContent = `${sig(G.acres)} acres`;
     G.gSq.setAttribute("aria-valuetext", `${sig(G.acres)} acres in ${e.name}`);
+    evSunNote();
   }
 
   function renderEV() {
@@ -939,6 +942,155 @@
     evS.pos[evS.ab] = nearestFit(e, start[0], start[1], G.side) || start;
     evDrawSquare();
     evScaleDraw();
+  }
+
+  // ---------- sunlight overlay: NSRDB long-term average GHI on a 0.04° (~4 km) grid, via EU JRC PVGIS
+  const SUN = window.SUN_GRID;
+  const sunS = { on: false, ready: false, grids: {}, url: null, job: 0 };
+  const W2KWH = 24 / 1000; // average W/m2 (day and night) -> kWh/m2/day
+  const SUN_STOPS = [[2.5, "#a9b9cd"], [3.3, "#dcdccb"], [4.0, "#f2d47c"], [4.7, "#f3ad44"], [5.3, "#e57c2e"], [5.9, "#c84d22"], [6.5, "#9c3119"]];
+  const SUN_LUT = (() => {
+    if (!SUN || !window.d3) return null;
+    const sc = d3.scaleLinear().domain(SUN_STOPS.map((s) => s[0])).range(SUN_STOPS.map((s) => s[1])).clamp(true);
+    return Array.from({ length: 256 }, (_, v) => { const c = d3.rgb(sc((v + SUN.offset) * W2KWH)); return [c.r, c.g, c.b]; });
+  })();
+
+  // W/m2 at a point, bilinear between grid cell centers (nearest cell at coast and nodata edges)
+  function sunAt(lon, lat) {
+    for (const r of SUN.regions) {
+      const g = sunS.grids[r.name];
+      if (!g) continue;
+      const fx = (lon - r.west) / r.cell - 0.5, fy = (r.north - lat) / r.cell - 0.5;
+      if (fx < -0.5 || fy < -0.5 || fx > r.cols - 0.5 || fy > r.rows - 0.5) continue;
+      const x0 = Math.max(0, Math.floor(fx)), y0 = Math.max(0, Math.floor(fy));
+      const x1 = Math.min(r.cols - 1, x0 + 1), y1 = Math.min(r.rows - 1, y0 + 1);
+      const a = g[y0 * r.cols + x0], b = g[y0 * r.cols + x1], c = g[y1 * r.cols + x0], d = g[y1 * r.cols + x1];
+      if (a && b && c && d) {
+        const tx = Math.min(1, Math.max(0, fx - x0)), ty = Math.min(1, Math.max(0, fy - y0));
+        return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty + SUN.offset;
+      }
+      const v = g[Math.min(r.rows - 1, Math.max(0, Math.round(fy))) * r.cols + Math.min(r.cols - 1, Math.max(0, Math.round(fx)))];
+      return v ? v + SUN.offset : null;
+    }
+    return null;
+  }
+
+  function evSunInit(host) {
+    if (!SUN || !SUN_LUT) return;
+    const defs = mk("defs", {}, G.svg);
+    const clip = mk("clipPath", { id: "evSunClip" }, defs);
+    mk("path", { d: EV.filter((e) => e._el).map((e) => e._el.getAttribute("d")).join("") }, clip);
+    G.sunImg = mk("image", { "clip-path": "url(#evSunClip)", preserveAspectRatio: "none", class: "ev-sunimg" }, G.gSun);
+    G.sunImg.style.display = "none";
+
+    const box = document.createElement("div");
+    box.className = "ev-sunbox";
+    const ticks = [3, 4, 5, 6];
+    const lo = SUN_STOPS[0][0], hi = SUN_STOPS[SUN_STOPS.length - 1][0];
+    box.innerHTML = `<label><input type="checkbox" id="evSunOn"> Sunlight</label>
+      <div class="ev-sunleg" hidden>
+        <div class="bar" style="background:linear-gradient(90deg,${SUN_STOPS.map(([v, c]) => `${c} ${((v - lo) / (hi - lo)) * 100}%`).join(",")})"></div>
+        <div class="tk">${ticks.map((t) => `<span style="left:${((t - lo) / (hi - lo)) * 100}%">${t}</span>`).join("")}</div>
+        <div class="u">kWh/m² per day, NSRDB 2005–15</div>
+      </div>`;
+    host.after(box);
+    const cb = box.querySelector("input"), leg = box.querySelector(".ev-sunleg");
+    cb.addEventListener("change", () => { sunS.on = cb.checked; leg.hidden = !cb.checked; G.svg.classList.toggle("sun-on", cb.checked); evSunRender(); });
+
+    // readout under the pointer
+    const tip = $("#tip");
+    G.svg.addEventListener("pointermove", (ev) => {
+      if (!sunS.on || !sunS.ready || ev.buttons || !(ev.target.dataset && ev.target.dataset.ab)) { tip.hidden = true; return; }
+      const p = G.svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY;
+      const m = p.matrixTransform(G.zg.getScreenCTM().inverse());
+      const ll = G.proj.invert([m.x, m.y]);
+      const w = ll && sunAt(ll[0], ll[1]);
+      if (w == null) { tip.hidden = true; return; }
+      tip.innerHTML = `<b>${nf(w * W2KWH, 2)}</b> kWh/m²/day · ${nf(w * 8.766)} kWh/m²/yr<br>${evById[ev.target.dataset.ab].name}`;
+      tip.hidden = false;
+      tip.style.left = Math.min(innerWidth - 270, ev.clientX + 14) + "px";
+      tip.style.top = ev.clientY + 14 + "px";
+    });
+    G.svg.addEventListener("pointerleave", () => (tip.hidden = true));
+
+    Promise.all(SUN.regions.map((r) => new Promise((ok, bad) => {
+      const im = new Image();
+      im.onload = () => {
+        const c = document.createElement("canvas"); c.width = r.cols; c.height = r.rows;
+        const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0);
+        const d = x.getImageData(0, 0, r.cols, r.rows).data, g = new Uint8Array(r.cols * r.rows);
+        for (let i = 0; i < g.length; i++) g[i] = d[i * 4];
+        sunS.grids[r.name] = g; ok();
+      };
+      im.onerror = bad;
+      im.src = r.src;
+    }))).then(() => { sunS.ready = true; evSunRender(); evSunNote(); }, () => { box.querySelector("label").textContent = "Sunlight data did not load"; });
+  }
+
+  // paint the visible part of the map into a canvas at screen resolution; redone after each zoom or pan
+  function evSunRender() {
+    if (!G || !G.sunImg) return;
+    $("#tip").hidden = true;
+    if (!sunS.on || !sunS.ready) { G.sunImg.style.display = "none"; return; }
+    const job = ++sunS.job;
+    const rc = G.svg.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+    const W = Math.max(1, Math.round(rc.width * dpr)), H = Math.max(1, Math.round(rc.height * dpr));
+    const k = evS.k, [tx, ty] = evS.t;
+    const x0 = -tx / k, y0 = -ty / k, vw = MW / k, vh = MH / k;
+    const zoomed = k > 1.6, selIsl = evS.ab === "AK" || evS.ab === "HI";
+    // invert the projection on a coarse lattice and interpolate lon/lat between (the projection is smooth)
+    const S = 4, LW = Math.ceil(W / S) + 1, LH = Math.ceil(H / S) + 1;
+    const lon = new Float32Array(LW * LH), lat = new Float32Array(LW * LH), ok = new Uint8Array(LW * LH);
+    for (let j = 0; j < LH; j++) for (let i = 0; i < LW; i++) {
+      const ll = G.proj.invert([x0 + ((i * S) / W) * vw, y0 + ((j * S) / H) * vh]);
+      const o = j * LW + i;
+      if (ll && isFinite(ll[0])) { lon[o] = ll[0]; lat[o] = ll[1]; ok[o] = 1; }
+    }
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d"), img = ctx.createImageData(W, H), px = img.data;
+    for (let y = 0; y < H; y++) {
+      const j = Math.floor(y / S), fy = (y - j * S) / S;
+      for (let x = 0; x < W; x++) {
+        const i = Math.floor(x / S), fx = (x - i * S) / S, o = j * LW + i;
+        if (!(ok[o] && ok[o + 1] && ok[o + LW] && ok[o + LW + 1])) continue;
+        const ln = (lon[o] * (1 - fx) + lon[o + 1] * fx) * (1 - fy) + (lon[o + LW] * (1 - fx) + lon[o + LW + 1] * fx) * fy;
+        const lt = (lat[o] * (1 - fx) + lat[o + 1] * fx) * (1 - fy) + (lat[o + LW] * (1 - fx) + lat[o + LW + 1] * fx) * fy;
+        if (zoomed && (ln < -129) !== selIsl) continue;
+        const w = sunAt(ln, lt);
+        if (w == null) continue;
+        const c = SUN_LUT[Math.max(0, Math.min(255, Math.round(w - SUN.offset)))], p = (y * W + x) * 4;
+        px[p] = c[0]; px[p + 1] = c[1]; px[p + 2] = c[2]; px[p + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    cv.toBlob((blob) => {
+      if (job !== sunS.job || !blob) return;
+      if (sunS.url) URL.revokeObjectURL(sunS.url);
+      sunS.url = URL.createObjectURL(blob);
+      const im = G.sunImg;
+      im.setAttribute("href", sunS.url);
+      im.setAttribute("x", x0); im.setAttribute("y", y0); im.setAttribute("width", vw); im.setAttribute("height", vh);
+      im.style.display = "";
+    });
+  }
+
+  // average sunlight under the square, sampled 7 x 7 across it
+  function evSunNote() {
+    const side = $("#evSide");
+    if (!side || !G || !sunS.ready) return;
+    const p = evS.pos[evS.ab], h = (G.side || 0) / 2;
+    if (!p) return;
+    let t = 0, n = 0;
+    for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) {
+      const ll = G.proj.invert([p[0] - h + (i / 6) * 2 * h, p[1] - h + (j / 6) * 2 * h]);
+      const w = ll && sunAt(ll[0], ll[1]);
+      if (w != null) { t += w; n++; }
+    }
+    let el = side.querySelector(".ev-sunnote");
+    if (!el) { el = document.createElement("div"); el.className = "ev-sunnote"; side.appendChild(el); }
+    const html = n ? `Sunlight under the square: <b>${nf((t / n) * W2KWH, 2)} kWh/m²</b> a day (${nf((t / n) * 8.766)} a year), NSRDB 2005–15 average. Drag it to compare places; the acreage uses one solar yield for the whole state.`
+      : "No NSRDB sunlight data here: the grid stops at 60°N.";
+    if (el.innerHTML !== html) el.innerHTML = html;
   }
 
   evInit();
