@@ -85,6 +85,9 @@
 .t-combo__hint { color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* Phones: the map draws at about 40% scale, so labels grow in map units and minor cities drop out. */
+/* Bluebonnet anchors margin notes to paragraphs directly in .bb-report; ours sit one level down in #main-text. */
+@media (min-width: 72rem) { #main-text > :has(> .bb-margin) { position: relative; } }
+
 @media (max-width: 40rem) {
   .t-cities text { font-size: 26px; stroke-width: 5px; }
   .t-cities text.t-minor { display: none; }
