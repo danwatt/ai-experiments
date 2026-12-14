@@ -24,6 +24,7 @@ jobs:
 
       # index.html at the repo root is the hand-maintained landing page.
       # Everything else is copied as-is; prompt.md / README.md are rendered to .html.
+      # Then every .html page (generated ones included) gets the GoatCounter tag.
       - name: Assemble site
         run: |
           mkdir -p _site
@@ -36,6 +37,7 @@ jobs:
             --exclude='.pytest_cache' --exclude='.dockerignore' \
             ./ _site/
           scripts/render-md.sh _site
+          scripts/goatcounter.sh _site
 
       - uses: actions/upload-pages-artifact@v5
         with:

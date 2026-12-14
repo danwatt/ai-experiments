@@ -18,7 +18,7 @@ Each demo is a standalone directory, grouped by its landing-page section (the `s
 
 Demos sit two levels below the root (three for hex 2048), so links back to the landing page are `../../` and Bluebonnet is `../../design/bluebonnet-design-system/`. A new section gets a new top-level directory.
 
-`index.html` at the repo root is the landing page; its cards come from the hand-maintained list in `demos.js`. Add an entry there for every new demo (with a `["prompt", "<dir>/prompt.html"]` link when it has a `prompt.md`, and `model`/`effort` when known). New sections go in `SECTIONS` in the same file. The Pages build (`.github/workflows/pages.yml`) copies the repo and renders `prompt.md`/`README.md` to `.html` via `scripts/render-md.sh`.
+`index.html` at the repo root is the landing page; its cards come from the hand-maintained list in `demos.js`. Add an entry there for every new demo (with a `["prompt", "<dir>/prompt.html"]` link when it has a `prompt.md`, and `model`/`effort` when known). New sections go in `SECTIONS` in the same file. The Pages build (`.github/workflows/pages.yml`) copies the repo and renders `prompt.md`/`README.md` to `.html` via `scripts/render-md.sh`, then `scripts/goatcounter.sh` adds the GoatCounter tag to every `.html` page. Don't add GoatCounter to demos by hand.
 
 ## When finishing a demo: write `prompt.md`
 
