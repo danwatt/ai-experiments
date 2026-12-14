@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texas temperature since 1895, statewide and county by county</title>
+<meta name="description" content="Average, daytime high and overnight low temperatures for Texas and each of its 254 counties since 1895, from NOAA's Climate Divisional Database.">
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/scales/time": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/time.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
+<script src="data.js"></script>
+<script src="basemap.js"></script>
+</head>
+<body>
+<nav class="bb-nav" aria-label="Site">
+  <a class="bb-nav__brand" href="../../">AI experiments</a>
+  <ul class="bb-nav__links">
+    <li><a class="bb-nav__link" href="#chart">Over time</a></li>
+    <li><a class="bb-nav__link" href="#map-section">By county</a></li>
+    <li><a class="bb-nav__link" href="#nights">Days and nights</a></li>
+    <li><a class="bb-nav__link" href="#stations-section">Stations</a></li>
+    <li><a class="bb-nav__link" href="#sources">Sources</a></li>
+  </ul>
+</nav>
+
+<article class="bb-report bb-report--numbered">
+  <header class="bb-head">
+    <p class="bb-head__kicker">Texas climate · NOAA temperature records since 1895</p>
+    <h1 class="bb-head__title" id="headline">Texas temperature since 1895</h1>
+    <p class="bb-head__dek" id="dek"></p>
+    <p class="bb-byline"><span>Monthly data through <time id="through"></time></span><span>NOAA nClimDiv, processed <time id="processed"></time></span></p>
+  </header>
+
+  <div class="bb-stats" id="stats"></div>
+
+  <div class="bb-controls bb-wide t-controls" role="group" aria-label="What to show" id="chart">
+    <div class="bb-control">
+      <label class="bb-control__label" for="place">Place</label>
+      <span class="t-place">
+        <input class="bb-field__control bb-search" id="place" placeholder="All of Texas" autocomplete="off">
+        <button class="bb-btn bb-btn--ghost bb-btn--sm" id="place-clear" type="button" hidden>All of Texas</button>
+      </span>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-el">Temperature</span>
+      <div class="bb-seg" id="el" aria-labelledby="l-el">
+        <button data-value="avg">Average</button><button data-value="max">Daytime high</button><button data-value="min">Overnight low</button>
+      </div>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-season">Months</span>
+      <div class="bb-seg" id="season" aria-labelledby="l-season">
+        <button data-value="year">Whole year</button><button data-value="winter">Winter</button><button data-value="spring">Spring</button><button data-value="summer">Summer</button><button data-value="fall">Fall</button>
+      </div>
+    </div>
+    <div class="bb-controls__end"><button class="bb-btn bb-btn--secondary bb-btn--sm" id="share" type="button">Copy link to this view</button></div>
+  </div>
+
+  <figure class="bb-chart bb-wide" id="fig-main">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title" id="main-title"></h3>
+        <p class="bb-chart__note" id="main-note"></p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="t-heat" id="heat"></div>
+    <div class="bb-chart__plot" id="chart-main"></div>
+    <div class="bb-legend t-mainlegend">
+      <ul class="bb-legend__items">
+        <li class="bb-legend__item"><span class="t-dotkey"><i style="background:var(--chart-div-6)"></i><i style="background:var(--chart-div-4)"></i><i style="background:var(--chart-div-2)"></i></span>Each year, colored by how far above or below the 1901–2000 average</li>
+        <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--ink)"></span>10-year average, ending that year</li>
+        <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--chart-focus)"></span>Straight-line trend since 1970</li>
+      </ul>
+    </div>
+    <p class="bb-chart__source">Source: NOAA NCEI, Climate Divisional Database (nClimDiv)<sup class="bb-fn"><a href="#src-nclimdiv"></a></sup></p>
+  </figure>
+
+  <div id="main-text"></div>
+
+  <h2 id="map-section">County by county</h2>
+  <p id="map-intro"></p>
+
+  <div class="bb-controls bb-wide" role="group" aria-label="Map periods">
+    <div class="bb-control">
+      <label class="bb-control__label" for="block-a">Compare</label>
+      <select class="bb-field__control" id="block-a"></select>
+    </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="block-b">with</label>
+      <select class="bb-field__control" id="block-b"></select>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-st">Weather stations</span>
+      <div class="bb-seg" id="st" aria-labelledby="l-st">
+        <button data-value="off">Hide</button><button data-value="b" id="st-b">Then</button><button data-value="a" id="st-a">Now</button>
+      </div>
+    </div>
+  </div>
+
+  <figure class="bb-chart bb-wide" id="fig-map">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title" id="map-title"></h3>
+        <p class="bb-chart__note" id="map-note"></p>
+      </div>
+    </div>
+    <div class="t-mapgrid">
+      <div class="t-map" id="map"></div>
+      <div class="t-side">
+        <div class="bb-legend">
+          <p class="bb-legend__title" id="ramp-title">Change, °F</p>
+          <div class="bb-legend__ramp" id="ramp"></div>
+          <div class="bb-legend__ends t-ramp-labels" id="ramp-labels"></div>
+        </div>
+        <p class="bb-legend t-stlegend" id="st-legend" hidden></p>
+        <div id="detail"></div>
+      </div>
+    </div>
+    <p class="bb-chart__source">Source: NOAA NCEI nClimDiv county temperatures and station inventories<sup class="bb-fn"><a href="#src-nclimdiv"></a></sup>. Base map: US Census, Natural Earth<sup class="bb-fn"><a href="#src-geo"></a></sup>.</p>
+  </figure>
+
+  <h2 id="nights">Days and nights</h2>
+  <p id="nights-text"></p>
+
+  <figure class="bb-chart bb-wide" id="fig-nights">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title" id="nights-title"></h3>
+        <p class="bb-chart__note" id="nights-note"></p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot" id="chart-nights"></div>
+    <p class="bb-chart__source">Source: NOAA NCEI nClimDiv, monthly mean maximum and minimum temperature<sup class="bb-fn"><a href="#src-nclimdiv"></a></sup></p>
+  </figure>
+
+  <h2 id="stations-section">What the numbers stand on</h2>
+  <p id="stations-text"></p>
+
+  <figure class="bb-chart" id="fig-stations">
+    <h3 class="bb-chart__title" id="stations-title"></h3>
+    <p class="bb-chart__note">Weather stations in Texas that NOAA used for both daily highs and lows in at least one month of each year.</p>
+    <div class="bb-chart__plot" id="chart-stations"></div>
+    <p class="bb-chart__source">Source: nClimDiv station inventories (tmax and tmin)<sup class="bb-fn"><a href="#src-nclimdiv"></a></sup></p>
+  </figure>
+
+  <p id="stmap-intro"></p>
+
+  <div class="bb-controls bb-wide" role="group" aria-label="Station filters">
+    <div class="bb-control">
+      <span class="bb-control__label">Reported in any year from</span>
+      <div id="st-years"></div>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-stmin">Years of records, at least</span>
+      <div class="bb-seg" id="st-min" aria-labelledby="l-stmin">
+        <button data-value="0">Any</button><button data-value="25">25</button><button data-value="50">50</button><button data-value="75">75</button><button data-value="100">100</button>
+      </div>
+    </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="st-search">Station</label>
+      <input class="bb-field__control bb-search" id="st-search" placeholder="Find a station" autocomplete="off">
+    </div>
+  </div>
+
+  <figure class="bb-chart bb-wide" id="fig-stmap">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title" id="stmap-title"></h3>
+        <p class="bb-chart__note" id="stmap-note"></p>
+      </div>
+    </div>
+    <div class="t-mapgrid">
+      <div class="t-map" id="stmap"></div>
+      <div class="t-side">
+        <div class="bb-legend">
+          <p class="bb-legend__title">Years with records</p>
+          <ul class="bb-legend__items t-lenlegend" id="st-legend-len"></ul>
+        </div>
+        <div id="st-detail"></div>
+      </div>
+    </div>
+    <div class="bb-table-wrap bb-table-wrap--scroll t-sttable">
+      <table class="bb-table bb-table--sticky bb-table--compact" id="st-table">
+        <caption id="st-caption"></caption>
+        <thead><tr>
+          <th scope="col">Station</th>
+          <th scope="col">GHCN ID</th>
+          <th scope="col" class="bb-num">Years<span class="bb-unit">with records</span></th>
+          <th scope="col">First–last</th>
+          <th scope="col">Years used<span class="bb-unit">1895–2026</span></th>
+          <th scope="col" class="bb-num">Elevation<span class="bb-unit">ft</span></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="t-tablefoot"><button class="bb-download" type="button" id="st-csv">Download these stations (CSV)</button></p>
+    <p class="bb-chart__source">Source: nClimDiv station inventories (tmax and tmin)<sup class="bb-fn"><a href="#src-nclimdiv"></a></sup>; names and elevations from the GHCN-Daily station list<sup class="bb-fn"><a href="#src-ghcnd"></a></sup>. Base map: US Census, Natural Earth<sup class="bb-fn"><a href="#src-geo"></a></sup>.</p>
+  </figure>
+
+  <div class="bb-caveat">
+    <p class="bb-caveat__label">What this doesn't show</p>
+    <p>These are monthly averages, not individual hot days. A summer can average close to normal and still have a record-breaking week. County values are NOAA's estimates on a 5 km grid built from nearby stations, not readings from a thermometer in each county; before about 1930 a county's number may rest on a station one or two counties away. Year-to-year swings are large, so a single hot or cool year says little; look at the 10-year average and the trend.</p>
+  </div>
+
+  <details class="bb-methods">
+    <summary>How we did this</summary>
+    <div class="bb-methods__body">
+      <p><b>Data.</b> NOAA's Climate Divisional Database (nClimDiv) gives monthly average, mean daily high and mean daily low temperature for Texas as a whole and for every county, from January 1895. NOAA builds it from GHCN-Daily stations: it adjusts each station for changes in instruments, observing time and location, grids the values at about 5 km, then averages the grid over each county and the state. These are the same numbers behind NOAA's Climate at a Glance.</p>
+      <p><b>Seasons.</b> Winter is December through February and carries January's year, so winter 1896 is Dec 1895–Feb 1896. A year or season with any month missing is left out; the current year appears only once its last month is in.</p>
+      <p><b>Baseline and averages.</b> Colors compare each year with that place's 1901–2000 average, the baseline NOAA uses. The 10-year average for a year covers that year and the nine before it. The trend line is an ordinary least-squares fit to the yearly values from 1970 on, when Texas's current warming began; the fit from 1895 is in the text.</p>
+      <p><b>Map.</b> Each county's change is the mean of its yearly values in one period minus the mean in the other. A period needs at least 8 of its 10 years.</p>
+      <p><b>Stations.</b> A station counts for a month only if it is in both the high and low temperature inventories, as NOAA requires. A year counts toward a station's record if it was used in at least one month of that year. Dots on the county map are stations used in any month of the chosen period. The station map covers stations inside Texas; NOAA's grid also draws on stations in neighboring states and Mexico near the border.</p>
+      <p>The scripts are in this folder: <code>fetch.py</code>, <code>build_basemap.py</code> and <code>build_data.py</code>; run <code>docker compose run --rm build</code> to refresh. See the <a href="README.html">README</a>.</p>
+    </div>
+  </details>
+
+  <h2 id="sources">Sources</h2>
+  <ol class="bb-sources">
+    <li id="src-nclimdiv">NOAA National Centers for Environmental Information, <a href="https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc:C00005">U.S. Climate Divisional Database (nClimDiv)</a>, <a id="files-link" href="https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current/">monthly data files</a>. <span class="bb-sources__meta" id="src-meta"></span></li>
+    <li id="src-cag">NOAA NCEI, <a href="https://www.ncei.noaa.gov/access/monitoring/climate-at-a-glance/statewide/time-series/41/tavg/12/12/1895-2025">Climate at a Glance: Texas statewide time series</a>. <span class="bb-sources__meta">The same data, for checking.</span></li>
+    <li id="src-vose">Vose, R. S., et al. (2014), <a href="https://doi.org/10.1175/JAMC-D-13-0248.1">Improved Historical Temperature and Precipitation Time Series for U.S. Climate Divisions</a>, <i>Journal of Applied Meteorology and Climatology</i> 53. <span class="bb-sources__meta">How nClimDiv is built.</span></li>
+    <li id="src-ghcnd">NOAA NCEI, <a href="https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt">GHCN-Daily station list</a>. <span class="bb-sources__meta">Station names, coordinates and elevations. Each station's page in NOAA's Climate Data Online is linked from the station map.</span></li>
+    <li id="src-geo">US Census Bureau cartographic boundaries via <a href="https://github.com/topojson/us-atlas">us-atlas</a>; <a href="https://www.naturalearthdata.com/">Natural Earth</a> roads and populated places. <span class="bb-sources__meta">Base map.</span></li>
+  </ol>
+</article>
+<script type="module" src="app.js"></script>
+</body>
+</html>
