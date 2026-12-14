@@ -1,0 +1,50 @@
+/* Page-specific additions on top of Bluebonnet 1.2: the county map and its side panel. */
+.q-mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 17rem; gap: var(--space-6); align-items: start; }
+@media (max-width: 52rem) { .q-mapgrid { grid-template-columns: minmax(0, 1fr); } }
+.q-map { position: relative; }
+.q-svg { display: block; width: 100%; height: auto; touch-action: manipulation; overflow: visible; }
+.q-counties path { fill: var(--map-land); stroke: var(--map-boundary); stroke-width: 0.5; stroke-opacity: 0.7; cursor: pointer; transition: fill 120ms; }
+.q-counties path:hover { stroke: var(--ink); stroke-width: 1.2; stroke-opacity: 1; }
+.q-outline { fill: none; stroke: var(--ink-muted); stroke-width: 1.2; pointer-events: none; }
+.q-roads path { fill: none; pointer-events: none; stroke-linecap: round; stroke-linejoin: round; }
+.q-road-case { stroke: var(--map-boundary); stroke-width: 2.4; stroke-opacity: 0.55; }
+.q-road-case--i { stroke-width: 3.2; }
+.q-road { stroke: var(--map-road); stroke-width: 1; stroke-opacity: 0.9; }
+.q-road--i { stroke-width: 1.6; }
+.q-selected { fill: none; stroke: var(--chart-focus); stroke-width: 2.5; pointer-events: none; }
+.q-cities { pointer-events: none; }
+.q-cities circle { fill: var(--map-label); stroke: var(--map-land); stroke-width: 1; }
+.q-cities text, .q-dc text {
+  font: 600 13px/1 var(--font-ui); fill: var(--map-label);
+  paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round;
+}
+.q-dc { cursor: pointer; }
+.q-dc rect { fill: var(--chart-focus); stroke: var(--surface); stroke-width: 1.5; }
+.q-dc text { fill: var(--ink); font-weight: 700; }
+
+.q-side { display: grid; gap: var(--space-6); }
+.q-ramp-labels { display: grid; grid-template-columns: repeat(7, 1fr); }
+.q-ramp-labels span { text-align: center; }
+.q-toggle { margin-top: var(--space-1); }
+.q-detail__title { font: var(--text-h3); margin: 0 0 var(--space-2); }
+.q-side .bb-facts dt { display: inline-flex; align-items: center; gap: var(--space-2); }
+
+.q-inr, .q-tech { display: block; font: var(--text-caption); color: var(--ink-muted); font-family: var(--font-mono); font-size: 11px; }
+.q-type { display: inline-flex; align-items: center; gap: var(--space-2); }
+.q-type .q-tech { display: inline; }
+.q-table { max-height: 36rem; }
+.q-tablefoot { display: flex; gap: var(--space-4); align-items: center; margin-top: var(--space-2); }
+.q-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 30rem) { .q-stages { grid-template-columns: minmax(0, 1fr); } }
+
+/* Phones: the map draws at about 40% scale, so labels grow in map units and minor cities drop out. */
+@media (max-width: 40rem) {
+  .q-cities text, .q-dc text { font-size: 26px; stroke-width: 5px; }
+  .q-cities text.q-minor, .q-dc text { display: none; } /* tap a diamond for its figures */
+  .q-dc rect { transform: rotate(45deg) scale(1.4); }
+  .bb-seg { flex-wrap: wrap; }
+}
+
+/* #gas-text is filled by app.js, so its margin note sits one level below .bb-report,
+   out of reach of Bluebonnet's `.bb-report > :has(> .bb-margin)` anchor. */
+#gas-text > p { position: relative; }

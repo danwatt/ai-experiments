@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>466 GW of power plants are waiting to plug into the Texas grid · ERCOT interconnection queue</title>
+<meta name="description" content="Batteries and solar fill most of ERCOT's generation queue, but gas requests grew sixfold in three years as data centers asked for 474 GW of new demand.">
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/scales/time": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/time.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
+<script src="data.js"></script>
+<script src="basemap.js"></script>
+</head>
+<body>
+<nav class="bb-nav" aria-label="Site">
+  <a class="bb-nav__brand" href="../../">AI experiments</a>
+  <ul class="bb-nav__links">
+    <li><a class="bb-nav__link" href="#explore">Map and projects</a></li>
+    <li><a class="bb-nav__link" href="#gas">Gas</a></li>
+    <li><a class="bb-nav__link" href="#data-centers">Data centers</a></li>
+    <li><a class="bb-nav__link" href="#sources">Sources</a></li>
+  </ul>
+</nav>
+
+<article class="bb-report bb-report--numbered">
+  <header class="bb-head">
+    <p class="bb-head__kicker">Texas grid · ERCOT generation interconnection queue</p>
+    <h1 class="bb-head__title">466 GW of power plants are waiting to plug into the Texas grid, and gas is the part that's growing</h1>
+    <p class="bb-head__dek">Batteries and solar make up two-thirds of ERCOT's queue. Gas requests grew sixfold in three years, the same three years in which data centers and other large customers asked ERCOT for more power than the whole queue could supply.</p>
+    <p class="bb-byline">
+      <span>Queue as of <time id="asof"></time>, from ERCOT's GIS report published <time id="published"></time></span>
+      <span>Large loads as of <time datetime="2026-12-10">Dec 10, 2026</time></span>
+    </p>
+  </header>
+
+  <aside class="bb-takeaway" aria-label="The short version">
+    <p class="bb-takeaway__label">The short version</p>
+    <ul id="takeaways"></ul>
+  </aside>
+
+  <div class="bb-stats" id="stats"></div>
+
+  <h2 id="explore">Where the projects are</h2>
+  <p>Every project below has asked ERCOT for a full interconnection study, the step where a developer pays for detailed engineering on connecting to the grid. Pick a type and a stage to see where each kind of plant is planned; click a county for its projects. <span id="listed-note"></span></p>
+
+  <div class="bb-controls bb-wide" role="group" aria-label="Filters">
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-type">Type</span>
+      <div class="bb-seg" id="type" aria-labelledby="l-type">
+        <button data-value="all">All</button><button data-value="Solar">Solar</button><button data-value="Battery">Battery</button><button data-value="Wind">Wind</button><button data-value="Gas">Gas</button><button data-value="Other">Other</button>
+      </div>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-stage">Got at least as far as</span>
+      <div class="bb-seg" id="stage" aria-labelledby="l-stage">
+        <button data-value="0">In study</button><button data-value="1">Agreement</button><button data-value="2">Funded</button><button data-value="3">Energized</button>
+      </div>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label">Projected online</span>
+      <div id="years"></div>
+    </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="county">County</label>
+      <input class="bb-field__control bb-search" id="county" list="counties" placeholder="Any county" autocomplete="off">
+      <datalist id="counties"></datalist>
+    </div>
+    <div class="bb-controls__end"><button class="bb-btn bb-btn--secondary bb-btn--sm" id="share" type="button">Copy link to this view</button></div>
+  </div>
+  <p class="bb-notice bb-wide" id="notice" hidden></p>
+
+  <figure class="bb-chart bb-wide" id="fig-map">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title" id="map-title"></h3>
+        <p class="bb-chart__note" id="map-note"></p>
+      </div>
+    </div>
+    <div class="q-mapgrid">
+      <div class="q-map" id="map"></div>
+      <div class="q-side">
+        <div class="bb-legend">
+          <p class="bb-legend__title">Capacity planned in the county, MW (at least)</p>
+          <div class="bb-legend__ramp" id="ramp"></div>
+          <div class="bb-legend__ends q-ramp-labels" id="ramp-labels"></div>
+        </div>
+        <div class="bb-legend" id="dc-legend">
+          <ul class="bb-legend__items">
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--diamond" style="--bb-swatch:var(--chart-focus)"></span>Data center hot spot (ERCOT's top large load counties)</li>
+          </ul>
+          <label class="bb-choice q-toggle"><input type="checkbox" id="dc-toggle" checked><span class="bb-choice__text">Show data center hot spots</span></label>
+        </div>
+        <div id="detail"></div>
+      </div>
+    </div>
+    <p class="bb-chart__source">Source: ERCOT GIS Report<sup class="bb-fn"><a href="#src-gis"></a></sup>; data center counties from ERCOT's Sep 2026 Batch Zero update<sup class="bb-fn"><a href="#src-bz-board"></a></sup>. Base map: US Census, Natural Earth.</p>
+  </figure>
+
+  <figure class="bb-chart bb-wide" id="fig-cod">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title" id="cod-title"></h3>
+        <p class="bb-chart__note" id="cod-note"></p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot" id="chart-cod"></div>
+    <p class="bb-chart__source">Source: ERCOT GIS Report, projected commercial operation date<sup class="bb-fn"><a href="#src-gis"></a></sup></p>
+  </figure>
+
+  <div class="bb-table-wrap bb-table-wrap--scroll bb-wide q-table">
+    <table class="bb-table bb-table--sticky bb-table--cards bb-table--compact" id="table">
+      <caption id="caption"></caption>
+      <thead><tr>
+        <th scope="col">Project</th>
+        <th scope="col">County</th>
+        <th scope="col">Type</th>
+        <th scope="col">Stage</th>
+        <th scope="col" class="bb-num">Capacity<span class="bb-unit">MW</span></th>
+        <th scope="col" class="bb-num">Online<span class="bb-unit">projected</span></th>
+        <th scope="col">Developer<span class="bb-unit">interconnecting entity</span></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <p class="bb-wide q-tablefoot"><button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" id="more" hidden></button> <button class="bb-download" type="button" id="csv">Download these projects (CSV)</button></p>
+
+  <h2>How far along they are</h2>
+  <p id="stage-text"></p>
+
+  <figure class="bb-chart bb-wide" id="fig-stage">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title">Solar is the furthest along; most gas hasn't signed an agreement</h3>
+        <p class="bb-chart__note">Capacity in ERCOT's queue by type and the furthest stage each project has reached, GW. All projects listed in the Nov 2026 report.</p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot" id="chart-stage"></div>
+    <p class="bb-chart__source">Source: ERCOT GIS Report<sup class="bb-fn"><a href="#src-gis"></a></sup></p>
+  </figure>
+
+  <dl class="bb-facts q-stages">
+    <div><dt>In study</dt><dd>ERCOT and the transmission company are studying the connection. No agreement yet.</dd></div>
+    <div><dt>Signed agreement</dt><dd>The developer and the transmission company have signed an interconnection agreement.</dd></div>
+    <div><dt>Funded</dt><dd>The developer has also posted financial security and told the transmission company to start building the connection.</dd></div>
+    <div><dt>Energized</dt><dd>ERCOT has approved the plant to energize or synchronize. It's built and testing, but not yet in commercial operation.</dd></div>
+  </dl>
+
+  <h2 id="gas">Gas came back</h2>
+  <div id="gas-text"></div>
+
+  <figure class="bb-chart bb-wide" id="fig-trend">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title">Gas in the queue grew sixfold since late 2023</h3>
+        <p class="bb-chart__note">Capacity in ERCOT's generation queue at each month's end, by type, GW. Projects still in screening are included; inactive projects aren't.</p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot" id="chart-trend"></div>
+    <p class="bb-chart__source">Source: "GIM Trends" sheets of ERCOT GIS Reports, Dec 2018 to Nov 2026<sup class="bb-fn"><a href="#src-gis"></a></sup></p>
+  </figure>
+
+  <h2 id="data-centers">Large loads, mostly data centers, asked for more than the whole queue</h2>
+  <p>Generators are only half the queue story. ERCOT runs a separate queue for <em>large loads</em>, customers that want 75 MW or more, which are now mostly data centers. By June 2026 that queue held <a class="bb-cite" href="#src-dc">about 474 GW</a> of requests, roughly 90% of it data centers. That's more than the 466 GW of generation in the queue, and five times the grid's record peak of 91.1 GW, set on July 22, 2026.
+    <span class="bb-margin"><b>Why no map of them?</b> ERCOT treats large load project details as protected information, so it publishes totals by region and a handful of top counties, not a list of sites. The diamonds on the map above are those counties.</span>
+  </p>
+
+  <figure class="bb-chart" id="fig-loads">
+    <h3 class="bb-chart__title">Large load requests are bigger than everything waiting to generate</h3>
+    <p class="bb-chart__note">GW. Large load requests as of Jun 2026; generation queue Nov 2026; loads qualified for ERCOT's Batch Zero study Dec 10, 2026; grid demand asked for by data centers answering ERCOT's fall 2026 survey; ERCOT's 2032 forecast before new large loads; record peak Jul 22, 2026.</p>
+    <ol class="bb-bars" id="loads-bars" aria-label="Large load requests compared with the generation queue and peak demand"></ol>
+    <p class="bb-chart__source">Sources: ERCOT Data Center Impact Report<sup class="bb-fn"><a href="#src-dc"></a></sup>, Batch Zero Verification Report<sup class="bb-fn"><a href="#src-bz"></a></sup>, GIS Report<sup class="bb-fn"><a href="#src-gis"></a></sup></p>
+  </figure>
+
+  <p>Most of those requests won't connect on the schedule developers want. In July ERCOT replaced its one-at-a-time studies with <em>Batch Zero</em>, a single study of every large load that met its eligibility rules. After Governor Abbott's August 3 letter ordering an audit of data centers, ERCOT checked each one. Its report, filed today, qualified <a class="bb-cite" href="#src-bz">344 loads totaling 180 GW</a> and disqualified 18 (11 GW). Another 373 requests (302 GW) had already been excluded in September.</p>
+
+  <figure class="bb-chart bb-wide" id="fig-region">
+    <div class="bb-chart__head">
+      <div>
+        <h3 class="bb-chart__title">North Central Texas, around Dallas–Fort Worth, has the most large load in Batch Zero</h3>
+        <p class="bb-chart__note">Batch Zero large loads by ERCOT region, MW expected in 2032, as conditionally classified on Sep 3, 2026. <i>Base</i> loads are energized or far along; <i>studied</i> loads get whatever grid capacity the study finds room for.</p>
+      </div>
+      <div class="bb-chart__tools bb-noprint"></div>
+    </div>
+    <div class="bb-chart__plot" id="chart-region"></div>
+    <p class="bb-chart__source">Source: ERCOT Board of Directors, Batch Zero Update, Sep 2026<sup class="bb-fn"><a href="#src-bz-board"></a></sup></p>
+  </figure>
+
+  <p id="dc-text"></p>
+
+  <div class="bb-caveat">
+    <p class="bb-caveat__label">What this doesn't show</p>
+    <p>The queue is a list of requests, not a forecast. Developers file for more sites than they'll build, and many projects drop out or slip: <span id="cancel-note"></span> Capacity is nameplate, the most a plant can produce, not what it delivers on a calm night or a cloudy afternoon. Projected online dates come from developers and tend to slide later.</p>
+    <p>The project list leaves out about <span id="unlisted"></span> still in screening, which ERCOT counts in its totals but doesn't name. Repowering projects are reported as the change in capacity, so a few show zero or negative MW. Large load figures are ERCOT's published totals; the regional and county figures are September's conditional classification, before the audit.</p>
+  </div>
+
+  <details class="bb-methods">
+    <summary>How we did this</summary>
+    <div class="bb-methods__body">
+      <p><b>Projects.</b> From the "Project Details – Large Gen" and "Project Details – Small Gen" sheets of ERCOT's monthly GIS report. Large generators appear once they request a full interconnection study; small generators (under 10 MW) once ERCOT approves their registration. Inactive projects are excluded, as in ERCOT's report.</p>
+      <p><b>Types.</b> Any project with battery, energy storage or compressed-air technology counts as a battery, whatever fuel code the developer chose. Solar, wind and gas follow ERCOT's fuel code. Other covers nuclear uprates, pumped hydro, hydrogen and oil field generators. Solar-plus-storage sites usually file the two halves as separate requests, so they show up as one solar and one battery project.</p>
+      <p><b>Stages.</b> Each project gets the furthest stage it has reached: <i>signed agreement</i> when the interconnection agreement date is filled in, <i>funded</i> when ERCOT also marks financial security and notice to proceed as provided, and <i>energized</i> when ERCOT has approved energization or synchronization.</p>
+      <p><b>History.</b> Monthly totals from Dec 2015 come from the trends sheet of one report per year (Dec 2018 through Dec 2025, plus Nov 2026), each covering the previous three years. Where they overlap, the newer report wins. Before 2019 ERCOT didn't break out batteries.</p>
+      <p><b>Large loads.</b> Typed in from ERCOT's PDFs. The build script checks every figure's wording against the PDF text and records its page. The scripts are in this folder: <code>fetch.py</code>, <code>build_data.py</code> and <code>build_basemap.py</code>; run <code>docker compose run --rm build</code> to refresh. See the <a href="README.html">README</a>.</p>
+    </div>
+  </details>
+
+  <h2 id="sources">Sources</h2>
+  <ol class="bb-sources">
+    <li id="src-gis">ERCOT, <a id="gis-link" href="https://www.ercot.com/mp/data-products/data-product-details?id=PG7-200-ER">Generation Interconnection Status (GIS) Report</a>. <span class="bb-sources__meta" id="gis-meta"></span></li>
+    <li id="src-bz">ERCOT, <a href="https://www.ercot.com/files/docs/2026/12/10/Batch_Zero_Verification_and_Audit_Report_2026-12-10-.pdf">Batch Zero Eligibility Verification and Audit Report</a>. <span class="bb-sources__meta">Filed with the PUC Dec 10, 2026. Table 1, p. <span data-page="bz-qualified"></span>.</span></li>
+    <li id="src-dc">ERCOT, <a href="https://www.ercot.com/files/docs/2026/12/10/ERCOT-Data-Center-State-and-Community-Impact-Report-2026-.pdf">Data Center State and Community Impact Report</a>. <span class="bb-sources__meta">Dec 10, 2026. Large load queue, p. <span data-page="requests"></span>; survey results, p. <span data-page="dc-requested"></span>.</span></li>
+    <li id="src-bz-board">ERCOT Board of Directors, <a href="https://www.ercot.com/files/docs/2026/09/11/14-Batch-Zero-Update.pdf">Item 14: Batch Zero Update</a>. <span class="bb-sources__meta">Sep 14–15, 2026. Regions and top counties, slide <span data-page="reg-north"></span>.</span></li>
+    <li id="src-geo">US Census Bureau cartographic boundaries via <a href="https://github.com/topojson/us-atlas">us-atlas</a>; <a href="https://www.naturalearthdata.com/">Natural Earth</a> roads and populated places. <span class="bb-sources__meta">Base map.</span></li>
+  </ol>
+</article>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
