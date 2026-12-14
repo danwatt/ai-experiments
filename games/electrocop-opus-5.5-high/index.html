@@ -58,8 +58,23 @@
   <div class="wrap">
     <div class="crumb"><a href="../../">ai-experiments</a> / games</div>
     <h1>Electrocop: taking an Atari Lynx cartridge apart</h1>
-    <p style="margin:0;color:var(--dim)">I was going down a rabbit hole one day, and was remembering the Atari Lynx system I had as a kid (and still do in storage). One game I never finished was Electrocop. So, I had Opus attempt to parse it.</p>
-    <p style="margin:0;color:var(--dim)">Starting from a ROM dump, Claude worked out how the levels are stored, then built 2D maps, a 3D viewer, a full disassembly and a walkthrough video of the shortest route to the end.</p>
+    <p>I was going down a rabbit hole one day, and was remembering the Atari Lynx system I had as a kid (and still do in storage). One game I never finished was Electrocop. So, I had Claude Opus attempt to parse it, curious to see how it progressed and ended.</p>
+    <p>Starting from a ROM dump, Claude worked out how the levels are stored, then built 2D maps, a 3D viewer, a full disassembly and a walkthrough video of the shortest route to the end.</p>
+    <p>As I went through this, I realized why I never finished this game. It boils down to a maze with some hazards and annoyances along the way. As you progress, you have to unlock doors via a computer terminal with a code.
+      You can run a &quot;code breaker&quot; program at the terminal, which in a worst case scenario can take up to 3 minutes to run.
+      It runs from 0000-9999. If my 10 year old self had thought better, I could have written the codes down as they are not random. This process is made only slightly enjoyable because the computer terminals have mini-games you can play
+      while you wait - a version of Breakout, Asteroids, and a letter shuffle puzzle. The optimal path through the game requires waiting almost 21 minutes to crack door codes.
+    </p>
+    <p>As you progress through the floors of the building, in typical game progression fashion, enemeies get harder. But there is one
+      enemy that can take you out almost instantly the moment you see it. Analyzing the source, the solution became clear - either use one weapon that can go a short distance through walls,
+      or present yourself as not a threat by removing all your weapons (something the game didn't make clear, at least not to a 10 year old).</p>
+    <p></p>The final level seems to be there to just insult the player. It has multiple paths. One goes through 5 of the enemy that
+    can instantly kill you, leading to an exit that sends you half way back through your progression. Another route has no real hazards, but leads to an exit that
+    takes you back to the start of the game. The real path ends with 8 coded doors you have to go
+      through in sequence, with no challenge or enemies between them. The average code is over 5,000. So if you finally made it to the final level, the clock
+      ticking down the whole time,  you now have to run the codebreaker for a very long time to just get through these final 8 doors.
+      The 2nd and 7th have really low codes, but the final one seems to insult you by being 9973. Claude's analysis shows that it takes almost 13 minutes to crack
+      these last 8 door codes - more than half of the 21 minute total on the optimal route.</p>
     <div class="meta">
       <span class="tag">Model <b>Opus 5.5</b></span>
       <span class="tag">Effort <b>high</b></span>
