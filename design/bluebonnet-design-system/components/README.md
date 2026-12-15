@@ -198,3 +198,28 @@ A frame for a TanStack Charts plot: `figure.bb-chart` with `bb-chart__title`, `b
 - `.bb-notice` is a one-line note about the current view under the controls ("2 preliminary counties hidden"). `--warning` when the view shows something provisional. Use `.bb-alert` for errors and anything that needs action, `.bb-update` for dated changes to the report.
 - `dl.bb-facts` lists labeled values for one selected thing: a `<div>` per fact with `dt` and `dd`, and `dd.bb-facts__note` for a qualifier under the value.
 - `.bb-tip` is a floating tip for hand-drawn SVG charts, styled like the TanStack tooltip: `.bb-tip__title`, `.bb-tip__value`, `.bb-tip__row`, `.bb-tip__note`. `floatingTip()` in `bluebonnet-report.js` creates one and returns `show(html, x, y)`, `showFor(el, html)` for keyboard focus, and `hide()`.
+
+## Combobox (1.2, CSS and `combobox()`)
+
+A search field with its own suggestion list, for picking one thing from many: a county, a district, a school. Use it instead of a `<datalist>`, which many browsers never show and which can't order matches or show a second column. For six options or fewer use `Segmented`; for a short fixed list a reader scans, use `Select`.
+
+```html
+<label class="bb-control__label" for="county">Show one county</label>
+<div class="bb-combobox"><input class="bb-field__control bb-search" id="county" type="text" placeholder="All counties"></div>
+```
+
+```js
+import { combobox, fmt } from "./dist/1.2/bluebonnet-report.js";
+const pick = combobox(document.getElementById("county"), {
+  items: counties,                       // in the order matches should appear (largest first, say)
+  label: (c) => c.name, meta: (c) => `${fmt.compact(c.pop)} people`,
+  normalize: (q) => q.replace(/ county$/, ""), clearLabel: "Show all counties",
+  onPick: (c) => show(c), onClear: () => show(null),
+});
+pick.set(county); // when the choice comes from elsewhere (a table row, the URL); doesn't call onPick
+```
+
+- Labels that start with the query come first, then labels that contain it, with the matched part in bold. Focus on an empty field lists `defaults` (the first `limit` items, 10 unless set), so put the likeliest picks first.
+- Up and down move, Enter picks, Escape closes the list and then leaves the field. Enter on an empty field clears the choice. Leaving the field puts the current choice back.
+- `combobox()` adds `.bb-combobox__list` (`role="listbox"`) and the `.bb-combobox__clear` (×) button when the markup lacks them, and sets `role="combobox"`, `aria-expanded`, `aria-controls` and `aria-activedescendant` on the input. Keep a visible label; the list takes its name from it.
+- `meta` is plain text at the right of each suggestion (`.bb-combobox__meta`): one number that helps tell similar names apart.

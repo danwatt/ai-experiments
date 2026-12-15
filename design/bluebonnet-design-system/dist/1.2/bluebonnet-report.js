@@ -1,11 +1,11 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
 //   import { fmt, sparkline, bars, dataTable, downloadCSV, urlState, segmented, yearRange,
-//            copyLink, footnotes, printReady, floatingTip } from "./bluebonnet-report.js";
+//            copyLink, footnotes, printReady, floatingTip, combobox } from "./bluebonnet-report.js";
 //
 // Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
 // wiring for the segmented control and year range, footnote numbering, print preparation and a
-// floating tip for hand-drawn charts.
+// floating tip for hand-drawn charts and a combobox (search field with suggestions).
 // Everything here works on GitHub Pages with no build step.
 
 const MINUS = "−";
@@ -297,4 +297,112 @@ export function floatingTip({ offset = 14, margin = 8 } = {}) {
   const hide = () => { el.hidden = true; };
   addEventListener("scroll", hide, { passive: true });
   return { el, show, showFor, hide };
+}
+
+let comboboxCount = 0;
+/**
+ * A search field with its own suggestion list, styled by .bb-combobox. Use it instead of a <datalist>, which
+ * many browsers never show. Wraps the input in a .bb-combobox if it isn't in one, and adds the list and a
+ * clear (×) button when the markup lacks them. Returns { value, set(item), clear(), open(), close(), input, list }.
+ *   const pick = combobox(input, { items: counties, label: (c) => c.name, meta: (c) => fmt.compact(c.pop) + " people",
+ *                                  onPick: (c) => show(c), onClear: () => show(null) });
+ *   pick.set(county);  // show a choice made elsewhere (a table row, the URL) without calling onPick
+ * Matching ignores case: labels that start with the query come first, then labels that contain it, each in the
+ * order of items, with the matched part bolded. With the field empty, or still showing the current choice, focus
+ * lists `defaults` (the first `limit` items). Up/down move, Enter picks, Escape closes the list and then leaves
+ * the field; Enter on an empty field clears the choice. Leaving the field puts the current choice's label back.
+ * items and defaults may be arrays or functions that return one. normalize(query) runs on the lowercased query
+ * (strip " county", say). meta(item) is plain text shown at the right of each suggestion.
+ */
+export function combobox(input, { items = [], label = String, meta, onPick, onClear, limit = 10, defaults, normalize = (q) => q,
+  empty = "No matches", clearLabel = "Clear" } = {}) {
+  const all = () => (typeof items === "function" ? items() : items);
+  const dflt = () => (typeof defaults === "function" ? defaults() : defaults ?? all()).slice(0, limit);
+  const L = (it) => String(label(it));
+  let box = input.closest(".bb-combobox");
+  if (!box) { box = document.createElement("div"); box.className = "bb-combobox"; input.before(box); box.append(input); }
+  const id = input.id || (input.id = `bb-combobox-${++comboboxCount}`);
+  let list = box.querySelector(".bb-combobox__list");
+  if (!list) { list = document.createElement("ul"); list.className = "bb-combobox__list"; list.hidden = true; box.append(list); }
+  let clearBtn = box.querySelector(".bb-combobox__clear");
+  if (!clearBtn) {
+    clearBtn = Object.assign(document.createElement("button"), { className: "bb-combobox__clear", textContent: "×", title: clearLabel });
+    clearBtn.setAttribute("aria-label", clearLabel); list.before(clearBtn);
+  }
+  clearBtn.type = "button";
+  list.id ||= `${id}-list`;
+  list.setAttribute("role", "listbox");
+  const lab = input.labels?.[0];
+  if (lab && !list.hasAttribute("aria-label") && !list.hasAttribute("aria-labelledby")) { lab.id ||= `${id}-label`; list.setAttribute("aria-labelledby", lab.id); }
+  for (const [k, v] of Object.entries({ role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": list.id, autocomplete: "off", spellcheck: "false" })) input.setAttribute(k, v);
+
+  let current = null, matches = [], active = -1;
+  const query = () => normalize(input.value.trim().toLowerCase());
+  const showsCurrent = (q) => !q || (current != null && q === L(current).toLowerCase());
+  const highlight = () => {
+    [...list.children].forEach((li, i) => li.setAttribute("aria-selected", String(i === active)));
+    if (active >= 0) { input.setAttribute("aria-activedescendant", `${list.id}-${active}`); list.children[active]?.scrollIntoView({ block: "nearest" }); }
+    else input.removeAttribute("aria-activedescendant");
+  };
+  const draw = (q) => {
+    list.innerHTML = matches.map((it, i) => {
+      const text = L(it), at = q ? text.toLowerCase().indexOf(q) : -1;
+      const name = at < 0 ? esc(text) : esc(text.slice(0, at)) + `<mark>${esc(text.slice(at, at + q.length))}</mark>` + esc(text.slice(at + q.length));
+      const m = meta ? meta(it) : null;
+      return `<li role="option" id="${list.id}-${i}" data-i="${i}" aria-selected="false"><span>${name}</span>${m == null || m === "" ? "" : `<span class="bb-combobox__meta">${esc(m)}</span>`}</li>`;
+    }).join("") || `<li role="option" aria-disabled="true" aria-selected="false"><span class="bb-combobox__meta">${esc(empty)}</span></li>`;
+    list.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+    highlight();
+  };
+  const open = () => {
+    const q = query();
+    if (showsCurrent(q)) { matches = dflt(); active = -1; draw(""); return; }
+    const starts = [], has = [];
+    for (const it of all()) { const s = L(it).toLowerCase(); if (s.startsWith(q)) starts.push(it); else if (s.includes(q)) has.push(it); }
+    matches = [...starts, ...has].slice(0, limit);
+    active = matches.length ? 0 : -1;
+    draw(q);
+  };
+  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); };
+  const restore = () => { input.value = current == null ? "" : L(current); };
+  const api = {
+    input, list,
+    get value() { return current; },
+    /** Show item (or null) as the choice without calling onPick or onClear. */
+    set(it) { current = it ?? null; restore(); clearBtn.hidden = current == null; },
+    /** Clear the choice and call onClear. */
+    clear() { close(); api.set(null); onClear?.(); },
+    open, close,
+  };
+  const pick = (it) => { close(); api.set(it); onPick?.(it); input.blur(); };
+
+  input.addEventListener("input", open);
+  input.addEventListener("focus", () => { input.select(); open(); });
+  input.addEventListener("blur", () => { close(); restore(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const down = e.key === "ArrowDown";
+      if (list.hidden) open();
+      if (!matches.length) return;
+      active = active < 0 ? (down ? 0 : matches.length - 1) : (active + (down ? 1 : -1) + matches.length) % matches.length;
+      highlight();
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const q = query();
+      if (!list.hidden && matches[active]) return pick(matches[active]);
+      if (!q) { if (current != null) { api.clear(); input.blur(); } return; }
+      const exact = all().find((it) => L(it).toLowerCase() === q);
+      if (exact) pick(exact);
+      else if (showsCurrent(q)) { close(); input.blur(); }
+    } else if (e.key === "Escape") {
+      if (!list.hidden) { e.preventDefault(); close(); restore(); } else input.blur();
+    }
+  });
+  list.addEventListener("mousedown", (e) => e.preventDefault()); // keep focus in the field
+  list.addEventListener("click", (e) => { const li = e.target.closest("li[data-i]"); if (li) pick(matches[+li.dataset.i]); });
+  clearBtn.addEventListener("click", () => api.clear());
+  api.set(null);
+  return api;
 }

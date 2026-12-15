@@ -1,0 +1,128 @@
+// Types for bluebonnet-report.js (Bluebonnet 1.2). Plain ES module, no dependencies.
+
+type Num = number | null | undefined;
+
+export declare const fmt: Readonly<{
+  /** 1,234 or 1,234.5 with `digits` decimals. Missing values print as an en dash. */
+  num(v: Num, opts?: { digits?: number }): string;
+  /** 18.0B, 3.76B, 116M, 12.5K: three significant figures. */
+  compact(v: Num, opts?: { digits?: number }): string;
+  /** $18.0B, or $1,234 with { compact: false }. */
+  money(v: Num, opts?: { compact?: boolean; digits?: number }): string;
+  /** A ratio as a percent: 0.208 → 20.8%. Pass { from: "percent" } when the value is already 20.8. */
+  pct(v: Num, opts?: { digits?: number; from?: "ratio" | "percent" }): string;
+  /** A signed change: +8, −1.2%, +$4.1M. */
+  change(v: Num, opts?: { digits?: number; unit?: "" | "%" | "pp" | "$" }): string;
+  /** Percentage points: +1.4 pp. */
+  pp(v: Num, opts?: { digits?: number }): string;
+  /** A value with its unit: 38.2 mi. */
+  unit(v: Num, unit: string, opts?: { digits?: number }): string;
+  /** A range with an en dash: 12–18%. */
+  range(a: Num, b: Num, f?: (x: Num) => string): string;
+  /** Mar 30, 2026 */
+  date(d: Date | string | number): string;
+  /** Mar 2026 */
+  month(d: Date | string | number): string;
+  /** FY2024 */
+  fy(year: number | string): string;
+  /** 1st, 2nd, 23rd. */
+  ordinal(n: number): string;
+}>;
+
+/** A sparkline as an SVG string, colored with currentColor. */
+export declare function sparkline(values: Num[], opts?: {
+  label?: string; min?: number; max?: number; dot?: boolean; band?: [number, number]; width?: number; height?: number;
+}): string;
+
+type Key<R> = keyof R | ((row: R) => any);
+
+/** Labeled horizontal bars in plain HTML (.bb-bars). Returns el. */
+export declare function bars<R>(el: HTMLElement, rows: R[], opts?: {
+  label?: Key<R>; value?: Key<R>; format?: (v: any, row: R) => string;
+  focus?: string | string[] | ((row: R) => boolean); est?: (row: R) => boolean; max?: number; ariaLabel?: string;
+}): HTMLElement;
+
+export interface Column<R = any> { key: Key<R>; label?: string; numeric?: boolean; format?: (v: any, row: R) => string }
+
+/** The data behind a chart as HTML for a folded <details class="bb-chart__table">. */
+export declare function dataTable<R>(rows: R[], cols: Column<R>[], opts?: { caption?: string; summary?: string }): string;
+/** CSV text from rows. Without cols, every key of the first row. */
+export declare function toCSV<R>(rows: R[], cols?: Column<R>[]): string;
+/** Download rows as a CSV file. */
+export declare function downloadCSV<R>(rows: R[], filename?: string, cols?: Column<R>[]): void;
+
+/** The current view in the URL. Types follow the defaults. */
+export declare function urlState<S extends Record<string, number | boolean | string | string[]>>(defaults: S, opts?: { push?: boolean }): {
+  get(): S;
+  set(patch: Partial<S>): void;
+  subscribe(f: (state: S) => void): () => boolean;
+};
+
+/** Wire a "Copy link" button. */
+export declare function copyLink(button: HTMLButtonElement, opts?: { url?: () => string; done?: string }): void;
+
+/** Wire a .bb-seg of buttons with data-value. */
+export declare function segmented(root: HTMLElement, opts?: { onChange?: (value: string) => void; value?: string }): {
+  value: string | undefined;
+  set(value: string, fire?: boolean): void;
+};
+
+/** A from–to year range on one track, built inside root. */
+export declare function yearRange(root: HTMLElement, opts: {
+  min: number; max: number; from?: number; to?: number; step?: number; label?: string; onChange?: (range: [number, number]) => void;
+}): { get(): [number, number]; set(range: [number, number]): void };
+
+/** Number .bb-fn footnote markers by the source they point to. */
+export declare function footnotes(root?: ParentNode): void;
+/** Open every <details> before printing and close them again after. */
+export declare function printReady(root?: ParentNode): void;
+
+/** A floating .bb-tip for hand-drawn SVG charts. */
+export declare function floatingTip(opts?: { offset?: number; margin?: number }): {
+  el: HTMLDivElement;
+  show(html: string, x: number, y: number): void;
+  showFor(el: Element, html: string): void;
+  hide(): void;
+};
+
+export interface ComboboxOptions<T> {
+  /** Everything that can be picked, in the order matches should appear. An array or a function that returns one. */
+  items?: T[] | (() => T[]);
+  /** The text shown and matched for an item. Default String(item). */
+  label?: (item: T) => string;
+  /** Plain text at the right of each suggestion ("4.8M people"). */
+  meta?: (item: T) => string | number | null | undefined;
+  /** Called when the reader picks an item (click, or Enter). Not called by set(). */
+  onPick?: (item: T) => void;
+  /** Called when the choice is cleared (× button, or Enter on an empty field). */
+  onClear?: () => void;
+  /** Most suggestions to show. Default 10. */
+  limit?: number;
+  /** What focus on an empty field lists. Default the first `limit` items. */
+  defaults?: T[] | (() => T[]);
+  /** Runs on the trimmed, lowercased query before matching, e.g. (q) => q.replace(/ county$/, ""). */
+  normalize?: (query: string) => string;
+  /** Text when nothing matches. Default "No matches". */
+  empty?: string;
+  /** aria-label and title of the clear button, when combobox() creates it. Default "Clear". */
+  clearLabel?: string;
+}
+
+export interface Combobox<T> {
+  input: HTMLInputElement;
+  list: HTMLUListElement;
+  /** The current choice, or null. */
+  readonly value: T | null;
+  /** Show item (or null) as the choice without calling onPick or onClear. */
+  set(item: T | null): void;
+  /** Clear the choice and call onClear. */
+  clear(): void;
+  open(): void;
+  close(): void;
+}
+
+/**
+ * A search field with its own suggestion list (.bb-combobox): starts-with matches first, then contains,
+ * matched part bolded, up/down/Enter/Escape, role=combobox with aria-activedescendant, and a clear button.
+ */
+export declare function combobox<T>(input: HTMLInputElement, opts?: ComboboxOptions<T>): Combobox<T>;

@@ -47,7 +47,7 @@ React 18: load React, then `dist/1.2/bluebonnet.js`, which assigns `window.Blueb
 
 Only need the variables (for Tailwind, another component library, or native apps)? Use `dist/1.2/bluebonnet-tokens.css`, or read `tokens.json` directly.
 
-Reports and charts: two ES modules sit beside the stylesheet. `bluebonnet-report.js` has no dependencies (number formats, sparklines, HTML bars, data tables, CSV, URL state, controls, footnotes, print). `bluebonnet-marks.js` adds annotations and chart recipes to TanStack Charts and needs an import map; copy the one in `templates/article.html`.
+Reports and charts: two ES modules sit beside the stylesheet. `bluebonnet-report.js` has no dependencies (number formats, sparklines, HTML bars, data tables, CSV, URL state, controls, a combobox, footnotes, print). `bluebonnet-marks.js` adds annotations and chart recipes to TanStack Charts and needs an import map; copy the one in `templates/article.html`.
 
 ```js
 import { fmt, sparkline, urlState, footnotes } from "./dist/1.2/bluebonnet-report.js";
@@ -66,7 +66,7 @@ import { theme, focus } from "./dist/1.2/bluebonnet-charts.js";
 | `dist/1.2/bluebonnet.js`, `bluebonnet.d.ts` | React components and their prop types: the 1.1 set plus `StatStrip`, `Sparkline`, `ReportHeader`, `Takeaway`, `Caveat`, `Update`, `Methods`, `Sources`, `Cite`, `Segmented` and `Bars`. |
 | `dist/1.2/bluebonnet-charts.js` | Chart colors for TanStack Charts: `palette`, `extendedPalette`, `theme`, `categorical()`, `focus()`, `story`, `dash`, `sequential`, `diverging`. |
 | `dist/1.2/bluebonnet-marks.js` | Annotations and recipes for TanStack Charts: `refLine`, `span`, `callout`, `endLabels`, `uncertainty`, `hatch`, `slopeChart`, `dumbbellChart`, `figureTools`, `figurePNG`. |
-| `dist/1.2/bluebonnet-report.js` | No dependencies: `fmt`, `sparkline`, `bars`, `dataTable`, `toCSV`, `downloadCSV`, `urlState`, `copyLink`, `segmented`, `yearRange`, `footnotes`, `printReady`. |
+| `dist/1.2/bluebonnet-report.js` | No dependencies: `fmt`, `sparkline`, `bars`, `dataTable`, `toCSV`, `downloadCSV`, `urlState`, `copyLink`, `segmented`, `yearRange`, `combobox`, `footnotes`, `printReady`. Types in `bluebonnet-report.d.ts`. |
 | `dist/1.2/tailwind.preset.js`, `tokens.figma.json` | Tailwind preset whose values are `var()` references, and the Tokens Studio (Figma) export. |
 | `dist/1.1/`, `dist/*` | Version 1.1, frozen. |
 | `templates/` | An analysis article, a data explorer, a one-page brief, a social card, a form and empty states, all on 1.2, with invented data in `sample-data.js`. |

@@ -267,6 +267,15 @@
         </div>
       </div>
 
+      <div class="part"><h3>Search with suggestions</h3>
+        <div class="part__demo">
+          <div class="bb-control"><label class="bb-control__label" for="spec-combo">Show one county</label>
+            <div class="bb-combobox"><input class="bb-field__control bb-search" id="spec-combo" type="text" placeholder="All counties"></div></div>
+          <p class="bb-notice" id="spec-combo-out">Showing all counties.</p>
+          <p><code>combobox()</code> in <code>report.js</code> adds the list and the clear button. Starts-with matches come first, then the rest; arrow keys, Enter and Escape work as in a select.</p>
+        </div>
+      </div>
+
       <div class="part part--wide"><h3>Table: units, cell bars, heat cells, totals, cards on phones</h3>
         <div class="part__demo">
           <div class="bb-table-wrap"><table class="bb-table bb-table--cards">
@@ -718,13 +727,21 @@
 })();
 </script>
 <script type="module">
-import { sparkline, segmented, yearRange, footnotes } from "./dist/1.2/bluebonnet-report.js";
+import { sparkline, segmented, yearRange, footnotes, combobox } from "./dist/1.2/bluebonnet-report.js";
+import { COUNTIES } from "./templates/sample-data.js";
 // Capture each demo's markup before the helpers fill it in, for the code under each part.
 const SOURCE = new Map([...document.querySelectorAll(".part__demo")].map((d) => [d, d.innerHTML]));
 document.querySelectorAll(".spark-cell, .spark-inline").forEach((el) => { el.innerHTML = sparkline(el.dataset.values.split(",").map(Number), { label: "Trend, 2022 to 2026" }); });
 segmented(document.getElementById("spec-seg"));
 yearRange(document.getElementById("spec-range"), { min: 2000, max: 2026, from: 2010, to: 2026 });
 footnotes(document.querySelector(".spec-report"));
+const comboOut = document.getElementById("spec-combo-out");
+combobox(document.getElementById("spec-combo"), {
+  items: [...COUNTIES].sort((a, b) => b.r2026 - a.r2026), label: (c) => c.county, meta: (c) => `${c.r2026} reports`, limit: 6,
+  normalize: (q) => q.replace(/ county$/, ""), clearLabel: "Show all counties",
+  onPick: (c) => { comboOut.textContent = `Showing ${c.county} County, ${c.region}.`; },
+  onClear: () => { comboOut.textContent = "Showing all counties."; },
+});
 // Code under each part: the demo's own markup.
 const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 SOURCE.forEach((html, d) => {

@@ -731,9 +731,30 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-range__track .bb-slider::-webkit-slider-thumb { pointer-events: auto; }
 .bb-range__track .bb-slider::-moz-range-thumb { pointer-events: auto; }
 .bb-range__out { font: var(--text-control); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
-/* Search with a datalist of entities. */
+/* Search field: a magnifier inside the field. Use it with .bb-combobox for suggestions (or a datalist). */
 .bb-search { padding-left: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2377798c' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 11px 50%; }
 .bb-search::-webkit-calendar-picker-indicator { opacity: .6; }
+/* Combobox: a search field with its own suggestion list, for when a datalist won't do (many browsers show
+   none, and it can't show a second column or order matches). combobox() in bluebonnet-report.js wires it. */
+.bb-combobox { position: relative; }
+.bb-combobox > input { padding-right: 34px; }
+.bb-combobox__clear {
+  position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: var(--radius-sm); background: none; color: var(--ink-muted); font-size: 18px; line-height: 1; cursor: pointer;
+}
+.bb-combobox__clear:is(:hover, .is-hover) { background: var(--surface-sunken); color: var(--ink); }
+.bb-combobox__clear:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.bb-combobox__clear[hidden] { display: none; }
+.bb-combobox__list {
+  position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: var(--space-1) 0; list-style: none;
+  max-height: 18rem; overflow-y: auto; background: var(--surface-raised); border: var(--border-control); border-radius: var(--radius-sm); box-shadow: var(--shadow-2);
+}
+.bb-combobox__list[hidden] { display: none; }
+.bb-combobox__list li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); margin: 0; padding: 6px 12px; cursor: pointer; font: var(--text-input); color: var(--ink); }
+.bb-combobox__list li:is([aria-selected="true"], :hover, .is-hover):not([aria-disabled="true"]) { background: var(--surface-sunken); }
+.bb-combobox__list li[aria-disabled="true"] { cursor: default; }
+.bb-combobox__list mark { background: none; color: inherit; font-weight: 700; }
+.bb-combobox__meta { font: var(--text-caption); font-family: var(--font-ui); color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* ---------- Spinner and skeleton ---------- */
 @keyframes bb-spin { to { transform: rotate(360deg); } }
