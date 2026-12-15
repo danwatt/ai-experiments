@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Texas governor 2026 in 3D · counties by population</title>
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<style>
+  .stage { position: relative; height: min(72vh, 760px); min-height: 420px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; touch-action: none; }
+  .stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  .stage canvas:active { cursor: grabbing; }
+  .stage__hint { position: absolute; left: var(--space-3); bottom: var(--space-2); margin: 0; font: var(--text-caption); color: var(--ink-muted); pointer-events: none; }
+  .stage__cam { position: absolute; right: var(--space-3); top: var(--space-3); display: flex; gap: var(--space-1); }
+  .stage__cam button { background: var(--surface-raised); }
+  .city { position: absolute; left: 0; top: 0; pointer-events: none; font: var(--text-caption); font-family: var(--font-ui); font-weight: 600; color: var(--ink); white-space: nowrap;
+          text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 2px var(--surface); transform: translate(-50%, -100%); }
+  .city::after { content: ""; display: block; width: 5px; height: 5px; margin: 2px auto 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--surface); }
+  .city[hidden] { display: none; }
+  .stack { display: flex; height: 22px; width: 100%; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-sunken); }
+  .stack > span { display: block; height: 100%; min-width: 0; }
+  .stack-labels { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); font: var(--text-caption); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .stack-labels b { color: var(--ink); font-weight: 600; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  .summary { display: grid; grid-template-columns: 1fr; gap: var(--space-4); margin: var(--space-4) 0; }
+  .detail { min-height: 7rem; }
+  .detail h3 { margin: 0 0 var(--space-2); }
+  .detail table { width: 100%; font: var(--text-caption); font-variant-numeric: tabular-nums; border-collapse: collapse; margin-top: var(--space-2); }
+  .detail td { padding: 2px 0; border-bottom: 1px solid var(--line); }
+  .detail td:not(:first-child) { text-align: right; padding-left: var(--space-3); }
+  .detail .empty { color: var(--ink-muted); font: var(--text-caption); }
+  @media (max-width: 600px) { .stage { height: 58vh; min-height: 360px; } .stage__hint { font-size: 11px; right: var(--space-3); } }
+  @media (min-width: 900px) { .summary { grid-template-columns: 1fr 1fr; gap: var(--space-6); } }
+  #table tbody tr { cursor: pointer; }
+  #table tbody tr[aria-selected="true"] td { background: var(--bluebonnet-soft); }
+  .bb-table-wrap--scroll { max-height: 28rem; }
+  .bb-controls { margin-bottom: var(--space-3); }
+  .bb-head__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
+  .bb-head__dek { font-size: 1.05rem; }
+</style>
+</head>
+<body>
+<main class="bb-report">
+  <header class="bb-head" style="padding-top: var(--space-6); margin-bottom: var(--space-4)">
+    <p class="bb-head__kicker"><a href="../../">AI experiments</a> · 2026 midterms · Texas governor</p>
+    <h1 class="bb-head__title" id="headline">Texas governor, county by county</h1>
+    <p class="bb-head__dek" id="dek"></p>
+    <p class="bb-byline"><span class="bb-stamp" id="stamp"></span><span>Official canvass returns from the Texas Secretary of State</span></p>
+  </header>
+
+  <div class="bb-controls bb-wide" role="group" aria-label="Map settings">
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-view">Tower</span>
+      <div class="bb-seg" id="view" aria-labelledby="l-view">
+        <button data-value="pop" aria-pressed="true">People</button><button data-value="votes">Votes only</button><button data-value="share">Equal height</button><button data-value="dots">Dots (flat)</button>
+      </div>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-base">Count everyone in</span>
+      <div class="bb-seg" id="base" aria-labelledby="l-base">
+        <button data-value="pop" aria-pressed="true">Total population</button><button data-value="adult">Adults 18+</button><button data-value="registered">Registered voters</button>
+      </div>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-scale">Height</span>
+      <div class="bb-seg" id="scale" aria-labelledby="l-scale">
+        <button data-value="linear" aria-pressed="true">Linear</button><button data-value="sqrt">Square root</button>
+      </div>
+    </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="find">Find a county</label>
+      <input class="bb-field__control bb-search" id="find" list="county-list" placeholder="Harris" autocomplete="off">
+      <datalist id="county-list"></datalist>
+    </div>
+  </div>
+
+  <div class="bb-wide">
+    <div class="bb-legend bb-legend--inline" id="legend" aria-label="Legend"></div>
+    <div class="stage" id="stage">
+      <div class="stage__cam">
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" data-cam="tilt" type="button">Tilted</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" data-cam="low" type="button">Skyline</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" data-cam="top" type="button">Top</button>
+      </div>
+      <p class="stage__hint" id="hint">Drag to turn · right-drag or two fingers to pan · scroll or pinch to zoom · tap a county</p>
+    </div>
+    <p class="bb-chart__note" id="note" style="margin-top: var(--space-2)"></p>
+  </div>
+
+  <section class="summary bb-wide" aria-label="Totals">
+    <div>
+      <h2 class="bb-chart__title" id="state-title">Statewide</h2>
+      <div class="stack" id="state-stack"></div>
+      <div class="stack-labels" id="state-labels"></div>
+    </div>
+    <div class="detail" id="detail" aria-live="polite">
+      <h2 class="bb-chart__title">Selected county</h2>
+      <p class="empty">Hover or tap a tower to see its numbers.</p>
+    </div>
+  </section>
+
+  <aside class="bb-caveat">
+    <span class="bb-caveat__label">What this can't show</span>
+    The grey share is everyone in the county who did not cast a vote for governor: with total population, that includes children and residents who can't vote.
+    Switch to adults or registered voters for narrower denominators. Population figures are Census estimates for July 1, 2025, not counts, so a small county can
+    show more votes than estimated adults (Loving County does); there the grey share is shown as zero. County results only, so in the dot view every dot is placed at random within its county: dots show each county's mix, not where people live or how a neighborhood voted. Statewide precinct shapes exist for 2026,
+    but precinct-level returns for the general election have not been published statewide.
+  </aside>
+
+  <h2>All 254 counties</h2>
+  <p>Sorted by the current tower measure. Select a row to highlight the county on the map.</p>
+  <div class="bb-table-wrap bb-table-wrap--scroll bb-wide">
+    <table class="bb-table bb-table--sticky bb-table--compact bb-table--unnumbered" id="table">
+      <thead><tr id="thead"></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <section class="bb-methods">
+    <h2>How it's built</h2>
+    <p>Each county is extruded from its Census outline (projected to Texas Centric Albers Equal Area) into a stacked tower. In the <b>People</b> view the full height
+    is the county's population under the chosen measure, split from the ground up into votes for the losing major-party candidate, all other
+    candidates (Libertarian Pat Dixon and four write-ins), the county's winner, and the remainder who cast no vote for governor, drawn as a translucent grey shell.
+    So the colored part of every tower is topped by its winner: in Harris County it runs red, gold, blue, grey. <b>Votes only</b> drops the grey. <b>Equal height</b> makes every tower the same height so shares compare directly.
+    <b>Dots (flat)</b> lays the map flat and scatters one dot per so many people at random inside each county, colored by the same groups.
+    Each dot stands for fewer people as you zoom in, chosen so the screen fills about the same at every zoom. The state is divided into fixed 4 km cells,
+    each with its own random sequence, so dots keep their places as you zoom and pan and only the dots on screen are generated.
+    Heights share one scale across measures, so registered-voter towers are shorter than population towers. Square root compresses the tallest metro towers
+    while keeping each tower's internal split proportional.</p>
+    <p>Data is rebuilt with two re-runnable scripts: <a href="scripts/fetch.py"><code>fetch.py</code></a> downloads the sources and <a href="scripts/build.py"><code>build.py</code></a> joins them
+    into <a href="data/governor.json">data/governor.json</a>, checking that the 254 county returns sum exactly to the statewide total.</p>
+  </section>
+
+  <h2>Sources</h2>
+  <ol class="bb-sources" id="sources">
+    <li>Texas Secretary of State, <a href="https://goelect.txelections.civixapps.com/ivis-enr-ui/races">2026 general election results</a>, Governor, by county. <span class="bb-sources__meta" id="src-updated"></span></li>
+    <li>U.S. Census Bureau, <a href="https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/totals/">county population estimates, Vintage 2025</a> (July 1, 2025) and <a href="https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/counties/asrh/">population 18 and over</a>.</li>
+    <li>Texas Secretary of State, registered voters by county, from the same election results feed.</li>
+    <li>U.S. Census Bureau, <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html">cartographic boundary counties, 2024 (1:500,000)</a>.</li>
+    <li>U.S. Census Bureau, <a href="https://www2.census.gov/geo/tiger/TIGER2024/PRISECROADS/">TIGER/Line primary roads, 2024</a>; city points from the <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.html">2024 Gazetteer</a> and <a href="https://www2.census.gov/programs-surveys/popest/datasets/2020-2025/cities/totals/">Vintage 2025 city estimates</a>.</li>
+  </ol>
+</main>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { fmt, segmented, floatingTip } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+
+const data = await (await fetch("data/governor.json")).json();
+const SEGS = ["dem", "rep", "oth", "none"];
+const LABEL = { dem: "Hinojosa (D)", rep: "Abbott (R)", oth: "Other candidates", none: "No vote for governor" };
+const DOT_UNIT = { pop: ["person", "people"], adult: ["adult", "adults"], registered: ["registered voter", "registered voters"] };
+const BASE_LABEL = { pop: "total population", adult: "adults 18+", registered: "registered voters" };
+const titleCase = (s) => s.replace(/\s*\(I\)$/, "").toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (m) => m.toUpperCase());
+const candName = Object.fromEntries(data.candidates.map((c) => [c.id, titleCase(c.name)]));
+const partyName = { DEM: "Democratic", REP: "Republican", LIB: "Libertarian", W: "Write-in" };
+
+// ---------- state
+const params = new URLSearchParams(location.hash.slice(1));
+const state = { view: params.get("view") || "pop", base: params.get("base") || "pop", scale: params.get("scale") || "linear", sel: params.get("county") || null };
+const writeHash = () => {
+  const p = new URLSearchParams({ view: state.view, base: state.base, scale: state.scale });
+  if (state.sel) p.set("county", state.sel);
+  history.replaceState(null, "", "#" + p);
+};
+
+// ---------- colors from Bluebonnet tokens
+const css = () => getComputedStyle(document.documentElement);
+const tok = (n) => css().getPropertyValue(n).trim();
+function palette() {
+  return { dem: tok("--chart-1"), rep: tok("--chart-2"), oth: tok("--chart-4"), none: tok("--chart-other"),
+           ground: tok("--surface-raised"), line: tok("--line-strong"), ink: tok("--ink"), road: tok("--line-strong"), focus: tok("--paintbrush") };
+}
+let pal = palette();
+
+// ---------- headline numbers
+const tot = data.counties.reduce((a, c) => { for (const k of ["pop", "adult", "registered", "dem", "rep", "oth"]) a[k] = (a[k] || 0) + c[k]; return a; }, {});
+const govVotes = tot.dem + tot.rep + tot.oth;
+const margin = (tot.dem - tot.rep) / govVotes;
+document.getElementById("headline").textContent =
+  `Hinojosa won by ${fmt.num(margin * 100, { digits: 1 })} points, with votes from about 1 in 3 Texans`;
+document.getElementById("stamp").textContent = `Results as of ${data.updated.replace(/ \d\d:\d\d:\d\d$/, "")}`;
+document.getElementById("src-updated").textContent = `Feed updated ${data.updated}.`;
+
+// ---------- three.js scene
+const stage = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, logarithmicDepthBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+renderer.domElement.setAttribute("aria-label", "3D map of Texas counties; the table below has the same numbers");
+renderer.domElement.setAttribute("role", "img");
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 20, 20000);
+camera.up.set(0, 0, 1);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 120;
+controls.maxDistance = 5000;
+controls.screenSpacePanning = false;
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a8, 2.2));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(-600, -900, 1400);
+scene.add(sun);
+
+// bounds and center
+let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+for (const c of data.counties) for (const p of c.polys) for (let i = 0; i < p[0].length; i += 2) {
+  minX = Math.min(minX, p[0][i]); maxX = Math.max(maxX, p[0][i]); minY = Math.min(minY, p[0][i + 1]); maxY = Math.max(maxY, p[0][i + 1]);
+}
+const CX = (minX + maxX) / 200, CY = (minY + maxY) / 200, SPAN = (maxX - minX) / 100;
+const pt = (arr, i) => new THREE.Vector2(arr[i] / 100 - CX, arr[i + 1] / 100 - CY);
+const ringPts = (arr) => { const out = []; for (let i = 0; i < arr.length; i += 2) out.push(pt(arr, i)); return out; };
+
+const mats = {};
+for (const k of SEGS) {
+  mats[k] = new THREE.MeshLambertMaterial({ color: pal[k] });
+}
+mats.none.transparent = true; mats.none.opacity = 0.34; mats.none.depthWrite = false;
+const groundMat = new THREE.MeshLambertMaterial({ color: pal.ground });
+const roofLineMat = new THREE.LineBasicMaterial({ color: pal.ink, transparent: true, opacity: 0.35 });
+const selLineMat = new THREE.LineBasicMaterial({ color: pal.focus });
+const groundLineMat = new THREE.LineBasicMaterial({ color: pal.line, transparent: true, opacity: 0.6 });
+const roadMat = new THREE.LineBasicMaterial({ color: pal.road, transparent: true, opacity: 0.9 });
+
+const counties = data.counties.map((c) => {
+  const shapes = c.polys.map((p) => {
+    const s = new THREE.Shape(ringPts(p[0]));
+    s.holes = p.slice(1).map((h) => new THREE.Path(ringPts(h)));
+    return s;
+  });
+  const geo = new THREE.ExtrudeGeometry(shapes, { depth: 1, bevelEnabled: false, curveSegments: 1 });
+  const group = new THREE.Group();
+  const meshes = {};
+  for (const k of SEGS) {
+    const m = new THREE.Mesh(geo, [mats[k], mats[k]]);
+    m.userData.county = c;
+    m.renderOrder = k === "none" ? 2 : 0;
+    meshes[k] = m;
+    group.add(m);
+  }
+  // ground fill and outline
+  const ground = new THREE.Mesh(new THREE.ShapeGeometry(shapes, 1), groundMat);
+  ground.userData.county = c;
+  ground.position.z = -0.8; // below the thinnest towers, so the two never fight for the same depth
+  group.add(ground);
+  const pos = [];
+  for (const p of c.polys) for (const r of p) for (let i = 0; i < r.length; i += 2) {
+    const j = (i + 2) % r.length;
+    pos.push(r[i] / 100 - CX, r[i + 1] / 100 - CY, 0, r[j] / 100 - CX, r[j + 1] / 100 - CY, 0);
+  }
+  const lineGeo = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  const roof = new THREE.LineSegments(lineGeo, roofLineMat);
+  group.add(roof);
+  scene.add(group);
+  let cx = 0, cy = 0, n = 0;
+  const big = c.polys.reduce((a, p) => (p[0].length > a[0].length ? p : a));
+  for (let i = 0; i < big[0].length; i += 2) { cx += big[0][i]; cy += big[0][i + 1]; n++; }
+  return { c, geo, meshes, ground, roof, lineGeo, center: new THREE.Vector3(cx / n / 100 - CX, cy / n / 100 - CY, 0),
+           h: { dem: 0, rep: 0, oth: 0, none: 0 }, target: null, from: null };
+});
+const byFips = Object.fromEntries(counties.map((k) => [k.c.fips, k]));
+const byName = Object.fromEntries(counties.map((k) => [k.c.name.toLowerCase(), k]));
+
+// all county borders at ground level, slightly above the fills
+{
+  const pos = [];
+  for (const k of counties) { const a = k.lineGeo.attributes.position.array; for (let i = 0; i < a.length; i += 3) pos.push(a[i], a[i + 1], 0.15); }
+  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  scene.add(new THREE.LineSegments(g, groundLineMat));
+}
+// interstates
+{
+  const pos = [];
+  for (const r of data.roads) for (let i = 0; i + 3 < r.length; i += 2) pos.push(r[i] / 100 - CX, r[i + 1] / 100 - CY, 0.3, r[i + 2] / 100 - CX, r[i + 3] / 100 - CY, 0.3);
+  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  scene.add(new THREE.LineSegments(g, roadMat));
+}
+
+// ---------- heights
+const MAX_H = SPAN * 0.32;                 // tallest possible tower (largest county by total population, linear)
+const maxPop = Math.max(...data.counties.map((c) => c.pop));
+const SHARE_H = SPAN * 0.06;
+
+function parts(c, base = state.base) {
+  const voted = c.dem + c.rep + c.oth;
+  const b = Math.max(c[base], voted);
+  return { dem: c.dem, rep: c.rep, oth: c.oth, none: b - voted, total: b, voted, over: c[base] < voted };
+}
+function targets(k) {
+  const p = parts(k.c);
+  const shown = state.view === "votes" ? p.voted : p.total;
+  let H;
+  if (state.view === "share") H = SHARE_H;
+  else H = state.scale === "sqrt" ? MAX_H * Math.sqrt(shown / maxPop) : MAX_H * (shown / maxPop);
+  const out = {};
+  for (const s of SEGS) out[s] = state.view === "dots" || (s === "none" && state.view === "votes") ? 0 : (p[s] / shown) * H;
+  return out;
+}
+
+// bottom to top: the losing major-party candidate, other candidates, the winner, then no vote
+const order = (c) => (c.dem >= c.rep ? ["rep", "oth", "dem", "none"] : ["dem", "oth", "rep", "none"]);
+function place(k) {
+  let z = 0;
+  for (const s of order(k.c)) {
+    const m = k.meshes[s], h = k.h[s];
+    m.visible = h > 1e-3;
+    m.position.z = z;
+    m.scale.z = Math.max(h, 1e-3);
+    z += h;
+  }
+  k.roof.position.z = z + 0.05;
+  k.top = z;
+}
+let anim = null;
+function update(animate = true) {
+  for (const k of counties) { k.from = { ...k.h }; k.target = targets(k); }
+  if (!animate) { for (const k of counties) { k.h = k.target; place(k); } anim = null; return; }
+  anim = { t0: performance.now(), dur: 650 };
+}
+
+// ---------- city labels, sitting on top of the tower of the county they're in
+const insideRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+  const xi = r[i] / 100 - CX, yi = r[i + 1] / 100 - CY, xj = r[j] / 100 - CX, yj = r[j + 1] / 100 - CY;
+  if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
+const cities = data.cities.map((ct) => {
+  const x = ct.x - CX, y = ct.y - CY;
+  const home = counties.find((k) => k.c.polys.some((p) => insideRing(x, y, p[0])));
+  const el = document.createElement("div");
+  el.className = "city"; el.textContent = ct.name;
+  stage.append(el);
+  return { ...ct, pos: new THREE.Vector3(x, y, 0), home, el, big: ct.pop > 600000 };
+});
+const v3 = new THREE.Vector3();
+const labelRay = new THREE.Raycaster();
+let labelTick = 0;
+function occluded(ct) { // is another county's tower between the camera and this label?
+  const to = ct.pos.clone(); to.z = (ct.home ? ct.home.top : 0) + 2;
+  const dir = to.clone().sub(camera.position);
+  const d = dir.length();
+  labelRay.set(camera.position, dir.normalize());
+  labelRay.far = d - 1;
+  return labelRay.intersectObjects(towerMeshes, false).some((h) => h.object.visible && h.object.userData.county !== ct.home?.c);
+}
+function placeLabels() {
+  const recheck = labelTick++ % 8 === 0;
+  const w = stage.clientWidth, h = stage.clientHeight;
+  const boxes = [];
+  for (const ct of cities) { // largest first, so a smaller city yields when labels collide
+    v3.copy(ct.pos); v3.z = (ct.home ? ct.home.top : 0) + 2;
+    v3.project(camera);
+    const x = ((v3.x + 1) / 2) * w, y = ((1 - v3.y) / 2) * h;
+    ct.w ??= ct.el.offsetWidth || ct.name.length * 7;
+    const box = [x - ct.w / 2 - 3, y - 22, x + ct.w / 2 + 3, y + 2];
+    if (recheck) ct.hiddenBehind = occluded(ct);
+    const vis = v3.z < 1 && x > 0 && x < w && y > 20 && y < h && !ct.hiddenBehind &&
+      !boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+    ct.el.hidden = !vis;
+    if (vis) { boxes.push(box); ct.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; }
+  }
+}
+
+// ---------- camera presets
+const fitted = (f) => () => { // pull the camera back when the stage is narrow, so the whole state fits
+  const [p, t] = f();
+  const k = Math.max(1, 1.3 / camera.aspect);
+  return [p.clone().sub(t).multiplyScalar(k).add(t), t];
+};
+const CAMS = {
+  tilt: () => [new THREE.Vector3(SPAN * 0.18, -SPAN * 1.05, SPAN * 0.75), new THREE.Vector3(0, -SPAN * 0.04, 0)],
+  low: () => [new THREE.Vector3(SPAN * 0.35, -SPAN * 1.05, SPAN * 0.22), new THREE.Vector3(SPAN * 0.1, SPAN * 0.02, SPAN * 0.05)],
+};
+for (const k in CAMS) CAMS[k] = fitted(CAMS[k]);
+CAMS.top = () => { // straight down, far enough back to fit the whole state in both directions
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), w = (maxX - minX) / 100, h = (maxY - minY) / 100;
+  const d = 1.1 * Math.max(h / 2 / t, w / 2 / (t * camera.aspect));
+  return [new THREE.Vector3(0, -1, d), new THREE.Vector3(0, 0, 0)];
+};
+let fly = null;
+function flyTo(pos, target, dur = 900) {
+  fly = { t0: performance.now(), dur, p0: camera.position.clone(), t0v: controls.target.clone(), p1: pos, t1: target };
+}
+document.querySelectorAll("[data-cam]").forEach((b) => b.addEventListener("click", () => { const [p, t] = CAMS[b.dataset.cam](); flyTo(p, t); }));
+
+// ---------- dots view: a flat dot-density map. Dots are scattered at random inside each county,
+// and each dot stands for fewer people as you zoom in. The state is cut into fixed 4 km cells,
+// each with its own random sequence: cell dot j keeps its place at every zoom level, so zooming
+// in only adds dots, and only cells on screen are generated. A dot's group comes from a
+// golden-ratio sequence, so the dots of any cell split between the groups in the county's proportions.
+const STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+const MAX_DOTS = 450000;
+const CELL = 4; // km
+const PHI = 0.6180339887498949;
+const DOT_Z = 0.1;
+const DOT_FILL = 0.12;
+const GREY_FADE = 0.45;
+function mulberry(seed) {
+  return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const cellSeed = (f, ix, iy) => { let h = Math.imul(f, 374761393) ^ Math.imul(ix, 668265263) ^ Math.imul(iy, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return h ^ (h >>> 16); };
+function dotSource(k) {
+  if (k.dots) return k.dots;
+  const rings = [];
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, area = 0;
+  for (const p of k.c.polys) p.forEach((r, ri) => {
+    const a = new Float64Array(r.length);
+    let s = 0;
+    for (let i = 0; i < r.length; i += 2) {
+      a[i] = r[i] / 100 - CX; a[i + 1] = r[i + 1] / 100 - CY;
+      if (ri === 0) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); y0 = Math.min(y0, a[i + 1]); y1 = Math.max(y1, a[i + 1]); }
+    }
+    for (let i = 0; i < a.length; i += 2) { const j = (i + 2) % a.length; s += a[i] * a[j + 1] - a[j] * a[i + 1]; }
+    area += (ri === 0 ? 1 : -1) * Math.abs(s / 2);
+    rings.push(a);
+  });
+  return (k.dots = { rings, x0, y0, x1, y1, area, fips: +k.c.fips });
+}
+function insideRings(rings, x, y) { // even-odd over every ring, so holes stay empty
+  let c = false;
+  for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const yi = r[i + 1], yj = r[j + 1];
+    if ((yi > y) !== (yj > y) && x < ((r[j] - r[i]) * (y - yi)) / (yj - yi) + r[i]) c = !c;
+  }
+  return c;
+}
+const dotTex = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 32;
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.beginPath(); g.arc(16, 16, 15, 0, Math.PI * 2); g.fill();
+  return new THREE.CanvasTexture(c);
+})();
+// one layer; dots at the same depth draw in buffer order, so later groups land on top
+const dotMat = new THREE.PointsMaterial({ vertexColors: true, map: dotTex, alphaTest: 0.5, sizeAttenuation: false });
+const dotPts = new THREE.Points(new THREE.BufferGeometry(), dotMat);
+dotPts.frustumCulled = false;
+dotPts.renderOrder = -1; // before the ground and lines: the ground sits lower and fails the depth test, roads and borders draw on top
+const dotsGroup = new THREE.Group();
+dotsGroup.add(dotPts);
+dotsGroup.visible = false;
+scene.add(dotsGroup);
+let dotKey = "", dotPPD = 0;
+
+function viewRect(grow = 1.15) {
+  const dist = camera.position.distanceTo(controls.target);
+  const hh = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), hw = hh * camera.aspect;
+  return { x0: controls.target.x - hw * grow, x1: controls.target.x + hw * grow, y0: controls.target.y - hh * grow, y1: controls.target.y + hh * grow, kmPerPx: (2 * hw) / stage.clientWidth };
+}
+let built = null;
+function updateDots() {
+  const r = viewRect(1), R = viewRect(1.8);
+  const overlap = (d, q) => Math.max(0, Math.min(d.x1, q.x1) - Math.max(d.x0, q.x0)) * Math.max(0, Math.min(d.y1, q.y1) - Math.max(d.y0, q.y0));
+  const share = (k, q) => overlap(dotSource(k), q) / ((k.dots.x1 - k.dots.x0) * (k.dots.y1 - k.dots.y0));
+  const vis = counties.filter((k) => overlap(dotSource(k), R) > 0);
+  // people per dot: aim for about DOT_FILL dots per screen pixel at the average density of the land on screen,
+  // so the map is about as full at every zoom (dense metros still fill in when the whole state is shown)
+  let people = 0, land = 0;
+  for (const k of vis) { const f = share(k, r); people += parts(k.c).total * f; land += k.dots.area * f; }
+  const want = land ? (people / land) * r.kmPerPx * r.kmPerPx / DOT_FILL : STEPS.at(-1);
+  let i = STEPS.findIndex((s) => s >= want);
+  if (i < 0) i = STEPS.length - 1;
+  const total = vis.reduce((a, k) => a + parts(k.c).total * share(k, R), 0);
+  while (i < STEPS.length - 1 && total / STEPS[i] > MAX_DOTS) i++;
+  const ppd = STEPS[i];
+  if (built && dotKey === `${ppd}|${state.base}` && r.x0 >= built.x0 && r.x1 <= built.x1 && r.y0 >= built.y0 && r.y1 <= built.y1) return;
+  dotKey = `${ppd}|${state.base}`;
+  built = R;
+  // draw order: no-vote dots at the back; each candidate dot then gets a random rank scaled by its
+  // candidate's share of the county's governor votes, so the winner is usually, not always, on top
+  const BUCKETS = 64;
+  const layers = Array.from({ length: BUCKETS + 1 }, () => ({ xyz: [], rgb: [] }));
+  const cols = Object.fromEntries(SEGS.map((s) => [s, new THREE.Color(pal[s])]));
+  cols.none.lerp(new THREE.Color(pal.ground), GREY_FADE); // non-voters recede toward the map ground
+  for (const k of vis) {
+    const d = k.dots, p = parts(k.c);
+    const perCell = (p.total / d.area / ppd) * CELL * CELL;
+    if (!perCell) continue;
+    const segs = order(k.c), cum = [];
+    let acc = 0;
+    for (const s of segs) { acc += p[s] / p.total; cum.push(acc); }
+    const voteShare = segs.map((s) => (s === "none" ? 0 : p[s] / p.voted));
+    const ix0 = Math.floor(Math.max(d.x0, R.x0) / CELL), ix1 = Math.floor(Math.min(d.x1, R.x1) / CELL);
+    const iy0 = Math.floor(Math.max(d.y0, R.y0) / CELL), iy1 = Math.floor(Math.min(d.y1, R.y1) / CELL);
+    for (let ix = ix0; ix <= ix1; ix++) for (let iy = iy0; iy <= iy1; iy++) {
+      const rand = mulberry(cellSeed(d.fips, ix, iy));
+      const m = Math.floor(perCell) + (rand() < perCell % 1 ? 1 : 0), phase = rand();
+      for (let q = 0; q < m; q++) {
+        const x = (ix + rand()) * CELL, y = (iy + rand()) * CELL, rank = rand();
+        if (!insideRings(d.rings, x, y)) continue;
+        const u = (phase + q * PHI) % 1;
+        let c = 0; while (c < 3 && u >= cum[c]) c++;
+        const cc = cols[segs[c]], L = layers[c === 3 ? 0 : 1 + Math.min(BUCKETS - 1, Math.floor(rank * voteShare[c] * BUCKETS))];
+        L.xyz.push(x, y, DOT_Z); L.rgb.push(cc.r, cc.g, cc.b);
+      }
+    }
+  }
+  const xyz = layers.flatMap((L) => L.xyz), rgb = layers.flatMap((L) => L.rgb);
+  dotPts.geometry.dispose();
+  dotPts.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(xyz, 3))
+    .setAttribute("color", new THREE.Float32BufferAttribute(rgb, 3));
+  dotMat.size = 2.8 * renderer.getPixelRatio();
+  if (ppd !== dotPPD) { dotPPD = ppd; document.getElementById("note").textContent = noteText(); }
+}
+let mode3d = null;
+function setMode() {
+  const dots = state.view === "dots";
+  if (mode3d === !dots) return;
+  const first = mode3d === null;
+  mode3d = !dots;
+  dotsGroup.visible = dots;
+  controls.enableRotate = !dots;
+  controls.mouseButtons.LEFT = dots ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+  controls.touches.ONE = dots ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  controls.minDistance = dots ? 4 : 120;
+  camera.near = dots ? 0.5 : 20;
+  camera.updateProjectionMatrix();
+  document.querySelectorAll("[data-cam]").forEach((b) => { b.style.display = dots && b.dataset.cam !== "top" ? "none" : ""; });
+  document.querySelector('[data-cam="top"]').textContent = dots ? "Whole state" : "Top";
+  document.getElementById("hint").textContent = dots
+    ? "Drag to pan · scroll or pinch to zoom in for finer dots · tap a county"
+    : "Drag to turn · right-drag or two fingers to pan · scroll or pinch to zoom · tap a county";
+  if (first && !dots) return;
+  const [p, t] = dots ? CAMS.top() : CAMS.tilt();
+  if (first) { camera.position.copy(p); controls.target.copy(t); controls.update(); } else flyTo(p, t);
+  if (dots) { dotKey = ""; built = null; dotPPD = 0; }
+}
+
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+resize();
+{
+  const [p, t] = CAMS.tilt();
+  camera.position.copy(p);
+  controls.target.copy(t);
+  controls.update();
+}
+
+// ---------- picking, tooltip, selection
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const towerMeshes = counties.flatMap((k) => SEGS.map((s) => k.meshes[s]));
+const pickables = counties.flatMap((k) => [...Object.values(k.meshes), k.ground]);
+const tip = floatingTip();
+let hovered = null;
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(pickables, false).find((h) => h.object.visible);
+  return hit ? byFips[hit.object.userData.county.fips] : null;
+}
+const pct = (v) => fmt.pct(v, { digits: 1 });
+function tipHTML(c) {
+  const p = parts(c);
+  const voted = p.voted;
+  return `<span class="bb-tip__title">${c.name} County</span>
+    <span class="bb-tip__value">${fmt.num(p.total)}</span> <span class="bb-tip__row">${BASE_LABEL[state.base]}</span><br>
+    ${SEGS.map((s) => `<span class="bb-tip__row"><span class="sw" style="background:${pal[s]}"></span>${LABEL[s]}: ${fmt.num(p[s])} (${pct(p[s] / p.total)})</span>`).join("<br>")}
+    <div class="bb-tip__note">${c.dem >= c.rep ? "Hinojosa" : "Abbott"} +${fmt.num(Math.abs(c.dem - c.rep) / voted * 100, { digits: 1 })} pts${p.over ? " · more votes than estimated " + BASE_LABEL[state.base] : ""}</div>`;
+}
+let downAt = null;
+renderer.domElement.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; tip.hide(); });
+renderer.domElement.addEventListener("pointermove", (e) => {
+  if (e.buttons || e.pointerType === "touch") return;
+  const k = pick(e);
+  hovered = k;
+  if (k) { tip.show(tipHTML(k.c), e.clientX, e.clientY); if (!state.sel) showDetail(k.c); } else tip.hide();
+});
+renderer.domElement.addEventListener("pointerleave", () => { tip.hide(); hovered = null; if (!state.sel) showDetail(null); });
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const k = pick(e);
+  select(k && k.c.fips !== state.sel ? k.c.fips : null);
+});
+
+let selected = null;
+function select(fips, { fly: doFly = false, fromTable = false } = {}) {
+  if (selected) selected.roof.material = roofLineMat;
+  state.sel = fips;
+  selected = fips ? byFips[fips] : null;
+  if (selected) selected.roof.material = selLineMat;
+  showDetail(selected ? selected.c : null);
+  document.querySelectorAll("#table tbody tr").forEach((tr) => tr.setAttribute("aria-selected", String(tr.dataset.fips === fips)));
+  const row = selected && !fromTable && document.querySelector(`#table tr[data-fips="${fips}"]`);
+  if (row) { const wrap = row.closest(".bb-table-wrap"); wrap.scrollTop = row.offsetTop - wrap.clientHeight / 2; }
+  if (selected && doFly) {
+    const t = selected.center.clone(); t.z = selected.top * 0.5;
+    const off = camera.position.clone().sub(controls.target).setLength(Math.max(SPAN * 0.3, selected.top * 1.8));
+    flyTo(t.clone().add(off), t);
+  }
+  writeHash();
+}
+
+function stackHTML(p) {
+  return order(p).map((s) => `<span style="width:${(p[s] / p.total) * 100}%;background:${pal[s]}${s === "none" ? ";opacity:.55" : ""}" title="${LABEL[s]}"></span>`).join("");
+}
+function showDetail(c) {
+  const el = document.getElementById("detail");
+  if (!c) { el.innerHTML = `<h2 class="bb-chart__title">Selected county</h2><p class="empty">Hover or tap a tower to see its numbers.</p>`; return; }
+  const p = parts(c);
+  const rows = Object.entries(c.votes).sort((a, b) => b[1] - a[1]).map(([id, v]) => {
+    const cand = data.candidates.find((x) => x.id === id);
+    return `<tr><td>${candName[id]} <span style="color:var(--ink-muted)">${partyName[cand.party] || cand.party}</span></td><td>${fmt.num(v)}</td><td>${pct(v / p.voted)}</td></tr>`;
+  }).join("");
+  el.innerHTML = `<h2 class="bb-chart__title">${c.name} County${state.sel ? ` <button class="bb-btn bb-btn--quiet bb-btn--sm" id="clear" type="button">Clear</button>` : ""}</h2>
+    <div class="stack">${stackHTML(p)}</div>
+    <div class="stack-labels"><span>Voted for governor: <b>${pct(p.voted / p.total)}</b> of ${fmt.num(p.total)} ${BASE_LABEL[state.base]}</span>
+      <span>${fmt.num(c.ballots)} ballots cast · ${fmt.num(c.registered)} registered</span></div>
+    <table><tbody>${rows}</tbody></table>
+    ${p.over ? `<p class="empty">More governor votes than the Census estimate of ${BASE_LABEL[state.base]}; grey share shown as zero.</p>` : ""}`;
+  el.querySelector("#clear")?.addEventListener("click", () => select(null));
+}
+
+// ---------- legend, statewide bar, table
+function legend() {
+  const items = SEGS.filter((s) => !(s === "none" && state.view === "votes"));
+  document.getElementById("legend").innerHTML = `<ul class="bb-legend__items">${items.map((s) =>
+    `<li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square" style="background:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]}</li>`).join("")}
+    <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="background:${pal.road}"></span>Interstates</li></ul>`;
+}
+function statewide() {
+  const b = data.counties.reduce((a, c) => { const p = parts(c); for (const k of [...SEGS, "total"]) a[k] = (a[k] || 0) + p[k]; return a; }, {});
+  document.getElementById("state-title").textContent = `Statewide, as a share of ${BASE_LABEL[state.base]}`;
+  document.getElementById("state-stack").innerHTML = stackHTML(b);
+  document.getElementById("state-labels").innerHTML = order(b).map((s) =>
+    `<span><span class="sw" style="background:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]} <b>${pct(b[s] / b.total)}</b> ${fmt.compact(b[s])}</span>`).join("");
+  const none = b.none / b.total;
+  document.getElementById("dek").textContent =
+    `Gina Hinojosa beat Greg Abbott ${pct(tot.dem / govVotes)} to ${pct(tot.rep / govVotes)}. ` +
+    `Measured against ${BASE_LABEL[state.base]}, ${pct(none)} cast no vote for governor.`;
+  document.getElementById("note").textContent = noteText();
+}
+function noteText() {
+  const notes = {
+    dots: `1 dot = ${fmt.num(dotPPD || 500)} ${DOT_UNIT[state.base][dotPPD === 1 ? 0 : 1]}. ` +
+      "Zoom in for finer dots. Dots are scattered at random inside each county: they show the county's mix, not where in the county people live.",
+    pop: `Each county rises with its ${BASE_LABEL[state.base]}, stacked by how its people voted, with everyone who cast no vote for governor as a grey shell on top. Harris County is the tallest.`,
+    votes: "Tower height: votes cast for governor. The grey non-voter shell is hidden.",
+    share: "Every tower is the same height, so the bands compare shares between counties of any size.",
+  };
+  return notes[state.view] + (state.scale === "sqrt" && !["share", "dots"].includes(state.view) ? " Height uses a square-root scale." : "");
+}
+const COLS = [
+  ["County", (c) => c.name, false],
+  ["Measure", (c) => parts(c).total, true],
+  ["Hinojosa", (c) => c.dem, true],
+  ["Abbott", (c) => c.rep, true],
+  ["Other", (c) => c.oth, true],
+  ["No vote", (c) => parts(c).none / parts(c).total, true, pct],
+  ["Margin", (c) => (c.dem - c.rep) / (c.dem + c.rep + c.oth), true, (v) => (v >= 0 ? "D +" : "R +") + fmt.num(Math.abs(v) * 100, { digits: 1 })],
+];
+function table() {
+  document.getElementById("thead").innerHTML = COLS.map(([h, , num], i) =>
+    `<th scope="col"${num ? ' class="bb-num"' : ""}>${i === 1 ? (state.view === "votes" ? "Governor votes" : BASE_LABEL[state.base][0].toUpperCase() + BASE_LABEL[state.base].slice(1)) : h}</th>`).join("");
+  const key = state.view === "votes" ? (c) => c.dem + c.rep + c.oth : (c) => parts(c).total;
+  const rows = [...data.counties].sort((a, b) => key(b) - key(a));
+  document.querySelector("#table tbody").innerHTML = rows.map((c) => `<tr data-fips="${c.fips}" aria-selected="${c.fips === state.sel}">${COLS.map(([, f, num, fm], i) => {
+    const v = i === 1 && state.view === "votes" ? c.dem + c.rep + c.oth : f(c);
+    return `<td${num ? ' class="bb-num"' : ""}>${num ? (fm ? fm(v) : fmt.num(v)) : v}</td>`;
+  }).join("")}</tr>`).join("");
+}
+document.querySelector("#table tbody").addEventListener("click", (e) => {
+  const tr = e.target.closest("tr"); if (!tr) return;
+  select(tr.dataset.fips, { fly: true, fromTable: true });
+  stage.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+document.getElementById("county-list").innerHTML = data.counties.map((c) => `<option value="${c.name}">`).join("");
+document.getElementById("find").addEventListener("change", (e) => {
+  const k = byName[e.target.value.trim().toLowerCase()];
+  if (k) { select(k.c.fips, { fly: true }); e.target.value = ""; }
+});
+
+function refresh(animate = true) {
+  document.getElementById("base").closest(".bb-control").style.display = state.view === "votes" ? "none" : "";
+  document.getElementById("scale").closest(".bb-control").style.display = ["share", "dots"].includes(state.view) ? "none" : "";
+  setMode();
+  if (state.view === "dots") built = null;
+  update(animate); legend(); statewide(); table();
+  showDetail(selected ? selected.c : null);
+  writeHash();
+}
+segmented(document.getElementById("view"), { value: state.view, onChange: (v) => { state.view = v; refresh(); } }).set(state.view);
+segmented(document.getElementById("base"), { value: state.base, onChange: (v) => { state.base = v; refresh(); } }).set(state.base);
+segmented(document.getElementById("scale"), { value: state.scale, onChange: (v) => { state.scale = v; refresh(); } }).set(state.scale);
+
+// theme changes recolor the materials
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  pal = palette();
+  for (const k of SEGS) mats[k].color.set(pal[k]);
+  groundMat.color.set(pal.ground); roofLineMat.color.set(pal.ink); selLineMat.color.set(pal.focus);
+  groundLineMat.color.set(pal.line); roadMat.color.set(pal.road);
+  built = null;
+  legend(); statewide(); showDetail(selected ? selected.c : null);
+});
+
+// ---------- loop
+const ease = (t) => 1 - Math.pow(1 - t, 3);
+function frame(now) {
+  if (anim) {
+    const t = Math.min(1, (now - anim.t0) / anim.dur), e = ease(t);
+    for (const k of counties) { for (const s of SEGS) k.h[s] = k.from[s] + (k.target[s] - k.from[s]) * e; place(k); }
+    if (t >= 1) anim = null;
+  }
+  if (fly) {
+    const t = Math.min(1, (now - fly.t0) / fly.dur), e = ease(t);
+    camera.position.lerpVectors(fly.p0, fly.p1, e);
+    controls.target.lerpVectors(fly.t0v, fly.t1, e);
+    if (t >= 1) fly = null;
+  }
+  controls.update();
+  if (state.view === "dots") updateDots();
+  renderer.render(scene, camera);
+  placeLabels();
+  requestAnimationFrame(frame);
+}
+for (const k of counties) place(k);
+refresh(true);
+if (state.sel && byFips[state.sel]) select(state.sel);
+requestAnimationFrame(frame);
+window.__gov = { counties, camera, controls, state };
+</script>
+</body>
+</html>
