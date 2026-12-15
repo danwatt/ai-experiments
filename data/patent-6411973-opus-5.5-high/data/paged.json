@@ -1,0 +1,624 @@
+{
+ "base": {
+  "label": "Byte codes, phrases, chapter links (previous file)",
+  "total": 1282425
+ },
+ "steps": [
+  {
+   "idea": "1",
+   "label": "1 · Huffman codes, page links",
+   "total": 1135456,
+   "sizes": {
+    "header": 71,
+    "params": 18,
+    "direct": 1987,
+    "contexts": 0,
+    "tables": 499,
+    "lexicon": 105142,
+    "books": 462,
+    "text": 1027277
+   },
+   "stats": {
+    "pageBytes": 256,
+    "pages": 4013,
+    "entries": 808625,
+    "entriesPerPage": 201.5013705457264,
+    "contexts": 2,
+    "directTerms": 369,
+    "lexiconWords": 13508,
+    "linkedEntries": 314484,
+    "directEntries": 492952,
+    "caseExceptions": 0,
+    "bitsPerDirect": 7.339175010954413,
+    "bitsPerLinkedEntry": 13.766131408134367,
+    "bitsPerLinkField": 11.45603560968345,
+    "padBytes": 22867,
+    "headerBytes": 9029,
+    "layoutPasses": 24,
+    "linksSamePage": 0.2653914252147006,
+    "bitsPerSamePageLink": 7.318922086991221,
+    "contextTables": 0,
+    "avgHops": 177.13128807824882
+   }
+  },
+  {
+   "idea": "2",
+   "label": "2 · + code tables by previous entry",
+   "total": 1044715,
+   "sizes": {
+    "header": 71,
+    "params": 18,
+    "direct": 1987,
+    "contexts": 450,
+    "tables": 18350,
+    "lexicon": 105683,
+    "books": 462,
+    "text": 917694
+   },
+   "stats": {
+    "pageBytes": 256,
+    "pages": 3585,
+    "entries": 808625,
+    "entriesPerPage": 225.55788005578802,
+    "contexts": 227,
+    "directTerms": 369,
+    "lexiconWords": 13508,
+    "linkedEntries": 314484,
+    "directEntries": 492952,
+    "caseExceptions": 0,
+    "bitsPerDirect": 6.019527256203443,
+    "bitsPerLinkedEntry": 13.228651167505616,
+    "bitsPerLinkField": 11.467185147187795,
+    "padBytes": 16786,
+    "headerBytes": 8066,
+    "layoutPasses": 23,
+    "linksSamePage": 0.27807323813148443,
+    "bitsPerSamePageLink": 7.4525254689136435,
+    "contextTables": 225,
+    "avgHops": 177.13128807824882
+   }
+  },
+  {
+   "idea": "3",
+   "label": "3 · + packed lexicon",
+   "total": 1014358,
+   "sizes": {
+    "header": 71,
+    "params": 18,
+    "direct": 1987,
+    "contexts": 450,
+    "tables": 18350,
+    "lexicon": 75326,
+    "books": 462,
+    "text": 917694
+   },
+   "stats": {
+    "pageBytes": 256,
+    "pages": 3585,
+    "entries": 808625,
+    "entriesPerPage": 225.55788005578802,
+    "contexts": 227,
+    "directTerms": 369,
+    "lexiconWords": 13508,
+    "linkedEntries": 314484,
+    "directEntries": 492952,
+    "caseExceptions": 0,
+    "bitsPerDirect": 6.019527256203443,
+    "bitsPerLinkedEntry": 13.228651167505616,
+    "bitsPerLinkField": 11.467185147187795,
+    "padBytes": 16786,
+    "headerBytes": 8066,
+    "layoutPasses": 23,
+    "linksSamePage": 0.27807323813148443,
+    "bitsPerSamePageLink": 7.4525254689136435,
+    "contextTables": 225,
+    "avgHops": 177.13128807824882
+   }
+  },
+  {
+   "idea": "6",
+   "label": "6 · + case folding",
+   "total": 997543,
+   "sizes": {
+    "header": 71,
+    "params": 18,
+    "direct": 1987,
+    "contexts": 466,
+    "tables": 18843,
+    "lexicon": 66957,
+    "books": 462,
+    "text": 908739
+   },
+   "stats": {
+    "pageBytes": 256,
+    "pages": 3550,
+    "entries": 808625,
+    "entriesPerPage": 227.78169014084506,
+    "contexts": 235,
+    "directTerms": 369,
+    "lexiconWords": 12672,
+    "linkedEntries": 314484,
+    "directEntries": 492952,
+    "caseExceptions": 5805,
+    "bitsPerDirect": 6.002890747983576,
+    "bitsPerLinkedEntry": 13.213838370719067,
+    "bitsPerLinkField": 11.386262751608081,
+    "padBytes": 9514,
+    "headerBytes": 7988,
+    "layoutPasses": 23,
+    "linksSamePage": 0.28488024791997385,
+    "bitsPerSamePageLink": 7.456736060427021,
+    "contextTables": 233,
+    "avgHops": 183.80054629170323
+   }
+  },
+  {
+   "idea": "1",
+   "label": "+ pages of 512 bytes",
+   "total": 992975,
+   "sizes": {
+    "header": 71,
+    "params": 18,
+    "direct": 1987,
+    "contexts": 466,
+    "tables": 18842,
+    "lexicon": 65373,
+    "books": 462,
+    "text": 905756
+   },
+   "stats": {
+    "pageBytes": 512,
+    "pages": 1770,
+    "entries": 808625,
+    "entriesPerPage": 456.8502824858757,
+    "contexts": 235,
+    "directTerms": 369,
+    "lexiconWords": 12672,
+    "linkedEntries": 314484,
+    "directEntries": 492952,
+    "caseExceptions": 5805,
+    "bitsPerDirect": 6.001417987958259,
+    "bitsPerLinkedEntry": 13.307555603425063,
+    "bitsPerLinkField": 11.485622159662839,
+    "padBytes": 6909,
+    "headerBytes": 4425,
+    "layoutPasses": 26,
+    "linksSamePage": 0.36613410516796974,
+    "bitsPerSamePageLink": 8.338230919694606,
+    "contextTables": 233,
+    "avgHops": 183.80054629170323
+   },
+   "nav": {
+    "chapterHops": {
+     "mean": 19.63124557906244,
+     "max": 149,
+     "at": "PSA 150:1"
+    },
+    "entriesStepped": {
+     "mean": 403.7022699504855,
+     "max": 2565,
+     "at": "PSA 119:176"
+    }
+   }
+  }
+ ],
+ "sweeps": {
+  "pages": [
+   {
+    "pageBytes": 128,
+    "total": 1020575,
+    "pages": 7280,
+    "linkField": 11.360744684010944,
+    "padBytes": 26608,
+    "headerBytes": 14560,
+    "entriesPerPage": 111.07486263736264
+   },
+   {
+    "pageBytes": 256,
+    "total": 997543,
+    "pages": 3550,
+    "linkField": 11.386262751608081,
+    "padBytes": 9514,
+    "headerBytes": 7988,
+    "entriesPerPage": 227.78169014084506
+   },
+   {
+    "pageBytes": 512,
+    "total": 992975,
+    "pages": 1770,
+    "linkField": 11.485622159662839,
+    "padBytes": 6909,
+    "headerBytes": 4425,
+    "entriesPerPage": 456.8502824858757
+   },
+   {
+    "pageBytes": 1024,
+    "total": 994389,
+    "pages": 885,
+    "linkField": 11.549585644931865,
+    "padBytes": 6565,
+    "headerBytes": 2434,
+    "entriesPerPage": 913.7005649717514
+   }
+  ],
+  "contexts": [
+   {
+    "contexts": 0,
+    "own": 0,
+    "total": 1081190,
+    "tables": 498,
+    "text": 1012781
+   },
+   {
+    "contexts": 16,
+    "own": 16,
+    "total": 1029249,
+    "tables": 3126,
+    "text": 958180
+   },
+   {
+    "contexts": 64,
+    "own": 64,
+    "total": 1014222,
+    "tables": 10408,
+    "text": 935775
+   },
+   {
+    "contexts": "all",
+    "own": 380,
+    "total": 998165,
+    "tables": 26705,
+    "text": 902789
+   },
+   {
+    "contexts": "auto",
+    "own": 233,
+    "total": 992975,
+    "tables": 18842,
+    "text": 905756
+   }
+  ],
+  "phrases": [
+   {
+    "phrases": 0,
+    "total": 995132
+   },
+   {
+    "phrases": 16,
+    "total": 992818
+   },
+   {
+    "phrases": 64,
+    "total": 992975
+   },
+   {
+    "phrases": 256,
+    "total": 1004227
+   }
+  ],
+  "stop": [
+   {
+    "list": "top 0",
+    "n": 0,
+    "total": 1308135,
+    "searchable": 12828,
+    "linked": 790676,
+    "newlyUnsearchable": [],
+    "newlyUnsearchableCount": 0
+   },
+   {
+    "list": "top 50",
+    "n": 50,
+    "total": 1024345,
+    "searchable": 12778,
+    "linked": 374172,
+    "newlyUnsearchable": [
+     "lord",
+     "god",
+     "said",
+     "man",
+     "israel"
+    ],
+    "newlyUnsearchableCount": 5
+   },
+   {
+    "list": "top 100",
+    "n": 100,
+    "total": 969171,
+    "searchable": 12728,
+    "linked": 291687,
+    "newlyUnsearchable": [
+     "lord",
+     "god",
+     "said",
+     "man",
+     "israel",
+     "son",
+     "king",
+     "people",
+     "came",
+     "house",
+     "come",
+     "one",
+     "children",
+     "day",
+     "land",
+     "men",
+     "go",
+     "hand",
+     "saying",
+     "made",
+     "went",
+     "behold",
+     "saith",
+     "things"
+    ],
+    "newlyUnsearchableCount": 24
+   },
+   {
+    "list": "top 158",
+    "n": 158,
+    "total": 944274,
+    "searchable": 12670,
+    "linked": 242043,
+    "newlyUnsearchable": [
+     "lord",
+     "god",
+     "said",
+     "man",
+     "israel",
+     "son",
+     "king",
+     "people",
+     "came",
+     "house",
+     "come",
+     "one",
+     "children",
+     "day",
+     "land",
+     "men",
+     "go",
+     "hand",
+     "saying",
+     "made",
+     "went",
+     "behold",
+     "saith",
+     "things",
+     "david",
+     "sons",
+     "say",
+     "make",
+     "earth",
+     "father"
+    ],
+    "newlyUnsearchableCount": 62
+   },
+   {
+    "list": "top 250",
+    "n": 250,
+    "total": 925687,
+    "searchable": 12578,
+    "linked": 198333,
+    "newlyUnsearchable": [
+     "lord",
+     "god",
+     "said",
+     "man",
+     "israel",
+     "son",
+     "king",
+     "people",
+     "came",
+     "house",
+     "come",
+     "one",
+     "children",
+     "day",
+     "land",
+     "men",
+     "go",
+     "hand",
+     "saying",
+     "made",
+     "went",
+     "behold",
+     "saith",
+     "things",
+     "david",
+     "sons",
+     "say",
+     "make",
+     "earth",
+     "father"
+    ],
+    "newlyUnsearchableCount": 140
+   },
+   {
+    "list": "top 500",
+    "n": 500,
+    "total": 912335,
+    "searchable": 12328,
+    "linked": 138585,
+    "newlyUnsearchable": [
+     "lord",
+     "god",
+     "said",
+     "man",
+     "israel",
+     "son",
+     "king",
+     "people",
+     "came",
+     "house",
+     "come",
+     "one",
+     "children",
+     "day",
+     "land",
+     "men",
+     "go",
+     "hand",
+     "saying",
+     "made",
+     "went",
+     "behold",
+     "saith",
+     "things",
+     "david",
+     "sons",
+     "say",
+     "make",
+     "earth",
+     "father"
+    ],
+    "newlyUnsearchableCount": 367
+   },
+   {
+    "list": "top 1000",
+    "n": 1000,
+    "total": 917690,
+    "searchable": 11828,
+    "linked": 88999,
+    "newlyUnsearchable": [
+     "lord",
+     "god",
+     "said",
+     "man",
+     "israel",
+     "son",
+     "king",
+     "people",
+     "came",
+     "house",
+     "come",
+     "one",
+     "children",
+     "day",
+     "land",
+     "men",
+     "go",
+     "hand",
+     "saying",
+     "made",
+     "went",
+     "behold",
+     "saith",
+     "things",
+     "david",
+     "sons",
+     "say",
+     "make",
+     "earth",
+     "father"
+    ],
+    "newlyUnsearchableCount": 860
+   },
+   {
+    "list": "function words (shipped)",
+    "n": 158,
+    "total": 992975,
+    "searchable": 12672,
+    "linked": 314484,
+    "newlyUnsearchable": [],
+    "newlyUnsearchableCount": 0
+   },
+   {
+    "list": "function words + 17",
+    "n": 175,
+    "total": 988906,
+    "searchable": 12655,
+    "linked": 304655,
+    "newlyUnsearchable": [
+     "away",
+     "thereof",
+     "forth",
+     "according",
+     "again",
+     "like",
+     "own",
+     "many",
+     "how",
+     "together",
+     "ever",
+     "other",
+     "another",
+     "where",
+     "none",
+     "same",
+     "round"
+    ],
+    "newlyUnsearchableCount": 17
+   }
+  ]
+ },
+ "extraStop": [
+  "thereof",
+  "away",
+  "forth",
+  "according",
+  "again",
+  "like",
+  "how",
+  "many",
+  "own",
+  "together",
+  "ever",
+  "other",
+  "another",
+  "where",
+  "none",
+  "same",
+  "round"
+ ],
+ "shipped": {
+  "label": "shipped (pages of 512 bytes)",
+  "total": 992975,
+  "sizes": {
+   "header": 71,
+   "params": 18,
+   "direct": 1987,
+   "contexts": 466,
+   "tables": 18842,
+   "lexicon": 65373,
+   "books": 462,
+   "text": 905756
+  },
+  "stats": {
+   "pageBytes": 512,
+   "pages": 1770,
+   "entries": 808625,
+   "entriesPerPage": 456.8502824858757,
+   "contexts": 235,
+   "directTerms": 369,
+   "lexiconWords": 12672,
+   "linkedEntries": 314484,
+   "directEntries": 492952,
+   "caseExceptions": 5805,
+   "bitsPerDirect": 6.001417987958259,
+   "bitsPerLinkedEntry": 13.307555603425063,
+   "bitsPerLinkField": 11.485622159662839,
+   "padBytes": 6909,
+   "headerBytes": 4425,
+   "layoutPasses": 26,
+   "linksSamePage": 0.36613410516796974,
+   "bitsPerSamePageLink": 8.338230919694606,
+   "contextTables": 233,
+   "avgHops": 183.80054629170323
+  },
+  "nav": {
+   "chapterHops": {
+    "mean": 19.63124557906244,
+    "max": 149,
+    "at": "PSA 150:1"
+   },
+   "entriesStepped": {
+    "mean": 403.7022699504855,
+    "max": 2565,
+    "at": "PSA 119:176"
+   }
+  },
+  "pageBytes": 512
+ }
+}

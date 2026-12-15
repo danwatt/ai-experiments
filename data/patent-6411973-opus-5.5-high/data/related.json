@@ -1,0 +1,183 @@
+{
+ "rows": [
+  {
+   "pub": "US5153831A",
+   "relation": "companion, filed the same day; incorporated by reference",
+   "method": "Linked text: one lexicon, chains of next-occurrence distances",
+   "here": "Built: <code>codec/</code>. FIGS. 2-4 decode in the tests (two drawing slips found). KJV FIG. 3: 1,389,168 B (33.5%)."
+  },
+  {
+   "pub": "US5640552A",
+   "relation": "sibling continuation, same 1990 filing",
+   "method": "",
+   "here": "Level 1/2/3 search. Built: level 1 word forms in the reader's search."
+  },
+  {
+   "pub": "US6411973B1",
+   "relation": "this patent",
+   "method": "",
+   "here": "The user interface: Table I references, read and search modes, display map. Built in the reader above."
+  },
+  {
+   "pub": "US4597057A",
+   "relation": "cited by US 5,153,831",
+   "method": "Nibble strings: 80 + 512 word dictionary, prefix and suffix tables, letter tables by previous letter",
+   "here": "Built: <code>nibble.js</code>. KJV 1,430,428 B (34.5%), exact round trip. The dictionaries and letter tables are not printed; trained here."
+  },
+  {
+   "pub": "US4803651A",
+   "relation": "cited by US 5,153,831",
+   "method": "2-bit structure code plus a list of atoms",
+   "here": "Built: <code>ibmlist.js</code>. FIG. 8 runs 1-3 and FIG. 6G reproduce; the printed run 1 string drops a symbol. Flat Bible text has no nesting to code."
+  },
+  {
+   "pub": "US4450520A",
+   "relation": "cited by US 5,153,831",
+   "method": "",
+   "here": "Not built: a ring of character-matching state machines for search, not storage."
+  },
+  {
+   "pub": "US4799191A",
+   "relation": "cited by US 6,411,973",
+   "method": "Noun blocks: regular plurals and possessives are derived, not stored",
+   "here": "Built: <code>brother.js</code>. KJV vocabulary 12,828 words, 11,486 stored (upper bound: no part-of-speech list)."
+  },
+  {
+   "pub": "US5383121A",
+   "relation": "cites US 5,153,831 (examiner)",
+   "method": "Token lists plus one buffer where tokens overlap",
+   "here": "Built: <code>mitel.js</code>. Tables 1 and 3 reproduce. KJV 2,751,145 B (66.4%): meant for short menu phrases."
+  },
+  {
+   "pub": "US5704060A",
+   "relation": "cites US 5,153,831 (examiner)",
+   "method": "Word vectors in Table 7 bit lists, block-compressed terms, Huffman-coded everything else",
+   "here": "Built: Table 7 lists, block compression with the FIG. 8 trainer, Tables 9-10. KJV verse index 456,935 B, positional 950,528 B. The trained Huffman tables are not printed; the text file is not built."
+  },
+  {
+   "pub": "US5701459A",
+   "relation": "cites US 5,153,831 (examiner)",
+   "method": "Granule lists in delta, run, bit-fragment and absolute codes",
+   "here": "Built: <code>novell.js</code>. Examples 1-6 reproduce. KJV verse index 399,059 B. Reading rule 9.2 as &ge; 120 loses granules; the printed &gt; 120 is right."
+  },
+  {
+   "pub": "US5717912A",
+   "relation": "cites US 5,153,831 (examiner)",
+   "method": "Same codec as US 5,701,459",
+   "here": "Covered by <code>novell.js</code>."
+  },
+  {
+   "pub": "US5913209A",
+   "relation": "cites US 5,153,831 (examiner)",
+   "method": "Squeeze: remap granule numbers after deletions",
+   "here": "Built: remap in <code>novell.js</code>. Tables 6-13 reproduce."
+  },
+  {
+   "pub": "US6898605B2",
+   "relation": "cites US 5,640,552 (family of US 6,411,973)",
+   "method": "2-byte word tokens, FF + 2-byte phrase tokens",
+   "here": "Built: <code>snapon.js</code>. FIG. 4-5 records reproduce. KJV 1,789,611 B (43.2%) with 23,788 phrases. Same scheme in US 7,117,194 and US 2003/0217025."
+  },
+  {
+   "pub": "US7730088B2",
+   "relation": "cites US 5,153,831",
+   "method": "XML structure tree; values encrypted, then Huffman-coded",
+   "here": "Not built: XML only, and no byte layout is given."
+  }
+ ],
+ "kjv": {
+  "novell": {
+   "verseIndex": 399059,
+   "check": "every list decoded back"
+  },
+  "delmonte": {
+   "verseIndex": 456935,
+   "positional": 950528,
+   "refpos": 757475,
+   "docIndex": 193053,
+   "lexicon": {
+    "surface": 13508,
+    "lower": 12672,
+    "possessive": 222,
+    "plural": 1905,
+    "terms": 11189,
+    "chars": 79344,
+    "codes": 38613,
+    "codesPerTerm": 3.4509786397354545,
+    "longTerms": 73,
+    "sharedDwords": 4
+   },
+   "check": "Table 7 lists and block codes decoded back"
+  },
+  "mitel": {
+   "tokens": 24195,
+   "refs": 790676,
+   "rawTokenChars": 179170,
+   "buffer": 126827,
+   "tokenTable": 96780,
+   "references": 2372028,
+   "stringIndex": 155510,
+   "total": 2751145,
+   "check": "every verse retrieved exactly"
+  },
+  "snapon": {
+   "words": 13812,
+   "phrases": 23788,
+   "text": 1243951,
+   "wordDict": 138894,
+   "phraseDict": 406766,
+   "total": 1789611,
+   "check": "token stream decoded back"
+  },
+  "nibble": {
+   "nibbles": 2851162,
+   "stream": 1425585,
+   "tables": 4843,
+   "total": 1430428,
+   "dictionary": 587,
+   "nibblesBy": {
+    "dictionary": 1544814,
+    "parts": 1055115,
+    "punctuation": 251223
+   },
+   "words": 790676,
+   "dictWords": 650535,
+   "high": [
+    ", ",
+    "the",
+    ".\n",
+    "and",
+    "of",
+    ": ",
+    "; ",
+    "shall",
+    "that",
+    "I",
+    "LORD",
+    "Israel",
+    "they",
+    "unto",
+    "not",
+    "And",
+    "his",
+    "for",
+    "is",
+    "God"
+   ],
+   "check": "whole text decoded back"
+  },
+  "brother": {
+   "vocabulary": 12828,
+   "stored": 11486,
+   "derived": 1342
+  },
+  "reference": {
+   "plainBytes": 4143995,
+   "fig3": 1389168,
+   "nolinks": 1273825,
+   "gzip9": 1205952,
+   "verseLEB128": 392979,
+   "positionalLEB128": 587314
+  }
+ }
+}

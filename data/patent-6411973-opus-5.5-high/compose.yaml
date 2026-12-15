@@ -1,0 +1,10 @@
+services:
+  py:
+    build: .
+    volumes:
+      - .:/work
+  node:
+    image: node:22-slim
+    working_dir: /work
+    volumes:
+      - .:/work
