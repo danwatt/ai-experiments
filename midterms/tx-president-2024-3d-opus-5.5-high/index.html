@@ -20,6 +20,10 @@
   .stage__hint { position: absolute; left: var(--space-3); bottom: var(--space-2); margin: 0; font: var(--text-caption); color: var(--ink-muted); pointer-events: none; }
   .stage__cam { position: absolute; right: var(--space-3); top: var(--space-3); display: flex; gap: var(--space-1); }
   .stage__cam button { background: var(--surface-raised); }
+  .stage__drag { position: absolute; left: var(--space-3); top: var(--space-3); }
+  .stage__drag[hidden] { display: none; }
+  .stage__drag button { background: var(--surface-raised); }
+  .stage__drag button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
   .stage__loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: var(--text-caption); color: var(--ink-muted); pointer-events: none; }
   .city { position: absolute; left: 0; top: 0; pointer-events: none; font: var(--text-caption); font-family: var(--font-ui); font-weight: 600; color: var(--ink); white-space: nowrap;
           text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 2px var(--surface); transform: translate(-50%, -100%); }
@@ -89,9 +93,8 @@
       </div>
     </div>
     <div class="bb-control">
-      <label class="bb-control__label" for="find">Find a county</label>
-      <input class="bb-field__control bb-search" id="find" list="county-list" placeholder="Harris" autocomplete="off">
-      <datalist id="county-list"></datalist>
+      <label class="bb-control__label" for="find">Show one county</label>
+      <div class="bb-combobox"><input class="bb-field__control bb-search" id="find" type="text" placeholder="All counties"></div>
     </div>
   </div>
 
@@ -99,12 +102,15 @@
     <div class="bb-legend bb-legend--inline" id="legend" aria-label="Legend"></div>
     <div class="stage" id="stage">
       <p class="stage__loading" id="loading">Loading 9,712 precincts…</p>
+      <div class="bb-seg stage__drag" id="drag" role="group" aria-label="Drag to">
+        <button data-value="turn" aria-pressed="true">Turn</button><button data-value="move">Move</button>
+      </div>
       <div class="stage__cam">
         <button class="bb-btn bb-btn--secondary bb-btn--sm" data-cam="tilt" type="button">Tilted</button>
         <button class="bb-btn bb-btn--secondary bb-btn--sm" data-cam="low" type="button">Skyline</button>
         <button class="bb-btn bb-btn--secondary bb-btn--sm" data-cam="top" type="button">Top</button>
       </div>
-      <p class="stage__hint" id="hint">Drag to turn · right-drag or two fingers to pan · scroll or pinch to zoom · tap a precinct</p>
+      <p class="stage__hint" id="hint"></p>
     </div>
     <p class="bb-chart__note" id="note" style="margin-top: var(--space-2)"></p>
   </div>
@@ -165,7 +171,7 @@
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { fmt, segmented, floatingTip } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, segmented, floatingTip, combobox } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const data = await (await fetch("data/president.json")).json();
 const SEGS = ["dem", "rep", "oth", "none"];
@@ -177,13 +183,15 @@ const SQMI = 2.589988; // km² per square mile
 // ---------- state
 const params = new URLSearchParams(location.hash.slice(1));
 const state = { view: params.get("view") || "pop", base: params.get("base") || "pop", hgt: params.get("hgt") || "density",
-                scale: params.get("scale") || "sqrt", nv: params.get("nv") || "show", sel: params.has("vtd") ? +params.get("vtd") : null };
+                scale: params.get("scale") || "sqrt", nv: params.get("nv") || "show", drag: "turn", sel: params.has("vtd") ? +params.get("vtd") : null,
+                county: params.get("county") };
 if (state.view === "votes") { state.view = "pop"; state.nv = "hide"; } // older links
 const hideNV = () => state.nv === "hide";
 const measure = () => (hideNV() ? "presidential votes" : BASE_LABEL[state.base]);
 const Measure = () => measure()[0].toUpperCase() + measure().slice(1);
 const writeHash = () => {
   const p = new URLSearchParams({ view: state.view, base: state.base, hgt: state.hgt, scale: state.scale, nv: state.nv });
+  if (state.county) p.set("county", state.county);
   if (state.sel != null) p.set("vtd", state.sel);
   history.replaceState(null, "", "#" + p);
 };
@@ -250,7 +258,7 @@ for (let i = 0; i < N; i++) {
   vtds[i] = v;
 }
 const byKey = new Map(vtds.map((v) => [v.key, v]));
-const byName = Object.fromEntries(counties.map((c) => [c.name.toLowerCase(), c]));
+for (const c of counties) c.pop = c.vtds.reduce((a, v) => a + v.pop, 0);
 
 // ---------- headline numbers
 const tot = vtds.reduce((a, v) => { for (const k of ["pop", "adult", "registered", "turnout", "dem", "rep", "oth"]) a[k] = (a[k] || 0) + v[k]; return a; }, {});
@@ -277,6 +285,9 @@ controls.maxPolarAngle = Math.PI * 0.49;
 controls.minDistance = 12;
 controls.maxDistance = 5000;
 controls.screenSpacePanning = false;
+controls.keyPanSpeed = 40;
+renderer.domElement.tabIndex = 0;
+controls.listenToKeyEvents(renderer.domElement); // arrow keys pan once the map has focus
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a8, 2.2));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -289,10 +300,14 @@ const TEX_W = 256, TEX_H = Math.ceil((N * 2) / TEX_W);
 const hData = new Float32Array(TEX_W * TEX_H * 4);
 const hTex = new THREE.DataTexture(hData, TEX_W, TEX_H, THREE.RGBAFormat, THREE.FloatType);
 hTex.needsUpdate = true;
-const SHARED = { hTex: { value: hTex } };
+const SHARED = { hTex: { value: hTex }, focus: { value: -1 } }; // focus: index of the one county shown, or -1
+const inFocus = (v) => SHARED.focus.value < 0 || v.county.i === SHARED.focus.value;
 const GLSL_HEAD = /* glsl */`
   attribute float vid;
+  attribute float cid;
   uniform sampler2D hTex;
+  uniform float focus;
+  bool offFocus() { return focus >= 0.0 && abs(cid - focus) > 0.5; }
   vec4 hTexel(float t) { return texelFetch(hTex, ivec2(int(mod(t, ${TEX_W}.0)), int(floor(t / ${TEX_W}.0))), 0); }
   vec2 segZH(float id, float seg) { vec4 v = hTexel(id * 2.0 + floor(seg / 2.0)); return mod(seg, 2.0) < 0.5 ? v.xy : v.zw; }
   float topOf(float id) { vec4 a = hTexel(id * 2.0), b = hTexel(id * 2.0 + 1.0);
@@ -311,7 +326,7 @@ const geo = (() => {
     for (const r of p) { nv += r.length; ni += (r.length / 2) * 6; }
     ni += faces.length * 3;
   }
-  const pos = new Float32Array(nv * 3), vid = new Float32Array(nv), idx = new Uint32Array(ni);
+  const pos = new Float32Array(nv * 3), vid = new Float32Array(nv), cid = new Float32Array(nv), idx = new Uint32Array(ni);
   let pv = 0, pi = 0, t = 0;
   for (const v of vtds) for (const p of v.polys) {
     const faces = tris[t++];
@@ -320,7 +335,7 @@ const geo = (() => {
       const n = r.length / 2, b0 = pv;
       for (let j = 0; j < n; j++) { // bottom vertex then top vertex
         pos.set([r[2 * j], r[2 * j + 1], 0, r[2 * j], r[2 * j + 1], 1], pv * 3);
-        vid[pv] = vid[pv + 1] = v.i; pv += 2;
+        vid[pv] = vid[pv + 1] = v.i; cid[pv] = cid[pv + 1] = v.county.i; pv += 2;
       }
       for (let j = 0; j < n; j++) {
         const a = b0 + 2 * j, b = b0 + 2 * ((j + 1) % n);
@@ -333,6 +348,7 @@ const geo = (() => {
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   g.setAttribute("vid", new THREE.BufferAttribute(vid, 1));
+  g.setAttribute("cid", new THREE.BufferAttribute(cid, 1));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), SPAN * 4);
   return g;
@@ -346,7 +362,7 @@ function towerMaterial(seg, color) {
     sh.vertexShader = "uniform float seg;\n" + GLSL_HEAD + sh.vertexShader.replace("#include <begin_vertex>", /* glsl */`
       vec3 transformed = vec3(position);
       vec2 zh = seg < 0.0 ? vec2(-0.8, 0.0) : segZH(vid, seg);
-      if (seg >= 0.0 && zh.y < 1e-4) transformed = vec3(0.0, 0.0, -50.0);
+      if ((seg >= 0.0 && zh.y < 1e-4) || offFocus()) transformed = vec3(0.0, 0.0, -50.0);
       else transformed.z = zh.x + position.z * zh.y;`);
   };
   return m;
@@ -364,15 +380,16 @@ scene.add(groundMesh);
 const roofMat = new THREE.LineBasicMaterial({ color: pal.ink, transparent: true, opacity: 0.14 });
 roofMat.onBeforeCompile = (sh) => {
   Object.assign(sh.uniforms, SHARED);
-  sh.vertexShader = GLSL_HEAD + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = vec3(position); transformed.z = topOf(vid) + 0.03;");
+  sh.vertexShader = GLSL_HEAD + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed = vec3(position); transformed.z = offFocus() ? -50.0 : topOf(vid) + 0.03;");
 };
 {
-  const pos = [], vid = [];
+  const pos = [], vid = [], cid = [];
   for (const v of vtds) for (const p of v.polys) for (const r of p) for (let j = 0; j < r.length; j += 2) {
     const k = (j + 2) % r.length;
-    pos.push(r[j], r[j + 1], 0, r[k], r[k + 1], 0); vid.push(v.i, v.i);
+    pos.push(r[j], r[j + 1], 0, r[k], r[k + 1], 0); vid.push(v.i, v.i); cid.push(v.county.i, v.county.i);
   }
-  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)).setAttribute("vid", new THREE.Float32BufferAttribute(vid, 1));
+  const g = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)).setAttribute("vid", new THREE.Float32BufferAttribute(vid, 1))
+    .setAttribute("cid", new THREE.Float32BufferAttribute(cid, 1));
   const roof = new THREE.LineSegments(g, roofMat);
   roof.frustumCulled = false;
   scene.add(roof);
@@ -457,6 +474,7 @@ const pickMat = new THREE.ShaderMaterial({
     varying vec3 vId;
     void main() {
       vec3 p = position; p.z *= topOf(vid);
+      if (offFocus()) p = vec3(0.0, 0.0, -50.0);
       float id = vid + 1.0;
       vId = vec3(mod(id, 256.0), mod(floor(id / 256.0), 256.0), floor(id / 65536.0)) / 255.0;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
@@ -520,7 +538,7 @@ const cities = data.cities.map((ct) => {
   const near = new Set(vtds.filter((v) => Math.hypot(v.cx - x, v.cy - y) < NEAR_KM || (x >= v.x0 && x <= v.x1 && y >= v.y0 && y <= v.y1 && v.polys.some((p) => insideRings(p, x, y)))));
   return { ...ct, pos: new THREE.Vector3(x, y, 0), near, el };
 });
-const cityTop = (ct) => { let t = 0; for (const v of ct.near) t = Math.max(t, v.top); return t; };
+const cityTop = (ct) => { let t = -1; for (const v of ct.near) if (inFocus(v)) t = Math.max(t, v.top); return t; }; // -1: no precinct near it is shown
 const v3 = new THREE.Vector3(), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
 let labelTick = 0, labelCam = "";
 function placeLabels() {
@@ -530,6 +548,7 @@ function placeLabels() {
   const boxes = [];
   for (const ct of cities) { // largest first, so a smaller city yields when labels collide
     const top = cityTop(ct);
+    if (top < 0) { ct.el.hidden = true; continue; }
     v3.copy(ct.pos); v3.z = top + 1;
     v3.project(camera);
     const x = ((v3.x + 1) / 2) * w;
@@ -624,7 +643,7 @@ function updateDots() {
   const r = viewRect(1), R = viewRect(1.8);
   const overlap = (d, q) => Math.max(0, Math.min(d.x1, q.x1) - Math.max(d.x0, q.x0)) * Math.max(0, Math.min(d.y1, q.y1) - Math.max(d.y0, q.y0));
   const share = (v, q) => overlap(v, q) / Math.max(1e-6, (v.x1 - v.x0) * (v.y1 - v.y0));
-  const vis = vtds.filter((v) => overlap(v, R) > 0 || (v.x0 === v.x1 && v.x0 >= R.x0 && v.x0 <= R.x1));
+  const vis = vtds.filter((v) => inFocus(v) && ((v) => overlap(v, R) > 0 || (v.x0 === v.x1 && v.x0 >= R.x0 && v.x0 <= R.x1)));
   // people per dot: about DOT_FILL dots per screen pixel at the average density of the land on screen
   let people = 0, land = 0;
   for (const v of vis) { const f = share(v, r); people += parts(v).total * f; land += v.drawnArea * f; }
@@ -634,8 +653,8 @@ function updateDots() {
   const total = vis.reduce((a, v) => a + parts(v).total * share(v, R), 0);
   while (i < STEPS.length - 1 && total / STEPS[i] > MAX_DOTS) i++;
   const ppd = STEPS[i];
-  if (built && dotKey === `${ppd}|${state.base}|${state.nv}` && r.x0 >= built.x0 && r.x1 <= built.x1 && r.y0 >= built.y0 && r.y1 <= built.y1) return;
-  dotKey = `${ppd}|${state.base}|${state.nv}`;
+  if (built && dotKey === `${ppd}|${state.base}|${state.nv}|${state.county}` && r.x0 >= built.x0 && r.x1 <= built.x1 && r.y0 >= built.y0 && r.y1 <= built.y1) return;
+  dotKey = `${ppd}|${state.base}|${state.nv}|${state.county}`;
   built = R;
   // draw order: no-vote dots at the back; each candidate dot gets a random rank scaled by its
   // candidate's share of the precinct's votes, so the winner is usually, not always, on top
@@ -673,6 +692,28 @@ function updateDots() {
   dotMat.size = 2.8 * renderer.getPixelRatio();
   if (ppd !== dotPPD) { dotPPD = ppd; document.getElementById("note").textContent = noteText(); }
 }
+// left drag / one finger either turns or moves the map; the other button, two fingers,
+// shift-drag and the arrow keys always move it
+function setDrag() {
+  const move = state.view === "dots" || state.drag === "move";
+  controls.mouseButtons.LEFT = move ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+  controls.mouseButtons.RIGHT = move ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN;
+  controls.touches.ONE = move ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  document.getElementById("hint").textContent = state.view === "dots"
+    ? "Drag to move · scroll or pinch to zoom in for finer dots · tap a precinct"
+    : move
+      ? "Drag or arrow keys to move · right-drag to turn · scroll or pinch to zoom · tap a precinct"
+      : "Drag to turn · shift-drag, right-drag, two fingers or arrow keys to move · scroll or pinch to zoom · tap a precinct";
+}
+segmented(document.getElementById("drag"), { value: state.drag, onChange: (v) => { state.drag = v; setDrag(); } }).set(state.drag);
+// keep the point the camera circles over Texas, so panning can't lose the map
+const HALF_W = (maxX - minX) / 200 * 1.05, HALF_H = (maxY - minY) / 200 * 1.05;
+const clampShift = new THREE.Vector3();
+function clampTarget() {
+  const t = controls.target;
+  clampShift.set(THREE.MathUtils.clamp(t.x, -HALF_W, HALF_W) - t.x, THREE.MathUtils.clamp(t.y, -HALF_H, HALF_H) - t.y, 0);
+  if (clampShift.x || clampShift.y) { t.add(clampShift); camera.position.add(clampShift); }
+}
 let mode3d = null;
 function setMode() {
   const dots = state.view === "dots";
@@ -681,19 +722,16 @@ function setMode() {
   mode3d = !dots;
   dotPts.visible = dots;
   controls.enableRotate = !dots;
-  controls.mouseButtons.LEFT = dots ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
-  controls.touches.ONE = dots ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+  document.getElementById("drag").hidden = dots;
+  setDrag();
   controls.minDistance = dots ? 2 : 12;
   camera.near = dots ? 0.2 : 1;
   camera.updateProjectionMatrix();
   document.querySelectorAll("[data-cam]").forEach((b) => { b.style.display = dots && b.dataset.cam !== "top" ? "none" : ""; });
   document.querySelector('[data-cam="top"]').textContent = dots ? "Whole state" : "Top";
-  document.getElementById("hint").textContent = dots
-    ? "Drag to pan · scroll or pinch to zoom in for finer dots · tap a precinct"
-    : "Drag to turn · right-drag or two fingers to pan · scroll or pinch to zoom · tap a precinct";
   if (first && !dots) return;
   const [p, t] = dots ? CAMS.top() : CAMS.tilt();
-  if (first) { camera.position.copy(p); controls.target.copy(t); controls.update(); } else flyTo(p, t);
+  if (first) { camera.position.copy(p); controls.target.copy(t); controls.update(); } else if (focused) focusCounty(focused); else flyTo(p, t);
   if (dots) { dotKey = ""; built = null; dotPPD = 0; }
 }
 
@@ -760,12 +798,26 @@ function select(key, { flyTo: doFly = false } = {}) {
   if (selected && doFly) flyToBox(selected.x0, selected.y0, selected.x1, selected.y1, selected.top);
   writeHash();
 }
-function selectCounty(c) {
-  setOutline(countyLine, { lines: c.lines });
+// show one county on its own: every other county's towers, roofs and dots drop out; the base map stays
+let focused = null;
+function focusCounty(c, { fly = true } = {}) {
+  focused = c || null;
+  state.county = c ? c.fips : null;
+  SHARED.focus.value = c ? c.i : -1;
+  setOutline(countyLine, c ? { lines: c.lines } : null);
+  if (selected && !inFocus(selected)) select(null);
+  if (hovered && !inFocus(hovered)) { setHover(null); tip.hide(); }
+  find.set(c);
+  built = null; labelCam = "";
+  document.querySelectorAll("#table tbody tr").forEach((tr) => tr.setAttribute("aria-selected", String(!!c && tr.dataset.fips === c.fips)));
+  statewide();
+  writeHash();
+  if (!fly) return;
+  if (!c) { const [p, t] = state.view === "dots" ? CAMS.top() : CAMS.tilt(); flyTo(p, t); return; }
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, top = 0;
   for (const v of c.vtds) { x0 = Math.min(x0, v.x0); y0 = Math.min(y0, v.y0); x1 = Math.max(x1, v.x1); y1 = Math.max(y1, v.y1); top = Math.max(top, v.top); }
-  flyToBox(x0, y0, x1, y1, top);
-  document.querySelectorAll("#table tbody tr").forEach((tr) => tr.setAttribute("aria-selected", String(tr.dataset.fips === c.fips)));
+  const m = Math.max(x1 - x0, y1 - y0) * 0.2; // room around the county and over its tallest tower
+  flyToBox(x0 - m, y0 - m, x1 + m, y1 + m, state.view === "dots" ? 0 : top * 1.4); // in dots mode the towers are on their way down
 }
 
 function stackHTML(p, cls = "stack") {
@@ -796,10 +848,11 @@ function legend() {
 }
 function statewide() {
   const b = sumParts(vtds), full = sumParts(vtds, false);
-  document.getElementById("state-title").textContent = `Statewide, as a share of ${measure()}`;
-  document.getElementById("state-stack").innerHTML = stackHTML(b).replace(/^<div class="stack">|<\/div>$/g, "");
-  document.getElementById("state-labels").innerHTML = order(b).filter((s) => !(s === "none" && hideNV())).map((s) =>
-    `<span><span class="sw" style="background:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]} <b>${pct(b[s] / b.total)}</b> ${fmt.compact(b[s])}</span>`).join("");
+  const area = focused ? sumParts(focused.vtds) : b;
+  document.getElementById("state-title").textContent = `${focused ? `${focused.name} County` : "Statewide"}, as a share of ${measure()}`;
+  document.getElementById("state-stack").innerHTML = stackHTML(area).replace(/^<div class="stack">|<\/div>$/g, "");
+  document.getElementById("state-labels").innerHTML = order(area).filter((s) => !(s === "none" && hideNV())).map((s) =>
+    `<span><span class="sw" style="background:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]} <b>${pct(area[s] / area.total)}</b> ${fmt.compact(area[s])}</span>`).join("");
   document.getElementById("dek").textContent =
     `Donald Trump beat Kamala Harris ${pct(tot.rep / presVotes)} to ${pct(tot.dem / presVotes)}; Harris won ${fmt.num(winners.dem)} precincts, packed into the cities. ` +
     `Measured against ${BASE_LABEL[state.base]}, ${pct(full.none / full.total)} cast no vote for president.`;
@@ -840,13 +893,14 @@ function table() {
 }
 document.querySelector("#table tbody").addEventListener("click", (e) => {
   const tr = e.target.closest("tr"); if (!tr) return;
-  selectCounty(counties.find((c) => c.fips === tr.dataset.fips));
+  focusCounty(counties.find((c) => c.fips === tr.dataset.fips));
   stage.scrollIntoView({ behavior: "smooth", block: "center" });
 });
-document.getElementById("county-list").innerHTML = counties.map((c) => `<option value="${c.name}">`).join("");
-document.getElementById("find").addEventListener("change", (e) => {
-  const c = byName[e.target.value.trim().toLowerCase()];
-  if (c) { selectCounty(c); e.target.value = ""; }
+// county typeahead: names that start with what's typed, then names that contain it; empty shows the biggest counties
+const find = combobox(document.getElementById("find"), {
+  items: [...counties].sort((a, b) => b.pop - a.pop), label: (c) => c.name, meta: (c) => `${fmt.compact(c.pop)} people`,
+  normalize: (q) => q.replace(/ county$/, ""), empty: "No county by that name", clearLabel: "Show all counties",
+  onPick: (c) => focusCounty(c), onClear: () => focusCounty(null),
 });
 
 function refresh(animate = true) {
@@ -889,6 +943,7 @@ function frame(now) {
     if (t >= 1) fly = null;
   }
   controls.update();
+  if (!fly) clampTarget();
   for (const l of [hoverLine, selLine]) if (l.visible) l.position.z = l.userData.v.top + 0.06;
   countyLine.position.z = 0.4;
   if (state.view === "dots") updateDots();
@@ -899,6 +954,7 @@ function frame(now) {
 }
 update(false);
 refresh(true);
+{ const c = counties.find((c) => c.fips === state.county); if (c) focusCounty(c); else state.county = null; }
 if (state.sel != null && byKey.has(state.sel)) select(state.sel);
 requestAnimationFrame(frame);
 window.__pres = { vtds, counties, camera, controls, state, REF, renderer, scene, countyLine, cities };

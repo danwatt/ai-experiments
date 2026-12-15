@@ -12,6 +12,8 @@ The 2024 presidential vote in all 9,712 Texas voting districts (VTDs), each extr
 - **Equal height.** Every tower is the same height, so shares compare directly.
 - **Dots (flat).** A dot-density map with dots scattered at random inside each precinct. Each dot stands for fewer people as you zoom in.
 - **Non-voters: Show / Hide** applies to every view. Hidden, the towers rise with presidential votes alone, equal-height bands become each precinct's split of the vote, and the dot map shows only voters.
+- **Show one county.** Type a county name, or click a row in the table, and every other county's towers and dots drop out; roads and county lines stay as the base map. The totals bar switches to that county, and the link keeps it (`#county=48439`). The × brings back the whole state.
+- **Turn / Move.** Sets what a plain drag does in the 3D views. Right-drag, shift-drag, two fingers and the arrow keys always move the map, which stays over Texas.
 
 ## Simplifying the outlines
 
