@@ -2,9 +2,9 @@
 
 - **Model:** claude-opus-5-5, claude-sonnet-5-5
 - **Effort:** high, medium, xhigh
-- **Session(s):** a59f9fb5-23b6-4bf4-8e89-b7ac8912916b d4fb4615-4d8c-4457-851e-7a52557817d5 6fe8b0e1-bcce-476e-8d6d-2a2eb71e56a9
-- **Tokens:** input 412, output 204165, cache read 42565417, cache write 583751
-- **Cost (tokscale estimate):** $16.63
+- **Session(s):** a59f9fb5-23b6-4bf4-8e89-b7ac8912916b d4fb4615-4d8c-4457-851e-7a52557817d5 6fe8b0e1-bcce-476e-8d6d-2a2eb71e56a9 dfa3b060-0106-4b5f-8c56-2398f4773e71
+- **Tokens:** input 602, output 325570, cache read 63983515, cache write 1106149
+- **Cost (tokscale estimate):** $27.52
 
 <!-- prompt-md:base {"models": ["claude-opus-5-5"], "efforts": ["medium"], "sessions": ["a59f9fb5-23b6-4bf4-8e89-b7ac8912916b"], "usage": {"input": 76, "output": 52509, "cacheRead": 5770948, "cacheWrite": 141553, "cost": 3.34}} -->
 
@@ -359,5 +359,140 @@ I didn't regenerate `prompt.md` for the design system. Say if you want it append
 ## You
 
 Lets append, commit, and push
+
+<!-- /prompt-md:session -->
+
+
+<!-- prompt-md:session {"id": "dfa3b060-0106-4b5f-8c56-2398f4773e71", "date": "2026-12-18", "models": ["claude-opus-5-5"], "efforts": ["high"], "usage": {"input": 190, "output": 121405, "cacheRead": 21418098, "cacheWrite": 522398, "cost": 10.891663599999998}} -->
+
+---
+
+*Session 4 · 2026-12-18 · claude-opus-5-5 · effort high*
+
+## You
+
+Lets extract from my wordpress theme (https://github.com/danwatt/danwatt-bluebonnet-wordpress-theme) the syntax highlighting colors, and add as a theme to https://highlightjs.org/. Lets add a page to the Bluebonnet design system showing off syntax highlighting.
+
+I'd also, separately, like an intellij dark and light theme based on these colors
+
+## Claude
+
+Pulled six `--code-*` tokens from WP theme (keyword, string, number, comment, function, type, light + dark). Now reading highlight.js theme guide.
+
+Mapping set: WP tokens line up with Bluebonnet palette (keyword = bluebonnet, number = winecup, string ≈ success). Checking specimen page conventions next.
+
+All six clear 4.5:1 on every Bluebonnet ground, both themes. Adding tokens.
+
+Writing add-on stylesheet source (`bb-code` frame from WP theme + token classes).
+
+Now the generator. First, peek at IntelliJ's bundled Default/Darcula schemes to see which language keys carry explicit colors.
+
+Found IntelliJ's base schemes in its platform jar. Extracting to map every colored key.
+
+Going with: editor color schemes (.icls) as core, plus a small UI theme plugin jar on top of Islands Light/Dark. Listing which IntelliJ keys set explicit colors in the parent schemes.
+
+Key list done. Checking repo remote for theme header URL, then writing generator.
+
+Fixing ANSI key mapping (console and terminal name them differently).
+
+Additive only. Running highlight.js's own `checkTheme.js` on both files in Docker.
+
+Checker flags subscope class names: highlight.js suffixes them with `_`. Checking which ones existing themes use.
+
+Checker passes clean for both themes. Now the specimen page. Checking available Bluebonnet classes first.
+
+Writing the small JS module (line splitting for numbered highlighted blocks, copy buttons).
+
+Writing `syntax.html`.
+
+Page drafted. Starting local server to check it.
+
+![screenshot 23](prompt-assets/dfa3b060-001.webp)
+
+Renders, no console errors. Scrolling through.
+
+![screenshot 24](prompt-assets/dfa3b060-002.webp)
+
+![screenshot 25](prompt-assets/dfa3b060-003.webp)
+
+![screenshot 26](prompt-assets/dfa3b060-004.webp)
+
+![screenshot 27](prompt-assets/dfa3b060-005.webp)
+
+![screenshot 28](prompt-assets/dfa3b060-006.webp)
+
+Bug: `highlightBlocks` re-highlighted the hand-tagged blocks and flattened their lines. Limiting it to `language-*` blocks, plus small fixes.
+
+![screenshot 29](prompt-assets/dfa3b060-007.webp)
+
+Parts fixed. Checking dark page theme, the "Your code" tab, and phone width.
+
+![screenshot 30](prompt-assets/dfa3b060-008.webp)
+
+![screenshot 31](prompt-assets/dfa3b060-009.webp)
+
+Wrapped lines run under the line numbers on phones. Adding a hanging indent.
+
+![screenshot 32](prompt-assets/dfa3b060-010.webp)
+
+Hanging indent works. Resetting viewport. Next: verify IntelliJ plugin for real in a sandboxed IntelliJ (separate config dir, your settings untouched).
+
+No response requested.
+
+App restarted. Checking state: files intact, and whether sandboxed IntelliJ ran and loaded the plugin (its log tells without screenshots).
+
+Plugin loads; only warning is one unsupported checkbox key. Checking for errors and that stray `themes/idea.log`.
+
+No scheme errors; the sandbox IDE was killed with the app quit. Dropping the unsupported key, then wiring links and docs.
+
+Now index links, changelog, README, themes README.
+
+README claims "no warnings": re-running sandbox IDE briefly to confirm after the fix.
+
+Clean: no theme warnings (the two "Cannot find scheme" lines are IntelliJ's own). Stopping only the sandbox instance I started.
+
+Testing that a repository listing clears the warning, using the sandbox IDE with the file served locally.
+
+IDE didn't fetch the repo: update sources were already initialized in that sandbox. Finding where that state lives so a fresh check is fair.
+
+"Repositories: []" — my config key was wrong. Finding right one.
+
+Still probing whether IntelliJ picks up the repository file in sandbox; checking if it fetched it.
+
+IntelliJ fetched `updatePlugins.xml` once configured (server log shows the request with build info). Stopping sandbox, then documenting the steps.
+
+Final quick check: page console, index link, and that `.jar` isn't gitignored.
+
+Changelog renderer shows markdown links raw. Switching to plain text.
+
+Everything you asked for is built. Nothing is committed yet.
+
+**The IntelliJ warning:** it's harmless, and the theme works. IntelliJ 2026 shows "Cannot update plugin" for any plugin installed from disk that neither Marketplace nor a custom plugin repository lists. The build now writes `themes/intellij/updatePlugins.xml`, which lists the jar at its GitHub Pages address. In a sandboxed IntelliJ, the IDE downloaded that file once it was set as a repository. I didn't get to see the warning actually clear, because the test runs quit before IntelliJ re-checked the plugin's update source.
+
+To fix it on your machine, after the files are pushed:
+1. Settings › Plugins › ⚙ › Manage Plugin Repositories, and add `https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/themes/intellij/updatePlugins.xml`.
+2. Click "Choose where to get updates from" and pick that repository.
+
+To ship a new plugin version later, bump `PLUGIN_PATCH` in `code_themes.py`, rebuild and push.
+
+**What's in `design/bluebonnet-design-system/`:**
+- **Colors:** the WordPress theme had six `--code-*` colors (keyword, string, number, comment, function, type) in light and dark. They're now Bluebonnet tokens in `tokens.json`. Each is at least 4.5:1 on six backgrounds in both themes; the lowest is dark comments on `bluebonnet-soft` at 4.64:1. Rebuilding `dist/1.2` only adds lines.
+- **One source for every output:** `code_themes.py` holds the scope-to-color mapping, and `python3 build.py` writes all of the following from it:
+  - `dist/1.2/bluebonnet-code.css`: the code block styles taken from the WordPress theme, `.tk-*` classes for hand-tagged code, and highlight.js colors that follow the page's light or dark setting.
+  - `themes/highlightjs/bluebonnet-light.css` and `bluebonnet-dark.css`, in highlight.js's own theme format. Its `tools/checkTheme.js` runs clean on both.
+  - `themes/intellij/`: two `.icls` editor color schemes, plus `bluebonnet-intellij.jar`, a plugin with Bluebonnet Light and Dark UI themes built on Islands. The sandboxed IntelliJ 2026.3 loaded it without warnings once I removed one key it didn't support.
+- **`dist/1.2/bluebonnet-code.js`:** a small module that highlights code blocks one line at a time (so line numbers and highlighted lines work) and adds copy buttons.
+- **`syntax.html`:** every sample language in light and dark side by side, a "Your code" tab that detects the language, a contrast table, a scope map read from the stylesheet, and install steps. I checked it in the browser at desktop and phone widths with no console errors, after fixing two bugs that check turned up.
+- Linked from the specimen page's contents and Export section, with a CHANGELOG entry and README rows.
+
+**highlight.js submission:** I didn't open a pull request, since that posts publicly under your name. The files are ready; `themes/README.md` has the steps. Their contribution rules ask for an `Assisted-by:` line in the PR and no edits to `CHANGES.md`.
+
+**Bluebonnet component:** I moved the `.bb-code` block from your WordPress theme into Bluebonnet as an add-on stylesheet rather than into core `components.css`. Say if you want it in core instead.
+
+Want me to commit these files and push, so the plugin repository URL goes live?
+
+## You
+
+Commit and push
 
 <!-- /prompt-md:session -->

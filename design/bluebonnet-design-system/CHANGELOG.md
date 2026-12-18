@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2 code add-on · Dec 18, 2026
+Added inside `dist/1.2/`; nothing that was there changes.
+
+- **Code colors.** Six tokens, `code-keyword`, `code-string`, `code-number`, `code-comment`, `code-function` and `code-type`, taken from the danwatt.org WordPress theme. Each is at least 4.5:1 on `surface`, `surface-raised`, `surface-sunken`, `bluebonnet-soft`, `success-soft` and `danger-soft` in both themes.
+- **`bluebonnet-code.css`** (new): the `.bb-code` block (bar with language, file and copy, line numbers, highlighted, added and deleted lines, callouts and notes, shell prompts, "Listing N" in reports), `.tk-*` classes for hand-tagged code, and highlight.js scopes mapped to the tokens.
+- **`bluebonnet-code.js`** (new): `highlightBlocks`, `highlight`, `splitLines` and `copyButtons`, for highlight.js output with one element per line.
+- **Themes for other tools**, written by `build.py` from the same mapping (`code_themes.py`): highlight.js `bluebonnet-light.css` and `bluebonnet-dark.css`, and IntelliJ color schemes plus a theme plugin on Islands Light and Islands Dark, in `themes/`.
+- **Syntax highlighting page** (`syntax.html`): every language in both themes side by side, your own code, the contrast table and the scope map.
+
 ## 1.2 · Dec 1, 2026
 Bluebonnet is now built for data analysis, reporting and commentary. 1.2 lives in `dist/1.2/`; `dist/bluebonnet.css` and the other top-level `dist/` files stay at 1.1 for pages that link them, and `dist/1.1/` is a pinnable copy.
 

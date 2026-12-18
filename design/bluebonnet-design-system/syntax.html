@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syntax highlighting · Bluebonnet</title>
+<meta name="description" content="Bluebonnet's six code colors in light and dark: code blocks, highlight.js themes and IntelliJ color schemes, every color at least 4.5:1.">
+<link rel="stylesheet" href="dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="dist/1.2/bluebonnet-code.css">
+<style>
+  /* Page layout only. Every color, size and font comes from Bluebonnet tokens. */
+  .wrap { max-width: 1180px; margin: 0 auto; padding-block: var(--space-6) var(--space-12); padding-left: max(var(--space-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-4), env(safe-area-inset-right, 0px)); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+  .topbar a { font-weight: 600; }
+  .bb-head { padding-top: var(--space-8); }
+  section { margin-top: var(--space-12); }
+  section > h2 { margin-top: 0; }
+  .eyebrow { color: var(--ink-muted); margin: 0 0 var(--space-2); }
+
+  /* Specimen: the same code in both themes */
+  .langs { margin-top: var(--space-4); }
+  .opts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); margin: var(--space-3) 0; }
+  .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  @media (min-width: 900px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .pane { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-3) var(--space-4); min-width: 0; }
+  .pane__label { margin: 0 0 var(--space-2); color: var(--ink-muted); }
+  .pane .bb-code__body { max-height: 34rem; }
+  .yours { display: grid; gap: var(--space-2); margin-bottom: var(--space-4); }
+  .yours textarea { font: var(--text-mono); min-height: 9rem; resize: vertical; }
+  .yours[hidden] { display: none; }
+
+  /* Color table */
+  .chip { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--surface-sunken); font: 600 14px/24px var(--font-mono); border: 1px solid var(--line); }
+  .chips { display: flex; gap: var(--space-1); }
+  .colors td { vertical-align: top; }
+  .colors code { white-space: nowrap; }
+  .ratio { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .colors td:nth-child(2) code, .scope-tok { white-space: nowrap; }
+  .scopes code { display: inline-block; margin: 0 var(--space-1) var(--space-1) 0; font-size: 13px; }
+
+  /* Code block parts */
+  .parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8) var(--space-6); }
+  @media (min-width: 900px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .part > h3 { margin: 0 0 var(--space-1); }
+  .part > p { margin: 0 0 var(--space-3); color: var(--ink-muted); font: var(--text-small); }
+
+  /* Use it */
+  .uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-6); }
+  .use { border-top: 2px solid var(--ink); padding-top: var(--space-4); min-width: 0; }
+  .use > h3 { margin-top: 0; }
+  .use ol { padding-left: 1.2em; }
+  .downloads { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
+  .shot { margin: var(--space-4) 0 0; }
+  .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+  .shot figcaption { margin-top: var(--space-2); font: var(--text-caption); color: var(--ink-muted); }
+
+  footer { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <a href="index.html">← Bluebonnet</a>
+    <div class="bb-seg" role="group" aria-label="Page theme">
+      <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+      <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+    </div>
+  </div>
+
+  <header class="bb-head">
+    <p class="bb-head__kicker"><a href="index.html">Bluebonnet 1.2</a> · Code</p>
+    <h1 class="bb-head__title">Syntax highlighting</h1>
+    <p class="bb-head__dek">Six code colors from the flower palette, each at least 4.5:1 on every Bluebonnet ground in both themes. Also as highlight.js and IntelliJ themes.</p>
+  </header>
+
+  <!-- ===== Specimen ===== -->
+  <section aria-labelledby="h-specimen" style="margin-top: var(--space-6)">
+    <h2 id="h-specimen" class="bb-sr-only">Specimen</h2>
+    <div class="bb-tabs__list langs" role="tablist" aria-label="Language" id="langs"></div>
+    <div class="opts">
+      <label class="bb-choice"><input type="checkbox" id="opt-num" checked><span class="bb-choice__text">Line numbers</span></label>
+      <label class="bb-choice"><input type="checkbox" id="opt-wrap" checked><span class="bb-choice__text">Wrap long lines</span></label>
+      <span class="bb-notice" id="detected" hidden></span>
+    </div>
+    <div class="yours" id="yours" hidden>
+      <div class="bb-field" style="max-width: 16rem">
+        <label class="bb-field__label" for="yours-lang">Language</label>
+        <select class="bb-field__control bb-select" id="yours-lang"><option value="">Detect it</option></select>
+      </div>
+      <label class="bb-field__label" for="yours-code">Paste code</label>
+      <textarea class="bb-field__control" id="yours-code" spellcheck="false" autocomplete="off"></textarea>
+    </div>
+    <div class="duo" id="duo">
+      <div class="pane" data-theme="light"><p class="pane__label text-label">Light</p><div class="slot"></div></div>
+      <div class="pane" data-theme="dark"><p class="pane__label text-label">Dark</p><div class="slot"></div></div>
+    </div>
+  </section>
+
+  <!-- ===== Colors ===== -->
+  <section aria-labelledby="h-colors">
+    <p class="text-label eyebrow">Tokens</p>
+    <h2 id="h-colors">Six colors and ink</h2>
+    <p>New <code>code-*</code> tokens in <a href="tokens.json"><code>tokens.json</code></a>. Variables, parameters, operators and punctuation stay <code>ink</code>, so the colors mark structure, not every word. Keywords are semibold and comments italic, so the code still reads in grayscale. Contrast is the lowest of six grounds: <code>surface</code>, <code>surface-raised</code>, <code>surface-sunken</code>, <code>bluebonnet-soft</code>, <code>success-soft</code> and <code>danger-soft</code>.</p>
+    <div class="bb-table-wrap"><table class="bb-table bb-table--unnumbered colors">
+      <thead><tr><th>Sample</th><th>Token</th><th>Colors</th><th>Light</th><th>Dark</th><th class="num">Lowest contrast</th></tr></thead>
+      <tbody id="color-rows"></tbody>
+    </table></div>
+  </section>
+
+  <!-- ===== Scope map ===== -->
+  <section aria-labelledby="h-scopes">
+    <p class="text-label eyebrow">highlight.js</p>
+    <h2 id="h-scopes">Which scope gets which color</h2>
+    <p>Read live from <a href="dist/1.2/bluebonnet-code.css"><code>bluebonnet-code.css</code></a>. One mapping in <code>code_themes.py</code> writes this stylesheet, the highlight.js theme files and the IntelliJ schemes, so they can't drift.</p>
+    <div class="bb-table-wrap"><table class="bb-table bb-table--unnumbered">
+      <thead><tr><th>Token</th><th>highlight.js scopes</th></tr></thead>
+      <tbody id="scope-rows"></tbody>
+    </table></div>
+  </section>
+
+  <!-- ===== Parts ===== -->
+  <section aria-labelledby="h-parts">
+    <p class="text-label eyebrow">Component</p>
+    <h2 id="h-parts">Code block parts</h2>
+    <p><code>.bb-code</code> from danwatt.org: a sunken frame, a bar with the language, file and copy button, and optional line numbers, highlighted lines, diff lines, numbered callouts and shell sessions. In a <code>.bb-report</code> it breaks out to the wide column and a titled block is numbered "Listing 1".</p>
+    <div class="parts">
+      <div class="part">
+        <h3>Title, file, copy, highlighted lines</h3>
+        <p>highlight.js, with <code>data-hl="2-4"</code> on the figure.</p>
+        <figure class="bb-code bb-code--numbered" data-hl="2-4">
+          <figcaption class="bb-code__title">The median peak</figcaption>
+          <div class="bb-code__frame">
+            <div class="bb-code__bar"><span class="bb-code__lang">Kotlin</span><span class="bb-code__file">src/main/kotlin/Bloom.kt</span>
+              <div class="bb-code__tools"><button type="button" class="bb-code__btn" data-bb-copy hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy</span></button></div></div>
+            <pre class="bb-code__body" tabindex="0"><code class="language-kotlin">fun List&lt;Bloom&gt;.medianPeak(): DayOfYear? {
+    if (isEmpty()) return null // no reports yet
+    val days = map { it.peak.dayOfYear }.sorted()
+    return DayOfYear(days[days.size / 2])
+}</code></pre>
+          </div>
+        </figure>
+      </div>
+
+      <div class="part">
+        <h3>Shell session</h3>
+        <p>Hand-tagged: <code>.bb-code__prompt</code> can't be selected, <code>.bb-code__out</code> is muted.</p>
+        <figure class="bb-code">
+          <div class="bb-code__frame">
+            <div class="bb-code__bar"><span class="bb-code__lang">Shell</span></div>
+            <pre class="bb-code__body" tabindex="0"><code><span class="bb-code__line"><span class="bb-code__prompt">$ </span>python3 build.py</span><span class="bb-code__line bb-code__out">wrote dist/1.2/bluebonnet-tokens.css and bluebonnet.css</span><span class="bb-code__line bb-code__out">wrote dist/1.2/bluebonnet-code.css, themes/highlightjs/*.css, themes/intellij/*</span><span class="bb-code__line"><span class="bb-code__prompt">$ </span>open <span class="tk-str">"themes/intellij/Bluebonnet Dark.icls"</span></span></code></pre>
+          </div>
+        </figure>
+      </div>
+
+      <div class="part">
+        <h3>Diff lines</h3>
+        <p>Hand-tagged: <code>.is-add</code> and <code>.is-del</code> with a <code>.bb-code__sign</code>, on the soft success and danger grounds.</p>
+        <figure class="bb-code">
+          <div class="bb-code__frame">
+            <div class="bb-code__bar"><span class="bb-code__lang">Kotlin</span><span class="bb-code__file">Bloom.kt</span></div>
+            <pre class="bb-code__body" tabindex="0"><code><span class="bb-code__line"><span class="bb-code__sign"> </span><span class="tk-kw">data class</span> <span class="tk-type">Bloom</span>(</span><span class="bb-code__line"><span class="bb-code__sign"> </span>    <span class="tk-kw">val</span> county: <span class="tk-type">String</span>,</span><span class="bb-code__line is-del"><span class="bb-code__sign">−</span>    <span class="tk-kw">val</span> peak: <span class="tk-type">Int</span>,</span><span class="bb-code__line is-add"><span class="bb-code__sign">+</span>    <span class="tk-kw">val</span> peak: <span class="tk-type">LocalDate</span>,</span><span class="bb-code__line is-add"><span class="bb-code__sign">+</span>    <span class="tk-kw">val</span> reports: <span class="tk-type">Int</span> = <span class="tk-num">0</span>, <span class="tk-com">// counted, not verified</span></span><span class="bb-code__line"><span class="bb-code__sign"> </span>)</span></code></pre>
+          </div>
+        </figure>
+      </div>
+
+      <div class="part">
+        <h3>Callouts</h3>
+        <p>Hand-tagged: <code>.bb-code__mark</code> numbers match the <code>.bb-code__notes</code> list below the frame.</p>
+        <figure class="bb-code">
+          <div class="bb-code__frame">
+            <div class="bb-code__bar"><span class="bb-code__lang">Python</span></div>
+            <pre class="bb-code__body" tabindex="0"><code><span class="bb-code__line"><span class="tk-kw">def</span> <span class="tk-fn">median_peak</span>(reports: <span class="tk-type">list</span>[<span class="tk-type">Report</span>]) -&gt; <span class="tk-type">float</span> | <span class="tk-num">None</span>:</span><span class="bb-code__line">    days = [r.day_of_year <span class="tk-kw">for</span> r <span class="tk-kw">in</span> reports <span class="tk-kw">if</span> r.verified]<span class="bb-code__mark">1</span></span><span class="bb-code__line">    <span class="tk-kw">return</span> <span class="tk-fn">median</span>(days) <span class="tk-kw">if</span> days <span class="tk-kw">else</span> <span class="tk-num">None</span><span class="bb-code__mark">2</span></span></code></pre>
+          </div>
+          <ol class="bb-code__notes">
+            <li>Preliminary reports are left out until a second observer confirms them.</li>
+            <li>No verified reports means no peak yet, not a peak on day zero.</li>
+          </ol>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Use it ===== -->
+  <section aria-labelledby="h-use">
+    <p class="text-label eyebrow">Use it</p>
+    <h2 id="h-use">Pages, highlight.js and IntelliJ</h2>
+    <div class="uses">
+      <div class="use">
+        <h3>On a Bluebonnet page</h3>
+        <p>Link the add-on after the main stylesheet. It colors highlight.js scopes and <code>.tk-*</code> spans with the tokens, so code follows the page theme. Don't load a highlight.js theme as well.</p>
+        <figure class="bb-code"><div class="bb-code__frame"><div class="bb-code__bar"><span class="bb-code__lang">HTML</span></div>
+          <pre class="bb-code__body"><code class="language-html">&lt;link rel="stylesheet" href="dist/1.2/bluebonnet.css"&gt;
+&lt;link rel="stylesheet" href="dist/1.2/bluebonnet-code.css"&gt;
+&lt;script type="module"&gt;
+  import hljs from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/es/highlight.min.js";
+  import { highlightBlocks, copyButtons } from "./dist/1.2/bluebonnet-code.js";
+  highlightBlocks(document, { hljs });
+  copyButtons();
+&lt;/script&gt;</code></pre></div></figure>
+        <p>No script at all: tag spans by hand with <code>.tk-kw</code>, <code>.tk-str</code>, <code>.tk-num</code>, <code>.tk-com</code>, <code>.tk-fn</code> and <code>.tk-type</code>.</p>
+      </div>
+
+      <div class="use">
+        <h3>highlight.js anywhere</h3>
+        <p>Plain theme files with hex colors and nothing else from Bluebonnet, in highlight.js's own format and passing its <code>tools/checkTheme.js</code>. Code sits on <code>surface-sunken</code>.</p>
+        <div class="downloads">
+          <a class="bb-btn bb-btn--secondary" href="themes/highlightjs/bluebonnet-light.css" download>bluebonnet-light.css</a>
+          <a class="bb-btn bb-btn--secondary" href="themes/highlightjs/bluebonnet-dark.css" download>bluebonnet-dark.css</a>
+        </div>
+        <p>To follow the reader's OS, link both with a media query:</p>
+        <figure class="bb-code"><div class="bb-code__frame"><div class="bb-code__bar"><span class="bb-code__lang">HTML</span></div>
+          <pre class="bb-code__body"><code class="language-html">&lt;link rel="stylesheet" href="bluebonnet-light.css" media="(prefers-color-scheme: light)"&gt;
+&lt;link rel="stylesheet" href="bluebonnet-dark.css" media="(prefers-color-scheme: dark)"&gt;</code></pre></div></figure>
+      </div>
+
+      <div class="use">
+        <h3>IntelliJ IDEA and other JetBrains IDEs</h3>
+        <p>A plugin with Bluebonnet Light and Bluebonnet Dark: the editor colors plus an Islands-based UI theme (grounds, rules, selection, links and buttons in Bluebonnet colors). For 2025.3 and later.</p>
+        <div class="downloads">
+          <a class="bb-btn bb-btn--primary" href="themes/intellij/bluebonnet-intellij.jar" download>Plugin (.jar)</a>
+          <a class="bb-btn bb-btn--secondary" href="themes/intellij/Bluebonnet%20Light.icls" download>Light .icls</a>
+          <a class="bb-btn bb-btn--secondary" href="themes/intellij/Bluebonnet%20Dark.icls" download>Dark .icls</a>
+        </div>
+        <ol>
+          <li><b>Whole theme:</b> Settings › Plugins › ⚙ › Install Plugin from Disk, pick the .jar, then Settings › Appearance &amp; Behavior › Appearance › Theme.</li>
+          <li><b>Updates:</b> IntelliJ warns "Cannot update plugin" for anything installed from disk. Add <code>https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/themes/intellij/updatePlugins.xml</code> in Settings › Plugins › ⚙ › Manage Plugin Repositories, then click "Choose where to get updates from" and pick it.</li>
+          <li><b>Editor colors only:</b> Settings › Editor › Color Scheme › ⚙ › Import Scheme › IntelliJ IDEA color scheme, pick an .icls. It sits on Default (light) or Darcula (dark), so anything not set falls back to those.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Colors from the <a href="https://github.com/danwatt/danwatt-bluebonnet-wordpress-theme">danwatt.org WordPress theme</a>, where they first colored code on the site. Built from <code>tokens.json</code> by <code>python3 build.py</code> (<code>code_themes.py</code>). Highlighting by <a href="https://highlightjs.org/">highlight.js</a> 11.13. Samples are invented.
+  </footer>
+</div>
+
+<!-- Samples. Plain text, so nothing in them runs or needs escaping beyond </script. -->
+<script type="text/plain" data-lang="kotlin" data-label="Kotlin" data-file="Bloom.kt" data-hl="12-16">package org.bluebonnet.bloom
+
+import java.time.LocalDate
+
+/** Peak bloom for one county, from roadside reports. */
+data class Bloom(val county: String, val peak: LocalDate, val reports: Int = 0)
+
+enum class Flower(val hex: String) { BLUEBONNET("#3149a3"), PAINTBRUSH("#bb3a20") }
+
+@JvmInline value class DayOfYear(val day: Int)
+
+fun List<Bloom>.medianPeak(): DayOfYear? {
+    if (isEmpty()) return null // no reports yet
+    val days = map { it.peak.dayOfYear }.sorted()
+    return DayOfYear(days[days.size / 2])
+}
+
+fun main() {
+    val blooms = listOf(Bloom("Llano", LocalDate.of(2026, 3, 27), reports = 41))
+    println("Median peak: day ${blooms.medianPeak()?.day ?: "unknown"}")
+}</script>
+<script type="text/plain" data-lang="typescript" data-label="TypeScript" data-file="bloom-map.ts">import { fmt } from "./dist/1.2/bluebonnet-report.js";
+
+type Region = "hill" | "brazos";
+
+interface County {
+  name: string;
+  region: Region;
+  peak?: Date;
+}
+
+const DAY = 86_400_000;
+
+/** Days ahead of the 30-year normal; null until a peak is reported. */
+export function daysEarly(county: County, normal: Date): number | null {
+  if (!county.peak) return null;
+  return Math.round((normal.getTime() - county.peak.getTime()) / DAY);
+}
+
+export class BloomMap extends HTMLElement {
+  #counties = new Map<string, County>();
+
+  connectedCallback(): void {
+    this.innerHTML = `<p>${fmt.int(this.#counties.size)} counties reporting</p>`;
+  }
+}
+
+customElements.define("bloom-map", BloomMap);</script>
+<script type="text/plain" data-lang="python" data-label="Python" data-file="peak.py">#!/usr/bin/env python3
+"""Find the median peak-bloom day from roadside reports."""
+from dataclasses import dataclass
+from statistics import median
+
+
+@dataclass(frozen=True)
+class Report:
+    county: str
+    day_of_year: int
+    verified: bool = True
+
+
+def median_peak(reports: list[Report]) -> float | None:
+    days = [r.day_of_year for r in reports if r.verified]
+    return median(days) if days else None
+
+
+if __name__ == "__main__":
+    reports = [Report("Llano", 86), Report("Burnet", 88), Report("Washington", 92, verified=False)]
+    print(f"Median peak: day {median_peak(reports):.0f}")  # day 87</script>
+<script type="text/plain" data-lang="java" data-label="Java" data-file="Trail.java">package org.bluebonnet.trails;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * A driving trail through bloom country.
+ * @param name  the trail's name, as the garden club prints it
+ * @param miles length of the loop
+ */
+public record Trail(String name, double miles, List<String> towns) {
+    public static final int MAX_TOWNS = 12;
+
+    @Override
+    public String toString() {
+        return "%s (%.1f mi)".formatted(name, miles);
+    }
+
+    public Optional<String> firstTown() {
+        return towns.isEmpty() ? Optional.empty() : Optional.of(towns.get(0));
+    }
+}</script>
+<script type="text/plain" data-lang="go" data-label="Go" data-file="bloom.go">package bloom
+
+import (
+	"errors"
+	"time"
+)
+
+// ErrNoReports is returned when a county has no reports yet.
+var ErrNoReports = errors.New("bloom: no reports")
+
+type County struct {
+	Name    string
+	Reports []time.Time
+}
+
+// Peak returns the earliest reported peak.
+func (c *County) Peak() (time.Time, error) {
+	if len(c.Reports) == 0 {
+		return time.Time{}, ErrNoReports
+	}
+	peak := c.Reports[0]
+	for _, r := range c.Reports[1:] {
+		if r.Before(peak) {
+			peak = r
+		}
+	}
+	return peak, nil
+}</script>
+<script type="text/plain" data-lang="sql" data-label="SQL" data-file="median_peak.sql">-- Median peak by region, preliminary counties left out
+WITH verified AS (
+  SELECT county, region, peak_date
+  FROM bloom_reports
+  WHERE status <> 'preliminary'
+    AND peak_date >= DATE '2026-03-01'
+)
+SELECT region,
+       COUNT(*) AS counties,
+       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY EXTRACT(DOY FROM peak_date)) AS median_day
+FROM verified
+GROUP BY region
+ORDER BY median_day;</script>
+<script type="text/plain" data-lang="xml" data-label="HTML" data-file="report.html"><!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="dist/1.2/bluebonnet.css">
+  <link rel="stylesheet" href="dist/1.2/bluebonnet-code.css">
+</head>
+<body>
+  <!-- One listing in a report -->
+  <figure class="bb-code bb-code--numbered" data-hl="2">
+    <figcaption class="bb-code__title">The median peak</figcaption>
+    <div class="bb-code__frame">
+      <pre class="bb-code__body"><code class="language-kotlin">val peak = 87</code></pre>
+    </div>
+  </figure>
+  <p>Peak came &ldquo;ten days early&rdquo; &mdash; see <a href="#sources">sources</a>.</p>
+</body>
+</html></script>
+<script type="text/plain" data-lang="css" data-label="CSS" data-file="trails.css">@import url("dist/1.2/bluebonnet.css");
+
+/* Trail cards on the field-report page */
+.trail {
+  --accent: var(--paintbrush);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-4);
+  border-top: 2px solid var(--ink);
+}
+
+#ennis .trail[data-peak="early"]::before,
+.trail > h3:hover {
+  content: "Early";
+  color: var(--bluebonnet) !important;
+}
+
+@media (max-width: 640px) {
+  .trail { grid-template-columns: 1fr; }
+}</script>
+<script type="text/plain" data-lang="json" data-label="JSON" data-file="llano.json">{
+  "county": "Llano",
+  "region": "hill",
+  "peak": "2026-03-27",
+  "daysEarly": 10,
+  "verified": true,
+  "flowers": ["bluebonnet", "paintbrush", "firewheel"],
+  "notes": null
+}</script>
+<script type="text/plain" data-lang="yaml" data-label="YAML" data-file=".github/workflows/build.yml"># Rebuild the design system on every push
+name: Build Bluebonnet
+on:
+  push:
+    branches: [master]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build tokens
+        run: python3 build.py
+        env:
+          BLUEBONNET_VERSION: "1.2"
+          STRICT: true
+          RETRIES: 3</script>
+<script type="text/plain" data-lang="bash" data-label="Shell" data-file="count.sh">#!/usr/bin/env bash
+set -euo pipefail
+
+# Count this week's roadside reports by county
+REPORTS="${1:-reports.csv}"
+for county in Llano Burnet Washington; do
+  n=$(grep -c "^${county}," "$REPORTS" || true)
+  printf '%-12s %3d reports\n' "$county" "$n"
+done</script>
+<script type="text/plain" data-lang="diff" data-label="Diff" data-file="tokens.json">--- a/tokens.json
++++ b/tokens.json
+@@ -70,3 +70,5 @@
+   {"name": "map-label", "value": {"light": "#4a4f68", "dark": "#aca799"}},
+-  {"name": "code-comment", "value": "#767b90"}
++  {"name": "code-comment", "value": {"light": "#5a5f78", "dark": "#9c978a"}},
++  {"name": "code-function", "value": {"light": "#0b6661", "dark": "#5ccfc6"}}</script>
+<script type="text/plain" data-lang="markdown" data-label="Markdown" data-file="field-report.md"># Field report: week 3
+
+Peak bloom came **10 days early** in the Hill Country, and *paintbrush* is filling the gaps.
+
+- Llano: peak on Mar 27
+- Burnet: peak on Mar 29
+
+> Check the [trail map](https://example.org/trails) before you drive.
+
+Run `python3 build.py` after editing `tokens.json`.</script>
+
+<script>
+// Theme switch, shared with the specimen page: system (no attribute), light or dark.
+(function () {
+  var KEY = "bluebonnet-theme";
+  function apply(choice) {
+    if (choice === "system") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", choice);
+    document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
+      b.setAttribute("aria-pressed", b.dataset.themeChoice === choice ? "true" : "false");
+    });
+  }
+  var saved = "system";
+  try { saved = localStorage.getItem(KEY) || "system"; } catch (e) {}
+  apply(saved);
+  document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      apply(b.dataset.themeChoice);
+      try { localStorage.setItem(KEY, b.dataset.themeChoice); } catch (e) {}
+    });
+  });
+})();
+</script>
+<script type="module">
+import hljs from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/es/highlight.min.js";
+import { highlight, highlightBlocks, copyButtons, toLines } from "./dist/1.2/bluebonnet-code.js";
+
+const samples = [...document.querySelectorAll('script[type="text/plain"][data-lang]')].map((s) => ({
+  lang: s.dataset.lang, label: s.dataset.label, file: s.dataset.file, hl: s.dataset.hl || "", code: s.textContent,
+}));
+samples.push({ lang: "", label: "Your code", file: "", hl: "", code: "", yours: true });
+
+const COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+const langs = document.getElementById("langs");
+const slots = [...document.querySelectorAll("#duo .slot")];
+const optNum = document.getElementById("opt-num");
+const optWrap = document.getElementById("opt-wrap");
+const yours = document.getElementById("yours");
+const yoursCode = document.getElementById("yours-code");
+const yoursLang = document.getElementById("yours-lang");
+const detected = document.getElementById("detected");
+let current = 0;
+
+yoursCode.value = samples[0].code;
+for (const s of samples.filter((s) => !s.yours)) yoursLang.add(new Option(s.label, s.lang));
+
+samples.forEach((s, i) => {
+  const b = document.createElement("button");
+  b.className = "bb-tabs__tab";
+  b.type = "button";
+  b.role = "tab";
+  b.textContent = s.label;
+  b.setAttribute("aria-selected", i === 0 ? "true" : "false");
+  b.setAttribute("aria-controls", "duo");
+  b.addEventListener("click", () => select(i));
+  langs.append(b);
+});
+langs.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+  const n = (current + (e.key === "ArrowRight" ? 1 : -1) + samples.length) % samples.length;
+  select(n);
+  langs.children[n].focus();
+});
+
+function select(i) {
+  current = i;
+  [...langs.children].forEach((b, j) => {
+    b.setAttribute("aria-selected", j === i ? "true" : "false");
+    b.tabIndex = j === i ? 0 : -1;
+  });
+  yours.hidden = !samples[i].yours;
+  render();
+}
+
+function render() {
+  const s = samples[current];
+  const code = s.yours ? yoursCode.value : s.code;
+  const lang = s.yours ? yoursLang.value : s.lang;
+  let used = lang;
+  for (const slot of slots) {
+    slot.innerHTML = `<figure class="bb-code${optNum.checked ? " bb-code--numbered" : ""}${optWrap.checked ? " bb-code--wrap" : ""}">
+      <div class="bb-code__frame">
+        <div class="bb-code__bar"><span class="bb-code__lang"></span><span class="bb-code__file"></span>
+          <div class="bb-code__tools"><button type="button" class="bb-code__btn" data-bb-copy hidden>${COPY_ICON}<span>Copy</span></button></div></div>
+        <pre class="bb-code__body" tabindex="0"><code></code></pre>
+      </div></figure>`;
+    const el = slot.querySelector("code");
+    el.textContent = code;
+    el.dataset.hl = s.hl;
+    used = highlight(el, { hljs, language: lang || undefined });
+    const name = (hljs.getLanguage(used) || {}).name || used || "Text";
+    slot.querySelector(".bb-code__lang").textContent = s.yours ? name : s.label;
+    slot.querySelector(".bb-code__file").textContent = s.file;
+  }
+  detected.hidden = !(s.yours && !lang);
+  detected.textContent = `Detected: ${(hljs.getLanguage(used) || {}).name || "plain text"}`;
+  copyButtons();
+}
+
+optNum.addEventListener("change", render);
+optWrap.addEventListener("change", render);
+yoursLang.addEventListener("change", render);
+let timer;
+yoursCode.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(render, 120); });
+select(0);
+
+// The rest of the page's code blocks
+highlightBlocks(document.querySelector("#h-parts").parentElement, { hljs });
+highlightBlocks(document.querySelector("#h-use").parentElement, { hljs });
+copyButtons();
+
+// ---------- Colors table, read from the tokens in each theme ----------
+const TOKENS = [
+  ["code-keyword", "fun class if", "Bluebonnet", "Keywords and storage, semibold"],
+  ["code-string", '"Llano"', "Live oak", "Strings, regular expressions"],
+  ["code-number", "87 true", "Winecup", "Numbers, literals, constants, escapes"],
+  ["code-comment", "// note", "Slate", "Comments and doc comments, italic"],
+  ["code-function", "median()", "Agave", "Functions, attributes, JSON keys, CSS properties"],
+  ["code-type", "LocalDate", "Verbena", "Types, classes, annotations, tags, built-ins"],
+  ["ink", "days, =, ()", "Ink", "Variables, parameters, operators, punctuation"],
+];
+const GROUNDS = ["surface", "surface-raised", "surface-sunken", "bluebonnet-soft", "success-soft", "danger-soft"];
+
+function probe(theme) {
+  const el = document.createElement("div");
+  el.dataset.theme = theme;
+  el.hidden = true;
+  document.body.append(el);
+  const cs = getComputedStyle(el);
+  const get = (n) => cs.getPropertyValue("--" + n).trim().toLowerCase();
+  const out = Object.fromEntries([...TOKENS.map((t) => t[0]), ...GROUNDS].map((n) => [n, get(n)]));
+  el.remove();
+  return out;
+}
+const lum = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const V = { light: probe("light"), dark: probe("dark") };
+function lowest(theme, tok) {
+  let best = null;
+  for (const g of GROUNDS) {
+    const r = ratio(V[theme][tok], V[theme][g]);
+    if (!best || r < best.r) best = { r, g };
+  }
+  return best;
+}
+const style = (tok) => (tok === "code-keyword" ? "font-weight:600;" : tok === "code-comment" ? "font-style:italic;" : "");
+document.getElementById("color-rows").innerHTML = TOKENS.map(([tok, sample, flower, use]) => {
+  const lo = lowest("light", tok), dk = lowest("dark", tok);
+  return `<tr>
+    <td><div class="chips"><span class="chip" data-theme="light" style="color:var(--${tok});${style(tok)}">${sample.replace(/</g, "&lt;")}</span><span class="chip" data-theme="dark" style="color:var(--${tok});${style(tok)}">${sample.replace(/</g, "&lt;")}</span></div></td>
+    <td><code>${tok}</code><br><small>${flower}</small></td>
+    <td>${use}</td>
+    <td><code>${V.light[tok]}</code></td>
+    <td><code>${V.dark[tok]}</code></td>
+    <td class="num ratio">${lo.r.toFixed(2)} : 1 light<br>${dk.r.toFixed(2)} : 1 dark<br><small>on ${lo.g === dk.g ? lo.g : lo.g + " / " + dk.g}</small></td>
+  </tr>`;
+}).join("");
+
+// ---------- Scope map, read from bluebonnet-code.css ----------
+const byToken = new Map();
+for (const sheet of document.styleSheets) {
+  if (!sheet.href || !sheet.href.endsWith("bluebonnet-code.css")) continue;
+  for (const rule of sheet.cssRules) {
+    if (!rule.selectorText || !rule.selectorText.includes(".hljs-")) continue;
+    const m = rule.style.getPropertyValue("color").match(/var\(--([\w-]+)\)/);
+    const key = m ? m[1] : "inherits";
+    const extra = [rule.style.fontWeight && `weight ${rule.style.fontWeight}`, rule.style.fontStyle, rule.style.backgroundColor && "tinted ground", rule.style.textDecoration && "underline"].filter(Boolean).join(", ");
+    for (const sel of rule.selectorText.split(",").map((x) => x.trim())) {
+      const scope = sel.replace(/\.hljs-/g, "").replace(/_+(?=\.|$|\s)/g, "").trim();
+      if (!byToken.has(key)) byToken.set(key, []);
+      byToken.get(key).push(extra ? `${scope} (${extra})` : scope);
+    }
+  }
+}
+document.getElementById("scope-rows").innerHTML = [...byToken].map(([tok, scopes]) =>
+  `<tr><td><code class="scope-tok" style="color:var(--${tok === "inherits" ? "ink" : tok})">${tok}</code></td><td class="scopes">${scopes.map((s) => `<code>${s}</code>`).join("")}</td></tr>`
+).join("");
+</script>
+</body>
+</html>

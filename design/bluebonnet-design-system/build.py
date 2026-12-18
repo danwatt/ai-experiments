@@ -233,3 +233,9 @@ figma = {
 }
 (OUT / "tokens.figma.json").write_text(json.dumps(figma, indent=2) + "\n")
 print(f"wrote {OUT.relative_to(ROOT)}/tailwind.preset.js and tokens.figma.json")
+
+
+# ---------- code: Bluebonnet add-on stylesheet, highlight.js and IntelliJ themes ----------
+import code_themes  # noqa: E402
+
+code_themes.build(tokens, resolve, OUT, ROOT)

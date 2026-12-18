@@ -65,7 +65,13 @@ module.exports = {
         "map-water": "var(--map-water)",
         "map-road": "var(--map-road)",
         "map-boundary": "var(--map-boundary)",
-        "map-label": "var(--map-label)"
+        "map-label": "var(--map-label)",
+        "code-keyword": "var(--code-keyword)",
+        "code-string": "var(--code-string)",
+        "code-number": "var(--code-number)",
+        "code-comment": "var(--code-comment)",
+        "code-function": "var(--code-function)",
+        "code-type": "var(--code-type)"
       },
       "borderRadius": {
         "sm": "var(--radius-sm)",
