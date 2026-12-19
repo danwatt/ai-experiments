@@ -32,7 +32,6 @@ p { margin: 0 0 var(--space-3); }
    operate or compare: controls, figures, legends, bar charts, tables, small multiples, the school panel and tips. */
 .maplegend, #s-panel, .changes, .chart { font-family: var(--font-ui); }
 /* the toolbar is Bluebonnet's bb-controls--sticky; the year chips take a full row when they don't fit */
-.bb-controls > .yrs { flex: 0 1 auto; grid-template-columns: minmax(0, 1fr); } /* beside Dollars when it fits; on its own line, scrolling, when not */
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
 .bb-control .bb-select, #s-metric { width: auto; max-width: 100%; }
 .bb-legend { margin: var(--space-2) 0 var(--space-3); }
@@ -100,9 +99,9 @@ p { margin: 0 0 var(--space-3); }
       </div>
     </div>
   </div>
-  <div class="bb-control yrs">
-    <span class="bb-control__label">Year</span>
-    <div class="bb-chips bb-chips--scroll" id="yearBtns" role="group" aria-label="Year"></div>
+  <div class="bb-control">
+    <label class="bb-control__label" for="yearSel">Year</label>
+    <select class="bb-field__control bb-select" id="yearSel"></select>
   </div>
 </div>
 
@@ -1767,11 +1766,16 @@ return {
 
 // ============================================================================================================= shell
 const VIEWS = { county: County, district: District, schools: Schools };
-function drawYearBtns() {
-  const { list, sel, pick } = VIEWS[S.view].years(), box = $("#yearBtns");
-  box.innerHTML = list.map(y => `<button class="bb-chip" data-y="${y}" aria-pressed="${y === sel}" title="${syLabel(y)} school year">${fyLabel(y)}</button>`).join("");
-  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => pick(+b.dataset.y)));
+// Year: newest first; each view has its own list (the district view adds budget years). Arrow keys still step through it.
+function drawYears() {
+  const { list, sel } = VIEWS[S.view].years(), box = $("#yearSel"), key = list.join();
+  if (box.dataset.list !== key) {
+    box.innerHTML = list.slice().reverse().map(y => `<option value="${y}">${fyLabel(y)} (${syLabel(y)})</option>`).join("");
+    box.dataset.list = key;
+  }
+  box.value = sel;
 }
+$("#yearSel").addEventListener("change", e => VIEWS[S.view].years().pick(+e.target.value));
 writeHash = () => {
   const h = S.view === "schools" ? ["schools", S.scope === "all" ? "all" : S.focus, S.sel || ""].join("/").replace(/\/$/, "") : S.view + "/" + S.focus;
   try { history.replaceState(null, "", "#" + h); } catch (_) {}
@@ -1782,7 +1786,7 @@ render = refit => {
   $("#basisSeg").hidden = S.view === "schools";
   $("#focus").value = S.focus;
   VIEWS[S.view].render(refit);
-  drawYearBtns();
+  drawYears();
   writeHash();
 };
 setYear = y => { S.year = y; render(); };
