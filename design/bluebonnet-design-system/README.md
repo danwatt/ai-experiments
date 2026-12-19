@@ -203,7 +203,7 @@ Annotation text is italic `chart-annotation` (ink-muted). Annotations are TanSta
 - Grid and axes stay quiet: TanStack draws them in `currentColor` at low opacity, so put the chart inside `.bb-chart` (which sets `color: var(--ink)`).
 - With two or more series, show a legend. With four or fewer, also label the lines directly. One series needs no legend; the title names it.
 - Write the title as the finding ("Peak bloom moves north through April"), with the measure and units in the note below it. Inside `.bb-report`, figures and tables are numbered for you ("Fig. 3", "Table 1"); refer to them by number in the text.
-- A chart is a figure on the page, not a card: no border, no fill, the title hanging left.
+- A chart is a figure on the page, not a card: no border, no fill, the title hanging left. The exception is an explorer (a dashboard of linked controls and charts, not an article): there `.bb-panel` boxes each section so its controls, chart and notes read as one tool.
 - Small multiples (`.bb-multiples`) share one scale; say so in the note. For labeled bars a phone can read, use `.bb-bars` in plain HTML instead of a chart.
 - Every chart gets a tooltip and a data table (`<details>` under the plot), so no value depends on color alone.
 - One y-axis per chart. Two measures with different units go in two charts.
@@ -329,6 +329,7 @@ Explorer parts, for app-like pages that aren't a `.bb-report`:
 - `.bb-container` centres the page with the gutter (`--bb-container`, 1180px by default); `.bb-split` puts panels side by side until they'd be narrower than `--bb-split-min` (24rem).
 - `.bb-chips` (`--scroll` for one sideways-scrolling line, `--pill` for rounded) holds separate `.bb-chip` toggle buttons with `aria-pressed`, for a long run of years or filters where a joined `.bb-seg` would be too wide. `.bb-chip__dot` adds a series color.
 - `.bb-alert--plain` is a tinted note with no icon (bluebonnet; `--paintbrush` or `--neutral` for others) for the sentence beside a chart the reader shouldn't miss. Empty ones hide themselves.
+- `.bb-panel` boxes a section of an explorer on the raised surface, with `.bb-panel__dek` under its heading; `--compact` and `--scroll` (`--bb-panel-max`) for a side panel. Tables and stacked bars inside it match its surface on their own.
 - `.bb-kv` lists a label and its number per row (`--ruled`, `--interactive`, with `.bb-kv__title` above); `.bb-empty` is the "No data for this year" line inside a chart or map box.
 - `.bb-bars--stacked` turns `.bb-bars` into a ranking of stacked bars on a shared axis: `.bb-bars__axis` and `.bb-bars__ticks` (`--at` from 0 to 1), `.bb-bars__track` with `.bb-bars__grid` lines, parts as `<i style="--v; --bb-swatch">` inside `.bb-bars__bar`, and rows marked `.is-total`, `.is-focus`, `.is-over` (fades past the axis) or `.is-gap`. Set `--bb-bars-value` so every row's bar gets the same width.
 - `themeToggle(el, { key, onChange })` in `bluebonnet-report.js` renders the Auto / Light / Dark switch and remembers the choice.

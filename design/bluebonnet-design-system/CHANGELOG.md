@@ -2,6 +2,7 @@
 
 ## 1.2 explorer parts · Dec 19, 2026
 
+- `.bb-panel` (`__dek`, `--compact`, `--scroll`): a boxed section for explorers, where a chart and its controls work as one tool. Reports keep unboxed figures.
 - `.bb-bars--stacked`: stacked ranking bars with an axis (`.bb-bars__axis`, `.bb-bars__ticks`), gridlines in a `.bb-bars__track`, parts as `<i>` in `.bb-bars__bar`, and `.is-total`, `.is-focus`, `.is-over`, `.is-gap` rows. Labels can be buttons; `.bb-bars__rank` holds a rank. `--bb-bars-value` fixes the value column so bars share a scale (the plain `.bb-bars` gains it too).
 - `.bb-chips` / `.bb-chip` (`--scroll`, `--pill`, `__dot`): separate toggle buttons for long runs of choices.
 - `.bb-alert--plain` with `--paintbrush` and `--neutral`: a tinted note without an icon.

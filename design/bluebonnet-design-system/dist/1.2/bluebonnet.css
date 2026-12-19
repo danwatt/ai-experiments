@@ -818,6 +818,25 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bb-split-min, 24rem)), 1fr)); gap: var(--space-6); }
 .bb-split > * { min-width: 0; }
 
+/* Panel: a boxed section for an explorer, where a chart, its controls and its notes work as one tool and
+   the page is a dashboard rather than an article. Reports keep figures on the page (.bb-chart, no box).
+   Tables and stacked bars inside take the raised surface for their sticky cells and part gaps.
+   <section class="bb-panel"><h2>Revenue over time</h2><p class="bb-panel__dek">All funds, per student.</p>…</section>
+   --compact for a side panel (less padding), --scroll to cap its height (--bb-panel-max) and scroll inside. */
+.bb-panel {
+  --bb-bars-surface: var(--surface-raised); --bb-table-bg: var(--surface-raised);
+  margin: var(--space-4) 0; padding: var(--space-6); min-width: 0;
+  background: var(--surface-raised); border: var(--rule-hair); border-radius: var(--radius-md);
+}
+:is(.bb-split, .bb-mapgrid, .bb-multiples) > .bb-panel { margin: 0; } /* the grid's gap does the spacing */
+.bb-panel > :first-child { margin-top: 0; }
+.bb-panel > :last-child { margin-bottom: 0; }
+.bb-panel > h2 { margin-bottom: var(--space-1); }
+.bb-panel__dek { max-width: 75ch; margin: 0 0 var(--space-3); font: var(--text-small); color: var(--ink-muted); }
+.bb-panel--compact { padding: var(--space-4); }
+.bb-panel--scroll { max-height: var(--bb-panel-max, 620px); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 640px) { .bb-panel:not(.bb-panel--compact) { padding: var(--space-4); } }
+
 /* Empty state inside a chart or map box: "No data for this year." */
 .bb-empty { margin: 0; padding: var(--space-10) var(--space-4); text-align: center; font: var(--text-data); color: var(--ink-muted); }
 
