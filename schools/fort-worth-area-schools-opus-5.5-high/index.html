@@ -23,7 +23,8 @@
   --s6: color-mix(in srgb, var(--paintbrush) 50%, var(--surface-raised));
   --s7: var(--winecup);
   --s8: color-mix(in srgb, var(--winecup) 50%, var(--surface-raised));
-  --d1: var(--chart-1); --d2: var(--chart-2); --d3: var(--chart-6); --d4: var(--chart-8);
+  /* same colors as these districts on the Tarrant County Schools map; checked there by build/district_colors.py */
+  --d1: var(--chart-1); --d2: var(--chart-12); --d3: var(--chart-11); --d4: var(--chart-13);
   --down: var(--paintbrush); --up: var(--bluebonnet);
 }
 * { box-sizing: border-box; }
@@ -31,7 +32,7 @@ html { -webkit-text-size-adjust: 100%; }
 /* body, headings, links, focus ring and selection come from Bluebonnet's classless base layer */
 /* Bluebonnet 1.2: serif for reading (intro, subtitles, callouts); the condensed UI sans for anything you
    operate or compare: controls, figures, legends, bar charts, tables, the school panel and tips. */
-button, select, input, label, .ctl-label, .tile, .legend, .maplegend, .hb, .panel, #tip, .note, .chart, table { font-family: var(--font-ui); }
+button, select, input, label, .ctl-label, .tile, .legend, .maplegend, .hb, .panel, #tip, .note, .chart, table { font-family: var(--font-ui); line-height: 1.5; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px 64px; }
 header { padding: 36px 0 12px; }
 h1 { margin: 0 0 var(--space-3); }
@@ -41,6 +42,7 @@ p { margin: 0 0 10px; }
 .lede { color: var(--text-2); max-width: 880px; font-size: 16px; }
 .muted { color: var(--text-3); }
 .small { font-size: 13px; }
+.sub { font-size: 15px; line-height: 24px; } /* the 15px size these had before Bluebonnet 1.2's 18px body */
 .card { background: var(--surface-raised); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 18px 0; }
 .card > .sub { color: var(--text-2); margin-bottom: 12px; max-width: 920px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 18px 0 6px; }

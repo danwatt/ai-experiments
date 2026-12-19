@@ -1554,7 +1554,7 @@ const Y = YEARS, NY = Y.length, LI = NY - 1, MY = D.mealYears;
 const DNAME = Object.fromEntries(DIST.map(d => [d.id, d.name])), DSHORT = NAME;
 // District colors: Bluebonnet's 16 area-map slots (chart-1 to chart-16), assigned so touching districts pass the
 // neighbor checks in both themes and Fort Worth keeps bluebonnet. build/district_colors.py checks and searches.
-const DSLOT = {"220901": 11, "220902": 2, "220904": 14, "220905": 1, "220906": 7, "220907": 10, "220908": 15, "220910": 4, "220912": 13, "220914": 16, "220915": 9, "220916": 3, "220917": 5, "220918": 12, "220919": 6, "220920": 8};
+const DSLOT = {"220901": 4, "220902": 9, "220904": 14, "220905": 1, "220906": 7, "220907": 10, "220908": 15, "220910": 11, "220912": 16, "220914": 3, "220915": 6, "220916": 8, "220917": 13, "220918": 12, "220919": 2, "220920": 5};
 const DCOLOR = Object.fromEntries(DIST.map(d => [d.id, `var(--chart-${DSLOT[d.id]})`]));
 const SCH = Object.fromEntries(D.schools.map(s => [s.id, s]));
 Object.assign(S, { small: false, scope: "all", lvl: "all", metric: "sppp", sel: null, rankView: "fund", tsort: "enr", tasc: false, msort: "e", masc: false, tfilter: "" });
