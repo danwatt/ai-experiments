@@ -1,7 +1,8 @@
 #!/bin/sh
 # Rebuild everything from the official sources: download (cached in .sources/), then build.
-# Needs python3 with pandas, openpyxl and xlrd (for the old .xls levy files), and pdftotext (poppler).
-# Pass --refresh to download every file again.
+# Run in Docker: docker compose run --rm build
+# Pass --refresh (docker compose run --rm build sh build.sh --refresh) to download every file again.
+# The image has pandas, openpyxl and xlrd (for the old .xls levy files) and pdftotext (poppler).
 set -e
 cd "$(dirname "$0")"
 python3 -I fetch_sources.py "$@"

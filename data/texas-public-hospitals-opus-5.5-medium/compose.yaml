@@ -1,0 +1,10 @@
+# The repo is mounted read-only so build_data.py can read Bluebonnet's Texas map for county codes;
+# only this folder is writable.
+services:
+  build:
+    build: .
+    volumes:
+      - ../..:/repo:ro
+      - .:/repo/data/texas-public-hospitals-opus-5.5-medium
+    working_dir: /repo/data/texas-public-hospitals-opus-5.5-medium
+    command: sh build.sh

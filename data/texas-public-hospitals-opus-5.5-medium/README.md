@@ -3,11 +3,11 @@
 Everything on the page comes from `data.js`, which is built from official sources. The county map is Bluebonnet's shared Texas base map (`design/bluebonnet-design-system/dist/1.2/maps/texas.js`, built by that folder's `maps/` scripts from Census county outlines and Natural Earth roads, cities and water); `build_data.py` takes county FIPS codes from it.
 
 ```sh
-./build.sh            # download what is missing into .sources/, then rebuild
-./build.sh --refresh  # download every file again
+docker compose run --rm build                       # download what is missing into .sources/, then rebuild
+docker compose run --rm build sh build.sh --refresh # download every file again
 ```
 
-Needs `python3` with `pandas`, `openpyxl` and `xlrd`, and `pdftotext` (poppler). Downloads are about 100 MB and are git-ignored.
+The image (`Dockerfile`) has Python with `pandas`, `openpyxl` and `xlrd`, and `pdftotext` (poppler). `compose.yaml` mounts the repo read-only so `build_data.py` can read Bluebonnet's Texas map; only this folder is writable. Downloads are about 100 MB and are git-ignored. Each run checks the CMS catalog and the Comptroller's levy page for new files, so it needs a network connection even when everything is cached.
 
 | Step | Script | What it does |
 |---|---|---|
