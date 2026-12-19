@@ -52,7 +52,7 @@ The page uses Bluebonnet's tokens, type and base layer. Its own CSS only adds la
 - **Controls:** the selected view, year and option are filled `bluebonnet`. Callouts are tinted blocks, as Bluebonnet's alerts are.
 - **Revenue colors:** local is `bluebonnet`, state is `firewheel`, federal grants are `paintbrush` and USDA meals are `winecup`.
 - **Longer series:** charts with more than five series (federal programs, school funding sources) add half-strength tints of bluebonnet, paintbrush and winecup. Bluebonnet defines five series colors, so the tints are this page's addition.
-- **District boundaries:** the 16 outline colors on the map are still generated, because Bluebonnet has no 16-color set.
+- **District colors:** Bluebonnet's 16 area-map colors (`chart-1` to `chart-16`), assigned so districts that touch pass Bluebonnet's neighbor checks in both themes. `build/district_colors.py` checks the assignment against the boundaries in `index.html` and can search for a new one.
 - **District map:** the federal-share map uses `basemap()` with `maps/tarrant.js`. Districts are matched by NCES/Census id, which `build_data.py` writes as each district's `lea`. The five districts based outside the county show as land.
 - **Themes:** light and dark follow the system setting, and the Auto / Light / Dark switch sets `data-theme`.
 
@@ -87,4 +87,4 @@ python3 build/build_data.py /tmp/tarrant-schools-raw index.html
 - **Adopted budgets** exist only for Fort Worth ISD. The other 15 districts' budget documents haven't been transcribed.
 - Bond proceeds, refundings and transfers between funds aren't revenue. Debt and construction spending swing with bond programs.
 - Only districts based in Tarrant County are included. Northwest, Aledo, Burleson and others that reach into the county aren't, and neither are charter schools.
-- The 16 boundary colors on the map are generated, so neighboring districts can look similar. The school panel names the district.
+- Sixteen colors can't all be told apart: districts that touch differ, but two far apart can look alike. The key, the tips and the school panel name the district.

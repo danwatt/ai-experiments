@@ -1549,8 +1549,10 @@ const Schools = (() => {
 const $ = pfx("s-");
 const Y = YEARS, NY = Y.length, LI = NY - 1, MY = D.mealYears;
 const DNAME = Object.fromEntries(DIST.map(d => [d.id, d.name])), DSHORT = NAME;
-// 16 districts need 16 boundary colors: golden-angle hues at two lightness levels, readable on the light and dark base maps
-const DCOLOR = Object.fromEntries(DIST.map((d, i) => [d.id, `hsl(${Math.round(i * 137.5) % 360} 62% ${i % 2 ? 40 : 55}%)`]));
+// District colors: Bluebonnet's 16 area-map slots (chart-1 to chart-16), assigned so touching districts pass the
+// neighbor checks in both themes and Fort Worth keeps bluebonnet. build/district_colors.py checks and searches.
+const DSLOT = {"220901": 11, "220902": 2, "220904": 14, "220905": 1, "220906": 7, "220907": 10, "220908": 15, "220910": 4, "220912": 13, "220914": 16, "220915": 9, "220916": 3, "220917": 5, "220918": 12, "220919": 6, "220920": 8};
+const DCOLOR = Object.fromEntries(DIST.map(d => [d.id, `var(--chart-${DSLOT[d.id]})`]));
 const SCH = Object.fromEntries(D.schools.map(s => [s.id, s]));
 Object.assign(S, { small: false, scope: "all", lvl: "all", metric: "sppp", sel: null, rankView: "fund", tsort: "enr", tasc: false, msort: "e", masc: false, tfilter: "" });
 const sdist = () => S.scope === "all" ? "all" : S.focus;
@@ -1680,7 +1682,7 @@ function drawBoundaries() {
   const all = [];
   Object.entries(D.bounds).forEach(([d, geom]) => {
     const on = sdist() === "all" || sdist() === d;
-    const g = L.geoJSON({ type: "Feature", geometry: geom }, { style: { color: (DCOLOR[d]), weight: on ? 2.5 : 1, opacity: on ? 0.9 : 0.35, fillColor: (DCOLOR[d]), fillOpacity: on ? 0.05 : 0, interactive: false } }).addTo(layerB);
+    const g = L.geoJSON({ type: "Feature", geometry: geom }, { style: { color: css(`--chart-${DSLOT[d]}`), weight: on ? 2.5 : 1, opacity: on ? 0.9 : 0.35, fillColor: css(`--chart-${DSLOT[d]}`), fillOpacity: on ? 0.05 : 0, interactive: false } }).addTo(layerB);
     if (on) all.push(g.getBounds());
   });
   return all.reduce((b, x) => b ? b.extend(x) : L.latLngBounds(x.getSouthWest(), x.getNorthEast()), null);
