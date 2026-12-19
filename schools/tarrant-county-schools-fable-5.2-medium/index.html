@@ -38,7 +38,6 @@ p { margin: 0 0 var(--space-3); }
 .chart { width: 100%; overflow: hidden; }
 /* Federal share: the line chart with a district map beside it (Bluebonnet's Tarrant County base map). */
 .fedgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem); gap: var(--space-6); align-items: start; }
-.fedmap__title { margin: 0 0 var(--space-2); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 #c-fedMap { --bb-map-selected: var(--chart-focus); }
 @media (max-width: 52rem) { .fedgrid { grid-template-columns: minmax(0, 1fr); } .fedmap { max-width: 26rem; } }
 
@@ -46,7 +45,6 @@ p { margin: 0 0 var(--space-3); }
 .end-label { font-size: 12px; font-weight: 600; }
 
 /* ---- added for the combined page */
-[hidden] { display: none !important; }
 .viewbar { margin: var(--space-3) 0 0; gap: var(--space-2) var(--space-4); }
 
 /* district view: Sankey, year-over-year changes (the spending small multiples are Bluebonnet's .bb-multiples) */
@@ -133,7 +131,7 @@ p { margin: 0 0 var(--space-3); }
   <div class="fedgrid">
     <div class="chart" id="c-fedShare"></div>
     <div class="fedmap">
-      <p class="fedmap__title" id="c-fedMapTitle"></p>
+      <p class="bb-label" id="c-fedMapTitle"></p>
       <div id="c-fedMap"></div>
       <div id="c-fedMapLegend"></div>
     </div>

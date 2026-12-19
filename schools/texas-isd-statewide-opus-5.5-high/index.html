@@ -825,8 +825,8 @@ function drawMeals() {
   const top = drops.slice(0, 12);
   if (!top.some(r => r.id === S.focus)) { const f = drops.find(r => r.id === S.focus); if (f) top.push(Object.assign({ gapBefore: true }, f)); }
   const rk = id => drops.findIndex(r => r.id === id) + 1;
-  $("#drops").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>CEP</th></tr></thead><tbody>` +
-    top.map(r => `${r.gapBefore ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` : ""}<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td><span class="bb-muted">${rk(r.id)}.</span> ${NAME[r.id]}</td><td>${P(freeShare(r.id, M25))}</td><td>${P(freeShare(r.id, M26))}</td><td class="${r.d < 0 ? "bb-neg" : "bb-pos"}">${pts(r.d)}</td><td>${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}</td></tr>`).join("") + `</tbody></table>`;
+  $("#drops").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th class="bb-txt">CEP</th></tr></thead><tbody>` +
+    top.map(r => `${r.gapBefore ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` : ""}<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td><span class="bb-muted">${rk(r.id)}.</span> ${NAME[r.id]}</td><td>${P(freeShare(r.id, M25))}</td><td>${P(freeShare(r.id, M26))}</td><td class="${r.d < 0 ? "bb-neg" : "bb-pos"}">${pts(r.d)}</td><td class="bb-txt">${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}</td></tr>`).join("") + `</tbody></table>`;
   $("#drops").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => setFocus(tr.dataset.id)));
 
   // reimbursement table for the peer group
@@ -1036,14 +1036,15 @@ const TCOLS = [
   ["wealth", "Property / student", r => wealth(r.id, yi()), v => kMoney(v)],
   ["rcp", "Recapture paid", r => rcpPaid(r.id, yi()) || null, v => money(real(v, yi()), { noPupil: true })],
 ];
+const TXT = new Set(["county", "cep"]); // text columns, left-aligned in a .bb-table--nums table
 function drawTable() {
   const i = yi(), q = S.tfilter.trim().toLowerCase();
   let rows = OPEN.filter(id => enr(id, i)).map(id => ({ id, e: enr(id, i), rev: conv(revTotal(id, i), id, i), fs: fedShare(id, i), cn: conv(raw(id, "fed_cn", i) || 0, id, i), cov: conv(raw(id, "fed_covid", i) || 0, id, i), sp: conv(sumK(id, SPENDK, i), id, i) }));
   if (q) rows = rows.filter(r => (NAME[r.id] + " " + CNAME[INFO[r.id].county] + " county region " + INFO[r.id].region + " " + REGION[INFO[r.id].region]).toLowerCase().includes(q));
   const col = TCOLS.find(c => c[0] === S.tsort);
   rows.sort((a, b) => { const x = col[2](a), y = col[2](b); if (x == null) return 1; if (y == null) return -1; const c = typeof x === "string" ? x.localeCompare(y) : x - y; return S.tasc ? c : -c; });
-  $("#table").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col" data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
-    rows.map(r => `<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}">${TCOLS.map(c => { const v = c[2](r); return `<td>${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + `</tbody></table>`;
+  $("#table").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col" data-k="${k}"${TXT.has(k) ? ' class="bb-txt"' : ""}${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}">${TCOLS.map(c => { const v = c[2](r); return `<td${TXT.has(c[0]) ? ' class="bb-txt"' : ""}>${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + `</tbody></table>`;
   $("#table").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const th = b.closest("th"); const k = th.dataset.k; if (S.tsort === k) S.tasc = !S.tasc; else { S.tsort = k; S.tasc = ["name", "county", "region"].includes(k); } drawTable(); }));
   $("#table").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => setFocus(tr.dataset.id)));
   $("#tableCount").textContent = `${rows.length.toLocaleString()} districts`;

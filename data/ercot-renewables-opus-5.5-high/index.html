@@ -46,9 +46,6 @@
       /* one distinct hue per year on the time-of-day charts, newest first in Bluebonnet's series order */
       --yr-4: var(--bluebonnet); --yr-3: var(--paintbrush); --yr-2: var(--winecup); --yr-1: var(--firewheel); --yr-0: var(--ink-muted);
     }
-    .pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font: var(--text-control); color: var(--ink-muted); }
-    .pick > .bb-select { width: auto; }
-    .pick > .bb-seg { flex: none; }
     /* chart heights (Bluebonnet's --bb-plot-h; the -sm height is under 600px, where app.js redraws) */
     .chart-box { --bb-plot-h: 420px; --bb-plot-h-sm: 340px; }
     .chart-box.short { --bb-plot-h: 340px; --bb-plot-h-sm: 300px; }
@@ -86,7 +83,7 @@
     <div class="bb-controls bb-controls--sticky" role="group" aria-label="Filters">
       <div class="bb-control">
         <label class="bb-control__label" for="from">Years</label>
-        <div class="pick">
+        <div class="bb-control__group">
           <select class="bb-field__control bb-select" id="from" aria-label="From year"></select>
           <span>to</span>
           <select class="bb-field__control bb-select" id="to" aria-label="To year"></select>
@@ -109,7 +106,7 @@
       </div>
       <div class="bb-control">
         <label class="bb-control__label" for="focus">Focus month</label>
-        <div class="pick">
+        <div class="bb-control__group">
           <select class="bb-field__control bb-select" id="focus"></select>
           <span>vs</span>
           <select class="bb-field__control bb-select" id="cmp" aria-label="Compare with"></select>
@@ -158,7 +155,7 @@
         </div>
         <div class="bb-control">
           <span class="bb-control__label" id="l-dp">Period</span>
-          <div class="pick">
+          <div class="bb-control__group">
             <div class="bb-seg" role="radiogroup" aria-labelledby="l-dp">
               <label><input type="radio" name="dp" id="dp-year" value="year"><span>Year</span></label>
               <label><input type="radio" name="dp" id="dp-season" value="season" checked><span>Season</span></label>
@@ -209,7 +206,7 @@
         </div>
         <div class="bb-control">
           <span class="bb-control__label" id="l-pp">Period</span>
-          <div class="pick">
+          <div class="bb-control__group">
             <div class="bb-seg" role="radiogroup" aria-labelledby="l-pp">
               <label><input type="radio" name="pp" id="pp-year" value="year"><span>Year</span></label>
               <label><input type="radio" name="pp" id="pp-season" value="season" checked><span>Season</span></label>

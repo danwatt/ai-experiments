@@ -584,7 +584,7 @@ function drawStations(s) {
   document.getElementById("st-caption").textContent = `Stations shown, longest record first`;
   document.querySelector("#st-table tbody").innerHTML = rows.map((st) => `<tr data-sid="${st.id}"${st.id === s.sid ? ' class="is-highlight"' : ""}>
     <td><i class="bb-dot" style="--bb-swatch:${LEN_COLOR[lenBin(st.n)]};--bb-dot-size:9px"></i>${esc(st.name)}</td>
-    <td><a href="${cdoLink(st.id)}" target="_blank" rel="noopener" class="t-mono">${st.id}</a></td>
+    <td><a href="${cdoLink(st.id)}" target="_blank" rel="noopener" class="bb-id">${st.id}</a></td>
     <td class="bb-num">${st.n}</td><td>${st.first}–${st.last}</td><td>${miniTimeline(st)}</td>
     <td class="bb-num">${st.elev == null ? "–" : fmt.num(st.elev)}</td></tr>`).join("");
 }

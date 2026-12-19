@@ -260,9 +260,9 @@ function render(s) {
 function drawTable() {
   const maxMW = Math.max(1, ...shown.map((p) => p.mw));
   tbody.innerHTML = shown.slice(0, limit).map((p) => `<tr>
-    <th scope="row">${esc(p.name)}<span class="q-inr">${esc(p.inr)}</span></th>
+    <th scope="row">${esc(p.name)}<span class="q-inr bb-id bb-muted">${esc(p.inr)}</span></th>
     <td data-label="County">${esc(p.county)}</td>
-    <td data-label="Type"><span class="q-type"><span class="bb-legend__swatch" style="background:${colorOf[p.type]}"></span>${p.type} <span class="q-tech" title="ERCOT fuel/technology code">${esc(p.fuel)}/${esc(p.tech)}</span></span></td>
+    <td data-label="Type"><span class="q-type"><span class="bb-legend__swatch" style="background:${colorOf[p.type]}"></span>${p.type} <span class="bb-id bb-muted" title="ERCOT fuel/technology code">${esc(p.fuel)}/${esc(p.tech)}</span></span></td>
     <td data-label="Stage">${STAGES[p.stage]}</td>
     <td class="bb-num" data-label="Capacity MW"><span class="bb-cellbar" style="--v:${Math.max(0, p.mw) / maxMW}">${fmt.num(p.mw, { digits: p.mw % 1 && p.mw < 100 ? 1 : 0 })}</span></td>
     <td class="bb-num" data-label="Online">${p.cod ? fmt.month(p.cod) : "–"}</td>

@@ -11,8 +11,6 @@
    What's left here is the hand-drawn SVG chart and a few layout bits. Election types differ by marker shape, not color;
    the selected election takes the story color (chart-focus). */
 :root { --c-pres: var(--chart-1); --c-mid: var(--chart-1); --c-odd: var(--chart-1); }
-.yr { display: flex; gap: var(--space-2); align-items: center; font: var(--text-data); }
-.yr select { flex: 1; min-width: 0; }
 .views { margin-top: var(--space-8); }
 .views > [role=tabpanel] { padding-top: var(--space-2); }
 .chart svg text { font: var(--text-label); font-weight: 400; letter-spacing: 0; fill: var(--ink-muted); }
@@ -53,7 +51,7 @@
   <section class="bb-controls bb-controls--grid" aria-label="Controls">
     <div class="bb-control">
       <span class="bb-control__label" id="yrLabel">Year range</span>
-      <span class="yr"><select class="bb-field__control" id="from" aria-label="From year"></select><span>to</span><select class="bb-field__control" id="to" aria-label="To year"></select></span>
+      <span class="bb-control__group bb-control__group--fill"><select class="bb-field__control" id="from" aria-label="From year"></select><span>to</span><select class="bb-field__control" id="to" aria-label="To year"></select></span>
     </div>
     <label class="bb-control"><span class="bb-control__label">Election days</span><select class="bb-field__control" id="set">
       <option value="even">Even years — federal general elections</option>

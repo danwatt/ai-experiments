@@ -343,6 +343,9 @@ Explorer parts, for app-like pages that aren't a `.bb-report`:
 - `.bb-bars-scroll` around a long `.bb-bars--stacked` list scrolls it in its own box under its sticky axis (`--bb-bars-max-h`); the box keeps its scroll position when the page redraws the list. `.bb-sharebar` splits one bar into its parts (`--v` and `--bb-swatch` on each `span`), with `.bb-sharebar__labels` under it and `--thin` for a second bar. `.bb-halo` puts a halo around SVG text drawn over lines.
 - `.bb-stage` holds a 3D view or tile map: a ruled full-width box (`--bb-stage-h`, `--bb-stage-h-sm`) with `__tools` top right (`__tools--start` top left), `__hint` bottom left, `__loading`, `__fill` for a map div, `__label`s placed by script, and `--grab` for a draggable canvas.
 - `.bb-muted` sets secondary text in the muted ink; `.bb-hide-sm` leaves something out on phones (under 600px).
+- `.bb-label` is a small uppercase label above what it names; `.bb-id` sets an ID or code in monospace; `.bb-icon` is a line icon at text size (spaced by the button's gap inside a `.bb-btn`).
+- `.bb-control__group` puts several fields in one control, joined by muted words ("from … to …", a `.bb-seg` and its select); `--fill` shares the control's width.
+- The `hidden` attribute always hides (`[hidden] { display: none !important }` in the base layer), whatever display a class gives the element.
 - `.bb-dot` is a colored dot before a label (`--bb-swatch`; `--square`, `--sm`, `--bb-dot-size`); `.bb-dots` groups several into one key.
 - `.bb-table--nums` right-aligns every column after the first (`.bb-txt` opts one out); `.bb-table--wraphead` lets long column heads wrap (`--bb-th-min`); `.bb-tablebar` is the line above or below a table (a count left, buttons right).
 - `.bb-chart__svg` scales a hand-drawn SVG chart to its box; `.bb-axis` and `.bb-grid` draw its axis and gridlines in the chart tokens.

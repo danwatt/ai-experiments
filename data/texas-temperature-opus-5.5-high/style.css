@@ -21,7 +21,6 @@
 .t-sttable { --bb-table-max-h: 26rem; margin-top: var(--space-5); }
 .t-mini { display: block; width: 120px; height: 10px; }
 .t-mini rect:not(.t-timeline__track) { fill: var(--chart-seq-6); }
-.t-mono { font-family: var(--font-mono); font-size: 12px; }
 
 /* Under the heat strip: the caption and its ramp side by side, in Bluebonnet's foot that lines up with the cells. */
 .t-heatfoot { --bb-heatstrip-foot: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-2) var(--space-6); margin-bottom: var(--space-5); font: var(--text-caption); color: var(--ink-muted); }
