@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Experiments</title>
-  <link rel="stylesheet" href="design/bluebonnet-design-system/dist/bluebonnet.css">
+  <link rel="stylesheet" href="design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
   <script>try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
   <style>
     /* Page aliases onto Bluebonnet tokens (design/bluebonnet-design-system/). Theme follows the OS. */
@@ -22,8 +22,8 @@
 
     /* Masthead */
     .mast { border-bottom: 3px double var(--rule); padding: 56px 0 28px; }
-    .kicker { font: 600 12px/16px var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-    h1 { font: 800 clamp(44px, 8vw, 96px)/.95 var(--display); letter-spacing: -.035em; margin: 14px 0 18px; }
+    .kicker { font: 600 12px/16px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+    h1 { font: 700 clamp(44px, 8vw, 96px)/.95 var(--display); letter-spacing: -.035em; margin: 14px 0 18px; }
     h1 em { font-style: normal; font-weight: 400; color: var(--accent); }
     .lede { max-width: 620px; font-size: 18px; color: var(--ink-2); margin: 0; }
     .stats { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 28px; font: 500 13px var(--mono); color: var(--ink-2); }
@@ -36,7 +36,7 @@
     .filters .wrap + .wrap { margin-top: 8px; }
     .filters .wrap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .filters span { font: 500 12px var(--mono); color: var(--ink-2); margin-right: 4px; }
-    .chip { font: 500 13px var(--font-body); transition: background-color .12s, color .12s, border-color .12s; border: 1px solid var(--rule); background: var(--card); color: var(--ink); padding: 5px 12px; border-radius: 999px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+    .chip { font: 500 13px var(--font-ui); transition: background-color .12s, color .12s, border-color .12s; border: 1px solid var(--rule); background: var(--card); color: var(--ink); padding: 5px 12px; border-radius: 999px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
     .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--other)); }
     .chip:hover { border-color: var(--line-strong); }
     .chip[aria-pressed="true"] { background: var(--bluebonnet); color: var(--on-bluebonnet); border-color: var(--bluebonnet); }
