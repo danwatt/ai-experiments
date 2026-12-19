@@ -64,6 +64,11 @@ export declare function urlState<S extends Record<string, number | boolean | str
 export declare function copyLink(button: HTMLButtonElement, opts?: { url?: () => string; done?: string }): void;
 
 /** Wire a .bb-seg of buttons with data-value. */
+/** Auto / Light / Dark switch as a .bb-seg; sets data-theme on <html> and remembers the choice under key. */
+export declare function themeToggle(el: HTMLElement, opts?: { key?: string; onChange?: (theme: "auto" | "light" | "dark") => void }): {
+  value: string;
+  set(v: string, fire?: boolean): void;
+};
 export declare function segmented(root: HTMLElement, opts?: { onChange?: (value: string) => void; value?: string }): {
   value: string | undefined;
   set(value: string, fire?: boolean): void;

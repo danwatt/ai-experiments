@@ -86,7 +86,7 @@
   .ramp-row > span { font: 500 13px/18px var(--font-mono); color: var(--ink-muted); }
   .ramp { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; height: 32px; }
   .ramp i { border-radius: 2px; }
-  .chart-grid > .part--wide-chart { grid-column: 1 / -1; }
+  .chart-grid > .part--wide-chart, .parts > .part--wide-chart { grid-column: 1 / -1; }
   .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: var(--space-6); margin-top: var(--space-6); }
   .row--between { justify-content: space-between; }
   .row--top { align-items: flex-start; gap: var(--space-6); }
@@ -378,6 +378,53 @@
           <div class="spec-markers" style="display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-4)"><div id="spec-markers"></div><div id="spec-sizes"></div></div>
           <p style="margin-top: var(--space-2)"><code>markerLegend()</code> in <code>map.js</code> draws what a map's point markers mean: dots for color, nested circles for size.</p>
           <p style="margin-top: var(--space-4)">Inline sparkline: Llano reports, 2022–26 <span style="color:var(--chart-1)" class="spark-inline" data-values="118,131,126,150,164"></span> 164</p>
+        </div>
+      </div>
+
+      <div class="part part--wide-chart"><h3>Stacked bars on an axis, with totals and a followed row</h3>
+        <div class="part__demo">
+          <ol class="bb-bars bb-bars--stacked" style="--bb-bars-label: 11rem; --bb-bars-value: 4.5rem" aria-label="Revenue per student by source">
+            <li class="bb-bars__axis" aria-hidden="true"><span></span><span class="bb-bars__ticks"><span style="--at:0">$0</span><span style="--at:.25">$5K</span><span style="--at:.5">$10K</span><span style="--at:.75">$15K</span><span style="--at:1">$20K</span></span><span></span></li>
+            <li class="is-total" style="--v:.72"><span class="bb-bars__label">Texas</span><span class="bb-bars__track"><i class="bb-bars__grid" style="--at:.25"></i><i class="bb-bars__grid" style="--at:.5"></i><i class="bb-bars__grid" style="--at:.75"></i><span class="bb-bars__bar"><i style="--v:.45; --bb-swatch:var(--chart-1)"></i><i style="--v:.42; --bb-swatch:var(--chart-4)"></i><i style="--v:.13; --bb-swatch:var(--chart-2)"></i></span></span><span class="bb-bars__value">$14,400</span></li>
+            <li class="is-focus" style="--v:.8"><button class="bb-bars__label"><span class="bb-bars__rank">4</span>Llano ISD</button><span class="bb-bars__track"><i class="bb-bars__grid" style="--at:.25"></i><i class="bb-bars__grid" style="--at:.5"></i><i class="bb-bars__grid" style="--at:.75"></i><span class="bb-bars__bar"><i style="--v:.62; --bb-swatch:var(--chart-1)"></i><i style="--v:.28; --bb-swatch:var(--chart-4)"></i><i style="--v:.1; --bb-swatch:var(--chart-2)"></i></span></span><span class="bb-bars__value">$16,020</span></li>
+            <li style="--v:.66"><button class="bb-bars__label"><span class="bb-bars__rank">5</span>Burnet CISD</button><span class="bb-bars__track"><i class="bb-bars__grid" style="--at:.25"></i><i class="bb-bars__grid" style="--at:.5"></i><i class="bb-bars__grid" style="--at:.75"></i><span class="bb-bars__bar"><i style="--v:.4; --bb-swatch:var(--chart-1)"></i><i style="--v:.47; --bb-swatch:var(--chart-4)"></i><i style="--v:.13; --bb-swatch:var(--chart-2)"></i></span></span><span class="bb-bars__value">$13,180</span></li>
+            <li class="is-gap"><span class="bb-bars__label">⋯ 12 more</span><span></span><span></span></li>
+            <li class="is-over" style="--v:1"><button class="bb-bars__label"><span class="bb-bars__rank">18</span>Marble Falls ISD</button><span class="bb-bars__track"><i class="bb-bars__grid" style="--at:.25"></i><i class="bb-bars__grid" style="--at:.5"></i><i class="bb-bars__grid" style="--at:.75"></i><span class="bb-bars__bar"><i style="--v:.7; --bb-swatch:var(--chart-1)"></i><i style="--v:.2; --bb-swatch:var(--chart-4)"></i><i style="--v:.1; --bb-swatch:var(--chart-2)"></i></span></span><span class="bb-bars__value">$31,900</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="part"><h3>Chips, plain notes, empty state</h3>
+        <div class="part__demo">
+          <div class="bb-chips bb-chips--scroll" role="group" aria-label="Year" style="max-width: 22rem">
+            <button class="bb-chip" aria-pressed="false">FY2019</button><button class="bb-chip" aria-pressed="false">FY2020</button><button class="bb-chip" aria-pressed="false">FY2021</button><button class="bb-chip" aria-pressed="false">FY2022</button><button class="bb-chip" aria-pressed="false">FY2023</button><button class="bb-chip" aria-pressed="false">FY2024</button><button class="bb-chip" aria-pressed="true">FY2025</button>
+          </div>
+          <div class="bb-chips bb-chips--pill" style="margin-top: var(--space-3)">
+            <button class="bb-chip" aria-pressed="true"><i class="bb-chip__dot" style="--bb-swatch:var(--chart-1)"></i>Llano</button><button class="bb-chip" aria-pressed="false"><i class="bb-chip__dot" style="--bb-swatch:var(--chart-2)"></i>Burnet</button><button class="bb-chip" aria-pressed="false"><i class="bb-chip__dot" style="--bb-swatch:var(--chart-3)"></i>Kendall</button>
+          </div>
+          <div class="bb-alert bb-alert--plain"><b>Llano ISD:</b> federal money was 9% of revenue in FY2019 and 17% in FY2022, then fell back to 10%.</div>
+          <div class="bb-alert bb-alert--plain bb-alert--paintbrush"><b>COVID relief</b> added $2,100 per student over five years.</div>
+          <div class="bb-alert bb-alert--plain bb-alert--neutral">Meal claims for 2020-21 are left out: every school served free under pandemic waivers.</div>
+          <p class="bb-empty">No reports for this county in 2020.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Key and value lists</h3>
+        <div class="part__demo">
+          <dl class="bb-kv">
+            <div><dt>Students</dt><dd>1,842</dd></div>
+            <div><dt>Revenue per student</dt><dd>$16,020</dd></div>
+            <div><dt>…of which federal</dt><dd>$1,610</dd></div>
+          </dl>
+          <div>
+            <p class="bb-kv__title">Most reports, counties</p>
+            <dl class="bb-kv bb-kv--ruled bb-kv--interactive">
+              <div tabindex="0"><dt>Llano</dt><dd>164</dd></div>
+              <div tabindex="0"><dt>Burnet</dt><dd>141</dd></div>
+              <div tabindex="0"><dt>Washington</dt><dd>122</dd></div>
+            </dl>
+          </div>
+          <p><code>themeToggle(el, { key, onChange })</code> in <code>report.js</code> renders the Auto / Light / Dark <code>.bb-seg</code>, sets <code>data-theme</code> and remembers the choice.</p>
         </div>
       </div>
     </div>

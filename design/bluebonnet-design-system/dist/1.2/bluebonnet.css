@@ -541,6 +541,15 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-alert--success { background: var(--success-soft); color: var(--success); }
 .bb-alert--warning { background: var(--warning-soft); color: var(--warning); }
 .bb-alert--danger { background: var(--danger-soft); color: var(--danger); }
+/* Plain: a tinted note with no icon, for a sentence or two the reader should not miss beside a chart
+   ("Fort Worth ISD: federal money was 9% of revenue in FY2019…"). Text stays ink in the page's text face. */
+.bb-alert--plain { display: block; padding: var(--space-3) var(--space-4); margin: var(--space-4) 0 var(--space-1); color: var(--ink); font: inherit; }
+:where(.bb-alert--plain) { background: var(--bluebonnet-soft); } /* any color variant wins */
+.bb-alert--plain > :last-child { margin-bottom: 0; }
+.bb-alert--plain:empty { display: none; }
+.bb-alert--paintbrush { background: var(--paintbrush-soft); }
+.bb-alert--neutral { background: var(--surface-sunken); }
+.bb-alert--plain:is(.bb-alert--info, .bb-alert--success, .bb-alert--warning, .bb-alert--danger) { color: var(--ink); }
 
 /* ---------- Tabs ---------- */
 /* The hairline is an inset shadow so the selected tab's underline can cover it without overflowing the scroller. */
@@ -704,7 +713,7 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 /* Labeled horizontal bars in plain HTML: no chart library, readable on a phone.
    <ol class="bb-bars"><li style="--v:.8"><span class="bb-bars__label">…</span><span class="bb-bars__bar"></span><span class="bb-bars__value">…</span></li></ol> */
 .bb-bars { list-style: none; margin: var(--space-4) 0 0; padding: 0; max-width: none; display: grid; gap: var(--space-1); font: var(--text-control); font-weight: 400; font-variant-numeric: tabular-nums; }
-.bb-bars li { display: grid; grid-template-columns: minmax(6rem, var(--bb-bars-label, 11rem)) minmax(0, 1fr) minmax(3.5rem, auto); align-items: center; gap: var(--space-3); margin: 0; }
+.bb-bars li { display: grid; grid-template-columns: minmax(6rem, var(--bb-bars-label, 11rem)) minmax(0, 1fr) minmax(3.5rem, var(--bb-bars-value, auto)); align-items: center; gap: var(--space-3); margin: 0; }
 .bb-bars__label { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bb-bars__bar { height: 14px; width: calc(clamp(0, var(--v, 0), 1) * 100%); min-width: 1px; background: var(--chart-1); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .bb-bars__value { text-align: right; color: var(--ink); }
@@ -714,9 +723,103 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-bars li.is-est .bb-bars__bar { background: repeating-linear-gradient(135deg, var(--bb-bar-color, var(--chart-1)) 0 3px, transparent 3px 6px); outline: 1px solid var(--bb-bar-color, var(--chart-1)); outline-offset: -1px; }
 .bb-bars__ref { position: relative; }
 @media (max-width: 520px) {
-  .bb-bars li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
-  .bb-bars__label { grid-column: 1 / -1; }
+  .bb-bars:not(.bb-bars--stacked) li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .bb-bars:not(.bb-bars--stacked) .bb-bars__label { grid-column: 1 / -1; }
 }
+
+/* Stacked bars for a ranking: a bar per row split into parts, on a shared axis with gridlines.
+   <ol class="bb-bars bb-bars--stacked" style="--bb-bars-label: 12rem; --bb-bars-value: 5rem">
+     <li class="bb-bars__axis" aria-hidden="true"><span></span><span class="bb-bars__ticks"><span style="--at:0">$0</span><span style="--at:.5">$10K</span><span style="--at:1">$20K</span></span><span></span></li>
+     <li class="is-total" style="--v:.7"><span class="bb-bars__label">Texas</span>
+       <span class="bb-bars__track"><i class="bb-bars__grid" style="--at:.5"></i><span class="bb-bars__bar"><i style="--v:.6; --bb-swatch:var(--chart-1)"></i><i style="--v:.4; --bb-swatch:var(--chart-2)"></i></span></span>
+       <span class="bb-bars__value">$14,020</span></li>
+     <li class="is-gap"><span class="bb-bars__label">⋯ 40 more</span></li>
+   </ol>
+   A bar's --v is its length on the axis; each part's --v is its share of the bar. .is-total rows (Texas, the peer group)
+   are italic and ruled off, .is-focus outlines the followed row, .is-over fades a bar that runs past the axis, .is-gap
+   marks rows left out. The label can be a <button class="bb-bars__label">; .bb-bars__rank holds a rank number.
+   On a raised surface (a card), set --bb-bars-surface: var(--surface-raised) so the gaps between parts match it. */
+.bb-bars--stacked { gap: 0; }
+.bb-bars--stacked li { --bb-bars-bg: var(--bb-bars-surface, var(--surface)); gap: var(--space-3); padding: 2px var(--space-1); border-radius: var(--radius-sm); }
+.bb-bars--stacked li:not(.bb-bars__axis, .is-gap):hover { --bb-bars-bg: var(--bluebonnet-soft); background: var(--bluebonnet-soft); }
+.bb-bars--stacked .bb-bars__label { text-align: right; color: var(--ink-muted); }
+.bb-bars--stacked .bb-bars__value { color: var(--ink-muted); white-space: nowrap; }
+button.bb-bars__label { appearance: none; border: 0; background: none; margin: 0; padding: 0; min-width: 0; font: inherit; cursor: pointer; }
+button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); border-radius: var(--radius-sm); }
+.bb-bars__rank { margin-right: var(--space-1); font: var(--text-label); font-weight: 400; color: var(--ink-muted); }
+.bb-bars__track { position: relative; display: block; min-width: 0; height: 18px; }
+.bb-bars__track > .bb-bars__bar { position: absolute; left: 0; top: 2px; }
+.bb-bars__grid { position: absolute; top: -2px; bottom: -2px; left: calc(var(--at, 0) * 100%); width: 1px; background: var(--line); }
+.bb-bars--stacked .bb-bars__bar, .bb-bars--stacked li.is-focus .bb-bars__bar { display: flex; background: none; border-radius: 0; }
+.bb-bars__bar > i { flex: none; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--bb-swatch, var(--chart-1)); box-shadow: inset -2px 0 0 var(--bb-bars-bg, var(--surface)); }
+.bb-bars__bar > i:last-child { box-shadow: none; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.bb-bars li.is-over .bb-bars__bar { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+.bb-bars--stacked li.is-total { margin-bottom: 2px; padding-bottom: var(--space-1); border-bottom: var(--rule-hair); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.bb-bars--stacked li.is-total + li.is-total { margin-top: -2px; }
+.bb-bars--stacked li.is-total .bb-bars__label { font-style: italic; color: var(--ink); }
+.bb-bars--stacked li.is-focus :is(.bb-bars__label, .bb-bars__value) { color: var(--ink); font-weight: 600; }
+.bb-bars--stacked li.is-focus .bb-bars__label::before { content: "▸ "; color: var(--chart-focus); }
+.bb-bars--stacked li.is-focus .bb-bars__track::after { content: ""; position: absolute; inset: -3px -4px; border: 1.5px solid var(--chart-focus); border-radius: var(--radius-sm); pointer-events: none; }
+.bb-bars li.is-gap { padding-block: 0; font: var(--text-caption); font-style: italic; color: var(--ink-muted); }
+.bb-bars li.is-gap .bb-bars__label { font: inherit; }
+.bb-bars__axis { font: var(--text-label); font-weight: 400; color: var(--ink-muted); }
+.bb-bars__ticks { position: relative; height: 16px; }
+.bb-bars__ticks > span { position: absolute; left: calc(var(--at, 0) * 100%); transform: translateX(-50%); white-space: nowrap; }
+.bb-bars__ticks > span:first-child { transform: none; }
+.bb-bars__ticks > span:last-child { transform: translateX(-100%); }
+@media (max-width: 520px) {
+  .bb-bars--stacked li { grid-template-columns: var(--bb-bars-label-sm, 7rem) minmax(0, 1fr) var(--bb-bars-value-sm, 3.5rem); gap: var(--space-2); }
+  .bb-bars--stacked .bb-bars__rank { display: none; }
+  /* every other tick on a phone; with an even count the one before the last goes too, so the end label stands clear */
+  .bb-bars__ticks > span:is(:nth-child(even), :nth-last-child(2):nth-child(odd)):not(:first-child, :last-child) { display: none; }
+}
+
+/* Chips: separate toggle buttons, for a long run of choices (years, chapters, filters) where a joined
+   .bb-seg would be too wide. --scroll keeps them on one line that scrolls sideways; --pill rounds them.
+   <div class="bb-chips bb-chips--scroll" role="group" aria-label="Year"><button class="bb-chip" aria-pressed="true">FY2025</button>…</div>
+   A colored dot: <button class="bb-chip"><i class="bb-chip__dot" style="--bb-swatch:var(--chart-2)"></i>Opus</button> */
+.bb-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); max-width: 100%; font-family: var(--font-ui); }
+.bb-chips--scroll { flex-wrap: nowrap; overflow-x: auto; padding: var(--space-1); margin: calc(-1 * var(--space-1)); scrollbar-width: thin; }
+.bb-chip {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: 32px; padding: 0 var(--space-2);
+  border: var(--border-control); border-radius: var(--radius-md); background: var(--surface-raised); color: var(--ink);
+  font: var(--text-control); font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+}
+.bb-chips--pill .bb-chip { border-radius: var(--radius-pill); padding: 0 var(--space-3); }
+.bb-chip:is(:hover, .is-hover):not([aria-pressed="true"], :disabled) { border-color: var(--bluebonnet); color: var(--bluebonnet); }
+.bb-chip[aria-pressed="true"] { background: var(--bluebonnet); border-color: var(--bluebonnet); color: var(--on-bluebonnet); }
+.bb-chip:is(:focus-visible, .is-focus) { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+.bb-chip:disabled { opacity: .5; cursor: not-allowed; }
+.bb-chip__dot { width: 8px; height: 8px; flex: none; border-radius: var(--radius-pill); background: var(--bb-swatch, currentColor); }
+
+/* Key/value list: a label and its number per row, value right-aligned in tabular figures. For the detail beside
+   a map or chart (a district's numbers, a ranking). --ruled adds hairlines and ink labels; --interactive marks
+   rows you can click (give them tabindex="0" and a keydown handler). Not .bb-facts, which is a grid of figures.
+   <dl class="bb-kv"><div><dt>Students</dt><dd>70,184</dd></div>…</dl>
+   A heading inside: <p class="bb-kv__title">Highest</p> before the rows it heads (in a div, not the dl). */
+.bb-kv { display: grid; gap: 2px; max-width: none; margin: var(--space-2) 0 var(--space-3); font: var(--text-control); font-weight: 400; font-family: var(--font-ui); }
+.bb-kv > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); min-width: 0; margin: 0; }
+.bb-kv dt { min-width: 0; color: var(--ink-muted); }
+.bb-kv dd { margin: 0; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums lining-nums; text-align: right; white-space: nowrap; }
+.bb-kv--ruled { gap: 0; }
+.bb-kv--ruled > div { padding: 3px 0; border-bottom: var(--rule-hair); }
+.bb-kv--ruled dt { color: var(--ink); }
+.bb-kv--interactive > div { cursor: pointer; }
+.bb-kv--interactive > div:is(:hover, .is-hover) dt { color: var(--bluebonnet); }
+.bb-kv--interactive > div:focus-visible { outline: var(--focus-ring); outline-offset: 1px; border-radius: var(--radius-sm); }
+.bb-kv__title { margin: var(--space-3) 0 var(--space-1); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
+.bb-kv__title + .bb-kv { margin-top: 0; }
+
+/* Page container for an explorer that is not a .bb-report: centred, with the page gutter. --bb-container sets the width. */
+.bb-container { max-width: var(--bb-container, 1180px); margin-inline: auto; padding: 0 var(--space-4) var(--space-12); }
+@media (min-width: 768px) { .bb-container { padding-inline: var(--space-6); } }
+
+/* Two (or more) panels side by side that stack when narrow: --bb-split-min is the narrowest a panel gets. */
+.bb-split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bb-split-min, 24rem)), 1fr)); gap: var(--space-6); }
+.bb-split > * { min-width: 0; }
+
+/* Empty state inside a chart or map box: "No data for this year." */
+.bb-empty { margin: 0; padding: var(--space-10) var(--space-4); text-align: center; font: var(--text-data); color: var(--ink-muted); }
 
 /* Sparkline: inline SVG from sparkline() in bluebonnet-report.js. Sits on the text baseline. */
 .bb-spark { display: inline-block; vertical-align: -0.15em; width: var(--bb-spark-w, 4.5em); height: 1.1em; overflow: visible; color: var(--chart-1); }
@@ -881,7 +984,7 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-tooltip__tip::after { content: ""; position: absolute; top: 100%; left: 50%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--ink); }
 .bb-tooltip:is(:hover, :focus-within, .is-hover) .bb-tooltip__tip { opacity: 1; visibility: visible; }
 .bb-tooltip[data-dismissed] .bb-tooltip__tip { opacity: 0; visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .bb-tooltip__tip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bb-tooltip__tip, .bb-chip { transition: none; } }
 /* Floating chart tip: for hand-drawn SVG charts, styled like the TanStack Charts tooltip.
    floatingTip() in bluebonnet-report.js positions it next to the pointer. */
 .bb-tip {

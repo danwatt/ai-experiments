@@ -324,6 +324,15 @@ A report is an `<article class="bb-report">`. Every child sits in the reading co
 
 Data explorers add `.bb-controls` (segmented control, year range, search; `--grid` when there are more than four; `--sticky` to keep them at the top while the charts scroll, static on phones) and keep the view in the URL with `urlState()`, so a link reopens the same filters. Notes about the current view ("Gillespie County routes start in 2004") go under the controls in `.bb-notice`, and a selected row's details in a `dl.bb-facts`. Give them a "Copy link to this view" button (`copyLink`) and a CSV download for the rows on screen.
 
+Explorer parts, for app-like pages that aren't a `.bb-report`:
+
+- `.bb-container` centres the page with the gutter (`--bb-container`, 1180px by default); `.bb-split` puts panels side by side until they'd be narrower than `--bb-split-min` (24rem).
+- `.bb-chips` (`--scroll` for one sideways-scrolling line, `--pill` for rounded) holds separate `.bb-chip` toggle buttons with `aria-pressed`, for a long run of years or filters where a joined `.bb-seg` would be too wide. `.bb-chip__dot` adds a series color.
+- `.bb-alert--plain` is a tinted note with no icon (bluebonnet; `--paintbrush` or `--neutral` for others) for the sentence beside a chart the reader shouldn't miss. Empty ones hide themselves.
+- `.bb-kv` lists a label and its number per row (`--ruled`, `--interactive`, with `.bb-kv__title` above); `.bb-empty` is the "No data for this year" line inside a chart or map box.
+- `.bb-bars--stacked` turns `.bb-bars` into a ranking of stacked bars on a shared axis: `.bb-bars__axis` and `.bb-bars__ticks` (`--at` from 0 to 1), `.bb-bars__track` with `.bb-bars__grid` lines, parts as `<i style="--v; --bb-swatch">` inside `.bb-bars__bar`, and rows marked `.is-total`, `.is-focus`, `.is-over` (fades past the axis) or `.is-gap`. Set `--bb-bars-value` so every row's bar gets the same width.
+- `themeToggle(el, { key, onChange })` in `bluebonnet-report.js` renders the Auto / Light / Dark switch and remembers the choice.
+
 Printing: reports print in the light palette whatever the screen theme. Controls and tools drop out, figures don't split across pages, folded methods and data tables open (`printReady()`), and source links print their address. A brief (`templates/brief.html`) is laid out to fit one sheet.
 
 ### Type in CSS

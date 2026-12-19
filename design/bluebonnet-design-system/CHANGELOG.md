@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2 explorer parts · Dec 19, 2026
+
+- `.bb-bars--stacked`: stacked ranking bars with an axis (`.bb-bars__axis`, `.bb-bars__ticks`), gridlines in a `.bb-bars__track`, parts as `<i>` in `.bb-bars__bar`, and `.is-total`, `.is-focus`, `.is-over`, `.is-gap` rows. Labels can be buttons; `.bb-bars__rank` holds a rank. `--bb-bars-value` fixes the value column so bars share a scale (the plain `.bb-bars` gains it too).
+- `.bb-chips` / `.bb-chip` (`--scroll`, `--pill`, `__dot`): separate toggle buttons for long runs of choices.
+- `.bb-alert--plain` with `--paintbrush` and `--neutral`: a tinted note without an icon.
+- `.bb-kv` (`--ruled`, `--interactive`, `__title`): label and value rows.
+- `.bb-container`, `.bb-split`, `.bb-empty`.
+- `themeToggle()` in `bluebonnet-report.js`.
+
 ## 1.2 schools additions · Dec 19, 2026
 
 - `.bb-tip__kv` rows (label left, value right, optional `.bb-tip__swatch`) and `--total`, for tips that list several values.

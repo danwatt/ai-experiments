@@ -218,6 +218,30 @@ export function copyLink(button, { url = () => location.href, done = "Link copie
  * Wire a .bb-seg of buttons: one pressed at a time, arrow keys move between them.
  * Returns { value, set(value) }. Each button needs data-value.
  */
+/**
+ * Auto / Light / Dark switch: renders a .bb-seg into el, sets data-theme on <html> (removed for Auto), remembers the
+ * choice in localStorage under key, and calls onChange(theme) after a pick and when the system theme flips while on
+ * Auto, so canvas or SVG drawn with resolved colors can redraw. Call it early, before drawing, to avoid a flash.
+ *   themeToggle(document.getElementById("theme"), { key: "tx-isd-theme", onChange: renderAll });
+ */
+export function themeToggle(el, { key = "bb-theme", onChange } = {}) {
+  const root = document.documentElement;
+  let saved = "auto";
+  try { saved = localStorage.getItem(key) || "auto"; } catch (_) { /* storage blocked */ }
+  if (!["auto", "light", "dark"].includes(saved)) saved = "auto";
+  const apply = (v) => (v === "auto" ? root.removeAttribute("data-theme") : root.setAttribute("data-theme", v));
+  el.classList.add("bb-seg");
+  if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", "Color theme");
+  el.innerHTML = [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => `<button type="button" data-value="${v}">${l}</button>`).join("");
+  apply(saved);
+  const seg = segmented(el, {
+    value: saved,
+    onChange: (v) => { apply(v); try { localStorage.setItem(key, v); } catch (_) { /* storage blocked */ } onChange?.(v); },
+  });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (seg.value === "auto") onChange?.("auto"); });
+  return seg;
+}
+
 export function segmented(root, { onChange, value } = {}) {
   const btns = [...root.querySelectorAll("button[data-value]")];
   if (!root.getAttribute("role")) root.setAttribute("role", "group");
