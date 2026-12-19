@@ -5,6 +5,8 @@ Added inside `dist/1.2/`; nothing that was there changes.
 
 - **`zeroLine()`**, **`gapLine()`** and **`slots()`** in `bluebonnet-marks.js`: a solid baseline at zero, a line that breaks at missing values with a dashed bridge, and a band scale that keeps empty categories in place. From the Texas Public Hospitals charts.
 - **`fmt.tick()`** in `bluebonnet-report.js`: compact axis ticks with trailing zeros dropped ($1.2B, $500M). Typed in `bluebonnet-report.d.ts`.
+- **`capAbove()`**, **`offScale()`** and **`noteBadges()`** in `bluebonnet-marks.js`, with **`chartNotes()`** in `bluebonnet-report.js` and **`.bb-chartnotes`** in `bluebonnet.css`: a capped y axis for one extreme value, a marker and label for what runs past it, and numbered badges keyed to a list of notes under the chart. From the Texas Grid Transition price chart.
+- The specimen's annotation section shows every helper above.
 
 ## 1.2 area colors · Dec 19, 2026
 Added to `tokens.json` and the files built from it in `dist/1.2/`; slots 1–12 don't change.

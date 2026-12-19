@@ -1,7 +1,7 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
 //   import { fmt, sparkline, bars, dataTable, downloadCSV, urlState, segmented, yearRange,
-//            copyLink, footnotes, printReady, floatingTip, combobox } from "./bluebonnet-report.js";
+//            copyLink, footnotes, printReady, floatingTip, combobox, chartNotes } from "./bluebonnet-report.js";
 //
 // Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
 // wiring for the segmented control and year range, footnote numbering, print preparation and a
@@ -80,6 +80,21 @@ export const fmt = Object.freeze({
 });
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/**
+ * The numbered list under a chart that explains its noteBadges() (bluebonnet-marks.js): number,
+ * bold date and title, a sentence, a source link. Hidden when empty. el is an <ol>.
+ *   chartNotes(el, [{ n: 1, when: "Feb 2021", title: "Winter Storm Uri", text: "...", source: "FERC report", href: "..." }])
+ */
+export function chartNotes(el, notes, { label = "Notes on the chart" } = {}) {
+  el.classList.add("bb-chartnotes");
+  el.setAttribute("aria-label", label);
+  el.hidden = !notes.length;
+  el.innerHTML = notes.map((d) => '<li><span class="bb-chartnotes__n" aria-hidden="true">' + esc(d.n) + "</span><div>" +
+    "<strong>" + (d.when ? esc(d.when) + ": " : "") + esc(d.title) + ".</strong> " + esc(d.text ?? "") +
+    (d.href ? ' <a href="' + esc(d.href) + '" rel="noopener">' + esc(d.source || d.href) + "</a>" : "") + "</div></li>").join("");
+  return el;
+}
 
 /**
  * A sparkline as an SVG string: <span>…${sparkline(values)}</span>. Colored with currentColor,

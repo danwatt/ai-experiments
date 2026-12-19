@@ -82,7 +82,7 @@ import { theme, focus } from "./dist/1.2/bluebonnet-charts.js";
 | `dist/1.2/bluebonnet-tokens.css` | Built: custom properties and `text-*` classes only. |
 | `dist/1.2/bluebonnet.js`, `bluebonnet.d.ts` | React components and their prop types: the 1.1 set plus `StatStrip`, `Sparkline`, `ReportHeader`, `Takeaway`, `Caveat`, `Update`, `Methods`, `Sources`, `Cite`, `Segmented` and `Bars`. |
 | `dist/1.2/bluebonnet-charts.js` | Chart colors for TanStack Charts: `palette`, `extendedPalette`, `theme`, `categorical()`, `focus()`, `story`, `dash`, `sequential`, `diverging`. |
-| `dist/1.2/bluebonnet-marks.js` | Annotations and recipes for TanStack Charts: `refLine`, `span`, `callout`, `endLabels`, `zeroLine`, `gapLine`, `slots`, `uncertainty`, `hatch`, `slopeChart`, `dumbbellChart`, `figureTools`, `figurePNG`. |
+| `dist/1.2/bluebonnet-marks.js` | Annotations and recipes for TanStack Charts: `refLine`, `span`, `callout`, `endLabels`, `zeroLine`, `gapLine`, `slots`, `capAbove`, `offScale`, `noteBadges`, `uncertainty`, `hatch`, `slopeChart`, `dumbbellChart`, `figureTools`, `figurePNG`. |
 | `dist/1.2/bluebonnet-report.js` | No dependencies: `fmt`, `sparkline`, `bars`, `dataTable`, `toCSV`, `downloadCSV`, `urlState`, `copyLink`, `segmented`, `yearRange` (with `play`), `combobox`, `heatStrip`, `floatingTip`, `footnotes`, `printReady`. Types in `bluebonnet-report.d.ts`. |
 | `dist/1.2/bluebonnet-map.js` | Maps, no chart library: `basemap`, `project`, `pin`, `bins`, `continuous`, `rampLegend`, `markerLegend`, `mapPanel`. Types in `bluebonnet-map.d.ts`. |
 | `dist/1.2/maps/texas.js` | The Texas base map: 254 counties, the state outline, Interstates, U.S. highways, the Gulf, lakes, rivers and cities, in page pixels. Built by `maps/build_texas.py`. |
@@ -183,6 +183,8 @@ Put the commentary on the chart. `bluebonnet-marks.js` draws annotations in thei
 - `endLabels(rows, { x, y, z, focus })`: labels at the end of each line, nudged apart. Use them instead of a legend for four lines or fewer.
 - `zeroLine()`: a solid `line-strong` baseline at zero for bars or lines that go negative (net income, battery charging). Put it first in `marks`.
 - `gapLine(rows, { x, y, z, at })`: a line that breaks where a value is missing and bridges the break with a dashed `dash.projected` stretch, so a left-out year reads as a gap, not a straight run. `bridge: false` breaks with no dash.
+- `capAbove(values)`, `offScale(rows, { x, y, cap, format })`: when one value (a storm, a news day) would flatten the rest, cap the y axis above the next-largest value, set `clip: true`, and mark what runs past the top with a triangle and its value.
+- `noteBadges(notes, { x, y, plot })` with `chartNotes(ol, notes)` from `bluebonnet-report.js`: numbered badges on the chart keyed to a list under it (`.bb-chartnotes`), for spikes that need a sentence and a source. In a responsive chart, pass `plot: { height, margin, domain }` so badges sit just above their points and stay inside the plot.
 - `uncertainty(rows, { x, low, high })`: a shaded range. Draw projected stretches with `strokeDasharray: dash.projected` and estimated bars with `hatch()`.
 
 Annotation text is italic `chart-annotation` (ink-muted). Annotations are TanStack decorative marks, so they set the scales but never take a tooltip or focus. Give tooltips a `format` that reads as a sentence: "2005: Apr 3 (middle half Mar 28–Apr 10)".

@@ -86,6 +86,7 @@
   .ramp-row > span { font: 500 13px/18px var(--font-mono); color: var(--ink-muted); }
   .ramp { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; height: 32px; }
   .ramp i { border-radius: 2px; }
+  .chart-grid > .part--wide-chart { grid-column: 1 / -1; }
   .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: var(--space-6); margin-top: var(--space-6); }
   .row--between { justify-content: space-between; }
   .row--top { align-items: flex-start; gap: var(--space-6); }
@@ -579,6 +580,25 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
         <h3 class="bb-chart__title">The Hill Country gained the most</h3>
         <p class="bb-chart__note">Reports by region, 2025 and 2026. <code>slopeChart</code>.</p>
         <div class="bb-chart__plot" id="chart-slope"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">The survey budget fell once, after the year with no count</h3>
+        <p class="bb-chart__note">Change from the last counted year. 2020 keeps its slot. <code>slots</code>, <code>zeroLine</code>, <code>fmt.tick</code>.</p>
+        <div class="bb-chart__plot" id="chart-budget"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">Reports doubled in ten springs, with no count in 2020</h3>
+        <p class="bb-chart__note">Reports per spring. The dashed stretch spans the missing year. <code>gapLine</code>.</p>
+        <div class="bb-chart__plot" id="chart-gap"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+      <figure class="bb-chart panel part--wide-chart">
+        <h3 class="bb-chart__title">One news segment brought ten times the usual reports</h3>
+        <p class="bb-chart__note">Reports per day, spring 2026. The scale stops above the second-busiest day. <code>capAbove</code>, <code>offScale</code>, <code>noteBadges</code>, <code>chartNotes</code>.</p>
+        <div class="bb-chart__plot" id="chart-capped"></div>
+        <ol id="chart-capped-notes"></ol>
         <p class="bb-chart__source">Sample data</p>
       </figure>
     </div>

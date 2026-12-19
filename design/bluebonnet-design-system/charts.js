@@ -148,7 +148,8 @@ for (const [id, html] of Object.entries(TABLES)) {
 
 // ---------- 1.2: annotations, the story color, recipes ----------
 import { defineChart as define2, lineY as line2, mountChart as mount2 } from "@tanstack/charts";
-import { refLine, span, callout, endLabels, uncertainty, dumbbellChart, slopeChart, figureTools } from "./dist/1.2/bluebonnet-marks.js";
+import { refLine, span, callout, endLabels, uncertainty, dumbbellChart, slopeChart, figureTools, zeroLine, gapLine, slots, capAbove, offScale, noteBadges } from "./dist/1.2/bluebonnet-marks.js";
+import { chartNotes, fmt } from "./dist/1.2/bluebonnet-report.js";
 import { COUNTIES, regionTotals, doyLabel } from "./templates/sample-data.js";
 
 const PEAKS = {
@@ -205,3 +206,70 @@ for (const [id, definition, height, ariaLabel] of [
 }
 const fa = document.getElementById("fig-annot");
 if (fa) figureTools(fa, { rows: peakRows.map(({ county, year, doy }) => ({ county, year, peak_day: doy })), name: "peak-by-county" });
+
+// ---------- 1.2 chart helpers: slots, zeroLine, fmt.tick, gapLine, capAbove, offScale, noteBadges ----------
+const SURVEY = [[2016, 410000, 520], [2017, 455000, 575], [2018, 430000, 610], [2019, 520000, 655],
+  [2021, 380000, 702], [2022, 610000, 828], [2023, 655000, 900], [2024, 590000, 870], [2025, 720000, 960], [2026, 805000, 1030]];
+const surveyYears = Array.from({ length: 10 }, (_, i) => String(2017 + i));
+const budget = SURVEY.slice(1).map(([year, usd], i) => ({ id: String(year), year: String(year), since: SURVEY[i][0], change: usd - SURVEY[i][1] }));
+const budgetChart = defineChart({
+  marks: [
+    ...zeroLine(),
+    barY(budget, { x: "year", y: "change", fill: (d) => (d.change < 0 ? "var(--chart-2)" : "var(--chart-1)") }),
+  ],
+  scales: {
+    x: slots(surveyYears),
+    y: { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { count: 5, format: (v) => fmt.tick(v, { unit: "$" }) } } },
+  },
+  theme,
+  tooltip: { use: tooltip, format: (p) => `${p.datum.year}: ${fmt.change(p.datum.change, { unit: "$" })} since ${p.datum.since}` },
+});
+const reportsByYear = SURVEY.map(([year, , n]) => ({ id: String(year), year, n }));
+const gapChart = defineChart({
+  marks: [...gapLine(reportsByYear, { x: "year", y: "n", strokeWidth: 2, stroke: "var(--chart-1)" })],
+  scales: {
+    x: { scale: scaleLinear().domain([2016, 2026]), axis: { ticks: { values: [2016, 2018, 2020, 2022, 2024, 2026], format: String } } },
+    y: { scale: scaleLinear().domain([0, 1200]), grid: true, axis: { label: "Reports" } },
+  },
+  theme,
+  tooltip: { use: tooltip, format: (p) => `${p.datum.year}: ${fmt.num(p.datum.n)} reports` },
+});
+
+// Reports per day, Mar 1 (day 60) to Apr 19; a TV segment on Mar 22 and peak bloom on Apr 4.
+const DAILY = [22, 25, 19, 28, 31, 27, 24, 30, 35, 33, 29, 38, 41, 36, 39, 44, 47, 42, 45, 51, 49, 640, 118, 66, 58, 55, 61, 63, 59, 64,
+  68, 66, 70, 74, 71, 67, 63, 58, 52, 49, 45, 40, 38, 33, 30, 27, 25, 22, 20, 18];
+const daily = DAILY.map((n, i) => ({ id: String(60 + i), doy: 60 + i, n }));
+const dailyCap = capAbove(DAILY);
+const dailyTop = dailyCap ?? 100;
+const NOTES = [
+  { n: 1, doy: 81, when: "Mar 22", title: "Morning news segment", text: "A statewide broadcast showed the Llano route and asked viewers to send photos." },
+  { n: 2, doy: 94, when: "Apr 4", title: "Peak bloom in Llano", text: "The busiest day without outside help." },
+];
+const CAP_MARGIN = { top: 16, bottom: 30 };
+const cappedChart = defineChart({
+  chart: ({ height }) => ({
+    marks: [
+      lineY(daily, { x: "doy", y: "n", strokeWidth: 2, stroke: "var(--chart-1)" }),
+      ...offScale(daily, { x: "doy", y: "n", cap: dailyCap, color: "var(--chart-1)", dx: 22, format: (d) => `${doyLabel(d.doy)}: ${fmt.num(d.n)} (off scale)` }),
+      ...noteBadges(NOTES.map((d) => ({ ...d, y: DAILY[d.doy - 60] })), { x: "doy", y: "y", plot: { height, margin: CAP_MARGIN, domain: [0, dailyTop] } }),
+    ],
+    scales: {
+      x: { scale: scaleLinear().domain([60, 109]), axis: { ticks: { values: [60, 74, 91, 105], format: doyLabel } } },
+      y: { scale: scaleLinear().domain([0, dailyTop]), grid: true, axis: { ticks: { count: 5 } } },
+    },
+    margin: CAP_MARGIN,
+    clip: true,
+    theme,
+  }),
+  tooltip: { use: tooltip, format: (p) => `${doyLabel(p.datum.doy)}: ${fmt.num(p.datum.n)} reports` },
+});
+for (const [id, definition, height, ariaLabel] of [
+  ["chart-budget", budgetChart, 280, "Change in the survey budget from the last counted year, 2017 to 2026; no count in 2020"],
+  ["chart-gap", gapChart, 280, "Reports per spring, 2016 to 2026, with no count in 2020"],
+  ["chart-capped", cappedChart, 300, "Reports per day, March 1 to April 19, 2026, with one off-scale day on March 22"],
+]) {
+  const el = document.getElementById(id);
+  if (el) { el.textContent = ""; mount2(el, { definition, height, ariaLabel, idPrefix: id }); }
+}
+const notesEl = document.getElementById("chart-capped-notes");
+if (notesEl) chartNotes(notesEl, NOTES);

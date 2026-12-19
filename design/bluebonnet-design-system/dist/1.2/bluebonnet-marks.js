@@ -1,7 +1,7 @@
 // Bluebonnet annotations and chart recipes for TanStack Charts (@tanstack/charts).
 //
-//   import { refLine, span, callout, endLabels, zeroLine, gapLine, slots, uncertainty, hatch,
-//            slopeChart, dumbbellChart, figureTools } from "./bluebonnet-marks.js";
+//   import { refLine, span, callout, endLabels, zeroLine, gapLine, slots, capAbove, offScale, noteBadges,
+//            uncertainty, hatch, slopeChart, dumbbellChart, figureTools } from "./bluebonnet-marks.js";
 //
 // Annotations return arrays of marks: spread them into `marks: [...]` after the data marks.
 // They draw in the annotation tokens (line-strong rules, chart-band spans, ink-muted italic text),
@@ -149,6 +149,76 @@ export function gapLine(rows, { x, y, z, at = x, step = 1, bridge = true, id = n
  */
 export function slots(domain, { padding = 0.25, ...rest } = {}) {
   return { scale: scaleBand().domain(domain).padding(padding), ...rest };
+}
+
+/**
+ * A y-axis cap for a series with one extreme value (a storm, a scarcity month) that would flatten
+ * everything else: about `headroom` above the second-largest value, rounded. Returns null when the
+ * largest value is under `ratio` times the next, so the axis can run to the data.
+ *   const cap = capAbove(rows.map((r) => r.price));   // then clip: true and ...offScale(rows, { cap })
+ */
+export function capAbove(values, { ratio = 2.5, headroom = 1.15, round } = {}) {
+  const v = values.filter(Number.isFinite).sort((a, b) => b - a);
+  if (v.length < 2 || !(v[1] > 0) || v[0] <= ratio * v[1]) return null;
+  const raw = v[1] * headroom;
+  const step = round ?? 10 ** Math.floor(Math.log10(raw)) / 2;
+  return Math.ceil(raw / step) * step;
+}
+
+/**
+ * Values past a capped y axis: a small triangle at the top edge in the series color and the value
+ * beside it, on whichever side has room (dx pixels away: widen it when the line comes back down
+ * gently, as daily data does). rows are all the plotted rows; only those above cap draw.
+ * Give the chart clip: true and a y domain ending at cap, so the line stops at the edge.
+ *   ...offScale(rows, { x: "month", y: "price", cap, color: (d) => colors[d.series], format: (d) => d.label + ": $" + d.price })
+ */
+export function offScale(rows, { x, y, cap, color = story.ink, format, flipAt = 0.6, dx = 8, fontSize = 12 } = {}) {
+  if (cap == null) return [];
+  const get = (k) => (typeof k === "function" ? k : (r) => r[k]);
+  const X = get(x), Y = get(y);
+  const xs = rows.map(X).filter(Number.isFinite);
+  const lo = Math.min(...xs), hi = Math.max(...xs);
+  const over = rows.filter((r) => Y(r) > cap).map((r) => {
+    const right = hi > lo && (X(r) - lo) / (hi - lo) > flipAt;
+    return { x: X(r), y: cap, label: format ? format(r) : String(Y(r)), right, row: r };
+  });
+  if (!over.length) return [];
+  const id = nid("offscale");
+  const fill = typeof color === "function" ? (d) => color(d.row) : color;
+  return [
+    text(over, { id, x: "x", y: "y", text: () => "\u25B2", fill, fontSize: 10, dy: 5 }),
+    text(over, { id: id + "-label", x: "x", y: "y", text: "label", anchor: (d) => (d.right ? "end" : "start"), dx: (d) => (d.right ? -dx : dx), dy: 6, fontSize, fontWeight: 600, fill: story.annotation }),
+  ].map(decorative);
+}
+
+/**
+ * Numbered badges on a chart, keyed to a list under it (chartNotes() in bluebonnet-report.js).
+ * notes carry a number and an x/y point. With plot (a responsive chart's height, its locked top and
+ * bottom margins and the y domain), each badge sits `lift` pixels above its point and stays inside
+ * the plot; a point above the domain gets its badge just under the offScale() label. Without plot,
+ * badges sit on their points. ground is the color behind the chart (the ring and the number).
+ *   chart: ({ height }) => ({ marks: [..., ...noteBadges(notes, { x: "month", y: "price", plot: { height, margin, domain: [0, cap] } })], margin, clip: true })
+ */
+export function noteBadges(notes, { x, y, n = "n", plot, lift = 16, ground = "var(--surface)" } = {}) {
+  const get = (k) => (typeof k === "function" ? k : (r) => r[k]);
+  const X = get(x), Y = get(y), N = get(n);
+  const badges = notes.filter((d) => Number.isFinite(X(d)) && Number.isFinite(Y(d))).map((d) => {
+    let at = Y(d);
+    if (plot) {
+      const { height, margin, domain: [d0, d1] } = plot;
+      const h = height - margin.top - margin.bottom;
+      const py = (v) => margin.top + h * (1 - (Math.min(v, d1) - d0) / (d1 - d0));
+      const px = at > d1 ? margin.top + 36 : Math.max(margin.top + 10, py(at) - lift);
+      at = d0 + (d1 - d0) * (1 - (px - margin.top) / h);
+    }
+    return { x: X(d), y: at, n: String(N(d)) };
+  });
+  if (!badges.length) return [];
+  const id = nid("badge").replace("bb-annot-", "bb-"); // badge numbers are labels, not italic commentary
+  return [
+    dot(badges, { id, x: "x", y: "y", r: 9, fill: story.ink, stroke: ground, strokeWidth: 2, key: "n" }),
+    text(badges, { id: id + "-n", x: "x", y: "y", text: "n", key: "n", fontSize: 11, fontWeight: 700, fill: ground }),
+  ].map(decorative);
 }
 
 /**

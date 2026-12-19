@@ -661,6 +661,13 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
   --ts-chart-crosshair-marker-fill: var(--surface-raised);
   --ts-chart-crosshair-label-halo: var(--surface);
 }
+/* Numbered notes under a chart, keyed to badges on it: <ol class="bb-chartnotes"> filled by chartNotes(). */
+.bb-chartnotes { list-style: none; margin: var(--space-4) 0 0; padding: 0; max-width: none; display: grid; gap: var(--space-2) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); font: var(--text-small); color: var(--ink-muted); }
+.bb-chartnotes li { display: grid; grid-template-columns: 18px 1fr; gap: var(--space-2); align-items: start; margin: 0; }
+.bb-chartnotes strong { color: var(--ink); font-weight: 600; }
+.bb-chartnotes__n { width: 18px; height: 18px; margin-top: 3px; border-radius: var(--radius-pill); background: var(--ink); color: var(--surface); font: 700 11px/18px var(--font-ui); text-align: center; }
+.bb-chartnotes[hidden] { display: none; }
+
 /* Any TanStack chart reads as data, wrapped in .bb-chart or not. Zero specificity, so a page can still override it. */
 :where(svg.ts-chart) { font-family: var(--font-ui); font-variant-numeric: tabular-nums lining-nums; }
 .bb-chart { margin: 0; min-width: 0; color: var(--ink); font: var(--text-caption); font-variant-numeric: tabular-nums lining-nums; }

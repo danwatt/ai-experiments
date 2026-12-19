@@ -161,3 +161,10 @@ export declare function heatStrip(el: HTMLElement, opts: {
   /** Accessible name for the group. */
   label?: string;
 }): HTMLElement;
+
+/** Numbered notes under a chart, keyed to noteBadges() in bluebonnet-marks.js. Adds .bb-chartnotes to el (an <ol>). */
+export declare function chartNotes(
+  el: HTMLElement,
+  notes: { n: number | string; title: string; when?: string; text?: string; source?: string; href?: string }[],
+  opts?: { label?: string },
+): HTMLElement;
