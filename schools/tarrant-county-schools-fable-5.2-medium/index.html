@@ -39,9 +39,12 @@ p { margin: 0 0 var(--space-3); }
 .card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-6); margin: var(--space-4) 0; }
 .card > .sub { color: var(--ink-muted); margin-bottom: var(--space-3); max-width: 75ch; font-size: 15px; line-height: 24px; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-3); margin: var(--space-4) 0 var(--space-2); }
+/* Bluebonnet 1.2: serif for reading (intro, subtitles, callouts); the condensed UI sans for anything you
+   operate or compare: controls, figures, legends, bar charts, tables, the school panel and tips. */
+.tile, .legend, .maplegend, .hb, .panel, #tip, .note, .mini, .changes, .chart, table { font-family: var(--font-ui); }
 .tile { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
-.tile .k { font: 600 12px/16px var(--font-body); color: var(--ink-muted); text-transform: uppercase; letter-spacing: .06em; }
-.tile .v { font: 700 28px/34px var(--font-display); letter-spacing: -0.01em; margin: var(--space-1) 0 2px; }
+.tile .k { font: 600 12px/16px var(--font-ui); color: var(--ink-muted); text-transform: uppercase; letter-spacing: .06em; }
+.tile .v { font: 600 28px/34px var(--font-ui); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; margin: var(--space-1) 0 2px; }
 .tile .d { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
 .controls {
   position: sticky; top: 0; z-index: 1000; background: color-mix(in srgb, var(--surface) 92%, transparent);
@@ -51,20 +54,20 @@ p { margin: 0 0 var(--space-3); }
 .controls > .row.yrs { min-width: 0; flex: 1 1 100%; flex-wrap: nowrap; }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
 .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
-.seg button { border: 0; background: none; color: var(--ink); min-height: 32px; padding: 0 var(--space-3); font: 600 14px/20px var(--font-body); cursor: pointer; transition: background-color .12s ease, color .12s ease; }
+.seg button { border: 0; background: none; color: var(--ink); min-height: 32px; padding: 0 var(--space-3); font: 600 14px/20px var(--font-ui); cursor: pointer; transition: background-color .12s ease, color .12s ease; }
 .seg button:hover:not([aria-pressed="true"]) { background: var(--bluebonnet-soft); color: var(--bluebonnet); }
 .seg button + button { border-left: 1px solid var(--line-strong); }
 .seg button[aria-pressed="true"] { background: var(--bluebonnet); color: var(--on-bluebonnet); }
 select {
-  font: 400 15px/20px var(--font-body); color: var(--ink); background: var(--surface-raised); border: 1px solid var(--line-strong);
+  font: 400 15px/20px var(--font-ui); color: var(--ink); background: var(--surface-raised); border: 1px solid var(--line-strong);
   border-radius: var(--radius-md); min-height: 34px; padding: 0 var(--space-2); max-width: 100%;
 }
 select:hover, input[type=search]:hover { border-color: var(--ink-muted); }
-.ctl-label { font: 600 12px/16px var(--font-body); color: var(--ink-muted); margin-right: 2px; text-transform: uppercase; letter-spacing: .06em; }
+.ctl-label { font: 600 12px/16px var(--font-ui); color: var(--ink-muted); margin-right: 2px; text-transform: uppercase; letter-spacing: .06em; }
 .years { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; scrollbar-width: thin; }
 .years button {
   border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); border-radius: var(--radius-md);
-  min-height: 32px; padding: 0 6px; font: 600 13px/20px var(--font-body); cursor: pointer; min-width: 54px;
+  min-height: 32px; padding: 0 6px; font: 600 13px/20px var(--font-ui); cursor: pointer; min-width: 54px;
   transition: background-color .12s ease, border-color .12s ease, color .12s ease;
 }
 .years button:hover:not([aria-pressed="true"]) { border-color: var(--bluebonnet); color: var(--bluebonnet); }
@@ -144,7 +147,7 @@ select:hover, input[type=search]:hover { border-color: var(--ink-muted); }
 table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 20px; }
 th, td { padding: 6px var(--space-2); border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
 th:first-child, td:first-child { text-align: left; }
-thead th { color: var(--ink-muted); font: 600 12px/16px var(--font-body); letter-spacing: .04em; text-transform: uppercase; position: sticky; top: 0; background: var(--surface-sunken); vertical-align: bottom; }
+thead th { color: var(--ink-muted); font: 600 12px/16px var(--font-ui); letter-spacing: .04em; text-transform: uppercase; position: sticky; top: 0; background: var(--surface-sunken); vertical-align: bottom; }
 tr.focus td { font-weight: 700; }
 tr.focus td:first-child { box-shadow: inset 3px 0 0 var(--bluebonnet); }
 tr.all td { font-style: italic; border-bottom: 1px solid var(--line); }
@@ -173,12 +176,12 @@ tr.all td { font-style: italic; border-bottom: 1px solid var(--line); }
 [hidden] { display: none !important; }
 .viewbar { margin: var(--space-3) 0 0; gap: var(--space-2) var(--space-4); }
 /* quiet button */
-.linkbtn { all: unset; cursor: pointer; color: var(--bluebonnet); font: 600 14px/20px var(--font-body); padding: 6px var(--space-2); border-radius: var(--radius-md); transition: background-color .12s ease; }
+.linkbtn { all: unset; cursor: pointer; color: var(--bluebonnet); font: 600 14px/20px var(--font-ui); padding: 6px var(--space-2); border-radius: var(--radius-md); transition: background-color .12s ease; }
 .linkbtn:hover { background: var(--bluebonnet-soft); }
 .linkbtn:focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: 2px; }
 .seg { flex-wrap: wrap; }
 .seg button { white-space: nowrap; }
-input[type=search] { font: 400 15px/20px var(--font-body); color: var(--ink); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); min-height: 34px; padding: 0 var(--space-3); max-width: 100%; }
+input[type=search] { font: 400 15px/20px var(--font-ui); color: var(--ink); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); min-height: 34px; padding: 0 var(--space-3); max-width: 100%; }
 input[type=search]::placeholder { color: var(--ink-muted); }
 
 /* district view: Sankey, small multiples, year-over-year changes */
@@ -210,7 +213,7 @@ input[type=search]::placeholder { color: var(--ink-muted); }
 .kv { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); font-size: 14px; line-height: 22px; margin: var(--space-2) 0 var(--space-3); }
 .kv span:nth-child(odd) { color: var(--ink-muted); }
 .kv span:nth-child(even) { font-weight: 600; text-align: right; }
-.panel h4 { font: 600 12px/16px var(--font-body); letter-spacing: .06em; text-transform: uppercase; margin: var(--space-3) 0 var(--space-1); color: var(--ink-muted); }
+.panel h4 { font: 600 12px/16px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; margin: var(--space-3) 0 var(--space-1); color: var(--ink-muted); }
 .panel .x { float: right; border: 0; background: none; color: var(--ink-muted); font-size: 18px; cursor: pointer; line-height: 1; padding: 0 2px; }
 .dist-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
 #view-schools .hb { --lw: 230px; --vw: 76px; }
