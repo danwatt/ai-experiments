@@ -6,10 +6,10 @@
 <title>Tarrant County Schools</title>
 <meta name="description" content="The 16 school districts of Tarrant County, Texas, FY2011–FY2025: districts side by side, one district's money flow from source to spending, and spending, federal grants and USDA meals at every school. Built from TEA PEIMS actuals, NCES school data and Texas Department of Agriculture meal claims.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/bluebonnet.css">
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
-/* Page-level aliases onto Bluebonnet tokens (../../design/bluebonnet-design-system). Chart series follow the
+/* Page-level aliases onto Bluebonnet 1.2 tokens (../../design/bluebonnet-design-system). Chart series follow the
    system order: bluebonnet, paintbrush, winecup, firewheel, ink-muted; charts with more series add half tints. */
 :root {
   --grid: var(--line);
@@ -193,10 +193,8 @@ input[type=search]::placeholder { color: var(--ink-muted); }
 
 /* schools view: map, side panel, ranking, sortable tables */
 .mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
-#s-map { height: 620px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--surface-sunken); z-index: 1; }
-.leaflet-container { font: 400 14px/20px var(--font-body); }
-.leaflet-container a { color: var(--bluebonnet); }
-.leaflet-control-attribution { font-size: 10.5px; }
+/* Leaflet controls, attribution and the base map's colors come from .bb-tilemap and bluebonnet-tiles.js */
+#s-map { height: 620px; border-radius: var(--radius-md); border: 1px solid var(--line); z-index: 1; }
 .maplegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); margin-top: 8px; }
 .ramp { display: inline-block; width: 160px; height: 10px; border-radius: var(--radius-sm); vertical-align: middle; margin: 0 6px; }
 .sizekey { display: inline-flex; align-items: center; gap: 6px; }
@@ -515,7 +513,7 @@ tbody tr.click:hover td { background: var(--bluebonnet-soft); }
   </div>
   <div class="mapgrid">
     <div>
-      <div id="s-map"></div>
+      <div id="s-map" class="bb-tilemap"></div>
       <div class="maplegend" id="s-mapLegend"></div>
     </div>
     <div class="panel" id="s-panel"></div>
@@ -1641,19 +1639,12 @@ function sparkline(box, { values, fmt, height = 70, width = 320, color }) {
 }
 
 // ---- map
-let map = null, tiles = null, labels = null, layerB = null, layerS = null, markers = {};
-const isDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-// Esri light/dark gray canvas: a quiet base with roads, plus a separate layer of place and road names on top of the data
-const ESRI = "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/";
-const tileUrl = () => `${ESRI}World_${isDark() ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`;
-const labelUrl = () => `${ESRI}World_${isDark() ? "Dark" : "Light"}_Gray_Reference/MapServer/tile/{z}/{y}/{x}`;
-function setTiles() { if (tiles) { tiles.setUrl(tileUrl()); labels.setUrl(labelUrl()); } }
+let map = null, layerB = null, layerS = null, markers = {};
 function initMap() {
   if (!window.L) { $("#map").innerHTML = '<div class="nomap">The map couldn\'t load (it needs an internet connection for Leaflet and the base map). Everything else on the page still works.</div>'; return; }
   map = L.map("s-map", { zoomControl: true, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
-  map.createPane("labels"); map.getPane("labels").style.zIndex = 450; map.getPane("labels").style.pointerEvents = "none";
-  tiles = L.tileLayer(tileUrl(), { maxZoom: 16, attribution: 'Tiles © <a href="https://www.esri.com/">Esri</a>: Esri, TomTom, Garmin, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors and the GIS user community' }).addTo(map);
-  labels = L.tileLayer(labelUrl(), { maxZoom: 16, pane: "labels" }).addTo(map);
+  // Bluebonnet's base map: Esri light or dark gray under the data, place names in a pane above it; swaps with the theme
+  import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-tiles.js").then(({ leafletTiles }) => leafletTiles(L, map));
   layerB = L.layerGroup().addTo(map); layerS = L.layerGroup().addTo(map);
   map.on("click", () => { if (S.sel) { S.sel = null; renderAll(false); } });
   map.getContainer().addEventListener("focus", () => map.scrollWheelZoom.enable());
@@ -1895,7 +1886,6 @@ $("#toDistrict").addEventListener("click", () => { if (S.sel) S.focus = SCH[S.se
 return {
   years: () => ({ list: YEARS, sel: S.year, pick: y => setYear(y) }),
   render: renderAll,
-  theme: setTiles,
   resize() { if (map) map.invalidateSize(); },
   has: id => !!SCH[id],
   clear() { if (S.sel) { S.sel = null; renderAll(false); return true; } return false; },
@@ -1936,9 +1926,9 @@ $("#themeSeg").addEventListener("click", e => {
   const v = b.dataset.v; setSeg("themeSeg", v);
   if (v === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", v);
   try { localStorage.setItem("tarrant-schools-theme", v); } catch (_) {}
-  Schools.theme(); render();
+  render();
 });
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { Schools.theme(); render(); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render());
 document.addEventListener("keydown", e => {
   if (e.target.closest("input, select")) return;
   const { list, sel, pick } = VIEWS[S.view].years(), i = list.indexOf(sel);
