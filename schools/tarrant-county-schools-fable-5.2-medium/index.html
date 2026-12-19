@@ -9,10 +9,9 @@
 <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
-/* Page-level aliases onto Bluebonnet 1.2 tokens (../../design/bluebonnet-design-system). Chart series follow the
+/* The page's own series colors, on Bluebonnet 1.2 tokens (../../design/bluebonnet-design-system). Chart series follow the
    system order: bluebonnet, paintbrush, winecup, firewheel, ink-muted; charts with more series add half tints. */
 :root {
-  --grid: var(--line);
   --local: var(--bluebonnet); --state: var(--firewheel); --federal: var(--paintbrush); --cn: var(--winecup);
   --neutral: color-mix(in srgb, var(--line-strong) 55%, var(--surface-raised)); --neutral-link: var(--line);
   --heat: var(--bluebonnet); --heat-0: var(--bluebonnet-soft); --mid: var(--surface-sunken);
@@ -36,7 +35,7 @@ p { margin: 0 0 var(--space-3); }
 .bb-stats { --bb-stat-min: 10.5rem; margin: var(--space-4) 0 var(--space-2); }
 /* Bluebonnet 1.2: serif for reading (intro, subtitles, callouts); the condensed UI sans for anything you
    operate or compare: controls, figures, legends, bar charts, tables, the school panel and tips. */
-.maplegend, .panel, .note, .mini, .changes, .chart { font-family: var(--font-ui); }
+.maplegend, .panel, .mini, .changes, .chart { font-family: var(--font-ui); }
 /* the toolbar is Bluebonnet's bb-controls--sticky; the year chips take a full row when they don't fit */
 .bb-controls > .yrs { flex: 0 1 auto; grid-template-columns: minmax(0, 1fr); } /* beside Dollars when it fits; on its own line, scrolling, when not */
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
@@ -52,7 +51,6 @@ p { margin: 0 0 var(--space-3); }
 #c-fedMap { --bb-map-selected: var(--chart-focus); }
 @media (max-width: 52rem) { .fedgrid { grid-template-columns: minmax(0, 1fr); } .fedmap { max-width: 26rem; } }
 .chart svg { display: block; width: 100%; height: auto; }
-.note { font-size: 14px; line-height: 22px; color: var(--ink-muted); margin-top: var(--space-2); }
 .dn { color: var(--down); } .upc { color: var(--up); }
 
 /* dumbbell marks inside Bluebonnet's stacked-bar track (the rows, axis and gridlines are .bb-bars--stacked) */
@@ -70,7 +68,7 @@ p { margin: 0 0 var(--space-3); }
 .bb-table td { white-space: nowrap; }
 .bb-table tbody tr.click { cursor: pointer; }
 .bb-table tr.all td { font-style: italic; }
-.bb-table-wrap + .note, .bb-table-wrap { margin-top: var(--space-1); }
+.bb-table-wrap + .bb-chart__note, .bb-table-wrap { margin-top: var(--space-1); }
 .bb-table-wrap--scroll { max-height: 560px; }
 .heat td.h { color: var(--ink); }
 .heat td.h.inv { color: var(--on-bluebonnet); }
@@ -107,8 +105,6 @@ p { margin: 0 0 var(--space-3); }
 .maplegend .bb-ramp__nodata-swatch { background: var(--neutral); border: 0; border-radius: 50%; width: 10px; height: 10px; }
 .maplegend__dists { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 .panel h3 { font-size: 19px; line-height: 26px; margin: 0 0 2px; }
-.panel .meta { font-size: 13px; line-height: 18px; color: var(--ink-muted); margin-bottom: var(--space-3); }
-.panel h4 { font: 600 12px/16px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; margin: var(--space-3) 0 var(--space-1); color: var(--ink-muted); }
 .panel .x { float: right; border: 0; background: none; color: var(--ink-muted); font-size: 18px; cursor: pointer; line-height: 1; padding: 0 2px; }
 .dist-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
 #view-schools .bb-bars li.is-focus .bb-bars__label::before { content: none; }
@@ -129,9 +125,8 @@ p { margin: 0 0 var(--space-3); }
 <div id="tip" class="bb-tip" role="tooltip" hidden></div>
 <div class="bb-container" style="--bb-container: 1240px">
 <header>
-  <div class="bb-seg bb-head__tools" id="themeSeg" aria-label="Color theme">
-    <button data-value="auto">Auto</button><button data-value="light">Light</button><button data-value="dark">Dark</button>
-  </div>
+  <div class="bb-head__tools" id="themeSeg" data-bb-theme-key="tarrant-schools-theme"></div>
+  <script src="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
   <h1>Tarrant County schools: 16 districts, their money, and every campus</h1>
   <p class="lede">Revenue, federal money, spending and USDA school meals for every independent school district in Tarrant County, Texas, fiscal 2011 through 2025, with meal claims through 2025-26. Three views share one district and one year: the <b>county</b> view puts the 16 districts side by side, the <b>district</b> view follows one district's money from source to spending, and the <b>schools</b> view maps what each campus spends. For the rest of the state, see the <a href="../texas-isd-statewide-opus-5.5-high/">Texas explorer</a>.</p>
 </header>
@@ -220,12 +215,12 @@ p { margin: 0 0 var(--space-3); }
       <h3>Share of students claimed at the free rate: 2024-25 → 2025-26</h3>
       <div class="bb-legend bb-legend--inline"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--ring"></span>2024-25</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--cn); background:var(--cn)"></span>2025-26</li></ul></div>
       <div id="c-dumbbell"></div>
-      <p class="note">October claims: students counted free ÷ enrollment. "CEP" marks districts where every school is on the Community Eligibility Provision; "part CEP" where some schools are. A CEP district at 100% has an ISP of at least 62.5%.</p>
+      <p class="bb-chart__note">October claims: students counted free ÷ enrollment. "CEP" marks districts where every school is on the Community Eligibility Provision; "part CEP" where some schools are. A CEP district at 100% has an ISP of at least 62.5%.</p>
     </div>
     <div>
       <h3>USDA school-year reimbursement: 2024-25 vs 2025-26</h3>
       <div id="c-reimb" class="bb-table-wrap"></div>
-      <p class="note">Breakfast, lunch and snack claims to the Texas Department of Agriculture, nominal dollars, counting only the months each district claimed in both years so a late or missing month doesn't skew the change.</p>
+      <p class="bb-chart__note">Breakfast, lunch and snack claims to the Texas Department of Agriculture, nominal dollars, counting only the months each district claimed in both years so a late or missing month doesn't skew the change.</p>
     </div>
   </div>
   <div class="bb-alert bb-alert--plain bb-alert--neutral" id="c-mealCallout"></div>
@@ -234,13 +229,13 @@ p { margin: 0 0 var(--space-3); }
       <h3>Free-rate share over time</h3>
       <div class="bb-legend bb-legend--inline" id="c-freeLegend"></div>
       <div class="chart" id="c-freeTrend"></div>
-      <p class="note">2020-21 and 2021-22 are left out: USDA waivers let every school serve free meals under summer rules, so October claims don't measure eligibility.</p>
+      <p class="bb-chart__note">2020-21 and 2021-22 are left out: USDA waivers let every school serve free meals under summer rules, so October claims don't measure eligibility.</p>
     </div>
     <div>
       <h3>USDA child-nutrition revenue per student</h3>
       <div class="bb-legend bb-legend--inline" id="c-cnLegend"></div>
       <div class="chart" id="c-cnTrend"></div>
-      <p class="note">Food-service fund revenue from USDA (cash reimbursement and donated USDA Foods) from TEA audited actuals, divided by fall enrollment. Uses the dollars setting above.</p>
+      <p class="bb-chart__note">Food-service fund revenue from USDA (cash reimbursement and donated USDA Foods) from TEA audited actuals, divided by fall enrollment. Uses the dollars setting above.</p>
     </div>
   </div>
 </section>
@@ -249,7 +244,7 @@ p { margin: 0 0 var(--space-3); }
   <h2>Spending by function</h2>
   <div class="bb-panel__dek" id="c-spendSub"></div>
   <div class="bb-table-wrap" id="c-heat"></div>
-  <p class="note">Shading compares districts within each column (stronger blue = higher). Debt and construction swing with bond programs; recapture is what property-wealthy districts pay the state under Texas school finance.</p>
+  <p class="bb-chart__note">Shading compares districts within each column (stronger blue = higher). Debt and construction swing with bond programs; recapture is what property-wealthy districts pay the state under Texas school finance.</p>
 </section>
 
 <section class="bb-panel" id="c-enroll">
@@ -330,24 +325,24 @@ p { margin: 0 0 var(--space-3); }
       <h3>USDA child-nutrition revenue (actuals)</h3>
       <div class="bb-legend bb-legend--inline" id="d-cnLegend"></div>
       <div class="chart" id="d-cnChart"></div>
-      <p class="note">From the district's food-service fund in TEA PEIMS, nominal dollars. Commodities are USDA Foods valued at cost. Pandemic-era summer and year-round meals (Seamless Summer Option) are booked as breakfast and lunch.</p>
+      <p class="bb-chart__note">From the district's food-service fund in TEA PEIMS, nominal dollars. Commodities are USDA Foods valued at cost. Pandemic-era summer and year-round meals (Seamless Summer Option) are booked as breakfast and lunch.</p>
     </div>
     <div>
       <h3>Meals claimed by school year</h3>
       <div class="bb-legend bb-legend--inline" id="d-mealLegend"></div>
       <div class="chart" id="d-mealChart"></div>
-      <p class="note">Texas Department of Agriculture reimbursement claims. In 2020-21 most meals were served under the Seamless Summer Option, so regular school-year claims are small or missing.</p>
+      <p class="bb-chart__note">Texas Department of Agriculture reimbursement claims. In 2020-21 most meals were served under the Seamless Summer Option, so regular school-year claims are small or missing.</p>
     </div>
     <div>
       <h3>Share of students claimed at the free rate</h3>
       <div class="chart" id="d-freeChart"></div>
-      <p class="note">October claims: students counted free ÷ enrollment. 2020-21 and 2021-22 are left out because USDA waivers let every school serve free meals. Dashed line: the ISP implied by that share (÷ 1.6) in years when every school was on CEP; at a 100% free share the ISP is at least 62.5%.</p>
+      <p class="bb-chart__note">October claims: students counted free ÷ enrollment. 2020-21 and 2021-22 are left out because USDA waivers let every school serve free meals. Dashed line: the ISP implied by that share (÷ 1.6) in years when every school was on CEP; at a 100% free share the ISP is at least 62.5%.</p>
     </div>
     <div>
       <h3>Monthly USDA reimbursement: 2024-25 vs 2025-26</h3>
       <div class="bb-legend bb-legend--inline" id="d-monLegend"></div>
       <div class="chart" id="d-monthChart"></div>
-      <p class="note">School-year National School Lunch and School Breakfast claims only (no summer or after-school supper).</p>
+      <p class="bb-chart__note">School-year National School Lunch and School Breakfast claims only (no summer or after-school supper).</p>
     </div>
   </div>
   <div class="bb-alert bb-alert--plain bb-alert--neutral" id="d-mealCallout"></div>
@@ -355,7 +350,7 @@ p { margin: 0 0 var(--space-3); }
     <div id="d-foodBudgetWrap">
       <h3>Budgeted food-service spending (adopted budgets)</h3>
       <div class="chart" id="d-foodBudget"></div>
-      <p class="note">Function 35 across official funds. FY2026 includes the district's PEIMS food-service budget (fund 240), which ran about $12 million above that fund's revenue.</p>
+      <p class="bb-chart__note">Function 35 across official funds. FY2026 includes the district's PEIMS food-service budget (fund 240), which ran about $12 million above that fund's revenue.</p>
     </div>
     <div>
       <h3>What to watch</h3>
@@ -445,7 +440,7 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-panel__dek" id="s-mealSub"></div>
   <div class="bb-alert bb-alert--plain bb-alert--neutral" id="s-mealCallout"></div>
   <div class="bb-table-wrap bb-table-wrap--scroll" id="s-mealTable" style="margin-top:12px"></div>
-  <p class="note">From Texas Department of Agriculture claims. Enrollment and free share are October counts in the claim. Participation is average daily lunches (or breakfasts) ÷ that enrollment. Reimbursement compares only months the school claimed in both years. Fort Worth claims CEP as one district-wide group, so every Fort Worth school shows the same free share.</p>
+  <p class="bb-chart__note">From Texas Department of Agriculture claims. Enrollment and free share are October counts in the claim. Participation is average daily lunches (or breakfasts) ÷ that enrollment. Reimbursement compares only months the school claimed in both years. Fort Worth claims CEP as one district-wide group, so every Fort Worth school shows the same free share.</p>
 </section>
 
 <section class="bb-panel">
@@ -653,7 +648,7 @@ function lineMany(box, { xs, series, ref, label = String, yFmt, valFmt, yMin, yM
   const yS = v => m.t + ih - (v - t.min) / (t.max - t.min) * ih;
   const g = el("g", { class: "axis" }, s);
   t.ticks.forEach(v => {
-    el("line", { x1: m.l, x2: m.l + iw, y1: yS(v), y2: yS(v), stroke: css("--grid") }, g);
+    el("line", { x1: m.l, x2: m.l + iw, y1: yS(v), y2: yS(v), stroke: css("--line") }, g);
     el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = yFmt(v);
   });
   const every = narrow ? Math.max(xLabelEvery, 2) : xLabelEvery;
@@ -1011,7 +1006,7 @@ function stackedBars(container, { yrs, series, selected, onSelect, height = 300,
   const yS = v => m.t + ih - v / max * ih;
   const g = el("g", { class: "axis" }, s);
   tk.forEach(t => {
-    el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--grid"), "stroke-width": 1 }, g);
+    el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--line"), "stroke-width": 1 }, g);
     el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = axisFmt(t);
   });
   const bw = iw / yrs.length, barW = Math.min(44, bw * 0.68);
@@ -1055,7 +1050,7 @@ function lineChart(container, { xs, series, height = 240, label = String, yFmt =
   const yS = v => m.t + ih - (v - yMin) / (max - yMin) * ih;
   const g = el("g", { class: "axis" }, s);
   tk.forEach(v => {
-    el("line", { x1: m.l, x2: W - m.r, y1: yS(v), y2: yS(v), stroke: css("--grid") }, g);
+    el("line", { x1: m.l, x2: W - m.r, y1: yS(v), y2: yS(v), stroke: css("--line") }, g);
     el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = yFmt(v);
   });
   xs.forEach((x, i) => { if (i % xLabelEvery === 0 || i === xs.length - 1) el("text", { x: xS(i), y: H - 8, "text-anchor": "middle" }, g).textContent = label(x); });
@@ -1282,7 +1277,7 @@ function drawMultiples() {
     const s = svgRoot(c, W, H);
     const mx = Math.max(...vals) || 1;
     const xS = j => m + j / (ys.length - 1) * (W - 2 * m), yS = v => H - m - v / mx * (H - 2 * m - 6);
-    el("line", { x1: m, x2: W - m, y1: H - m, y2: H - m, stroke: css("--grid") }, s);
+    el("line", { x1: m, x2: W - m, y1: H - m, y2: H - m, stroke: css("--line") }, s);
     el("path", { d: vals.map((v, j) => (j ? "L" : "M") + xS(j) + "," + yS(v)).join(""), fill: "none", stroke: k === "food" ? css("--cn") : css("--bluebonnet"), "stroke-width": 2 }, s);
     el("circle", { cx: xS(i), cy: yS(vals[i]), r: 4, fill: k === "food" ? css("--cn") : css("--bluebonnet"), stroke: css("--surface-raised"), "stroke-width": 2 }, s);
     const ov = el("rect", { x: 0, y: 0, width: W, height: H, fill: "transparent", style: "cursor:pointer" }, s);
@@ -1522,7 +1517,7 @@ function stackedBars(box, { series, values, height = 220, width = 560, fmt, axis
   const { max, ticks: tk } = ticks(Math.max(...totals) || 1, 4);
   const yS = v => m.t + ih - v / max * ih;
   const g = el("g", { class: "axis" }, s);
-  tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--grid") }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = axisFmt(t); });
+  tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--line") }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = axisFmt(t); });
   const bw = iw / NY, barW = Math.min(28, bw * 0.7), every = W < 420 ? 3 : 2;
   Y.forEach((y, i) => {
     const cx = m.l + bw * i + bw / 2, col = el("g", { style: onSelect ? "cursor:pointer" : "" }, s);
@@ -1548,7 +1543,7 @@ function sparkline(box, { values, fmt, height = 70, width = 320, color }) {
   const v = values.filter(x => x != null); if (!v.length) { box.innerHTML = '<span class="muted small">no data</span>'; return; }
   const mx = Math.max(...v), mn = Math.min(0, ...v);
   const xS = i => m.l + i / (values.length - 1) * iw, yS = x => m.t + ih - (x - mn) / (mx - mn || 1) * ih;
-  el("line", { x1: m.l, x2: W - m.r, y1: yS(0), y2: yS(0), stroke: css("--grid") }, s);
+  el("line", { x1: m.l, x2: W - m.r, y1: yS(0), y2: yS(0), stroke: css("--line") }, s);
   let d = "", pen = false; values.forEach((x, i) => { if (x == null) { pen = false; return; } d += (pen ? "L" : "M") + xS(i) + "," + yS(x); pen = true; });
   el("path", { d, fill: "none", stroke: color || css("--bluebonnet"), "stroke-width": 2 }, s);
   const i = yi(); if (values[i] != null) el("circle", { cx: xS(i), cy: yS(values[i]), r: 3.5, fill: color || css("--bluebonnet"), stroke: css("--surface-raised"), "stroke-width": 1.5 }, s);
@@ -1639,7 +1634,7 @@ function drawPanel() {
   if (!S.sel || !SCH[S.sel]) {
     const list = visible(i), t = sumSel(list, i), dw = dwidePer(i);
     const per = v => t.enr ? money(real(v, i) / t.enr) : "—";
-    box.innerHTML = `<h3>${cap(selLabel())}</h3><div class="meta">${fyLabel(S.year)} · ${syLabel(S.year)} school year</div>
+    box.innerHTML = `<h3>${cap(selLabel())}</h3><div class="bb-subline">${fyLabel(S.year)} · ${syLabel(S.year)} school year</div>
       <dl class="bb-kv"><div><dt>Schools with spending and enrollment</dt><dd>${t.n}</dd></div><div><dt>Students</dt><dd>${t.enr.toLocaleString()}</dd></div>
       <div><dt>School-coded spending per student</dt><dd>${per(t.tot)}</dd></div><div><dt>…state &amp; local funds</dt><dd>${per(t.sl)}</dd></div><div><dt>…federal grants</dt><dd>${per(t.fed)}</dd></div><div><dt>…of which Title I</dt><dd>${per(t.t1)}</dd></div><div><dt>…child nutrition</dt><dd>${per(t.cn)}</dd></div>
       <div><dt>District-wide spending per student, not assigned to schools</dt><dd>${money(dw)}</dd></div></dl>
@@ -1651,7 +1646,7 @@ function drawPanel() {
   const fs = FUND_SERIES(), vals = Object.fromEntries(fs.map(sr => [sr.key, Y.map((_, k) => perStu(sp(s, sr.key, k), s, k))]));
   const match = s.m && s.m.match;
   box.innerHTML = `<button class="x" title="Close" aria-label="Close">×</button><h3>${s.n}</h3>
-    <div class="meta">${dot(s.d)}${DNAME[s.d]} · ${s.lvl}${s.gr ? " · grades " + s.gr : ""}${s.addr ? "<br>" + s.addr : ""}${s.open ? "" : "<br><b>Closed or merged</b>"} · TEA campus ${s.id}</div>
+    <div class="bb-subline">${dot(s.d)}${DNAME[s.d]} · ${s.lvl}${s.gr ? " · grades " + s.gr : ""}${s.addr ? "<br>" + s.addr : ""}${s.open ? "" : "<br><b>Closed or merged</b>"} · TEA campus ${s.id}</div>
     <dl class="bb-kv">
       <div><dt>Enrollment, ${fyLabel(S.year)}</dt><dd>${enr(s, i) ? enr(s, i).toLocaleString() : "—"}</dd></div>
       <div><dt>Spending per student</dt><dd>${money(M.sppp.f(s, i))}</dd></div>
@@ -1664,9 +1659,9 @@ function drawPanel() {
       <div><dt>Free share, 2024-25 → 2025-26</dt><dd>${P(meal(s, "e", m25) ? meal(s, "f", m25) / meal(s, "e", m25) : null)} → ${P(meal(s, "e", m26) ? meal(s, "f", m26) / meal(s, "e", m26) : null)}</dd></div>
       <div><dt>USDA reimbursement, 24-25 → 25-26</dt><dd>${match && match[0] ? `${money(match[0], { short: true })} → ${money(match[1], { short: true })} <span class="${match[1] < match[0] ? "dn" : "upc"}">${pct(match[1] / match[0] - 1, 0)}</span>` : "—"}</dd></div>` : ""}
     </dl>
-    <h4>Spending per student by funding source</h4><div class="chart" id="s-pSpend"></div>
-    <h4>Enrollment</h4><div class="chart" id="s-pEnr"></div>
-    ${s.m ? `<h4>Lunch participation</h4><div class="chart" id="s-pLunch"></div>` : ""}`;
+    <h4 class="bb-kv__title">Spending per student by funding source</h4><div class="chart" id="s-pSpend"></div>
+    <h4 class="bb-kv__title">Enrollment</h4><div class="chart" id="s-pEnr"></div>
+    ${s.m ? `<h4 class="bb-kv__title">Lunch participation</h4><div class="chart" id="s-pLunch"></div>` : ""}`;
   box.querySelector(".x").addEventListener("click", () => { S.sel = null; renderAll(false); });
   stackedBars($("#pSpend"), { series: fs, values: vals, height: 190, width: 330, fmt: v => money(v), axisFmt: v => "$" + (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "K" : Math.round(v)), sel: S.year, onSelect: setYear });
   sparkline($("#pEnr"), { values: s.enr, fmt: v => v.toLocaleString(), width: 330 });
@@ -1862,7 +1857,6 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowRight" && i < list.length - 1) pick(list[i + 1]);
   if (e.key === "Escape" && S.view === "schools") Schools.clear();
 });
-try { const t = localStorage.getItem("tarrant-schools-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (_) {}  // before the first draw; themeToggle takes over the buttons
 let rz, lastW = innerWidth;
 addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; render(); Schools.resize(); } }, 150); });
 
