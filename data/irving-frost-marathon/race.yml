@@ -1,0 +1,45 @@
+# Built with tools/race-map:  docker compose run --rm race-map build ../../data/irving-frost-marathon/race.yml
+name: Irving Frost Marathon
+date: 2026-12-19
+place: Irving, Texas · Las Colinas
+units: mi
+time_limit: "6:30"          # all distances, per the race FAQ
+start_label: the Plaza at Toyota Music Factory
+start_address: 340 W. Las Colinas Blvd, Irving, TX 75039
+about: Starts and finishes on the Plaza at Toyota Music Factory, loops Lake Carolyn, then runs out and back on the Campion Trail along the Elm Fork.
+home: ../../
+home_label: AI experiments
+transit_exclude: [Las Colinas APT]   # the Las Colinas people mover no longer runs
+courses:
+  - route: routes.kml
+    track: Half Marathon
+    label: Half
+    long: half marathon
+    distance: half marathon
+    start: "07:30"
+  - route: routes.kml
+    track: Irving Frost Marathon   # exact name wins over partial matches
+    label: Marathon
+    long: marathon
+    distance: marathon
+    start: "07:30"
+  - route: routes.kml
+    track: (10k)
+    label: 10K
+    long: 10K
+    distance: 10 km
+    start: "07:45"
+  - route: routes.kml
+    track: (5k)
+    label: 5K
+    long: 5K
+    distance: 5 km
+    start: "08:00"
+parking:
+  - name: Urban Towers garage
+    at: [32.87204, -96.94444]
+    note: Race parking, 222 W. Las Colinas Blvd. $12.99 on the race page ($11 in the FAQ), card only, opens 5 a.m. Pre-pay at parking.com.
+sources:
+  - [Irving Frost Marathon race page, "https://runsignup.com/Race/TX/Irving/IrvingFrostHalf", Start times, start and finish, race parking]
+  - [Race FAQ, "https://runsignup.com/Race/IrvingFrostHalf/Page/FAQ", "Course limit: 6 h 30 min, all distances"]
+  - [Course maps on plotaroute.com (half 2097756, marathon 2679690, 10K 2097755, 5K 2097752), "https://www.plotaroute.com/route/2097756", Published by Irving Marathon Running Series; saved as routes.kml]

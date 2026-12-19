@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<!-- Built by tools/race-map ({{BUILT}}). Data, styles and script are inlined; MapLibre and the base map load from the web. -->
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
+<script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<style>
+{{BLUEBONNET_CSS}}
+</style>
+<style>
+  .bb-head__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
+  .stage { position: relative; height: min(74vh, 780px); min-height: 420px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  #map { position: absolute; inset: 0; }
+  .stage__loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: var(--text-caption); color: var(--ink-muted); }
+  .bb-controls { margin-bottom: var(--space-3); }
+  .layers { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: var(--text-caption); }
+  .layers label { display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; }
+  .grid2 { display: grid; grid-template-columns: 1fr; gap: var(--space-6); margin-top: var(--space-6); }
+  @media (min-width: 980px) { .grid2 { grid-template-columns: 1.1fr 1fr; } }
+  .bb-table { font-variant-numeric: tabular-nums; }
+  .bb-table tbody tr[data-fly] { cursor: pointer; }
+  .bb-table td small { color: var(--ink-muted); }
+  .tag { display: inline-block; font: var(--text-label); font-weight: 600; padding: 1px 6px; border-radius: var(--radius-pill); white-space: nowrap; }
+  .tag--free { background: var(--bluebonnet-soft); color: var(--bluebonnet-deep); }
+  .tag--locked { background: var(--paintbrush-soft); color: var(--paintbrush); }
+  .tag--official { background: var(--winecup); color: #fff; }
+  .tag--muted { background: var(--surface-sunken); color: var(--ink-muted); }
+  .maplibregl-popup-content { background: var(--surface-raised); color: var(--ink); font: var(--text-caption); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); box-shadow: var(--shadow-2); max-width: 270px; }
+  .maplibregl-popup-content b { font-weight: 600; }
+  .maplibregl-popup-content p { margin: 2px 0 0; }
+  .maplibregl-popup-tip { border-top-color: var(--surface-raised) !important; border-bottom-color: var(--surface-raised) !important; }
+  .maplibregl-popup-close-button { color: var(--ink-muted); }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3) var(--space-6); margin: var(--space-4) 0 var(--space-6); }
+  .facts div { border-top: 1px solid var(--line); padding-top: var(--space-2); }
+  .facts dt { font: var(--text-label); color: var(--ink-muted); text-transform: uppercase; letter-spacing: .04em; }
+  .facts dd { margin: 2px 0 0; font: var(--text-data); font-weight: 600; }
+  .facts dd small { display: block; font: var(--text-caption); color: var(--ink-muted); }
+  h2 { margin-top: 0; }
+  .sub { color: var(--ink-muted); font: var(--text-caption); margin: calc(-1 * var(--space-2)) 0 var(--space-3); }
+  @media (max-width: 600px) { .stage { height: 62vh; min-height: 380px; } .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<main class="bb-report">
+  <header class="bb-head" style="padding-top: var(--space-6); margin-bottom: var(--space-4)">
+    <p class="bb-head__kicker" id="kicker"></p>
+    <h1 class="bb-head__title" id="headline"></h1>
+    <p class="bb-head__dek" id="dek"></p>
+    <p class="bb-byline"><span class="bb-stamp" id="date"></span><span>Course from the race's route file; streets, lots and parks from OpenStreetMap</span></p>
+  </header>
+
+  <div class="bb-controls bb-wide" role="group" aria-label="Map settings">
+    <div class="bb-control" id="course-control">
+      <span class="bb-control__label" id="l-course">Course</span>
+      <div class="bb-seg" id="course" aria-labelledby="l-course"></div>
+    </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="lead">Front runners</label>
+      <select class="bb-field__control bb-select" id="lead"></select>
+    </div>
+    <div class="bb-control">
+      <label class="bb-control__label" for="tail">Last finishers</label>
+      <select class="bb-field__control bb-select" id="tail"></select>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label">Show</span>
+      <div class="layers" id="layers">
+        <label><input type="checkbox" data-layer="closed" checked> Closed streets</label>
+        <label><input type="checkbox" data-layer="cross" checked> Crossings</label>
+        <label><input type="checkbox" data-layer="parking" checked> Parking</label>
+        <label><input type="checkbox" data-layer="parks" checked> Parks</label>
+        <label><input type="checkbox" data-layer="walks" checked> Walks</label>
+        <label id="others-toggle"><input type="checkbox" data-layer="others"> Other distances</label>
+      </div>
+    </div>
+  </div>
+
+  <div class="bb-wide">
+    <div class="bb-legend bb-legend--inline" id="legend" aria-label="Legend"></div>
+    <div class="stage">
+      <p class="stage__loading" id="loading">Loading map…</p>
+      <div id="map" aria-label="Map of the course"></div>
+    </div>
+    <p class="bb-chart__note" id="note" style="margin-top: var(--space-2)"></p>
+  </div>
+
+  <dl class="facts bb-wide" id="facts"></dl>
+
+  <div class="grid2 bb-wide">
+    <section aria-labelledby="h-closed">
+      <h2 id="h-closed">Streets the course runs on</h2>
+      <p class="sub" id="closed-sub"></p>
+      <div class="bb-table-wrap"><table class="bb-table" id="closed"><thead><tr><th>Street</th><th class="bb-num" id="closed-unit">Miles</th><th class="bb-num">Runners on it</th><th class="bb-num hide-sm" id="clear-col">All races clear</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section aria-labelledby="h-park">
+      <h2 id="h-park">Where to park</h2>
+      <p class="sub" id="park-sub"></p>
+      <div class="bb-table-wrap"><table class="bb-table" id="parking"><thead><tr><th>Lot</th><th class="bb-num">Walk to start</th><th class="bb-num">To course</th><th>Drive out mid-race</th></tr></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+
+  <div class="grid2 bb-wide">
+    <section aria-labelledby="h-cross">
+      <h2 id="h-cross">Cross streets blocked</h2>
+      <p class="sub">At-grade crossings of the course. Police usually hold these for the whole window, and may wave cars through in gaps between runners.</p>
+      <div class="bb-table-wrap"><table class="bb-table" id="cross"><thead><tr><th>Street</th><th class="bb-num" id="cross-unit">Mile</th><th class="bb-num">Runners pass</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section aria-labelledby="h-parks">
+      <h2 id="h-parks">Parks on the course</h2>
+      <p class="sub">Parks within 200 feet of the course, and when runners go by.</p>
+      <div class="bb-table-wrap"><table class="bb-table" id="parks"><thead><tr><th>Park</th><th class="bb-num" id="parks-unit">Course miles</th><th class="bb-num">Runners pass</th></tr></thead><tbody></tbody></table></div>
+      <h3 style="margin-top: var(--space-6)">Without a car</h3>
+      <div id="transit"></div>
+    </section>
+  </div>
+
+  <div class="bb-caveat bb-wide" style="margin-top: var(--space-8)">
+    <p class="bb-caveat__label">What this doesn't know</p>
+    <p id="caveat"></p>
+  </div>
+
+  <details class="bb-methods bb-wide">
+    <summary>How this was made</summary>
+    <div class="bb-methods__body">
+      <p>Each 5 m step of the course is matched to the nearest OpenStreetMap way within 16 m running the same direction. Drivable ways become the streets the course runs on; footways, paths and cycleways are trail. Roads that cut across the course, and aren't on a bridge or in a tunnel, are the crossings. Course lines drawn by hand rather than snapped to the map can match the wrong way where two run side by side.</p>
+      <p>Walks follow mapped footpaths, trails and streets (not freeways or ways tagged no foot traffic), from the nearest edge of each lot or park to the nearest point on the course, and to the start. Lots and parks more than the set minutes from every point on the course are left off the map.</p>
+      <p>For parking, every drivable way in the shaded area becomes a road graph. The course's streets and crossings are removed, and a lot counts as "free to leave" if its nearest road still connects to a freeway or to the edge of the shaded area. Lots that only connect to roads boxed in by the course are marked "boxed in". One-way rules and turns are ignored.</p>
+      <p>Times are the start time plus distance times pace. The front runners' pace is scaled for distance with Riegel's formula (pace grows with distance to the power 0.06).</p>
+    </div>
+  </details>
+
+  <ol class="bb-sources bb-wide" id="sources"></ol>
+</main>
+<script>window.RACE = {{DATA}};</script>
+<script type="module">
+{{APP}}
+</script>
+</body>
+</html>

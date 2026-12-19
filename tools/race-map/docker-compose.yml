@@ -1,0 +1,9 @@
+# Mounts the whole repo so the page can inline Bluebonnet and paths like ../../data/... work.
+# Run from this folder:  docker compose run --rm race-map build ../../data/irving-frost-marathon/race.yml
+services:
+  race-map:
+    build: .
+    image: race-map
+    working_dir: /repo/tools/race-map
+    volumes:
+      - ../..:/repo
