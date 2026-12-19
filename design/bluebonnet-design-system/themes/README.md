@@ -37,3 +37,16 @@ On a Bluebonnet page, use `dist/1.2/bluebonnet-code.css` instead: same colors as
 Light editors are white (`surface-raised`) with `surface-sunken` around the islands; dark editors are `surface` with the darker `surface-sunken` around them. Selection is `bluebonnet-soft`, search hits `warning-soft`, errors a `danger` wave, warnings a `firewheel` wave, TODOs `paintbrush`.
 
 Checked by loading the jar in a sandboxed IntelliJ IDEA 2026.3 (separate config and plugin folders): the plugin and both themes load with no warnings, and the IDE fetches `updatePlugins.xml` once it is set as a repository.
+
+## iTerm2
+
+`iterm/Bluebonnet Dark.itermcolors`: a dark color preset. Import with Settings › Profiles › Colors › Color Presets… › Import…, then pick Bluebonnet Dark from the same menu.
+
+`ink` on `surface`, selection `bluebonnet-soft`, links `bluebonnet`. The eight normal ANSI colors are chart series (4.8 to 5.8:1 on the background) and the bright ones are text tokens (7.5:1 and up), so every normal and bright pair differs:
+
+| | Black | Red | Green | Yellow | Blue | Magenta | Cyan | White |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Normal | `line-strong` | `chart-2` | `chart-6` | `chart-4` | `chart-1` | `chart-8` | `chart-3` | `ink-muted` |
+| Bright | `code-comment` | `paintbrush` | `success` | `firewheel` | `bluebonnet` | `winecup` | `code-function` | `ink` |
+
+Black is 3.9:1, as dark themes usually leave it; bright black, which shells use for dim text, is 6.2:1. The IntelliJ dark scheme's console uses the same sixteen. There is no light preset yet: add `"light"` to the iTerm loop in `code_themes.py` after giving the light ANSI set distinct bright colors.

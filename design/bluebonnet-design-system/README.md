@@ -74,7 +74,7 @@ import { theme, focus } from "./dist/1.2/bluebonnet-charts.js";
 | `components/README.md` | Usage guidelines for each component. |
 | `src/code.css`, `code_themes.py` | Code blocks and the syntax color mapping. `build.py` turns them into `dist/1.2/bluebonnet-code.css`, `themes/highlightjs/` and `themes/intellij/`. |
 | `dist/1.2/bluebonnet-code.css`, `bluebonnet-code.js` | Code block add-on: `.bb-code`, `.tk-*` spans and highlight.js colors on the `code-*` tokens; a module that highlights blocks line by line and wires copy buttons. |
-| `themes/` | The code colors for other tools: highlight.js theme files and IntelliJ schemes and plugin. See [themes/README.md](themes/README.md). |
+| `themes/` | The code colors for other tools: highlight.js theme files, IntelliJ schemes and plugin, and an iTerm2 dark preset. See [themes/README.md](themes/README.md). |
 | `syntax.html` | The syntax highlighting specimen. |
 | `build.py` | Rebuilds `dist/<version>/*.css`, the Tailwind preset and the Figma tokens from `tokens.json` and `src/`. |
 

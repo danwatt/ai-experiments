@@ -49,6 +49,10 @@
   .use { border-top: 2px solid var(--ink); padding-top: var(--space-4); min-width: 0; }
   .use > h3 { margin-top: 0; }
   .use ol { padding-left: 1.2em; }
+  .term { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font: var(--text-mono); overflow-x: auto; white-space: pre; }
+  .term b { font-weight: 700; }
+  .ansi { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px; margin-top: var(--space-3); }
+  .ansi span { height: 28px; border-radius: var(--radius-sm); font: 600 11px/28px var(--font-ui); text-align: center; }
   .downloads { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0; }
   .shot { margin: var(--space-4) 0 0; }
   .shot img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); }
@@ -184,7 +188,7 @@
   <!-- ===== Use it ===== -->
   <section aria-labelledby="h-use">
     <p class="text-label eyebrow">Use it</p>
-    <h2 id="h-use">Pages, highlight.js and IntelliJ</h2>
+    <h2 id="h-use">Pages, highlight.js, IntelliJ and iTerm2</h2>
     <div class="uses">
       <div class="use">
         <h3>On a Bluebonnet page</h3>
@@ -227,6 +231,22 @@
           <li><b>Updates:</b> IntelliJ warns "Cannot update plugin" for anything installed from disk. Add <code>https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/themes/intellij/updatePlugins.xml</code> in Settings › Plugins › ⚙ › Manage Plugin Repositories, then click "Choose where to get updates from" and pick it.</li>
           <li><b>Editor colors only:</b> Settings › Editor › Color Scheme › ⚙ › Import Scheme › IntelliJ IDEA color scheme, pick an .icls. It sits on Default (light) or Darcula (dark), so anything not set falls back to those.</li>
         </ol>
+      </div>
+
+      <div class="use">
+        <h3>iTerm2</h3>
+        <p>A dark color preset: <code>ink</code> on <code>surface</code>, the chart series for the eight normal colors and the text tokens for the bright ones, so every pair differs and all but black clear 4.5:1. Bright black, used for dim text such as shell suggestions, is the comment color.</p>
+        <div class="downloads">
+          <a class="bb-btn bb-btn--primary" href="themes/iterm/Bluebonnet%20Dark.itermcolors" download>Bluebonnet Dark.itermcolors</a>
+        </div>
+        <ol>
+          <li>Settings › Profiles › Colors › Color Presets… › Import…, pick the file.</li>
+          <li>Choose <b>Bluebonnet Dark</b> from the same menu.</li>
+        </ol>
+        <div id="term" hidden>
+          <pre class="term" aria-label="Terminal preview"></pre>
+          <div class="ansi" aria-label="The sixteen ANSI colors, normal then bright"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -635,6 +655,44 @@ for (const sheet of document.styleSheets) {
     }
   }
 }
+// ---------- iTerm2 preview, read from the .itermcolors file itself ----------
+fetch("themes/iterm/Bluebonnet%20Dark.itermcolors").then((r) => r.text()).then((xml) => {
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  const top = doc.querySelector("plist > dict");
+  const colors = {};
+  for (const key of top.querySelectorAll(":scope > key")) {
+    const dict = key.nextElementSibling;
+    const comp = {};
+    for (const k of dict.querySelectorAll(":scope > key")) comp[k.textContent] = parseFloat(k.nextElementSibling.textContent);
+    const hex = (v) => Math.round((v ?? 0) * 255).toString(16).padStart(2, "0");
+    colors[key.textContent] = "#" + hex(comp["Red Component"]) + hex(comp["Green Component"]) + hex(comp["Blue Component"]);
+  }
+  const a = (n, text, bold) => `<span style="color:${colors[`Ansi ${n} Color`]}">${bold ? `<b>${text}</b>` : text}</span>`;
+  const p = a(10, "~/bluebonnet", true) + " " + a(12, "$");
+  const term = document.querySelector("#term .term");
+  term.style.background = colors["Background Color"];
+  term.style.color = colors["Foreground Color"];
+  term.innerHTML = [
+    `${p} git status --short`,
+    `${a(1, " M")} tokens.json`,
+    `${a(1, "??")} themes/iterm/`,
+    `${p} git log --oneline -2`,
+    `${a(3, "c77db3a")} (${a(14, "HEAD", true)} -> ${a(10, "master", true)}, ${a(9, "origin/master", true)}) Bluebonnet: code colors`,
+    `${a(3, "96570fe")} Add The Bible as Its Own Index`,
+    `${p} ls`,
+    `build.py  ${a(4, "dist", true)}  ${a(4, "src", true)}  ${a(4, "themes", true)}  tokens.json  ${a(2, "build.sh", true)}`,
+    `${p} python3 build.py ${a(8, "--check")}`,
+    `${a(2, "ok")}  ${a(5, "6")} tokens  ${a(6, "16")} colors  ${a(3, "1 warning")}  ${a(1, "0 errors")}`,
+  ].join("\n");
+  const names = ["black", "red", "green", "yellow", "blue", "magenta", "cyan", "white"];
+  document.querySelector("#term .ansi").innerHTML = Array.from({ length: 16 }, (_, i) => {
+    const bg = colors[`Ansi ${i} Color`];
+    const fg = i === 0 ? colors["Foreground Color"] : colors["Background Color"];
+    return `<span style="background:${bg};color:${fg}" title="${i > 7 ? "bright " : ""}${names[i % 8]} ${bg}">${i}</span>`;
+  }).join("");
+  document.getElementById("term").hidden = false;
+});
+
 document.getElementById("scope-rows").innerHTML = [...byToken].map(([tok, scopes]) =>
   `<tr><td><code class="scope-tok" style="color:var(--${tok === "inherits" ? "ink" : tok})">${tok}</code></td><td class="scopes">${scopes.map((s) => `<code>${s}</code>`).join("")}</td></tr>`
 ).join("");

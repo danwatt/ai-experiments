@@ -7,6 +7,7 @@ Added inside `dist/1.2/`; nothing that was there changes.
 - **`bluebonnet-code.css`** (new): the `.bb-code` block (bar with language, file and copy, line numbers, highlighted, added and deleted lines, callouts and notes, shell prompts, "Listing N" in reports), `.tk-*` classes for hand-tagged code, and highlight.js scopes mapped to the tokens.
 - **`bluebonnet-code.js`** (new): `highlightBlocks`, `highlight`, `splitLines` and `copyButtons`, for highlight.js output with one element per line.
 - **Themes for other tools**, written by `build.py` from the same mapping (`code_themes.py`): highlight.js `bluebonnet-light.css` and `bluebonnet-dark.css`, and IntelliJ color schemes plus a theme plugin on Islands Light and Islands Dark, in `themes/`.
+- **iTerm2 dark preset**, `themes/iterm/Bluebonnet Dark.itermcolors`: chart series for the normal ANSI colors, text tokens for the bright ones. The IntelliJ dark console now uses the same sixteen (plugin 1.2.1).
 - **Syntax highlighting page** (`syntax.html`): every language in both themes side by side, your own code, the contrast table and the scope map.
 
 ## 1.2 · Dec 1, 2026

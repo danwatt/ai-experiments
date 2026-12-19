@@ -10,6 +10,7 @@ Roles are token names, so every color here is a Bluebonnet token, resolved per t
 """
 import io
 import json
+import plistlib
 import zipfile
 
 PAGE = "https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/syntax.html"
@@ -274,13 +275,49 @@ ANSI = {
               "MAGENTA": "winecup", "CYAN": F, "WHITE": MUTED,
               "BLACK_BRIGHT": "line-strong", "RED_BRIGHT": "paintbrush", "GREEN_BRIGHT": S, "YELLOW_BRIGHT": "warning",
               "BLUE_BRIGHT": "bluebonnet-deep", "MAGENTA_BRIGHT": T, "CYAN_BRIGHT": F, "WHITE_BRIGHT": MUTED},
-    "dark": {"BLACK": "line-strong", "RED": "danger", "GREEN": "success", "YELLOW": "warning", "BLUE": "bluebonnet",
-             "MAGENTA": "winecup", "CYAN": F, "WHITE": MUTED,
-             "BLACK_BRIGHT": MUTED, "RED_BRIGHT": "paintbrush", "GREEN_BRIGHT": S, "YELLOW_BRIGHT": "firewheel",
-             "BLUE_BRIGHT": "bluebonnet-deep", "MAGENTA_BRIGHT": T, "CYAN_BRIGHT": F, "WHITE_BRIGHT": INK},
+    # Dark: normal colors are the chart series (4.8 to 5.8:1 on surface), bright ones the text tokens (7.5:1 up),
+    # so every pair differs. Bright black is the comment color: dimmer than white, still 6:1.
+    "dark": {"BLACK": "line-strong", "RED": "chart-2", "GREEN": "chart-6", "YELLOW": "chart-4", "BLUE": "chart-1",
+             "MAGENTA": "chart-8", "CYAN": "chart-3", "WHITE": MUTED,
+             "BLACK_BRIGHT": C, "RED_BRIGHT": "paintbrush", "GREEN_BRIGHT": "success", "YELLOW_BRIGHT": "firewheel",
+             "BLUE_BRIGHT": "bluebonnet", "MAGENTA_BRIGHT": "winecup", "CYAN_BRIGHT": F, "WHITE_BRIGHT": INK},
 }
 # The console calls ANSI white GRAY, bright black DARKGRAY and bright white WHITE.
 CONSOLE_NAME = {"WHITE": "GRAY", "BLACK_BRIGHT": "DARKGRAY", "WHITE_BRIGHT": "WHITE"}
+
+
+# ---------- iTerm2 ----------
+ANSI_ORDER = ["BLACK", "RED", "GREEN", "YELLOW", "BLUE", "MAGENTA", "CYAN", "WHITE"]
+
+
+def iterm(theme, hexof):
+    """An .itermcolors preset: the IntelliJ console's ANSI colors on the editor ground."""
+    g = GROUND[theme]
+
+    def c(role, alpha=1.0):
+        h = hexof(role).lstrip("#")
+        r, gr, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+        return {"Alpha Component": alpha, "Blue Component": b, "Color Space": "sRGB",
+                "Green Component": gr, "Red Component": r}
+
+    names = ANSI_ORDER + [n + "_BRIGHT" for n in ANSI_ORDER]
+    out = {f"Ansi {i} Color": c(ANSI[theme][n]) for i, n in enumerate(names)}
+    out.update({
+        "Background Color": c(g["editor"]),
+        "Foreground Color": c(INK),
+        "Bold Color": c(INK),
+        "Cursor Color": c(INK),
+        "Cursor Text Color": c(g["editor"]),
+        "Cursor Guide Color": c("bluebonnet-soft", 0.5),
+        "Selection Color": c("bluebonnet-soft"),
+        "Selected Text Color": c(INK),
+        "Link Color": c("bluebonnet"),
+        "Match Background Color": c("warning-soft"),
+        "Badge Color": c("paintbrush", 0.5),
+        "Tab Color": c(g["frame"]),
+        "Underline Color": c("bluebonnet"),
+    })
+    return plistlib.dumps(out, sort_keys=True)
 
 
 def ij_colors(g):
@@ -443,7 +480,7 @@ def ui_theme(theme, title, hexof, scheme_path):
 
 # The plugin's version is the design-system version plus this number. Bump it when the themes change,
 # so IDEs that added updatePlugins.xml as a custom plugin repository offer the update.
-PLUGIN_PATCH = 0
+PLUGIN_PATCH = 1
 BASE = PAGE.rsplit("/", 1)[0]
 REPO_URL = f"{BASE}/themes/intellij/updatePlugins.xml"
 JAR_URL = f"{BASE}/themes/intellij/bluebonnet-intellij.jar"
@@ -528,4 +565,10 @@ def build(tokens, resolve, out_dir, root):
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, files[name])
     (ij / "bluebonnet-intellij.jar").write_bytes(buf.getvalue())
-    print(f"wrote {out_dir.relative_to(root)}/bluebonnet-code.css, themes/highlightjs/*.css, themes/intellij/*")
+
+    # 4. iTerm2 (dark only for now; add "light" to the loop for a light preset)
+    it = root / "themes" / "iterm"
+    it.mkdir(parents=True, exist_ok=True)
+    for t in ["dark"]:
+        (it / f"{titles[t]}.itermcolors").write_bytes(iterm(t, lambda role, t=t: resolve(role, t)))
+    print(f"wrote {out_dir.relative_to(root)}/bluebonnet-code.css, themes/highlightjs/*.css, themes/intellij/*, themes/iterm/*")
