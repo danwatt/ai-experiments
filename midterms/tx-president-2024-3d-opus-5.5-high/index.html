@@ -34,25 +34,15 @@
   .stack > span { display: block; height: 100%; min-width: 0; }
   .stack-labels { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); font: var(--text-caption); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
   .stack-labels b { color: var(--ink); font-weight: 600; }
-  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-  .summary { display: grid; grid-template-columns: 1fr; gap: var(--space-4); margin: var(--space-4) 0; }
-  .detail { min-height: 7rem; }
-  .detail table { width: 100%; font: var(--text-caption); font-variant-numeric: tabular-nums; border-collapse: collapse; margin-top: var(--space-2); }
-  .detail td { padding: 2px 0; border-bottom: 1px solid var(--line); }
-  .detail td:not(:first-child) { text-align: right; padding-left: var(--space-3); }
-  .detail .empty { color: var(--ink-muted); font: var(--text-caption); }
   .detail .county { margin-top: var(--space-3); font: var(--text-caption); color: var(--ink-muted); }
   @media (max-width: 600px) { .stage { height: 58vh; min-height: 360px; } .stage__hint { font-size: 11px; right: var(--space-3); } }
-  @media (min-width: 900px) { .summary { grid-template-columns: 1fr 1fr; gap: var(--space-6); } }
   .bb-table-wrap--scroll { max-height: 28rem; }
   .bb-controls { margin-bottom: var(--space-3); }
-  .bb-head__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
-  .bb-head__dek { font-size: 1.05rem; }
 </style>
 </head>
 <body>
 <main class="bb-report">
-  <header class="bb-head" style="padding-top: var(--space-6); margin-bottom: var(--space-4)">
+  <header class="bb-head bb-head--compact">
     <p class="bb-head__kicker"><a href="../../">AI experiments</a> · 2024 general election · Texas, president</p>
     <h1 class="bb-head__title" id="headline">Texas for president, precinct by precinct</h1>
     <p class="bb-head__dek" id="dek"></p>
@@ -113,7 +103,7 @@
     <p class="bb-chart__note" id="note" style="margin-top: var(--space-2)"></p>
   </div>
 
-  <section class="summary bb-wide" aria-label="Totals">
+  <section class="bb-split bb-wide" aria-label="Totals" style="--bb-split-min: 26rem; margin-block: var(--space-4)">
     <div>
       <h2 class="bb-chart__title" id="state-title">Statewide</h2>
       <div class="stack" id="state-stack"></div>
@@ -169,7 +159,7 @@
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { fmt, segmented, floatingTip, combobox } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, segmented, floatingTip, clickableRows, combobox } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const data = await (await fetch("data/president.json")).json();
 const SEGS = ["dem", "rep", "oth", "none"];
@@ -756,7 +746,7 @@ function tipHTML(v) {
   const p = parts(v);
   return `<span class="bb-tip__title">${vtdName(v)}</span>
     <span class="bb-tip__value">${fmt.num(p.total)}</span> <span class="bb-tip__row">${measure()} · ${fmt.num(p.total / v.area * SQMI)} per sq. mile</span><br>
-    ${SEGS.filter((s) => !(s === "none" && hideNV())).map((s) => `<span class="bb-tip__row"><span class="sw" style="background:${pal[s]}"></span>${LABEL[s]}: ${fmt.num(p[s])} (${p.total ? pct(p[s] / p.total) : "–"})</span>`).join("<br>")}
+    ${SEGS.filter((s) => !(s === "none" && hideNV())).map((s) => `<span class="bb-tip__row"><i class="bb-tip__swatch" style="--bb-swatch:${pal[s]}"></i>${LABEL[s]}: ${fmt.num(p[s])} (${p.total ? pct(p[s] / p.total) : "–"})</span>`).join("<br>")}
     <div class="bb-tip__note">${p.voted ? margin(p) : "No votes"}${p.over ? " · more votes than estimated " + measure() : ""}</div>`;
 }
 let downAt = null, hoverReq = null, hovered = null;
@@ -823,16 +813,16 @@ function stackHTML(p, cls = "stack") {
 }
 function showDetail(v) {
   const el = document.getElementById("detail");
-  if (!v) { el.innerHTML = `<h2 class="bb-chart__title">Selected precinct</h2><p class="empty">Hover or tap a tower to see its numbers.</p>`; return; }
+  if (!v) { el.innerHTML = `<h2 class="bb-chart__title">Selected precinct</h2><p class="bb-empty">Hover or tap a tower to see its numbers.</p>`; return; }
   const p = parts(v), cp = sumParts(v.county.vtds);
   const rows = [["Harris", "Democratic", v.dem], ["Trump", "Republican", v.rep], ["Others", "Stein, Oliver, write-ins", v.oth]]
-    .sort((a, b) => b[2] - a[2]).map(([n, party, x]) => `<tr><td>${n} <span style="color:var(--ink-muted)">${party}</span></td><td>${fmt.num(x)}</td><td>${p.voted ? pct(x / p.voted) : "–"}</td></tr>`).join("");
+    .sort((a, b) => b[2] - a[2]).map(([n, party, x]) => `<tr><td>${n} <span style="color:var(--ink-muted)">${party}</span></td><td class="bb-num">${fmt.num(x)}</td><td class="bb-num">${p.voted ? pct(x / p.voted) : "–"}</td></tr>`).join("");
   el.innerHTML = `<h2 class="bb-chart__title">${vtdName(v)}${state.sel != null ? ` <button class="bb-btn bb-btn--quiet bb-btn--sm" id="clear" type="button">Clear</button>` : ""}</h2>
     ${stackHTML(p)}
     <div class="stack-labels"><span>${hideNV() ? `<b>${fmt.num(p.voted)}</b> presidential votes` : `Voted for president: <b>${p.total ? pct(p.voted / p.total) : "–"}</b> of ${fmt.num(p.total)} ${measure()}`}</span>
       <span>${fmt.num(v.turnout)} ballots · ${fmt.num(v.registered)} registered · ${fmt.num(v.area / SQMI, { digits: v.area < SQMI * 10 ? 1 : 0 })} sq. mi.</span></div>
-    <table><tbody>${rows}</tbody></table>
-    ${p.over ? `<p class="empty">More presidential votes than the estimate of ${measure()}; grey share shown as zero.</p>` : ""}
+    <table class="bb-table bb-table--compact bb-table--unnumbered" style="margin-top: var(--space-2)"><tbody>${rows}</tbody></table>
+    ${p.over ? `<p class="bb-chart__note">More presidential votes than the estimate of ${measure()}; grey share shown as zero.</p>` : ""}
     <p class="county">${v.county.name} County as a whole: ${margin(cp)}${hideNV() ? "" : `, ${pct(cp.voted / cp.total)} voted`}</p>${stackHTML(cp, "stack stack--thin")}`;
   el.querySelector("#clear")?.addEventListener("click", () => select(null));
 }
@@ -841,8 +831,8 @@ function showDetail(v) {
 function legend() {
   const items = SEGS.filter((s) => !(s === "none" && hideNV()));
   document.getElementById("legend").innerHTML = `<ul class="bb-legend__items">${items.map((s) =>
-    `<li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square" style="background:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]}</li>`).join("")}
-    <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="background:${pal.road}"></span>Interstates</li></ul>`;
+    `<li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square" style="--bb-swatch:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]}</li>`).join("")}
+    <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:${pal.road}"></span>Interstates</li></ul>`;
 }
 function statewide() {
   const b = sumParts(vtds), full = sumParts(vtds, false);
@@ -850,7 +840,7 @@ function statewide() {
   document.getElementById("state-title").textContent = `${focused ? `${focused.name} County` : "Statewide"}, as a share of ${measure()}`;
   document.getElementById("state-stack").innerHTML = stackHTML(area).replace(/^<div class="stack">|<\/div>$/g, "");
   document.getElementById("state-labels").innerHTML = order(area).filter((s) => !(s === "none" && hideNV())).map((s) =>
-    `<span><span class="sw" style="background:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]} <b>${pct(area[s] / area.total)}</b> ${fmt.compact(area[s])}</span>`).join("");
+    `<span class="bb-legend__item"><i class="bb-legend__swatch bb-legend__swatch--square" style="--bb-swatch:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></i><span>${LABEL[s]} <b>${pct(area[s] / area.total)}</b> ${fmt.compact(area[s])}</span></span>`).join("");
   document.getElementById("dek").textContent =
     `Donald Trump beat Kamala Harris ${pct(tot.rep / presVotes)} to ${pct(tot.dem / presVotes)}; Harris won ${fmt.num(winners.dem)} precincts, packed into the cities. ` +
     `Measured against ${BASE_LABEL[state.base]}, ${pct(full.none / full.total)} cast no vote for president.`;
@@ -884,7 +874,7 @@ function table() {
     `<th scope="col"${num ? ' class="bb-num"' : ""}>${i === 1 ? Measure() : h}</th>`).join("");
   const key = (c) => c.parts.total;
   const rows = [...counties].sort((a, b) => key(b) - key(a));
-  document.querySelector("#table tbody").innerHTML = rows.map((c) => `<tr data-fips="${c.fips}">${COLS.map(([, f, num, fm], i) => {
+  document.querySelector("#table tbody").innerHTML = rows.map((c) => `<tr data-fips="${c.fips}"${focused && focused.fips === c.fips ? ' class="is-highlight"' : ""}>${COLS.map(([, f, num, fm], i) => {
     const v = f(c);
     return `<td${num ? ' class="bb-num"' : ""}>${num ? (fm ? fm(v) : fmt.num(v)) : v}</td>`;
   }).join("")}</tr>`).join("");
@@ -894,6 +884,7 @@ document.querySelector("#table tbody").addEventListener("click", (e) => {
   focusCounty(counties.find((c) => c.fips === tr.dataset.fips));
   stage.scrollIntoView({ behavior: "smooth", block: "center" });
 });
+clickableRows(document); // rows take Tab focus; Enter or Space selects
 // county typeahead: names that start with what's typed, then names that contain it; empty shows the biggest counties
 const find = combobox(document.getElementById("find"), {
   items: [...counties].sort((a, b) => b.pop - a.pop), label: (c) => c.name, meta: (c) => `${fmt.compact(c.pop)} people`,

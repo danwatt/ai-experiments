@@ -28,25 +28,14 @@
   .stack > span { display: block; height: 100%; min-width: 0; }
   .stack-labels { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); font: var(--text-caption); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
   .stack-labels b { color: var(--ink); font-weight: 600; }
-  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-  .summary { display: grid; grid-template-columns: 1fr; gap: var(--space-4); margin: var(--space-4) 0; }
-  .detail { min-height: 7rem; }
-  .detail h3 { margin: 0 0 var(--space-2); }
-  .detail table { width: 100%; font: var(--text-caption); font-variant-numeric: tabular-nums; border-collapse: collapse; margin-top: var(--space-2); }
-  .detail td { padding: 2px 0; border-bottom: 1px solid var(--line); }
-  .detail td:not(:first-child) { text-align: right; padding-left: var(--space-3); }
-  .detail .empty { color: var(--ink-muted); font: var(--text-caption); }
   @media (max-width: 600px) { .stage { height: 58vh; min-height: 360px; } .stage__hint { font-size: 11px; right: var(--space-3); } }
-  @media (min-width: 900px) { .summary { grid-template-columns: 1fr 1fr; gap: var(--space-6); } }
   .bb-table-wrap--scroll { max-height: 28rem; }
   .bb-controls { margin-bottom: var(--space-3); }
-  .bb-head__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
-  .bb-head__dek { font-size: 1.05rem; }
 </style>
 </head>
 <body>
 <main class="bb-report">
-  <header class="bb-head" style="padding-top: var(--space-6); margin-bottom: var(--space-4)">
+  <header class="bb-head bb-head--compact">
     <p class="bb-head__kicker"><a href="../../">AI experiments</a> · 2026 midterms · Texas governor</p>
     <h1 class="bb-head__title" id="headline">Texas governor, county by county</h1>
     <p class="bb-head__dek" id="dek"></p>
@@ -92,7 +81,7 @@
     <p class="bb-chart__note" id="note" style="margin-top: var(--space-2)"></p>
   </div>
 
-  <section class="summary bb-wide" aria-label="Totals">
+  <section class="bb-split bb-wide" aria-label="Totals" style="--bb-split-min: 26rem; margin-block: var(--space-4)">
     <div>
       <h2 class="bb-chart__title" id="state-title">Statewide</h2>
       <div class="stack" id="state-stack"></div>
@@ -100,7 +89,7 @@
     </div>
     <div class="detail" id="detail" aria-live="polite">
       <h2 class="bb-chart__title">Selected county</h2>
-      <p class="empty">Hover or tap a tower to see its numbers.</p>
+      <p class="bb-empty">Hover or tap a tower to see its numbers.</p>
     </div>
   </section>
 
@@ -149,7 +138,7 @@
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { fmt, segmented, floatingTip } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, segmented, floatingTip, clickableRows } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const data = await (await fetch("data/governor.json")).json();
 const SEGS = ["dem", "rep", "oth", "none"];
@@ -565,7 +554,7 @@ function tipHTML(c) {
   const voted = p.voted;
   return `<span class="bb-tip__title">${c.name} County</span>
     <span class="bb-tip__value">${fmt.num(p.total)}</span> <span class="bb-tip__row">${BASE_LABEL[state.base]}</span><br>
-    ${SEGS.map((s) => `<span class="bb-tip__row"><span class="sw" style="background:${pal[s]}"></span>${LABEL[s]}: ${fmt.num(p[s])} (${pct(p[s] / p.total)})</span>`).join("<br>")}
+    ${SEGS.map((s) => `<span class="bb-tip__row"><i class="bb-tip__swatch" style="--bb-swatch:${pal[s]}"></i>${LABEL[s]}: ${fmt.num(p[s])} (${pct(p[s] / p.total)})</span>`).join("<br>")}
     <div class="bb-tip__note">${c.dem >= c.rep ? "Hinojosa" : "Abbott"} +${fmt.num(Math.abs(c.dem - c.rep) / voted * 100, { digits: 1 })} pts${p.over ? " · more votes than estimated " + BASE_LABEL[state.base] : ""}</div>`;
 }
 let downAt = null;
@@ -606,18 +595,18 @@ function stackHTML(p) {
 }
 function showDetail(c) {
   const el = document.getElementById("detail");
-  if (!c) { el.innerHTML = `<h2 class="bb-chart__title">Selected county</h2><p class="empty">Hover or tap a tower to see its numbers.</p>`; return; }
+  if (!c) { el.innerHTML = `<h2 class="bb-chart__title">Selected county</h2><p class="bb-empty">Hover or tap a tower to see its numbers.</p>`; return; }
   const p = parts(c);
   const rows = Object.entries(c.votes).sort((a, b) => b[1] - a[1]).map(([id, v]) => {
     const cand = data.candidates.find((x) => x.id === id);
-    return `<tr><td>${candName[id]} <span style="color:var(--ink-muted)">${partyName[cand.party] || cand.party}</span></td><td>${fmt.num(v)}</td><td>${pct(v / p.voted)}</td></tr>`;
+    return `<tr><td>${candName[id]} <span style="color:var(--ink-muted)">${partyName[cand.party] || cand.party}</span></td><td class="bb-num">${fmt.num(v)}</td><td class="bb-num">${pct(v / p.voted)}</td></tr>`;
   }).join("");
   el.innerHTML = `<h2 class="bb-chart__title">${c.name} County${state.sel ? ` <button class="bb-btn bb-btn--quiet bb-btn--sm" id="clear" type="button">Clear</button>` : ""}</h2>
     <div class="stack">${stackHTML(p)}</div>
     <div class="stack-labels"><span>Voted for governor: <b>${pct(p.voted / p.total)}</b> of ${fmt.num(p.total)} ${BASE_LABEL[state.base]}</span>
       <span>${fmt.num(c.ballots)} ballots cast · ${fmt.num(c.registered)} registered</span></div>
-    <table><tbody>${rows}</tbody></table>
-    ${p.over ? `<p class="empty">More governor votes than the Census estimate of ${BASE_LABEL[state.base]}; grey share shown as zero.</p>` : ""}`;
+    <table class="bb-table bb-table--compact bb-table--unnumbered" style="margin-top: var(--space-2)"><tbody>${rows}</tbody></table>
+    ${p.over ? `<p class="bb-chart__note">More governor votes than the Census estimate of ${BASE_LABEL[state.base]}; grey share shown as zero.</p>` : ""}`;
   el.querySelector("#clear")?.addEventListener("click", () => select(null));
 }
 
@@ -625,15 +614,15 @@ function showDetail(c) {
 function legend() {
   const items = SEGS.filter((s) => !(s === "none" && state.view === "votes"));
   document.getElementById("legend").innerHTML = `<ul class="bb-legend__items">${items.map((s) =>
-    `<li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square" style="background:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]}</li>`).join("")}
-    <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="background:${pal.road}"></span>Interstates</li></ul>`;
+    `<li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square" style="--bb-swatch:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]}</li>`).join("")}
+    <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:${pal.road}"></span>Interstates</li></ul>`;
 }
 function statewide() {
   const b = data.counties.reduce((a, c) => { const p = parts(c); for (const k of [...SEGS, "total"]) a[k] = (a[k] || 0) + p[k]; return a; }, {});
   document.getElementById("state-title").textContent = `Statewide, as a share of ${BASE_LABEL[state.base]}`;
   document.getElementById("state-stack").innerHTML = stackHTML(b);
   document.getElementById("state-labels").innerHTML = order(b).map((s) =>
-    `<span><span class="sw" style="background:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]} <b>${pct(b[s] / b.total)}</b> ${fmt.compact(b[s])}</span>`).join("");
+    `<span class="bb-legend__item"><i class="bb-legend__swatch bb-legend__swatch--square" style="--bb-swatch:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></i><span>${LABEL[s]} <b>${pct(b[s] / b.total)}</b> ${fmt.compact(b[s])}</span></span>`).join("");
   const none = b.none / b.total;
   document.getElementById("dek").textContent =
     `Gina Hinojosa beat Greg Abbott ${pct(tot.dem / govVotes)} to ${pct(tot.rep / govVotes)}. ` +
@@ -674,6 +663,7 @@ document.querySelector("#table tbody").addEventListener("click", (e) => {
   select(tr.dataset.fips, { fly: true, fromTable: true });
   stage.scrollIntoView({ behavior: "smooth", block: "center" });
 });
+clickableRows(document); // rows take Tab focus; Enter or Space selects
 document.getElementById("county-list").innerHTML = data.counties.map((c) => `<option value="${c.name}">`).join("");
 document.getElementById("find").addEventListener("change", (e) => {
   const k = byName[e.target.value.trim().toLowerCase()];

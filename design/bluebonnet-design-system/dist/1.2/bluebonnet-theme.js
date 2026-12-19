@@ -6,13 +6,14 @@
 
    It applies the saved choice (data-theme on <html>) and draws Auto / Light / Dark with the right one pressed.
    themeToggle(el, { key, onChange }) from bluebonnet-report.js then takes the buttons over: it handles clicks,
-   saves the choice and calls onChange. Use the same key in both. */
+   saves the choice and calls onChange. Use the same key in both.
+   data-bb-theme-default="dark" (or "light") is the choice before the reader makes one; Auto otherwise. */
 (function () {
   var root = document.documentElement;
   var els = document.querySelectorAll("[data-bb-theme-key]:not([data-bb-theme-ready])");
   for (var i = 0; i < els.length; i++) {
-    var el = els[i], saved = "auto";
-    try { saved = localStorage.getItem(el.getAttribute("data-bb-theme-key")) || "auto"; } catch (e) { /* storage blocked */ }
+    var el = els[i], saved = el.getAttribute("data-bb-theme-default") || "auto";
+    try { saved = localStorage.getItem(el.getAttribute("data-bb-theme-key")) || saved; } catch (e) { /* storage blocked */ }
     if (saved !== "light" && saved !== "dark") saved = "auto";
     if (saved === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", saved);
     el.classList.add("bb-seg");

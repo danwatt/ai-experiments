@@ -613,6 +613,8 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 :is(.bb-table--compact, [data-density="compact"] .bb-table) { font: var(--text-caption); }
 :is(.bb-table--compact, [data-density="compact"] .bb-table) th { padding: var(--space-1) var(--space-2); }
 :is(.bb-table--compact, [data-density="compact"] .bb-table) td { padding: var(--space-1) var(--space-2); }
+:is(.bb-table--compact, [data-density="compact"] .bb-table) :is(th, td):first-child { padding-left: 0; }
+:is(.bb-table--compact, [data-density="compact"] .bb-table) :is(th, td):last-child { padding-right: 0; }
 /* Sticky header and first column: put the table in .bb-table-wrap--scroll so it scrolls inside a fixed height. */
 .bb-table-wrap--scroll { max-height: min(70vh, 36rem); overflow: auto; overscroll-behavior: contain; }
 /* Separate borders: collapsed ones are painted by the table, so they stay put while sticky cells move,
@@ -622,6 +624,8 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-table--sticky :is(td, th):first-child { position: sticky; left: 0; z-index: 1; background: var(--bb-table-bg, var(--surface)); padding-right: var(--space-4); }
 .bb-table--sticky thead th:first-child { z-index: 3; }
 .bb-table--sticky tbody tr:is(:hover, .is-hover, .is-highlight) :is(td, th):first-child { background: var(--bluebonnet-soft); }
+/* The sticky first cell paints over the row's focus outline: draw that cell's part of the ring on it. */
+.bb-table--rows.bb-table--sticky tbody tr:focus-visible > :first-child { box-shadow: inset 2px 2px 0 var(--bluebonnet), inset 0 -2px 0 var(--bluebonnet); }
 /* Rows become cards on phones. Give every td a data-label. */
 @media (max-width: 600px) {
   .bb-table--cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1490,6 +1494,11 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-head__tools.bb-seg { display: inline-flex; gap: 0; }
 .bb-head__tools.bb-seg > button, .bb-head__tools .bb-seg > button { min-height: var(--control-h-sm); }
 @media (max-width: 600px) { .bb-head__dek { font-size: 19px; line-height: 28px; } }
+/* Compact head: for tools, maps and explorers where the main chart or interaction should be on screen first,
+   and for long titles that the 48px / 22ch display title would break over four lines. */
+.bb-head--compact { padding-top: var(--space-6); margin-bottom: var(--space-4); }
+.bb-head--compact .bb-head__title { font-size: clamp(24px, 1.1rem + 1.6vw, 36px); max-width: 48ch; }
+.bb-head--compact .bb-head__dek { margin-top: var(--space-3); font: var(--text-body); }
 /* Byline and dates: <p class="bb-byline"><span>By …</span><span>Published <time>…</time></span>…</p> */
 .bb-byline { display: flex; flex-wrap: wrap; gap: 2px 0; margin: 0; font: var(--text-control); font-weight: 400; color: var(--ink-muted); max-width: none; }
 .bb-byline > * + *::before { content: "·"; margin: 0 var(--space-2); color: var(--line-strong); }

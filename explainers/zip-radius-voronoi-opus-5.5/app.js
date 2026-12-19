@@ -1,6 +1,8 @@
 // Within 10 miles: narrated motion graphic on ZIP code radius search and Voronoi cells.
 // Every frame is drawn from the clock alone (render(t)), so seeking and scrubbing just work.
 // Scene timing comes from narration.js (sentence start/end times measured from the rendered audio).
+import { themeToggle } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+
 (() => {
   'use strict';
   const N = window.NARRATION;
@@ -1042,24 +1044,16 @@
   });
   document.addEventListener('keydown', (e) => {
     if (e.target.closest && e.target.closest('input, button') && e.key === ' ') return;
+    if (e.target.closest && e.target.closest('.bb-seg')) return; // the theme switch uses the arrow keys
     if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); }
     else if (e.key === 'ArrowRight' && e.target !== scrub) { seek(t + 5); }
     else if (e.key === 'ArrowLeft' && e.target !== scrub) { seek(t - 5); }
   });
 
-  // theme
-  function applyTheme(v) {
-    if (v === 'auto') document.documentElement.removeAttribute('data-theme');
-    else document.documentElement.setAttribute('data-theme', v);
-    try { localStorage.setItem('zipvor-theme', v); } catch (e) {}
-    document.querySelectorAll('[data-theme-btn]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeBtn === v)));
-    readColors();
-  }
-  let saved = 'dark';
-  try { saved = localStorage.getItem('zipvor-theme') || 'dark'; } catch (e) {}
-  document.querySelectorAll('[data-theme-btn]').forEach((b) => b.addEventListener('click', () => applyTheme(b.dataset.themeBtn)));
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
-  applyTheme(saved);
+  // theme: Bluebonnet's Auto / Light / Dark switch (drawn before first paint by bluebonnet-theme.js); the canvas
+  // rereads its colors on a pick, or on a system flip while on Auto. render() runs every frame, so that is enough.
+  readColors();
+  themeToggle($('themeSeg'), { key: 'zipvor-theme', onChange: readColors });
 
   $('voice').textContent = N.voice;
   new ResizeObserver(resize).observe($('stage'));

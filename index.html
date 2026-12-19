@@ -7,15 +7,14 @@
   <link rel="stylesheet" href="design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
   <style>
     /* Landing page on Bluebonnet 1.2 (design/bluebonnet-design-system/): tokens, base layer, bb-container,
-       bb-controls, bb-chips, bb-badge, bb-seg and bb-head__tools. What's left here is the page's own look. */
+       bb-head (kicker, double rule, tools), bb-controls, bb-chips, bb-badge and bb-seg. What's left here is the page's own look. */
     :root { --opus: var(--firewheel); --sonnet: var(--winecup); --haiku: var(--success); --gpt: var(--bluebonnet); --astra: var(--paintbrush); --other: var(--line-strong); }
     img { height: auto; }
     /* bb-container's bottom padding is for the end of a page; the masthead and filter bar sit above more content */
     .mast > .bb-container, .filters > .bb-container { padding-bottom: 0; }
 
-    /* Masthead */
-    .mast { border-bottom: 3px double var(--line); padding: 56px 0 28px; margin-bottom: var(--space-6); }
-    .kicker { font: 600 12px/16px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--bluebonnet); }
+    /* Masthead: a bb-head with more air and the page's own big h1 */
+    .mast { padding: 56px 0 28px; margin-bottom: var(--space-6); }
     h1 { font: 700 clamp(44px, 8vw, 96px)/.95 var(--font-display); letter-spacing: -.035em; margin: 14px 0 18px; }
     h1 em { font-style: normal; font-weight: 400; color: var(--bluebonnet); }
     .lede { max-width: 620px; font-size: 18px; color: var(--ink-muted); margin: 0; }
@@ -62,14 +61,14 @@
 <body>
   <canvas id="field-bg" aria-hidden="true" hidden></canvas>
   <canvas id="grid-bg" aria-hidden="true" hidden></canvas>
-  <header class="mast">
+  <header class="mast bb-head">
     <div class="bb-container">
       <div class="bb-head__tools">
         <div class="bb-seg" id="bg-pick" role="group" aria-label="Background"><button type="button" data-value="flowers" aria-pressed="true">Wildflowers</button><button type="button" data-value="grid" aria-pressed="false">City grid</button></div>
         <div id="theme-pick" data-bb-theme-key="theme"></div>
         <script src="design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
       </div>
-      <div class="kicker">Lab notebook · one prompt at a time</div>
+      <p class="bb-head__kicker">Lab notebook · one prompt at a time</p>
       <h1>AI <em>Experiments</em></h1>
       <p class="lede">Small projects built with different models and effort levels. Most are a single static page; many come with the full prompt that made them.</p>
       <div class="stats" id="stats"></div>

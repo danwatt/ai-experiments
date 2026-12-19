@@ -1,7 +1,7 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
 //   import { fmt, sparkline, bars, dataTable, downloadCSV, urlState, segmented, yearRange,
-//            copyLink, footnotes, printReady, floatingTip, combobox, chartNotes } from "./bluebonnet-report.js";
+//            copyLink, footnotes, printReady, floatingTip, combobox, chartNotes, clickableRows } from "./bluebonnet-report.js";
 //
 // Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
 // wiring for the segmented control and year range, footnote numbering, print preparation and a
@@ -224,10 +224,10 @@ export function copyLink(button, { url = () => location.href, done = "Link copie
  * Auto, so canvas or SVG drawn with resolved colors can redraw. Call it early, before drawing, to avoid a flash.
  *   themeToggle(document.getElementById("theme"), { key: "tx-isd-theme", onChange: renderAll });
  */
-export function themeToggle(el, { key = "bb-theme", onChange } = {}) {
+export function themeToggle(el, { key = "bb-theme", onChange, fallback = el.dataset.bbThemeDefault || "auto" } = {}) {
   const root = document.documentElement;
-  let saved = "auto";
-  try { saved = localStorage.getItem(key) || "auto"; } catch (_) { /* storage blocked */ }
+  let saved = fallback; // before the reader picks: data-bb-theme-default on el, or Auto
+  try { saved = localStorage.getItem(key) || fallback; } catch (_) { /* storage blocked */ }
   if (!["auto", "light", "dark"].includes(saved)) saved = "auto";
   const apply = (v) => (v === "auto" ? root.removeAttribute("data-theme") : root.setAttribute("data-theme", v));
   el.classList.add("bb-seg");
@@ -374,6 +374,24 @@ export function floatingTip({ offset = 14, margin = 8 } = {}) {
   const hide = () => { el.hidden = true; };
   addEventListener("scroll", hide, { passive: true });
   return { el, show, showFor, hide };
+}
+
+/**
+ * Keyboard access for .bb-table--rows: rows under root (except .is-gap) get tabindex="0", now and whenever the
+ * page re-renders them, and Enter or Space on a focused row clicks it, so the page's click handler serves both.
+ * Call it once per page; classic scripts can load it with import().
+ *   clickableRows(document);
+ */
+export function clickableRows(root = document) {
+  const sel = ".bb-table--rows tbody tr:not(.is-gap, [tabindex])";
+  const mark = () => root.querySelectorAll(sel).forEach((tr) => { tr.tabIndex = 0; });
+  mark();
+  new MutationObserver(mark).observe(root === document ? document.documentElement : root, { childList: true, subtree: true });
+  root.addEventListener("keydown", (e) => {
+    if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches?.(".bb-table--rows tbody tr")) return;
+    e.preventDefault();
+    e.target.click();
+  });
 }
 
 /**

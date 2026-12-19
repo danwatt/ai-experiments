@@ -23,22 +23,17 @@
   --s8: color-mix(in srgb, var(--winecup) 50%, var(--surface-raised));
   /* same colors as these districts on the Tarrant County Schools map; checked there by build/district_colors.py */
   --d1: var(--chart-1); --d2: var(--chart-12); --d3: var(--chart-11); --d4: var(--chart-13);
-  --down: var(--paintbrush); --up: var(--bluebonnet);
+  --up: var(--bluebonnet);
 }
 html { -webkit-text-size-adjust: 100%; }
 /* body, headings, links, focus ring and selection come from Bluebonnet's classless base layer */
 /* Bluebonnet 1.2: serif for reading (intro, subtitles, callouts); the condensed UI sans for anything you
    operate or compare. Bluebonnet's controls, stats, legends, tables and tips set it themselves; these are the page's own. */
-.maplegend, .panel, .chart, #rank .row > label { font-family: var(--font-ui); line-height: 1.5; }
-header { padding: 36px 0 12px; }
-h1 { margin: 0 0 var(--space-3); }
-h2 { margin: 0 0 var(--space-1); }
-h3 { font-size: 16px; line-height: 22px; margin: 0 0 var(--space-2); }
+.maplegend, #panel, .chart, #rank .row > label { font-family: var(--font-ui); line-height: 1.5; }
 p { margin: 0 0 10px; }
-.lede { color: var(--ink-muted); max-width: 880px; font-size: 16px; }
 .muted { color: var(--ink-muted); }
 .small { font-size: 13px; }
-.bb-stats { --bb-stat-min: 10.5rem; margin: 18px 0 6px; }
+.bb-stats { --bb-stat-min: 10.5rem; margin: var(--space-4) 0 var(--space-2); }
 /* the year strip takes its own line in the sticky bar and scrolls sideways */
 .bb-controls > .yrs { flex: 0 1 auto; grid-template-columns: minmax(0, 1fr); } /* beside Dollars when it fits; on its own line, scrolling, when not */
 .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
@@ -48,18 +43,15 @@ p { margin: 0 0 10px; }
 #metric { width: auto; max-width: 100%; }
 .bb-legend { margin: 6px 0 10px; }
 .chart svg { display: block; width: 100%; height: auto; }
-.dn { color: var(--down); } .upc { color: var(--up); }
+.upc { color: var(--up); } /* a rise; a fall is Bluebonnet's .bb-neg */
 
 /* map */
-.mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
 /* Leaflet controls, attribution and the base map's colors come from .bb-tilemap and bluebonnet-tiles.js */
 #map { height: 620px; border-radius: 10px; border: 1px solid var(--line); z-index: 1; }
 .maplegend { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-8); margin-top: var(--space-3); }
 .maplegend__color { min-width: 14rem; max-width: 18rem; flex: 1 1 14rem; }
 .maplegend .bb-ramp__nodata-swatch { background: var(--neutral); border: 0; border-radius: 50%; width: 10px; height: 10px; }
 .maplegend__dists { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
-.panel h3 { font-size: 17px; margin: 0 0 2px; }
-.panel .x { float: right; border: 0; background: none; color: var(--ink-muted); font-size: 18px; cursor: pointer; line-height: 1; padding: 0 2px; }
 .dist-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
 
 /* ranking bars (.bb-bars--stacked): smaller district dot in the label; the axis stays on top while the list scrolls */
@@ -75,12 +67,9 @@ p { margin: 0 0 10px; }
 .bb-table tr.all td { font-style: italic; }
 .bb-table-wrap--scroll { max-height: 560px; }
 .axis text { font-size: 11px; fill: var(--ink-muted); }
-.sources li { margin-bottom: 6px; }
-@media (max-width: 900px) {
-  .mapgrid { grid-template-columns: 1fr; }
-  #map { height: 460px; }
-  .panel { max-height: none; }
-}
+@media (max-width: 900px) { #map { height: 460px; } }
+/* .bb-mapgrid stacks the panel under the map here; it grows with its content instead of scrolling (a pick from a tap rises as a sheet) */
+@media (max-width: 52rem) { #panel:not(.is-sheet) { max-height: none; } }
 @media (max-width: 640px) {
   #map { height: 400px; }
   #tableFilter { width: 100%; }
@@ -90,11 +79,11 @@ p { margin: 0 0 10px; }
 <body>
 <div id="tip" class="bb-tip" role="tooltip" hidden></div>
 <div class="bb-container" style="--bb-container: 1240px">
-<header>
+<header class="bb-head bb-head--compact">
   <div class="bb-head__tools" id="themeSeg" data-bb-theme-key="fw-schools-theme"></div>
   <script src="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
-  <h1>Fort Worth area schools, one by one</h1>
-  <p class="lede">What each school in Fort Worth, Eagle Mountain-Saginaw, Lake Worth and Castleberry ISDs spends, how much of it is federal money, and how its school meals are paid for, fiscal 2011 through 2025. Pick a district or see all four together; click a school on the map for its history. Part of the <a href="../fwisd-budget-opus-5.5-high/">Fort Worth ISD</a>, <a href="../tarrant-isd-compare-opus-5.5-high/">Tarrant County</a> and <a href="../texas-isd-statewide-opus-5.5-high/">Texas</a> explorers.</p>
+  <h1 class="bb-head__title">Fort Worth area schools, one by one</h1>
+  <p class="bb-head__dek">What each school in Fort Worth, Eagle Mountain-Saginaw, Lake Worth and Castleberry ISDs spends, how much of it is federal money, and how its school meals are paid for, fiscal 2011 through 2025. Pick a district or see all four together; click a school on the map for its history. Part of the <a href="../fwisd-budget-opus-5.5-high/">Fort Worth ISD</a>, <a href="../tarrant-isd-compare-opus-5.5-high/">Tarrant County</a> and <a href="../texas-isd-statewide-opus-5.5-high/">Texas</a> explorers.</p>
   <div class="bb-stats" id="tiles"></div>
 </header>
 
@@ -144,12 +133,12 @@ p { margin: 0 0 10px; }
       <option value="enrchg">Enrollment change since FY2016</option>
     </select>
   </div>
-  <div class="mapgrid">
+  <div class="bb-mapgrid" style="--bb-mapgrid-side: 360px">
     <div>
       <div id="map" class="bb-tilemap"></div>
       <div class="maplegend" id="mapLegend"></div>
     </div>
-    <div class="bb-panel bb-panel--compact bb-panel--scroll panel" id="panel"></div>
+    <div class="bb-panel bb-panel--compact bb-panel--scroll" id="panel"></div>
   </div>
 </section>
 
@@ -193,9 +182,9 @@ p { margin: 0 0 10px; }
   <div class="bb-table-wrap bb-table-wrap--scroll" id="table"></div>
 </section>
 
-<section class="bb-panel small">
+<section class="bb-panel">
   <h2>Sources and method</h2>
-  <ul class="sources">
+  <ul class="bb-sources">
     <li><b>School spending FY2011–FY2025:</b> Texas Education Agency, <a href="https://tea.texas.gov/about-tea/state-funding/state-funding-reports-and-data/peims-single-file-financial-data-downloads">PEIMS district actual financial data</a>. Every expenditure carries an organization code; codes 001–699 are campuses and 7xx–999 are district-wide units. School spending here is everything coded to a campus in the General Fund, special revenue (federal and state grant) funds and food service. Debt service, construction and internal-service funds are left out. District-wide costs (central administration, most transportation and maintenance, technology, some special-education services) aren't assigned to schools, so school figures understate the full cost of educating a student; the panel shows the district-wide amount per student.</li>
     <li><b>Funding source</b> follows TEA fund codes: General Fund and state/local grants are "state &amp; local"; 211/276 Title I; 224–226 IDEA special education; 266, 277, 279, 281–285 (FY2020+) COVID relief; other 2xx/3xx funds other federal; 701, 240, 101 and 242 child nutrition (food service, mostly paid by USDA). <b>Function</b> groups: instruction (11, 95); curriculum, libraries and campus leadership (12, 13, 21, 23); counseling, health and social work (31–33); food service (35); everything else.</li>
     <li><b>School directory:</b> NCES Common Core of Data, school years 2010-11 to 2023-24 via the <a href="https://educationdata.urban.org/">Urban Institute Education Data API</a>, and 2024-25 from <a href="https://nces.ed.gov/programs/edge/">NCES EDGE</a>: coordinates, address, grades, enrollment, free/reduced-price eligible counts and teachers. Schools are linked to TEA campus numbers through the state school id. Per-student figures divide by that year's NCES enrollment.</li>
@@ -427,26 +416,35 @@ function drawMap(refit) {
   const key = S.dist;
   if ((refit || key !== fitKey) && b) { map.invalidateSize(); map.fitBounds(b, { padding: [6, 6], animate: false }); fitKey = key; }
 }
-function selectSchool(id) { S.sel = S.sel === id ? null : id; renderAll(false); if (S.sel && innerWidth < 900) $("#panel").scrollIntoView({ behavior: "smooth", block: "start" }); }
+function selectSchool(id) { S.sel = S.sel === id ? null : id; renderAll(false); }
 
-// ---- side panel
+// ---- side panel: Bluebonnet's mapPanel, beside the map on wide screens; on phones a pick rises as a sheet with a close button
+let panel = null, panelSel = null;
+BBMAP.then(({ mapPanel }) => { panel = mapPanel($("#panel"), { onClose: () => { if (S.sel) { S.sel = null; renderAll(false); } } }); drawPanel(); });
+function setPanel(html) {
+  if (!panel) $("#panel").innerHTML = html;
+  else if (!S.sel) panel.show(html);
+  else if (S.sel !== panelSel || panel.isOpen) panel.open(html);   // a new pick, or the sheet is already up
+  else panel.body.innerHTML = html;                                // same pick, shown in place (e.g. from the URL)
+  panelSel = S.sel;
+}
 function drawPanel() {
-  const i = yi(), box = $("#panel");
+  const i = yi();
   if (!S.sel || !SCH[S.sel]) {
     const list = visible(i), t = sumSel(list, i), dw = dwidePer(i);
     const per = v => t.enr ? money(real(v, i) / t.enr) : "—";
-    box.innerHTML = `<h3>${cap(selLabel())}</h3><div class="bb-subline">${fyLabel(S.year)} · ${syLabel(S.year)} school year</div>
+    setPanel(`<h3 class="bb-mapgrid__title">${cap(selLabel())}</h3><div class="bb-subline">${fyLabel(S.year)} · ${syLabel(S.year)} school year</div>
       <dl class="bb-kv"><div><dt>Schools with spending and enrollment</dt><dd>${t.n}</dd></div><div><dt>Students</dt><dd>${t.enr.toLocaleString()}</dd></div>
       <div><dt>School-coded spending per student</dt><dd>${per(t.tot)}</dd></div><div><dt>…state &amp; local funds</dt><dd>${per(t.sl)}</dd></div><div><dt>…federal grants</dt><dd>${per(t.fed)}</dd></div><div><dt>…of which Title I</dt><dd>${per(t.t1)}</dd></div><div><dt>…child nutrition</dt><dd>${per(t.cn)}</dd></div>
       <div><dt>District-wide spending per student, not assigned to schools</dt><dd>${money(dw)}</dd></div></dl>
-      <p class="small muted">Click a school on the map, in the ranking or in a table to see its numbers and history here.</p>`;
+      <p class="small muted">Click a school on the map, in the ranking or in a table to see its numbers and history here.</p>`);
     return;
   }
   const s = SCH[S.sel], M = METRICS;
   const mjj = MY.indexOf(S.year), m26 = MY.indexOf(2026), m25 = MY.indexOf(2025);
   const fs = FUND_SERIES(), vals = Object.fromEntries(fs.map(sr => [sr.key, Y.map((_, k) => perStu(sp(s, sr.key, k), s, k))]));
   const match = s.m && s.m.match;
-  box.innerHTML = `<button class="x" title="Close" aria-label="Close">×</button><h3>${s.n}</h3>
+  setPanel(`<h3 class="bb-mapgrid__title">${s.n}</h3>
     <div class="bb-subline">${dot(s.d)}${DNAME[s.d]} · ${s.lvl}${s.gr ? " · grades " + s.gr : ""}${s.addr ? "<br>" + s.addr : ""}${s.open ? "" : "<br><b>Closed or merged</b>"} · TEA campus ${s.id}</div>
     <dl class="bb-kv">
       <div><dt>Enrollment, ${fyLabel(S.year)}</dt><dd>${enr(s, i) ? enr(s, i).toLocaleString() : "—"}</dd></div>
@@ -458,12 +456,11 @@ function drawPanel() {
       <div><dt>Students per teacher</dt><dd>${M.ratio.f(s, i) ? M.ratio.f(s, i).toFixed(1) : "—"}</dd></div>
       ${s.m ? `<div><dt>Lunch / breakfast participation, ${syLabel(S.year)}</dt><dd>${P(M.lpart.f(s, i), 0)} / ${P(M.bpart.f(s, i), 0)}</dd></div>
       <div><dt>Free share, 2024-25 → 2025-26</dt><dd>${P(meal(s, "e", m25) ? meal(s, "f", m25) / meal(s, "e", m25) : null)} → ${P(meal(s, "e", m26) ? meal(s, "f", m26) / meal(s, "e", m26) : null)}</dd></div>
-      <div><dt>USDA reimbursement, 24-25 → 25-26</dt><dd>${match && match[0] ? `${money(match[0], { short: true })} → ${money(match[1], { short: true })} <span class="${match[1] < match[0] ? "dn" : "upc"}">${pct(match[1] / match[0] - 1, 0)}</span>` : "—"}</dd></div>` : ""}
+      <div><dt>USDA reimbursement, 24-25 → 25-26</dt><dd>${match && match[0] ? `${money(match[0], { short: true })} → ${money(match[1], { short: true })} <span class="${match[1] < match[0] ? "bb-neg" : "upc"}">${pct(match[1] / match[0] - 1, 0)}</span>` : "—"}</dd></div>` : ""}
     </dl>
     <h4 class="bb-kv__title">Spending per student by funding source</h4><div class="chart" id="pSpend"></div>
     <h4 class="bb-kv__title">Enrollment</h4><div class="chart" id="pEnr"></div>
-    ${s.m ? `<h4 class="bb-kv__title">Lunch participation</h4><div class="chart" id="pLunch"></div>` : ""}`;
-  box.querySelector(".x").addEventListener("click", () => { S.sel = null; renderAll(false); });
+    ${s.m ? `<h4 class="bb-kv__title">Lunch participation</h4><div class="chart" id="pLunch"></div>` : ""}`);
   stackedBars($("#pSpend"), { series: fs, values: vals, height: 190, width: 330, fmt: v => money(v), axisFmt: v => "$" + (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "K" : Math.round(v)), sel: S.year, onSelect: setYear });
   sparkline($("#pEnr"), { values: s.enr, fmt: v => v.toLocaleString(), width: 330 });
   if (s.m) sparkline($("#pLunch"), { values: Y.map((_, k) => M.lpart.f(s, k)), fmt: v => P(v, 0), width: 330, color: css("--cn") });
@@ -542,8 +539,8 @@ function drawMeals() {
   const lpAll = rows.reduce((a, r) => a + (r.lp != null ? r.lp * r.e : 0), 0) / (rows.filter(r => r.lp != null).reduce((a, r) => a + r.e, 0) || 1);
   const bpAll = rows.reduce((a, r) => a + (r.bp != null ? r.bp * r.e : 0), 0) / (rows.filter(r => r.bp != null).reduce((a, r) => a + r.e, 0) || 1);
   $("#mealTable").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${MCOLS.map(([k, l]) => `<th scope="col"${["n", "d"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.msort ? ` aria-sort="${S.masc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
-    `<tr class="all"><td>All ${rows.length} schools</td><td></td><td>${te.toLocaleString()}</td><td></td><td></td><td>${P(lpAll, 0)}</td><td>${P(bpAll, 0)}</td><td>${money(ta, { short: true })}</td><td>${money(tb, { short: true })}</td><td class="${tb < ta ? "dn" : "upc"}">${pct(tb / ta - 1)}</td></tr>` +
-    rows.map(r => `<tr class="${r.s.id === S.sel ? " is-highlight" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "dn" : v > 0.005 ? "upc" : ""}"` : typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
+    `<tr class="all" tabindex="-1"><td>All ${rows.length} schools</td><td></td><td>${te.toLocaleString()}</td><td></td><td></td><td>${P(lpAll, 0)}</td><td>${P(bpAll, 0)}</td><td>${money(ta, { short: true })}</td><td>${money(tb, { short: true })}</td><td class="${tb < ta ? "bb-neg" : "upc"}">${pct(tb / ta - 1)}</td></tr>` +
+    rows.map(r => `<tr class="${r.s.id === S.sel ? " is-highlight" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "bb-neg" : v > 0.005 ? "upc" : ""}"` : typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
   $("#mealTable").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.msort === k) S.masc = !S.masc; else { S.msort = k; S.masc = ["n", "d"].includes(k); } drawMeals(); }));
   $("#mealTable").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => selectSchool(tr.dataset.id)));
   $("#mealSub").textContent = `2025-26 school year, ${selLabel()}, with 2024-25 for comparison. Click a column to sort, a row to see that school.`;
@@ -613,7 +610,18 @@ $("#metric").addEventListener("change", e => { S.metric = e.target.value; drawMa
 $("#showSmall").addEventListener("change", e => { S.small = e.target.checked; drawRank(); });
 $("#tableFilter").addEventListener("input", e => { S.tfilter = e.target.value; drawTable(); });
 // Auto / Light / Dark: Bluebonnet's themeToggle draws the buttons, saves the choice and redraws on a pick or a system flip
-import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js").then(({ themeToggle }) => themeToggle($("#themeSeg"), { key: "fw-schools-theme", onChange: () => renderAll(false) }));
+// clickableRows makes the table rows keyboard stops (Tab, then Enter or Space picks the school).
+import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js").then(({ themeToggle, clickableRows }) => {
+  themeToggle($("#themeSeg"), { key: "fw-schools-theme", onChange: () => renderAll(false) });
+  clickableRows(document);
+});
+// A pick re-renders the tables, so put the focus back on the picked row. (Total rows have tabindex="-1": not a pick, not a stop.)
+document.addEventListener("keydown", e => {
+  const tr = (e.key === "Enter" || e.key === " ") && e.target.closest?.(".bb-table--rows tbody tr[data-id]");
+  if (!tr) return;
+  const wrap = tr.closest(".bb-table-wrap"), id = tr.dataset.id;
+  setTimeout(() => wrap.querySelector(`tr[data-id="${id}"]`)?.focus({ preventScroll: true }));
+});
 document.addEventListener("keydown", e => {
   if (e.defaultPrevented || e.target.closest("input, select")) return;
   const i = yi();

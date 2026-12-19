@@ -1,3 +1,5 @@
+import { themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+
 (function () {
   "use strict";
   const G = window.Geo;
@@ -6,7 +8,6 @@
 
   // ---------- theme ----------
   const root = document.documentElement;
-  try { const t = localStorage.getItem("topo-theme"); if (t === "light" || t === "dark") root.dataset.theme = t; } catch (e) {}
   let C = {};
   function readColors() {
     const cs = getComputedStyle(root);
@@ -18,18 +19,9 @@
       warning: v("warning"), danger: v("danger"), dangerSoft: v("danger-soft"), onBlue: v("on-bluebonnet"),
     };
   }
-  const themeBtn = document.getElementById("theme");
-  function syncThemeBtn() {
-    const dark = root.dataset.theme === "dark";
-    themeBtn.querySelector("span").textContent = dark ? "Light" : "Dark";
-    themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
-  }
-  themeBtn.addEventListener("click", () => {
-    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-    try { localStorage.setItem("topo-theme", root.dataset.theme); } catch (e) {}
-    syncThemeBtn(); readColors(); draw();
-  });
-  syncThemeBtn();
+  // Bluebonnet's Auto / Light / Dark switch (drawn before first paint by bluebonnet-theme.js): reread the colors
+  // and redraw on a pick, or on a system flip while on Auto
+  themeToggle(document.getElementById("themeSeg"), { key: "topo-theme", onChange: () => { readColors(); draw(); } });
 
   function rgba(hex, a) {
     const h = hex.replace("#", "");
@@ -857,7 +849,7 @@
     ccBtn.setAttribute("aria-pressed", String(captions));
   });
   document.addEventListener("keydown", (e) => {
-    if (e.target.closest && e.target.closest("input, textarea")) return;
+    if (e.target.closest && e.target.closest("input, textarea, .bb-seg")) return; // the theme switch uses the arrow keys
     if (e.key === " " || e.key === "k") { e.preventDefault(); setPlaying(!playing); }
     else if (e.key === "ArrowRight") { e.preventDefault(); seek(TIMES[Math.min(cur + 1, TIMES.length - 1)].start + 0.001, playing); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); seek(tIn > 1.5 ? TIMES[cur].start : TIMES[Math.max(cur - 1, 0)].start, playing); }

@@ -33,31 +33,18 @@
     })();
   </script>
   <style>
-    /* Series colors for this page. Values read from JS (chart series, ramps) stay hex so app.js can
-       mix them. Wind bluebonnet, solar firewheel, gas paintbrush, nuclear winecup, coal ink-muted,
-       hydro and storage half tints of bluebonnet and winecup. */
+    /* Series colors for this page. Wind bluebonnet, solar firewheel, gas paintbrush, nuclear winecup,
+       coal ink-muted; hydro and storage are half tints of bluebonnet and winecup. */
     :root {
       --s-wind: var(--bluebonnet);
       --s-solar: var(--firewheel);
       --s-gas: var(--paintbrush);
       --s-nuclear: var(--winecup);
       --s-coal: var(--ink-muted);
-      --s-hydro: #98a4d1;
-      --s-other: #c694b5;
-      --seq-0: #e3e7fb; --seq-1: #bfc7e9; --seq-2: #9ca8d8; --seq-3: #7888c6;
-      --seq-4: #5569b5; --seq-5: #3149a3; --seq-6: #283c8b; --seq-7: #1f2f73;
+      --s-hydro: color-mix(in srgb, var(--bluebonnet) 50%, var(--surface-raised));
+      --s-other: color-mix(in srgb, var(--winecup) 50%, var(--surface-raised));
       /* one distinct hue per year on the time-of-day charts, newest first in Bluebonnet's series order */
       --yr-4: var(--bluebonnet); --yr-3: var(--paintbrush); --yr-2: var(--winecup); --yr-1: var(--firewheel); --yr-0: var(--ink-muted);
-    }
-    [data-theme="dark"] {
-      --s-hydro: #54619c;
-      --s-other: #80547e;
-      --seq-0: #232a5c; --seq-1: #39427d; --seq-2: #4e5b9d; --seq-3: #6473be;
-      --seq-4: #798cde; --seq-5: #8fa4ff; --seq-6: #a9b8ff; --seq-7: #c3cdff;
-    }
-    /* The filter bar stays in view on wider screens while the charts scroll under it. */
-    @media (min-width: 768px) {
-      .filters { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(6px); }
     }
     .pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font: var(--text-control); color: var(--ink-muted); }
     .pick > .bb-select { width: auto; }
@@ -66,9 +53,7 @@
     .chart-box { position: relative; height: 420px; }
     .chart-box.short { height: 340px; }
     @media (max-width: 575.98px) { .chart-box { height: 340px; } .chart-box.short { height: 300px; } }
-    /* two figures side by side on wide screens */
-    .pair { display: grid; gap: var(--space-8) var(--space-8); grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr)); }
-    .bb-report > .bb-chart, .bb-report > .pair, .bb-report > .bb-methods { margin-block: var(--space-10) 0; }
+    .bb-report > .bb-chart, .bb-report > .bb-split, .bb-report > .bb-methods { margin-block: var(--space-10) 0; }
     .bb-legend__swatch.is-faded { opacity: .35; }
     /* seasonality heatmap: one cell per month, colored by share */
     .heat { width: 100%; font: var(--text-caption); font-variant-numeric: tabular-nums; border-collapse: separate; border-spacing: 2px; }
@@ -76,11 +61,6 @@
     .heat th.yr { text-align: right; padding-right: var(--space-2); }
     .heat td { text-align: center; padding: var(--space-1) 2px; min-width: 2.6rem; border-radius: var(--radius-sm); cursor: default; }
     .heat td.na { background: transparent; color: var(--ink-muted); }
-    .heat-scale { display: flex; align-items: center; gap: 2px; margin-top: var(--space-2); font: var(--text-caption); color: var(--ink-muted); }
-    .heat-scale i { width: 22px; height: 10px; display: inline-block; border-radius: 2px; }
-    .heat-scale span:first-child { margin-right: var(--space-1); }
-    .heat-scale span:last-child { margin-left: var(--space-1); }
-    .bb-table .sub { color: var(--ink-muted); font: var(--text-caption); }
     .bb-table td { white-space: nowrap; }
     #shape :is(th, td) { padding-inline: var(--space-2); }
     #shape :is(th, td):first-child { padding-left: 0; }
@@ -106,7 +86,7 @@
 
     <section class="bb-stats" id="stats" aria-label="Headline figures" style="--bb-stat-min: 9.5rem"></section>
 
-    <div class="bb-controls filters" role="group" aria-label="Filters">
+    <div class="bb-controls bb-controls--sticky" role="group" aria-label="Filters">
       <div class="bb-control">
         <label class="bb-control__label" for="from">Years</label>
         <div class="pick">
@@ -147,7 +127,7 @@
       <div class="bb-chart__plot chart-box" id="mix" data-label="Stacked area chart of monthly generation by fuel source"></div>
     </figure>
 
-    <div class="pair bb-wide">
+    <div class="bb-split bb-wide" style="--bb-split-min: 28rem">
       <figure class="bb-chart bb-chart--unnumbered">
         <h2 class="bb-chart__title" id="focus-title">Focus month</h2>
         <p class="bb-chart__note" id="focus-sub"></p>
@@ -195,7 +175,7 @@
       <div class="bb-chart__plot chart-box" id="duck" data-label="Line chart of average power by time of day, one line per year"></div>
     </figure>
 
-    <div class="pair bb-wide">
+    <div class="bb-split bb-wide" style="--bb-split-min: 28rem">
       <figure class="bb-chart bb-chart--unnumbered">
         <h2 class="bb-chart__title">Batteries by time of day</h2>
         <p class="bb-chart__note" id="batt-sub">Net battery output: above zero is discharging to the grid, below zero is charging.</p>
@@ -262,7 +242,7 @@
         </div>
       </div>
       <div class="bb-table-wrap bb-chart__plot"><table class="heat" id="heat"></table></div>
-      <div class="heat-scale" id="heat-scale"></div>
+      <div id="heat-scale"></div>
     </figure>
 
     <details class="bb-methods bb-wide">

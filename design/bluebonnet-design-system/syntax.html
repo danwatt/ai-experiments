@@ -9,19 +9,16 @@
 <link rel="stylesheet" href="dist/1.2/bluebonnet-code.css">
 <style>
   /* Page layout only. Every color, size and font comes from Bluebonnet tokens. */
-  .wrap { max-width: 1180px; margin: 0 auto; padding-block: var(--space-6) var(--space-12); padding-left: max(var(--space-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-4), env(safe-area-inset-right, 0px)); }
+  body > .bb-container { padding-top: var(--space-6); }
   .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
   .topbar a { font-weight: 600; }
   .bb-head { padding-top: var(--space-8); }
-  section { margin-top: var(--space-12); }
-  section > h2 { margin-top: 0; }
   .eyebrow { color: var(--ink-muted); margin: 0 0 var(--space-2); }
 
   /* Specimen: the same code in both themes */
   .langs { margin-top: var(--space-4); }
   .opts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); margin: var(--space-3) 0; }
-  .duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
-  @media (min-width: 900px) { .duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .duo { gap: var(--space-4); }
   .pane { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-3) var(--space-4); min-width: 0; }
   .pane__label { margin: 0 0 var(--space-2); color: var(--ink-muted); }
   .pane .bb-code__body { max-height: 34rem; }
@@ -30,8 +27,8 @@
   .yours[hidden] { display: none; }
 
   /* Color table */
-  .chip { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--surface-sunken); font: 600 14px/24px var(--font-mono); border: 1px solid var(--line); }
-  .chips { display: flex; gap: var(--space-1); }
+  .tok-chip { display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-sm); background: var(--surface-sunken); font: 600 14px/24px var(--font-mono); border: 1px solid var(--line); }
+  .tok-chips { display: flex; gap: var(--space-1); }
   .colors td { vertical-align: top; }
   .colors code { white-space: nowrap; }
   .ratio { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -39,14 +36,13 @@
   .scopes code { display: inline-block; margin: 0 var(--space-1) var(--space-1) 0; font-size: 13px; }
 
   /* Code block parts */
-  .parts { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8) var(--space-6); }
-  @media (min-width: 900px) { .parts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .parts { row-gap: var(--space-8); }
   .part > h3 { margin: 0 0 var(--space-1); }
   .part > p { margin: 0 0 var(--space-3); color: var(--ink-muted); font: var(--text-small); }
 
   /* Use it */
-  .uses { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-6); }
-  .use { border-top: 2px solid var(--ink); padding-top: var(--space-4); min-width: 0; }
+  .uses { --bb-split-min: 340px; }
+  .use { border-top: var(--rule-heavy); padding-top: var(--space-4); }
   .use > h3 { margin-top: 0; }
   .use ol { padding-left: 1.2em; }
   .term { margin: var(--space-3) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font: var(--text-mono); overflow-x: auto; white-space: pre; }
@@ -62,7 +58,7 @@
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="bb-container">
   <div class="topbar">
     <a href="index.html">← Bluebonnet</a>
     <div class="bb-seg" role="group" aria-label="Page theme">
@@ -79,7 +75,7 @@
   </header>
 
   <!-- ===== Specimen ===== -->
-  <section aria-labelledby="h-specimen" style="margin-top: var(--space-6)">
+  <section class="bb-section" aria-labelledby="h-specimen" style="margin-top: var(--space-6)">
     <h2 id="h-specimen" class="bb-sr-only">Specimen</h2>
     <div class="bb-tabs__list langs" role="tablist" aria-label="Language" id="langs"></div>
     <div class="opts">
@@ -95,14 +91,14 @@
       <label class="bb-field__label" for="yours-code">Paste code</label>
       <textarea class="bb-field__control" id="yours-code" spellcheck="false" autocomplete="off"></textarea>
     </div>
-    <div class="duo" id="duo">
+    <div class="bb-split duo" id="duo">
       <div class="pane" data-theme="light"><p class="pane__label text-label">Light</p><div class="slot"></div></div>
       <div class="pane" data-theme="dark"><p class="pane__label text-label">Dark</p><div class="slot"></div></div>
     </div>
   </section>
 
   <!-- ===== Colors ===== -->
-  <section aria-labelledby="h-colors">
+  <section class="bb-section" aria-labelledby="h-colors">
     <p class="text-label eyebrow">Tokens</p>
     <h2 id="h-colors">Six colors and ink</h2>
     <p>New <code>code-*</code> tokens in <a href="tokens.json"><code>tokens.json</code></a>. Variables, parameters, operators and punctuation stay <code>ink</code>, so the colors mark structure, not every word. Keywords are semibold and comments italic, so the code still reads in grayscale. Contrast is the lowest of six grounds: <code>surface</code>, <code>surface-raised</code>, <code>surface-sunken</code>, <code>bluebonnet-soft</code>, <code>success-soft</code> and <code>danger-soft</code>.</p>
@@ -113,7 +109,7 @@
   </section>
 
   <!-- ===== Scope map ===== -->
-  <section aria-labelledby="h-scopes">
+  <section class="bb-section" aria-labelledby="h-scopes">
     <p class="text-label eyebrow">highlight.js</p>
     <h2 id="h-scopes">Which scope gets which color</h2>
     <p>Read live from <a href="dist/1.2/bluebonnet-code.css"><code>bluebonnet-code.css</code></a>. One mapping in <code>code_themes.py</code> writes this stylesheet, the highlight.js theme files and the IntelliJ schemes, so they can't drift.</p>
@@ -124,11 +120,11 @@
   </section>
 
   <!-- ===== Parts ===== -->
-  <section aria-labelledby="h-parts">
+  <section class="bb-section" aria-labelledby="h-parts">
     <p class="text-label eyebrow">Component</p>
     <h2 id="h-parts">Code block parts</h2>
     <p><code>.bb-code</code> from danwatt.org: a sunken frame, a bar with the language, file and copy button, and optional line numbers, highlighted lines, diff lines, numbered callouts and shell sessions. In a <code>.bb-report</code> it breaks out to the wide column and a titled block is numbered "Listing 1".</p>
-    <div class="parts">
+    <div class="bb-split parts">
       <div class="part">
         <h3>Title, file, copy, highlighted lines</h3>
         <p>highlight.js, with <code>data-hl="2-4"</code> on the figure.</p>
@@ -186,10 +182,10 @@
   </section>
 
   <!-- ===== Use it ===== -->
-  <section aria-labelledby="h-use">
+  <section class="bb-section" aria-labelledby="h-use">
     <p class="text-label eyebrow">Use it</p>
     <h2 id="h-use">Pages, highlight.js, IntelliJ, VS Code and iTerm2</h2>
-    <div class="uses">
+    <div class="bb-split uses">
       <div class="use">
         <h3>On a Bluebonnet page</h3>
         <p>Link the add-on after the main stylesheet. It colors highlight.js scopes and <code>.tk-*</code> spans with the tokens, so code follows the page theme. Don't load a highlight.js theme as well.</p>
@@ -644,7 +640,7 @@ const style = (tok) => (tok === "code-keyword" ? "font-weight:600;" : tok === "c
 document.getElementById("color-rows").innerHTML = TOKENS.map(([tok, sample, flower, use]) => {
   const lo = lowest("light", tok), dk = lowest("dark", tok);
   return `<tr>
-    <td><div class="chips"><span class="chip" data-theme="light" style="color:var(--${tok});${style(tok)}">${sample.replace(/</g, "&lt;")}</span><span class="chip" data-theme="dark" style="color:var(--${tok});${style(tok)}">${sample.replace(/</g, "&lt;")}</span></div></td>
+    <td><div class="tok-chips"><span class="tok-chip" data-theme="light" style="color:var(--${tok});${style(tok)}">${sample.replace(/</g, "&lt;")}</span><span class="tok-chip" data-theme="dark" style="color:var(--${tok});${style(tok)}">${sample.replace(/</g, "&lt;")}</span></div></td>
     <td><code>${tok}</code><br><small>${flower}</small></td>
     <td>${use}</td>
     <td><code>${V.light[tok]}</code></td>

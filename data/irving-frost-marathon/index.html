@@ -9,7 +9,6 @@
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
 <style>
-  .bb-head__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
   .stage { position: relative; height: min(74vh, 780px); min-height: 420px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   #map { position: absolute; inset: 0; border-radius: 0; }
   .stage__loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: var(--text-caption); color: var(--ink-muted); }
@@ -36,7 +35,7 @@
 </head>
 <body>
 <main class="bb-report">
-  <header class="bb-head" style="padding-top: var(--space-6); margin-bottom: var(--space-4)">
+  <header class="bb-head bb-head--compact">
     <p class="bb-head__kicker" id="kicker"></p>
     <h1 class="bb-head__title" id="headline"></h1>
     <p class="bb-head__dek" id="dek"></p>
@@ -627,6 +626,10 @@ document.addEventListener("click", (e) => {
   fly(ll, 16, [0, map.getContainer().clientHeight * 0.32]);
   (kind === "lot" ? openLot : openPark)(+i, ll, "bottom");
 });
+// Rows are tab stops (tabindex in the markup); Enter or Space acts like a click.
+document.addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("tr[data-fly]")) { e.preventDefault(); e.target.click(); }
+});
 
 function renderFacts() {
   const k = state.course, c = byKey[k];
@@ -658,7 +661,7 @@ function renderClosed() {
     if (!clear && hasTimes(k)) clear = clearAt(k, lastU);
     const seg = c.segments.find((s) => s.name === r.name && Math.abs(s.from - first) < 0.05) || c.segments.find((s) => s.name === r.name);
     const ll = seg.coords[Math.floor(seg.coords.length / 2)];
-    return { first, html: `<tr data-fly="${ll}"><td>${esc(streetName(r.name, r.highway, first))}</td><td class="bb-num">${spansText(passes)}</td><td class="bb-num">${span(k, first, lastU)}</td>${R.courses.length > 1 ? `<td class="bb-num hide-sm">${clear ? clock(clear, true) : "—"}</td>` : ""}</tr>` };
+    return { first, html: `<tr tabindex="0" data-fly="${ll}"><td>${esc(streetName(r.name, r.highway, first))}</td><td class="bb-num">${spansText(passes)}</td><td class="bb-num">${span(k, first, lastU)}</td>${R.courses.length > 1 ? `<td class="bb-num hide-sm">${clear ? clock(clear, true) : "—"}</td>` : ""}</tr>` };
   }).sort((a, b) => a.first - b.first);
   $("#closed tbody").innerHTML = rows.map((r) => r.html).join("") || `<tr><td colspan="4">The course doesn't follow any drivable street.</td></tr>`;
   const trailU = c.segments.filter((s) => s.kind === "trail").reduce((t, s) => t + s.to - s.from, 0);
@@ -671,7 +674,7 @@ function renderClosed() {
 function renderCross() {
   const k = state.course, c = byKey[k];
   const rows = c.crossings.filter((x) => x.kind === "street");
-  $("#cross tbody").innerHTML = rows.map((x) => `<tr data-fly="${x.ll}"><td>${esc(streetName(x.name, x.highway, x.at))}</td><td class="bb-num">${f1(x.at)}</td><td class="bb-num">${span(k, x.at, x.at)}</td></tr>`).join("") || `<tr><td colspan="3">None</td></tr>`;
+  $("#cross tbody").innerHTML = rows.map((x) => `<tr tabindex="0" data-fly="${x.ll}"><td>${esc(streetName(x.name, x.highway, x.at))}</td><td class="bb-num">${f1(x.at)}</td><td class="bb-num">${span(k, x.at, x.at)}</td></tr>`).join("") || `<tr><td colspan="3">None</td></tr>`;
   const dw = c.crossings.length - rows.length;
   if (dw) $("#cross tbody").insertAdjacentHTML("beforeend", `<tr><td colspan="3"><small>Plus ${dw} driveways and parking-lot entrances (small dots on the map when zoomed in).</small></td></tr>`);
 }
@@ -684,7 +687,7 @@ function renderParking() {
   $("#parking tbody").innerHTML = lots.map(({ p, i, st, w }) => {
     const tags = [p.official ? `<span class="bb-badge bb-badge--winecup">Race parking</span>` : "", p.access === "customers" ? `<span class="bb-badge bb-badge--neutral">Customers</span>` : ""].join(" ");
     const sub = [p.type?.replace("-", " "), lotSpaces(p), p.fee === "yes" ? "fee" : ""].filter(Boolean).join(" · ");
-    return `<tr data-fly="${p.ll}" data-walk="lot-${i}"><td>${esc(lotName(p))} ${tags}${sub ? `<br><small>${esc(sub)}</small>` : ""}</td><td class="bb-num">${mins(w[1])}</td><td class="bb-num">${mins(w[0])}<br><small>${U.one} ${f1(w[2])}</small></td><td>${st === "locked" ? `<span class="bb-badge bb-badge--paintbrush">Boxed in</span>` : st === "free" ? `<span class="bb-badge bb-badge--bluebonnet">Free to leave</span>` : "—"}</td></tr>`;
+    return `<tr tabindex="0" data-fly="${p.ll}" data-walk="lot-${i}"><td>${esc(lotName(p))} ${tags}${sub ? `<br><small>${esc(sub)}</small>` : ""}</td><td class="bb-num">${mins(w[1])}</td><td class="bb-num">${mins(w[0])}<br><small>${U.one} ${f1(w[2])}</small></td><td>${st === "locked" ? `<span class="bb-badge bb-badge--paintbrush">Boxed in</span>` : st === "free" ? `<span class="bb-badge bb-badge--bluebonnet">Free to leave</span>` : "—"}</td></tr>`;
   }).join("") || `<tr><td colspan="4">No lots within the walk limits.</td></tr>`;
   const startLim = R.walk_max_to_start ? ` and ${R.walk_max_to_start} of the start` : "";
   $("#park-sub").textContent = `Lots within ${R.walk_max_to_course} minutes' walk of some point on the course${startLim}, by the shortest path on mapped streets and footpaths at ${walkSpeed()}.${R.parking.some((p) => p.official) ? " Race parking first," : ""} then lots you can still drive out of while the ${byKey[k].long} is running, then lots boxed in by the course (red on the map), each by walk to the start. Private lots are on the map in gray but not listed. Lots with no access tag in OpenStreetMap may still be signed for tenants.`;
@@ -697,7 +700,7 @@ function renderParks() {
     .sort((a, b) => (a.spans[0]?.[0] ?? a.w[2]) - (b.spans[0]?.[0] ?? b.w[2]));
   $("#parks tbody").innerHTML = rows.map(({ p, i, w, spans }) => {
     const a0 = spans.length ? spans[0][0] : w[2], b0 = spans.length ? spans[spans.length - 1][1] : w[2];
-    return `<tr data-fly="${p.ll}" data-walk="park-${i}"><td>${esc(p.name || (p.leisure === "dog_park" ? "Dog park" : "Unnamed park"))}<br><small>${p.acres.toFixed(1)} acres${w[1] != null ? ` · ${mins(w[1])} from the start` : ""}</small></td><td class="bb-num">${spans.length ? spansText(spans) : `${f1(w[2])}<br><small>${mins(w[0])} walk</small>`}</td><td class="bb-num">${span(k, a0, b0)}</td></tr>`;
+    return `<tr tabindex="0" data-fly="${p.ll}" data-walk="park-${i}"><td>${esc(p.name || (p.leisure === "dog_park" ? "Dog park" : "Unnamed park"))}<br><small>${p.acres.toFixed(1)} acres${w[1] != null ? ` · ${mins(w[1])} from the start` : ""}</small></td><td class="bb-num">${spans.length ? spansText(spans) : `${f1(w[2])}<br><small>${mins(w[0])} walk</small>`}</td><td class="bb-num">${span(k, a0, b0)}</td></tr>`;
   }).join("") || `<tr><td colspan="3">None within the walk limits.</td></tr>`;
   $("#transit").innerHTML = R.stations.length
     ? R.stations.sort((a, b) => a.to_start_m - b.to_start_m).map((s) => `<p><b>${esc([s.network, s.name].filter(Boolean).join(" "))}</b>${s.kind && s.kind !== "station" ? ` (${esc(s.kind.replace("_", " "))})` : ""}: ${walk(s.to_start_m)} min walk to the start, ${feet(s.to_course_m)} from the course.</p>`).join("") + `<p class="sub">Check the transit agency's race-day schedule; early weekend service can be thin.</p>`

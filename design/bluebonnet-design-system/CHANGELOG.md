@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2 keyboard rows, compact head · Dec 19, 2026
+
+- `.bb-head--compact`: a smaller page head (24–36px title up to 48ch, body-size dek, tighter spacing) for tools, maps, explorers and long titles. The brief template uses it, and replaces the title overrides several pages carried.
+- Fix: compact tables (`.bb-table--compact`, `[data-density="compact"]`) keep their first and last columns flush with the table edges, like full-size tables.
+- Fix: in a sticky `.bb-table--rows`, the focus ring shows on the sticky first cell too.
+- `data-bb-theme-default="dark"` (or `"light"`) on the theme switch, read by `bluebonnet-theme.js` and `themeToggle()` (also its `fallback` option): the theme before the reader picks one, without saving it.
+- `clickableRows(root)` in `bluebonnet-report.js`: rows of every `.bb-table--rows` get a tab stop, and Enter or Space clicks them, including rows rendered later.
+
 ## 1.2 shared parts from the demos · Dec 19, 2026
 From a scan of the CSS that pages using Bluebonnet still carry on their own.
 

@@ -19,20 +19,16 @@
   --s6: color-mix(in srgb, var(--paintbrush) 50%, var(--surface-raised));
   --s7: var(--winecup);
   --s8: color-mix(in srgb, var(--winecup) 50%, var(--surface-raised));
-  --down: var(--paintbrush); --up: var(--bluebonnet);
 }
 /* body, headings, links, focus ring and selection come from Bluebonnet's classless base layer */
-header { padding: var(--space-8) 0 var(--space-3); }
-h1 { margin: 0 0 var(--space-3); }
 h2 { margin: 0 0 var(--space-1); }
 h3 { font-size: 16px; line-height: 22px; margin: 0 0 var(--space-2); }
 p { margin: 0 0 var(--space-3); }
-.lede { color: var(--ink-muted); max-width: 75ch; }
 .muted { color: var(--ink-muted); }
 .small { font-size: 14px; line-height: 22px; }
 .bb-stats { --bb-stat-min: 10.5rem; margin: var(--space-4) 0 var(--space-2); }
 /* Bluebonnet 1.2 sets body text in the serif; controls, figures, legends and charts stay in the UI face */
-.focusline, .ramp-l, .chart, div.small { font-family: var(--font-ui); }
+.focusline, .chart, div.small { font-family: var(--font-ui); }
 .bb-controls > .focusline { flex: 1 1 100%; min-width: 0; margin: 0; }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
 #searchBox { width: 270px; }
@@ -47,15 +43,13 @@ p { margin: 0 0 var(--space-3); }
 .bb-legend { margin: var(--space-2) 0 var(--space-3); }
 .chart { width: 100%; overflow: hidden; }
 .chart svg { display: block; width: 100%; height: auto; }
-.dn { color: var(--down); } .upc { color: var(--up); }
+/* a rise next to a .bb-neg fall */
+.upc { color: var(--bluebonnet); }
 
 .tag { display: inline-block; font-size: 10.5px; line-height: 1; padding: 2px 4px; background: var(--surface-sunken); border-radius: var(--radius-sm); color: var(--ink-muted); margin-left: 4px; vertical-align: 1px; font-weight: 400; font-style: normal; }
 
-/* map */
-.mapwrap { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 20px; align-items: start; }
+/* map: keep Texas from filling the whole .bb-mapgrid column */
 .map { max-width: 640px; width: 100%; margin: 0 auto; }
-.ramp { height: 10px; border-radius: var(--radius-sm); margin: 4px 0 2px; }
-.ramp-l { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
 /* number columns: everything after the name */
 .bb-table :is(th, td):not(:first-child) { text-align: right; }
@@ -71,10 +65,6 @@ p { margin: 0 0 var(--space-3); }
 .heat td.h.inv { color: var(--on-bluebonnet); }
 .axis text { font-size: 11px; fill: var(--ink-muted); }
 .end-label { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; }
-.sources li { margin-bottom: 6px; }
-@media (max-width: 760px) {
-  .mapwrap { grid-template-columns: 1fr; }
-}
 @media (max-width: 640px) {
   .tag { display: none; }
   #searchBox, #tableFilter { width: 100%; }
@@ -85,11 +75,11 @@ p { margin: 0 0 var(--space-3); }
 <body>
 <div id="tip" class="bb-tip" role="tooltip" hidden></div>
 <div class="bb-container" style="--bb-container: 1180px">
-<header>
+<header class="bb-head bb-head--compact">
   <div class="bb-head__tools" id="themeSeg" data-bb-theme-key="tx-isd-theme"></div>
   <script src="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
-  <h1>Every Texas school district: where the money comes from, and how much is federal</h1>
-  <p class="lede">Revenue, federal grants, spending and USDA school meals for all 1,019 Texas independent school districts from fiscal 2011 through 2025, plus school-meal claims through 2025-26. Search for a district, then compare it with its county, its education service region, districts of similar size, or the whole state. Follows the <a href="../fwisd-budget-opus-5.5-high/">Fort Worth ISD</a> and <a href="../tarrant-isd-compare-opus-5.5-high/">Tarrant County</a> explorers.</p>
+  <h1 class="bb-head__title">Every Texas school district: where the money comes from, and how much is federal</h1>
+  <p class="bb-head__dek">Revenue, federal grants, spending and USDA school meals for all 1,019 Texas independent school districts from fiscal 2011 through 2025, plus school-meal claims through 2025-26. Search for a district, then compare it with its county, its education service region, districts of similar size, or the whole state. Follows the <a href="../fwisd-budget-opus-5.5-high/">Fort Worth ISD</a> and <a href="../tarrant-isd-compare-opus-5.5-high/">Tarrant County</a> explorers.</p>
   <div class="bb-stats" id="tiles"></div>
 </header>
 
@@ -170,9 +160,9 @@ p { margin: 0 0 var(--space-3); }
       <option value="wealth">Property value per student (wealth per ADA)</option>
     </select>
   </div>
-  <div class="mapwrap">
+  <div class="bb-mapgrid">
     <div class="map" id="map"></div>
-    <div>
+    <div class="bb-mapgrid__side">
       <div id="mapLegend"></div>
       <div id="mapRanks"></div>
     </div>
@@ -311,9 +301,9 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-table-wrap bb-table-wrap--scroll" id="table"></div>
 </section>
 
-<section class="bb-panel small">
+<section class="bb-panel">
   <h2>Sources and method</h2>
-  <ul class="sources">
+  <ul class="bb-sources">
     <li><b>Revenue and spending FY2011–FY2025:</b> Texas Education Agency, <a href="https://tea.texas.gov/about-tea/state-funding/state-funding-reports-and-data/peims-single-file-financial-data-downloads">PEIMS district actual financial data</a> (audited, every fund/function/object) for every independent school district. "All funds" means the General Fund, food service, federal and state/local grant funds, Debt Service and Capital Projects. Internal-service and fiduciary funds are left out so money isn't counted twice, and bond proceeds, refundings and transfers between funds aren't revenue. Charter schools (about 435,000 students) report separately and aren't included.</li>
     <li><b>Federal categories</b> follow TEA fund codes: 211/276 Title I; 224–226 IDEA-B; 266 (FY2020+), 277, 279, 281–285 COVID relief; 266 (FY2011) and 283–287 (FY2011–13) the 2009 stimulus and Education Jobs; General Fund objects 5931/5932 Medicaid. USDA child nutrition is federal revenue in the food-service fund (701, 240, 101 or summer-feeding 242).</li>
     <li><b>School meals:</b> Texas Department of Agriculture <a href="https://data.texas.gov/">School Nutrition Programs meal reimbursement</a> open data, program years 2015-16 to 2025-26, educational institutions only, summarized on data.texas.gov (October site rows and monthly totals per contracting entity). Entities are matched to TEA districts by county-district number, or by name before 2018-19. About 20 districts have no claims of their own: some aren't in the National School Lunch Program (Carroll, Highland Park) and some claim through a cooperative.</li>
@@ -749,7 +739,11 @@ function drawMap() {
   mapNow = { M, vals };
   paintMap(color, fc);
   const grad = M.div ? `linear-gradient(90deg, ${css("--federal")}, ${css("--map-mid")}, ${css("--local")})` : `linear-gradient(90deg, color-mix(in srgb, ${css("--heat")} 8%, ${css("--map-0")}), ${css("--heat")})`;
-  $("#mapLegend").innerHTML = `<div class="small"><b>${M.label}</b>${M.year ? `, ${fyLabel(S.year)}` : ""}</div><div class="ramp" style="background:${grad}"></div><div class="ramp-l"><span>${M.fmt(lo)}</span>${M.div ? `<span>0</span>` : ""}<span>${M.fmt(hi)}</span></div>`;
+  // Bluebonnet's ramp legend on a 0–1 domain: the page's own gradient, labeled at the ends (and at 0 in the middle when diverging)
+  MAPLIB.then(([, { rampLegend }]) => rampLegend($("#mapLegend"), {
+    title: M.label + (M.year ? `, ${fyLabel(S.year)}` : ""), continuous: { domain: [0, 1], gradient: grad },
+    ticks: M.div ? [0, 0.5, 1] : [0, 1], format: t => t === 0 ? M.fmt(lo) : t === 1 ? M.fmt(hi) : "0",
+  }));
   // ranks: largest counties by students, top and bottom
   const big = Object.keys(vals).filter(c => vals[c] != null && byCounty[c] && byCounty[c].reduce((a, id) => a + (enr(id, LI) || 0), 0) >= 20000);
   const sorted = big.sort((a, b) => vals[b] - vals[a]);
@@ -836,7 +830,7 @@ function drawMeals() {
     const d = r.b - r.a;
     h += `<li${cls} data-id="${r.id}"><button class="bb-bars__label"><span class="bb-bars__rank">${r.rank}</span>${NAME[r.id]}${tag}</button><span class="bb-bars__track" style="--from:${r.a}; --to:${r.b}">${gl}` +
       `<i class="bb-bars__link"></i><i class="bb-bars__from"></i><i class="bb-bars__to"></i></span>` +
-      `<span class="bb-bars__value">${P(r.b)}${Math.abs(d) >= 0.02 ? ` <span class="${d < 0 ? "dn" : "upc"}">${d < 0 ? "▼" : "▲"}</span>` : ""}</span></li>`;
+      `<span class="bb-bars__value">${P(r.b)}${Math.abs(d) >= 0.02 ? ` <span class="${d < 0 ? "bb-neg" : "upc"}">${d < 0 ? "▼" : "▲"}</span>` : ""}</span></li>`;
   });
   const box = $("#dumbbell");
   box.innerHTML = `<ol class="bb-bars bb-bars--stacked" aria-label="${`Share of meals claimed at the free rate, 2024-25 and 2025-26, ${peerLabel()}`.replace(/"/g, "&quot;")}" style="--bb-bars-label: 190px; --bb-bars-value: 76px; --bb-bars-label-sm: 112px; --bb-bars-value-sm: 58px; --bb-swatch: var(--cn)">${h}</ol>`;
@@ -860,12 +854,12 @@ function drawMeals() {
   if (!top.some(r => r.id === S.focus)) { const f = drops.find(r => r.id === S.focus); if (f) top.push(Object.assign({ gapBefore: true }, f)); }
   const rk = id => drops.findIndex(r => r.id === id) + 1;
   $("#drops").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>CEP</th></tr></thead><tbody>` +
-    top.map(r => `${r.gapBefore ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` : ""}<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td><span class="muted">${rk(r.id)}.</span> ${NAME[r.id]}</td><td>${P(freeShare(r.id, M25))}</td><td>${P(freeShare(r.id, M26))}</td><td class="${r.d < 0 ? "dn" : "upc"}">${pts(r.d)}</td><td>${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}</td></tr>`).join("") + `</tbody></table>`;
+    top.map(r => `${r.gapBefore ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` : ""}<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td><span class="muted">${rk(r.id)}.</span> ${NAME[r.id]}</td><td>${P(freeShare(r.id, M25))}</td><td>${P(freeShare(r.id, M26))}</td><td class="${r.d < 0 ? "bb-neg" : "upc"}">${pts(r.d)}</td><td>${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}</td></tr>`).join("") + `</tbody></table>`;
   $("#drops").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => setFocus(tr.dataset.id)));
 
   // reimbursement table for the peer group
   const rr = ids.filter(id => meal(id) && meal(id).match[0] > 0).map(id => ({ id, a: meal(id).match[0], b: meal(id).match[1] })).sort((p, q) => q.a - p.a);
-  const cell = (d, rel) => `<td class="${d < -0.005 ? "dn" : d > 0.005 ? "upc" : ""}">${rel ? pct(d) : (d < 0 ? "−" : "+") + money(Math.abs(d), { noPupil: true })}</td>`;
+  const cell = (d, rel) => `<td class="${d < -0.005 ? "bb-neg" : d > 0.005 ? "upc" : ""}">${rel ? pct(d) : (d < 0 ? "−" : "+") + money(Math.abs(d), { noPupil: true })}</td>`;
   const tr = (label, a, b, cls = "", id = "") => `<tr class="${cls}" ${id ? `data-id="${id}"` : ""}><td>${label}</td><td>${money(a, { noPupil: true })}</td><td>${money(b, { noPupil: true })}</td>${cell(b - a)}${cell(b / a - 1, true)}</tr>`;
   const ga = rr.reduce((s, r) => s + r.a, 0), gb = rr.reduce((s, r) => s + r.b, 0), tx = mealAgg(OPEN, M26);
   const rwin = windowRows(rr, S.focus, 16, 6, 2);
@@ -979,7 +973,7 @@ function drawRecapture() {
   const isFocus = u => county ? u.key === c : u.key === f;
   const table = (box, rows, extraRow) => {
     const fm = v => pupil ? money(v, { pupil: true }) : money(v, { noPupil: true });
-    const tr = (u, rk) => `<tr class="${isFocus(u) ? " is-highlight" : ""}" data-k="${u.key}"><td><span class="muted">${rk}.</span> ${u.label} <span class="muted small">${u.sub}</span></td><td>${kMoney(wealthOf(u.ids, i))}</td><td>${fm(val(u, "paid"))}</td><td>${fm(val(u, "share"))}</td><td class="${u.net < 0 ? "dn" : "upc"}">${u.net > 0 ? "+" : ""}${fm(val(u, "net"))}</td></tr>`;
+    const tr = (u, rk) => `<tr class="${isFocus(u) ? " is-highlight" : ""}" data-k="${u.key}"><td><span class="muted">${rk}.</span> ${u.label} <span class="muted small">${u.sub}</span></td><td>${kMoney(wealthOf(u.ids, i))}</td><td>${fm(val(u, "paid"))}</td><td>${fm(val(u, "share"))}</td><td class="${u.net < 0 ? "bb-neg" : "upc"}">${u.net > 0 ? "+" : ""}${fm(val(u, "net"))}</td></tr>`;
     $(box).innerHTML = `<table class="bb-table bb-table--rows bb-table--compact rtab"><thead><tr><th>${county ? "County" : "District"}</th><th title="Taxable property value per student in average daily attendance">Property per student</th><th>Paid</th><th>Est. share</th><th>Net</th></tr></thead><tbody>` +
       rows.map((u, k) => tr(u, k + 1)).join("") + (extraRow ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` + tr(extraRow[0], extraRow[1]) : "") + `</tbody></table>`;
     $(box).querySelectorAll("tr[data-k]").forEach(t => t.addEventListener("click", () => {
@@ -1130,6 +1124,8 @@ seg("dollarSeg", "dollars");
 seg("peerSeg", "peer", () => { if (S.peer === "state" && S.scope === "group") { S.scope = "state"; setSeg("scopeSeg", "state"); } });
 // Auto / Light / Dark: Bluebonnet's themeToggle draws the buttons, saves the choice and redraws on a pick or a system flip
 import(BB + "bluebonnet-report.js").then(({ themeToggle }) => themeToggle($("#themeSeg"), { key: "tx-isd-theme", onChange: () => { drawTiles(); renderAll(); } }));
+// rows of .bb-table--rows tables get a tab stop, and Enter or Space follows that district (re-rendered rows too)
+import(BB + "bluebonnet-report.js").then(({ clickableRows }) => clickableRows(document));
 document.addEventListener("keydown", e => {
   if (e.defaultPrevented || e.target.closest("input, select")) return;
   const i = yi();

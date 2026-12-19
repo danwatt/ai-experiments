@@ -13,12 +13,10 @@
 :root { --c-pres: var(--chart-1); --c-mid: var(--chart-1); --c-odd: var(--chart-1); }
 .yr { display: flex; gap: var(--space-2); align-items: center; font: var(--text-data); }
 .yr select { flex: 1; min-width: 0; }
-.est-row { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-4); align-items: end; }
-.est-row .bb-control { width: 20rem; max-width: 100%; }
+.est-row { align-items: end; } /* .bb-controls__row centres its items; the reset button sits on the field's baseline */
 .views { margin-top: var(--space-8); }
 .views > [role=tabpanel] { padding-top: var(--space-2); }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.chart .empty { padding: var(--space-10) 0; text-align: center; color: var(--ink-muted); font: var(--text-data); }
 .chart svg text { font: var(--text-label); font-weight: 400; letter-spacing: 0; fill: var(--ink-muted); }
 .chart .gl { stroke: var(--line); stroke-width: 1; }
 .chart .axis { stroke: var(--line-strong); stroke-width: 1; }
@@ -37,9 +35,6 @@
 .chart .bar.pre { stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 4 3; }
 .chart svg .vl { text-anchor: middle; font-weight: 600; fill: var(--ink); font-variant-numeric: tabular-nums; }
 .chart svg .vl.pre { font-style: italic; font-weight: 400; fill: var(--ink-muted); }
-.pair { display: grid; gap: var(--space-8); grid-template-columns: 1fr 1fr; }
-.pair > .bb-chart { margin: 0; }
-@media (max-width: 760px) { .pair { grid-template-columns: 1fr; } }
 #cmpTable td:first-child { white-space: normal; min-width: 11rem; }
 #cmpTable thead .bb-badge { margin-top: var(--space-1); }
 #dataTable :is(td, th) { white-space: nowrap; }
@@ -100,7 +95,7 @@
       <span class="bb-seg" role="group" aria-label="Chart type"><button type="button" id="ctLine" aria-pressed="true">Line</button><button type="button" id="ctBar" aria-pressed="false">Bars</button></span>
     </div>
     <details class="bb-controls__more"><summary>Preliminary-estimate settings</summary>
-      <div class="est-row">
+      <div class="bb-controls__row est-row">
         <label class="bb-control"><span class="bb-control__label">Price for months BLS hasn't published ($/gal)</span><input class="bb-field__control" id="estPrice" type="number" min="0.5" max="10" step="0.01"></label>
         <button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="estReset">Reset to last published</button>
       </div>
@@ -135,7 +130,7 @@
           <span class="bb-seg" role="group" aria-label="Comparison unit"><button type="button" id="cmMin" aria-pressed="true">Minutes of work</button><button type="button" id="cmGal" aria-pressed="false">Gallons per hour</button></span></div>
       </div>
       <div class="bb-table-wrap bb-table-wrap--scroll"><table class="bb-table bb-table--sticky bb-table--unnumbered" id="cmpTable"></table></div>
-      <div class="pair" style="margin-top: var(--space-8)">
+      <div class="bb-split" style="margin-top: var(--space-8)">
         <figure class="bb-chart bb-chart--unnumbered"><div class="bb-chart__head"><div><h2 class="bb-chart__title" id="cmpT1"></h2><p class="bb-chart__note" id="cmpD1"></p></div></div><div class="bb-chart__plot chart" id="cmpC1"></div></figure>
         <figure class="bb-chart bb-chart--unnumbered"><div class="bb-chart__head"><div><h2 class="bb-chart__title" id="cmpT2"></h2><p class="bb-chart__note" id="cmpD2"></p></div></div><div class="bb-chart__plot chart" id="cmpC2"></div></figure>
       </div>
@@ -365,7 +360,7 @@ function marker(type, cx, cy, cls) {
 }
 function drawChart(el, o) {
   const pts = o.points;
-  if (!pts.some(p => p.v != null)) { el.innerHTML = '<div class="empty">No data for this selection. Try another wage series or year range.</div>'; return; }
+  if (!pts.some(p => p.v != null)) { el.innerHTML = '<div class="bb-empty">No data for this selection. Try another wage series or year range.</div>'; return; }
   const W = Math.max(280, el.clientWidth), H = o.h || 340;
   const m = { t: 18, r: 14, b: 28, l: o.l || 52 };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;

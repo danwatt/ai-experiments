@@ -9,7 +9,6 @@
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 {{BLUEBONNET_CSS}}
 <style>
-  .bb-head__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
   .stage { position: relative; height: min(74vh, 780px); min-height: 420px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
   #map { position: absolute; inset: 0; border-radius: 0; }
   .stage__loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: var(--text-caption); color: var(--ink-muted); }
@@ -36,7 +35,7 @@
 </head>
 <body>
 <main class="bb-report">
-  <header class="bb-head" style="padding-top: var(--space-6); margin-bottom: var(--space-4)">
+  <header class="bb-head bb-head--compact">
     <p class="bb-head__kicker" id="kicker"></p>
     <h1 class="bb-head__title" id="headline"></h1>
     <p class="bb-head__dek" id="dek"></p>

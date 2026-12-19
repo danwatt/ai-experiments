@@ -65,7 +65,7 @@ export declare function copyLink(button: HTMLButtonElement, opts?: { url?: () =>
 
 /** Wire a .bb-seg of buttons with data-value. */
 /** Auto / Light / Dark switch as a .bb-seg; sets data-theme on <html> and remembers the choice under key. */
-export declare function themeToggle(el: HTMLElement, opts?: { key?: string; onChange?: (theme: "auto" | "light" | "dark") => void }): {
+export declare function themeToggle(el: HTMLElement, opts?: { key?: string; onChange?: (theme: "auto" | "light" | "dark") => void; /** before the reader picks; defaults to el's data-bb-theme-default, else "auto" */ fallback?: "auto" | "light" | "dark" }): {
   value: string;
   set(v: string, fire?: boolean): void;
 };
@@ -87,6 +87,9 @@ export declare function yearRange(root: HTMLElement, opts: {
 export declare function footnotes(root?: ParentNode): void;
 /** Open every <details> before printing and close them again after. */
 export declare function printReady(root?: ParentNode): void;
+
+/** Tab stops and Enter/Space for the rows of every .bb-table--rows under root, including rows rendered later. */
+export declare function clickableRows(root?: Document | Element): void;
 
 /** A floating .bb-tip for hand-drawn SVG charts. */
 export declare function floatingTip(opts?: { offset?: number; margin?: number }): {

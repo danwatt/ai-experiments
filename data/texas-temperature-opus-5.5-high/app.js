@@ -6,7 +6,7 @@ import { theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet
 import { endLabels, figureTools, refLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 import { basemap, continuous, mapPanel, markerLegend, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { combobox, copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { clickableRows, combobox, copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const T = window.TEMPS;
 const FIRST = T.first, N = T.years, LAST = FIRST + N - 1;
@@ -524,6 +524,7 @@ function stationTip(st) {
   return `<p class="bb-tip__title">${esc(st.name)}</p><p class="bb-tip__value">${fmt.num(st.n)} years</p>
     <p class="bb-tip__row">${esc(runText(st))}</p><p class="bb-tip__note">${st.id}${st.elev != null ? ` · ${fmt.num(st.elev)} ft` : ""}</p>`;
 }
+clickableRows(document.getElementById("st-table")); // tab stops and Enter on the station rows
 document.querySelector("#st-table tbody").addEventListener("click", (e) => {
   const tr = e.target.closest("tr[data-sid]");
   if (tr && !e.target.closest("a")) view.set({ sid: tr.dataset.sid });

@@ -164,13 +164,14 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     document.getElementById("srcDialogTitle").textContent = s.title;
     document.getElementById("srcDialogBody").innerHTML = s.lines.map(l => `<p>${esc(l)}</p>`).join("") +
       `<ul>${s.links.map(l => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>`;
+    skipFocus = true; // when the dialog closes, focus returns to this cell: don't pop the preview over it again
     dlg.showModal();
   }
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); }); // a click on the backdrop closes it
-  dlg.addEventListener("close", () => { skipFocus = true; }); // focus returns to the cell: don't pop the preview over it again
   document.addEventListener("mouseover", e => { const el = e.target.closest("[data-src]"); if (el) showSrc(el); });
   document.addEventListener("mouseout", e => { if (e.target.closest("[data-src]")) hideSrc(); });
   document.addEventListener("focusin", e => {
+    if (dlg.open) return; // focus moving inside the dialog
     const el = e.target.closest("[data-src]");
     if (el && !skipFocus) showSrc(el); else hideSrc();
     skipFocus = false;

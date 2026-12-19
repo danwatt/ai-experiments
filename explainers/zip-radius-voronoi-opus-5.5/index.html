@@ -6,59 +6,28 @@
   <title>Within 10 Miles</title>
   <meta name="description" content="A narrated motion graphic on how a ZIP code radius search works: centroids, bounding boxes, haversine distance, and Voronoi cells.">
   <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
-  <script>
-    // saved theme before first paint; default is dark
-    (function () {
-      var t = 'dark';
-      try { t = localStorage.getItem('zipvor-theme') || 'dark'; } catch (e) {}
-      if (t === 'auto') document.documentElement.removeAttribute('data-theme');
-      else document.documentElement.setAttribute('data-theme', t);
-    })();
-  </script>
   <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--surface); color: var(--ink); }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 var(--space-4); }
-    @media (min-width: 768px) { .wrap { padding: 0 var(--space-6); } }
-
-    header.bar { border-bottom: 1px solid var(--line); background: var(--surface); }
-    header.bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); min-height: 56px; flex-wrap: wrap; }
-    .brand { font: 700 17px/22px var(--font-display); color: var(--ink); text-decoration: none; }
-    .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-md); overflow: hidden; }
-    .seg button { font: 600 13px/18px var(--font-ui); padding: 6px 12px; background: transparent; color: var(--ink-muted); border: 0; cursor: pointer; transition: background-color .12s ease, color .12s ease; }
-    .seg button + button { border-left: 1px solid var(--line); }
-    .seg button[aria-pressed="true"] { background: var(--bluebonnet-soft); color: var(--bluebonnet); }
-    .seg button:focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: -2px; }
-
-    .intro { padding: var(--space-6) 0 var(--space-4); }
-    .intro h1 { margin: 0 0 var(--space-2); }
-    .intro p { margin: 0; color: var(--ink-muted); max-width: 65ch; }
-
-    .notes { color: var(--ink-muted); padding-bottom: var(--space-12); max-width: 70ch; }
+    .notes { color: var(--ink-muted); }
     .notes p { margin: 0 0 var(--space-2); }
-    .frame-only :is(header.bar, .intro, .bb-player__controls, .bb-player__caption, .bb-player__chapters, .notes) { display: none; }
-    .frame-only main.wrap { max-width: none; padding: 0; }
+    .frame-only :is(.bb-nav, .bb-head, .bb-player__controls, .bb-player__caption, .bb-player__chapters, .notes) { display: none; }
+    .frame-only main.bb-container { max-width: none; padding: 0; }
     .frame-only .bb-player { border: 0; border-radius: 0; }
-    @media (prefers-reduced-motion: reduce) { .seg button { transition: none; } }
   </style>
 </head>
 <body>
-  <header class="bar">
-    <div class="wrap">
-      <a class="brand" href="../../">ai-experiments</a>
-      <div class="seg" role="group" aria-label="Color theme">
-        <button type="button" data-theme-btn="dark">Dark</button>
-        <button type="button" data-theme-btn="light">Light</button>
-        <button type="button" data-theme-btn="auto">Auto</button>
-      </div>
+  <nav class="bb-nav" aria-label="Site">
+    <a class="bb-nav__brand" href="../../">ai-experiments</a>
+    <div class="bb-nav__end">
+      <div id="themeSeg" data-bb-theme-key="zipvor-theme" data-bb-theme-default="dark"></div>
+      <script src="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
     </div>
-  </header>
+  </nav>
 
-  <main class="wrap">
-    <section class="intro">
-      <h1 class="text-h1">Within 10 miles</h1>
-      <p>How a ZIP code radius search finds what's nearby, and how Voronoi cells show which areas a search circle really covers. About 3½ minutes, narrated.</p>
-    </section>
+  <main class="bb-container">
+    <header class="bb-head bb-head--compact">
+      <h1 class="bb-head__title">Within 10 miles</h1>
+      <p class="bb-head__dek">How a ZIP code radius search finds what's nearby, and how Voronoi cells show which areas a search circle really covers. About 3½ minutes, narrated.</p>
+    </header>
 
     <div class="bb-player">
       <div class="bb-player__stage" id="stage">
@@ -105,6 +74,6 @@
   <audio id="audio" src="audio/narration.mp3" preload="auto"></audio>
   <script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6.0.4/dist/d3-delaunay.min.js"></script>
   <script src="narration.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

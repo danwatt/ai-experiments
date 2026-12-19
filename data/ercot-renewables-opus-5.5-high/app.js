@@ -7,6 +7,7 @@ import { tooltip } from '@tanstack/charts/tooltip';
 import { theme as chartTheme } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
 import { capAbove, endLabels, noteBadges, offScale, span, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
 import { chartNotes } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js';
 
 (function () {
   'use strict';
@@ -457,7 +458,7 @@ import { chartNotes } from '../../design/bluebonnet-design-system/dist/1.2/blueb
       const nb = netted.find(n => n.year === s.year);
       return { year: s.year, hi, lo, v, ramp: r.ramp, rampAt: r.at, nb: nb ? steepest(nb.data) : null };
     });
-    const at = j => `<div class="sub">${clock(HOURS[j])}</div>`;
+    const at = j => `<span class="bb-subline">${clock(HOURS[j])}</span>`;
     document.getElementById('shape-sub').textContent =
       `${DUCK[state.duck].label} · ${periodLabel()}. The steepest 3-hour rise is the ramp other plants must climb.` +
       (withBatt ? ' "Net of batteries" is the same rise after battery charging and discharging.' : ' Batteries are already netted out of this view.');
@@ -473,8 +474,8 @@ import { chartNotes } from '../../design/bluebonnet-design-system/dist/1.2/blueb
         <td class="bb-num">${gw(r.v[r.lo])}${at(r.lo)}</td>
         <td class="bb-num">${gw(r.v[r.hi])}${at(r.hi)}</td>
         <td class="bb-num">${gw(r.v[r.hi] - r.v[r.lo])}</td>
-        <td class="bb-num">${gw(r.ramp)}<div class="sub">${span({ at: r.rampAt })}</div></td>
-        ${withBatt ? `<td class="bb-num">${r.nb ? `${gw(r.nb.ramp)}<div class="sub">${span(r.nb)}</div>` : '–'}</td>` : ''}
+        <td class="bb-num">${gw(r.ramp)}<span class="bb-subline">${span({ at: r.rampAt })}</span></td>
+        ${withBatt ? `<td class="bb-num">${r.nb ? `${gw(r.nb.ramp)}<span class="bb-subline">${span(r.nb)}</span>` : '–'}</td>` : ''}
       </tr>`).join('')}</tbody>`;
   }
 
@@ -628,11 +629,13 @@ import { chartNotes } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     let max = 0;
     for (let i = 0; i < N; i++) max = Math.max(max, share(m.keys, i));
     const top = Math.ceil(max / 10) * 10;
-    const STEPS = 8;
+    // Bluebonnet's sequential ramp, chart-seq-1 (low) to chart-seq-7 (high); white-on-dark text from step 5
+    // in light mode, dark-on-light from step 4 in dark mode (where the ramp runs dark to light)
+    const STEPS = 7;
     const bin = v => Math.min(STEPS - 1, Math.floor(v / top * STEPS));
-    const ramp = Array.from({ length: STEPS }, (_, k) => css('--seq-' + k));
+    const ramp = Array.from({ length: STEPS }, (_, k) => `var(--chart-seq-${k + 1})`);
     const dark = isDark();
-    const ink = b => (b >= (dark ? 3 : 4)) ? css('--on-bluebonnet') : css('--ink');
+    const ink = b => (b >= (dark ? 3 : 4)) ? 'var(--on-bluebonnet)' : 'var(--ink)';
 
     let html = '<thead><tr><th class="yr"></th>' + MON.map(n => `<th scope="col">${n}</th>`).join('') + '</tr></thead><tbody>';
     for (let y = state.from; y <= state.to; y++) {
@@ -648,10 +651,9 @@ import { chartNotes } from '../../design/bluebonnet-design-system/dist/1.2/blueb
       html += '</tr>';
     }
     document.getElementById('heat').innerHTML = html + '</tbody>';
-    document.getElementById('heat-scale').innerHTML =
-      `<span>${m.label} share: 0%</span>` +
-      ramp.map(c => `<i style="background:${c}"></i>`).join('') +
-      `<span>${top}%</span>`;
+    rampLegend(document.getElementById('heat-scale'), {
+      title: `${m.label} share of generation`, bins: { colors: ramp, breaks: [], n: STEPS }, ends: ['0%', `${top}%`], noData: false
+    });
   }
 
   // ---------- table + CSV ----------
