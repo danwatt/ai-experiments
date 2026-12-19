@@ -82,7 +82,7 @@ import { theme, focus } from "./dist/1.2/bluebonnet-charts.js";
 | `dist/1.2/bluebonnet-tokens.css` | Built: custom properties and `text-*` classes only. |
 | `dist/1.2/bluebonnet.js`, `bluebonnet.d.ts` | React components and their prop types: the 1.1 set plus `StatStrip`, `Sparkline`, `ReportHeader`, `Takeaway`, `Caveat`, `Update`, `Methods`, `Sources`, `Cite`, `Segmented` and `Bars`. |
 | `dist/1.2/bluebonnet-charts.js` | Chart colors for TanStack Charts: `palette`, `extendedPalette`, `theme`, `categorical()`, `focus()`, `story`, `dash`, `sequential`, `diverging`. |
-| `dist/1.2/bluebonnet-marks.js` | Annotations and recipes for TanStack Charts: `refLine`, `span`, `callout`, `endLabels`, `uncertainty`, `hatch`, `slopeChart`, `dumbbellChart`, `figureTools`, `figurePNG`. |
+| `dist/1.2/bluebonnet-marks.js` | Annotations and recipes for TanStack Charts: `refLine`, `span`, `callout`, `endLabels`, `zeroLine`, `gapLine`, `slots`, `uncertainty`, `hatch`, `slopeChart`, `dumbbellChart`, `figureTools`, `figurePNG`. |
 | `dist/1.2/bluebonnet-report.js` | No dependencies: `fmt`, `sparkline`, `bars`, `dataTable`, `toCSV`, `downloadCSV`, `urlState`, `copyLink`, `segmented`, `yearRange` (with `play`), `combobox`, `heatStrip`, `floatingTip`, `footnotes`, `printReady`. Types in `bluebonnet-report.d.ts`. |
 | `dist/1.2/bluebonnet-map.js` | Maps, no chart library: `basemap`, `project`, `pin`, `bins`, `continuous`, `rampLegend`, `markerLegend`, `mapPanel`. Types in `bluebonnet-map.d.ts`. |
 | `dist/1.2/maps/texas.js` | The Texas base map: 254 counties, the state outline, Interstates, U.S. highways, the Gulf, lakes, rivers and cities, in page pixels. Built by `maps/build_texas.py`. |
@@ -181,6 +181,8 @@ Put the commentary on the chart. `bluebonnet-marks.js` draws annotations in thei
 - `span(from, to, { y, label })`: a `chart-band` shading for a period (a drought, a policy, a forecast window), always labeled.
 - `callout(datum, { x, y, text, labelX, labelY })`: a ring on one point and an italic note, with a leader line when the note sits away from it.
 - `endLabels(rows, { x, y, z, focus })`: labels at the end of each line, nudged apart. Use them instead of a legend for four lines or fewer.
+- `zeroLine()`: a solid `line-strong` baseline at zero for bars or lines that go negative (net income, battery charging). Put it first in `marks`.
+- `gapLine(rows, { x, y, z, at })`: a line that breaks where a value is missing and bridges the break with a dashed `dash.projected` stretch, so a left-out year reads as a gap, not a straight run. `bridge: false` breaks with no dash.
 - `uncertainty(rows, { x, low, high })`: a shaded range. Draw projected stretches with `strokeDasharray: dash.projected` and estimated bars with `hatch()`.
 
 Annotation text is italic `chart-annotation` (ink-muted). Annotations are TanStack decorative marks, so they set the scales but never take a tooltip or focus. Give tooltips a `format` that reads as a sentence: "2005: Apr 3 (middle half Mar 28–Apr 10)".
@@ -257,7 +259,7 @@ leafletTiles(L, map);  // Esri light or dark gray base, labels in a pane above y
 
 ### With TanStack Charts
 
-`dist/bluebonnet.css` maps TanStack's `--ts-chart-1` to `--ts-chart-6` palette slots and its tooltip variables onto Bluebonnet tokens, so a chart on a Bluebonnet page is styled with no extra setup. In 1.2 the base layer also sets chart text (`svg.ts-chart`) in `--font-ui` with tabular figures, inside a `.bb-chart` figure or not. Pass a scale instance (`scaleBand().domain(years)`) rather than a factory when every category must keep its slot, such as a year with no data; a factory takes its domain from the data. To use all eight series colors and fixed domains, import the helper:
+`dist/bluebonnet.css` maps TanStack's `--ts-chart-1` to `--ts-chart-6` palette slots and its tooltip variables onto Bluebonnet tokens, so a chart on a Bluebonnet page is styled with no extra setup. In 1.2 the base layer also sets chart text (`svg.ts-chart`) in `--font-ui` with tabular figures, inside a `.bb-chart` figure or not. When every category must keep its slot, such as a year with no data, use `slots(years)` from `bluebonnet-marks.js` (a `scaleBand` instance with the domain set); passing the `scaleBand` factory lets the chart take its domain from the data, and the empty year closes up. Format money ticks with `fmt.tick(v, { unit: "$" })` from `bluebonnet-report.js`: $1.2B, $500M, $0. To use all eight series colors and fixed domains, import the helper:
 
 ```js
 import { colorLegend, defineChart, lineY, mountChart } from "@tanstack/charts";

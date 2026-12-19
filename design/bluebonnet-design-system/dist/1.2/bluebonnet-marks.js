@@ -1,6 +1,6 @@
 // Bluebonnet annotations and chart recipes for TanStack Charts (@tanstack/charts).
 //
-//   import { refLine, span, callout, endLabels, uncertainty, hatch,
+//   import { refLine, span, callout, endLabels, zeroLine, gapLine, slots, uncertainty, hatch,
 //            slopeChart, dumbbellChart, figureTools } from "./bluebonnet-marks.js";
 //
 // Annotations return arrays of marks: spread them into `marks: [...]` after the data marks.
@@ -103,6 +103,52 @@ export function endLabels(rows, { x, y, z, gap, format, focus: focusKeys, fontSi
     ...(plain.length ? [text(plain, { id: id + "-labels", ...base, fill: on.size ? story.annotation : story.ink, fontWeight: on.size ? 400 : 600 })] : []),
     ...(strong.length ? [text(strong, { id: id + "-focus", ...base, fill: story.ink, fontWeight: 700 })] : []),
   ].map(decorative);
+}
+
+/**
+ * A solid baseline at zero for bars and lines that go negative (net income, battery charging).
+ * Drawn in line-strong, never takes the tooltip. Put it first in marks so the data draws over it.
+ *   marks: [...zeroLine(), barY(rows, { x: "year", y: "net" })]
+ */
+export function zeroLine({ axis = "y" } = {}) {
+  const id = nid("zero");
+  const o = { id, stroke: story.reference, strokeOpacity: 1, strokeWidth: 1 };
+  return [decorative(axis === "y" ? ruleY([0], o) : ruleX([0], o))];
+}
+
+/**
+ * A line that breaks where a value is missing, with a dashed bridge across each break, so a
+ * missing or left-out year reads as a gap rather than a straight run. rows hold only the points
+ * to draw; `at` is a numeric position (default x) and a jump of more than `step` is a break.
+ * Other options go to lineY (color, stroke, strokeWidth). bridge: false breaks without a dash.
+ *   ...gapLine(rows, { x: "fy", y: "rev", z: "series", color: "series", at: "year" })
+ */
+export function gapLine(rows, { x, y, z, at = x, step = 1, bridge = true, id = nid("gapline"), strokeDasharray = dash.projected, ...line } = {}) {
+  const get = (k) => (typeof k === "function" ? k : k == null ? () => "" : (r) => r[k]);
+  const A = get(at), Y = get(y), Z = get(z);
+  const groups = new Map();
+  rows.forEach((r) => { if (!Number.isFinite(Y(r))) return; const k = Z(r); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+  const runs = [], gaps = [];
+  groups.forEach((g, k) => {
+    let run = 0;
+    g.forEach((r, i) => {
+      if (i && A(r) - A(g[i - 1]) > step) { run++; gaps.push({ ...g[i - 1], bbGap: `${k}~${run}` }, { ...r, bbGap: `${k}~${run}` }); }
+      runs.push({ ...r, bbRun: `${k}~${run}` });
+    });
+  });
+  const marks = [lineY(runs, { ...line, id, x, y, z: "bbRun" })];
+  if (bridge && gaps.length) marks.unshift(decorative(lineY(gaps, { ...line, id: id + "-gap", x, y, z: "bbGap", strokeDasharray })));
+  return marks;
+}
+
+/**
+ * A band scale that keeps every category in its slot, even one with no data, for scales.x or
+ * scales.y. (Passing the scaleBand factory instead lets the chart infer the domain from the data,
+ * so a missing year would close up.)
+ *   scales: { x: slots(years.map(String)), y: { scale: scaleLinear, nice: true } }
+ */
+export function slots(domain, { padding = 0.25, ...rest } = {}) {
+  return { scale: scaleBand().domain(domain).padding(padding), ...rest };
 }
 
 /**

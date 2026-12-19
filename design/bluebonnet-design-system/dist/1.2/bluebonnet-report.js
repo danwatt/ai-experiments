@@ -46,6 +46,12 @@ export const fmt = Object.freeze({
     const body = c ? compact(v, { digits }) : fixed(v, digits ?? 0);
     return (v < 0 ? MINUS : "") + "$" + body;
   },
+  /** Axis ticks: the shortest compact form, trailing zeros dropped: $1.2B, $500M, 40K, 0. { unit: "$" } for money. */
+  tick(v, { unit = "" } = {}) {
+    if (!isNum(v)) return dash;
+    const body = compact(v).replace(/(\.\d*?)0+([KMBT]?)$/, "$1$2").replace(/\.([KMBT]?)$/, "$1");
+    return (v < 0 ? MINUS : "") + (unit === "$" ? "$" : "") + body;
+  },
   /** A ratio as a percent: 0.208 → 20.8%. Pass { from: "percent" } when the value is already 20.8. */
   pct(v, { digits = 1, from = "ratio" } = {}) { return isNum(v) ? signed(fixed(from === "ratio" ? v * 100 : v, digits), v, false) + "%" : dash; },
   /** A signed change: +8, −1.2%, +$4.1M. unit is "", "%" (ratio in), "pp" (points in) or "$". */

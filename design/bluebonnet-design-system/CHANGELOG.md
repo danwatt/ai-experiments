@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2 chart helpers · Dec 19, 2026
+Added inside `dist/1.2/`; nothing that was there changes.
+
+- **`zeroLine()`**, **`gapLine()`** and **`slots()`** in `bluebonnet-marks.js`: a solid baseline at zero, a line that breaks at missing values with a dashed bridge, and a band scale that keeps empty categories in place. From the Texas Public Hospitals charts.
+- **`fmt.tick()`** in `bluebonnet-report.js`: compact axis ticks with trailing zeros dropped ($1.2B, $500M). Typed in `bluebonnet-report.d.ts`.
+
 ## 1.2 area colors · Dec 19, 2026
 Added to `tokens.json` and the files built from it in `dist/1.2/`; slots 1–12 don't change.
 

@@ -9,6 +9,8 @@ export declare const fmt: Readonly<{
   compact(v: Num, opts?: { digits?: number }): string;
   /** $18.0B, or $1,234 with { compact: false }. */
   money(v: Num, opts?: { compact?: boolean; digits?: number }): string;
+  /** Axis ticks: $1.2B, $500M, 40K, 0. */
+  tick(v: Num, opts?: { unit?: "" | "$" }): string;
   /** A ratio as a percent: 0.208 → 20.8%. Pass { from: "percent" } when the value is already 20.8. */
   pct(v: Num, opts?: { digits?: number; from?: "ratio" | "percent" }): string;
   /** A signed change: +8, −1.2%, +$4.1M. */
