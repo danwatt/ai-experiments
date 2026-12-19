@@ -188,7 +188,7 @@
   <!-- ===== Use it ===== -->
   <section aria-labelledby="h-use">
     <p class="text-label eyebrow">Use it</p>
-    <h2 id="h-use">Pages, highlight.js, IntelliJ and iTerm2</h2>
+    <h2 id="h-use">Pages, highlight.js, IntelliJ, VS Code and iTerm2</h2>
     <div class="uses">
       <div class="use">
         <h3>On a Bluebonnet page</h3>
@@ -234,14 +234,28 @@
       </div>
 
       <div class="use">
+        <h3>VS Code</h3>
+        <p>Light and dark color themes in one extension: these code colors through TextMate scopes and semantic tokens, Bluebonnet grounds for the editor, sidebar and tabs, and the same sixteen terminal colors as iTerm2. Every text color clears 4.5:1 on its ground, including on the current line and the selection.</p>
+        <div class="downloads">
+          <a class="bb-btn bb-btn--primary" href="themes/vscode/bluebonnet-theme.vsix" download>Extension (.vsix)</a>
+        </div>
+        <ol>
+          <li><b>Install:</b> Extensions view › ⋯ › Install from VSIX…, pick the file. Or run <code>code --install-extension bluebonnet-theme.vsix</code>.</li>
+          <li><b>Pick it:</b> Preferences: Color Theme (⌘K ⌘T), then Bluebonnet Light or Bluebonnet Dark.</li>
+          <li><b>Updates:</b> it isn't on the Marketplace, so install a newer .vsix over the old one.</li>
+        </ol>
+      </div>
+
+      <div class="use">
         <h3>iTerm2</h3>
-        <p>A dark color preset: <code>ink</code> on <code>surface</code>, the chart series for the eight normal colors and the text tokens for the bright ones, so every pair differs and all but black clear 4.5:1. Bright black, used for dim text such as shell suggestions, is the comment color.</p>
+        <p>Light and dark color presets. Dark is <code>ink</code> on <code>surface</code>, with the chart series for the eight normal colors and the text tokens for the bright ones; light turns that around, with text tokens for normal and lighter accents for bright. Every pair differs. Bright black, used for dim text such as shell suggestions, is the comment color in both.</p>
         <div class="downloads">
           <a class="bb-btn bb-btn--primary" href="themes/iterm/Bluebonnet%20Dark.itermcolors" download>Bluebonnet Dark.itermcolors</a>
+          <a class="bb-btn" href="themes/iterm/Bluebonnet%20Light.itermcolors" download>Bluebonnet Light.itermcolors</a>
         </div>
         <ol>
           <li>Settings › Profiles › Colors › Color Presets… › Import…, pick the file.</li>
-          <li>Choose <b>Bluebonnet Dark</b> from the same menu.</li>
+          <li>Choose <b>Bluebonnet Dark</b> or <b>Bluebonnet Light</b> from the same menu.</li>
         </ol>
         <div id="term" hidden>
           <pre class="term" aria-label="Terminal preview"></pre>

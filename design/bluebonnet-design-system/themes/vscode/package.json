@@ -1,0 +1,43 @@
+{
+  "name": "bluebonnet-theme",
+  "displayName": "Bluebonnet Theme",
+  "description": "Light and dark themes from the Bluebonnet design system, named for Texas wildflowers.",
+  "version": "1.2.0",
+  "publisher": "danwatt",
+  "author": {
+    "name": "Dan Watt",
+    "url": "https://github.com/danwatt"
+  },
+  "homepage": "https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/syntax.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/danwatt/ai-experiments.git"
+  },
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "theme",
+    "color-theme",
+    "light",
+    "dark",
+    "bluebonnet"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Bluebonnet Light",
+        "uiTheme": "vs",
+        "path": "./themes/bluebonnet-light-color-theme.json"
+      },
+      {
+        "label": "Bluebonnet Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/bluebonnet-dark-color-theme.json"
+      }
+    ]
+  }
+}

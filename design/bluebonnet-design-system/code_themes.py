@@ -271,10 +271,12 @@ def ij_editor(g):
 
 # ANSI colors for the console and terminal, by standard name. Text-safe tokens only, so output stays readable.
 ANSI = {
+    # Light: normal colors are the text tokens (6.4:1 and up on white), bright ones lighter accents and chart
+    # series. Bright yellow is the chart gold, 2.2:1, as low as bright yellow on white always is.
     "light": {"BLACK": INK, "RED": "danger", "GREEN": "success", "YELLOW": "warning", "BLUE": "bluebonnet",
               "MAGENTA": "winecup", "CYAN": F, "WHITE": MUTED,
-              "BLACK_BRIGHT": "line-strong", "RED_BRIGHT": "paintbrush", "GREEN_BRIGHT": S, "YELLOW_BRIGHT": "warning",
-              "BLUE_BRIGHT": "bluebonnet-deep", "MAGENTA_BRIGHT": T, "CYAN_BRIGHT": F, "WHITE_BRIGHT": MUTED},
+              "BLACK_BRIGHT": C, "RED_BRIGHT": "paintbrush", "GREEN_BRIGHT": "chart-6", "YELLOW_BRIGHT": "chart-4",
+              "BLUE_BRIGHT": "bluebonnet-deep", "MAGENTA_BRIGHT": T, "CYAN_BRIGHT": "chart-3", "WHITE_BRIGHT": "line-strong"},
     # Dark: normal colors are the chart series (4.8 to 5.8:1 on surface), bright ones the text tokens (7.5:1 up),
     # so every pair differs. Bright black is the comment color: dimmer than white, still 6:1.
     "dark": {"BLACK": "line-strong", "RED": "chart-2", "GREEN": "chart-6", "YELLOW": "chart-4", "BLUE": "chart-1",
@@ -480,7 +482,7 @@ def ui_theme(theme, title, hexof, scheme_path):
 
 # The plugin's version is the design-system version plus this number. Bump it when the themes change,
 # so IDEs that added updatePlugins.xml as a custom plugin repository offer the update.
-PLUGIN_PATCH = 1
+PLUGIN_PATCH = 2
 BASE = PAGE.rsplit("/", 1)[0]
 REPO_URL = f"{BASE}/themes/intellij/updatePlugins.xml"
 JAR_URL = f"{BASE}/themes/intellij/bluebonnet-intellij.jar"
@@ -517,6 +519,278 @@ PLUGIN_XML = """<idea-plugin>
   </extensions>
 </idea-plugin>
 """
+
+
+# ---------- VS Code ----------
+# TextMate scopes, in the same roles as the highlight.js and IntelliJ themes. VS Code picks the most
+# specific matching selector, so "keyword.operator" (ink) beats "keyword" (keyword color).
+VSC_TOKENS = [
+    (["keyword", "storage.type", "storage.modifier", "keyword.operator.new", "keyword.operator.expression",
+      "keyword.operator.logical.python", "keyword.operator.word", "keyword.operator.wordlike", "keyword.control",
+      "markup.heading", "entity.name.section", "punctuation.definition.heading"], K, "bold"),
+    (["string", "string.regexp", "markup.inline.raw", "markup.fenced_code.block", "string.quoted.docstring"], S, ""),
+    (["constant.numeric", "constant.language", "constant.character", "constant.character.escape", "constant.other.symbol",
+      "constant.other.color", "support.constant", "markup.list punctuation.definition.list", "keyword.other.unit"], N, ""),
+    (["constant.character.escape"], N, "bold"),
+    (["comment", "punctuation.definition.comment", "string.quoted.docstring.multi.python"], C, "italic"),
+    (["comment keyword.other.documentation", "comment storage.type.class", "comment.block.documentation storage.type",
+      "comment.block.documentation keyword", "comment.block.documentation entity.name.tag"], C, "bold italic"),
+    (["entity.name.function", "support.function", "meta.function-call.generic", "entity.other.attribute-name",
+      "support.type.property-name", "meta.object-literal.key", "entity.name.tag.yaml", "variable.other.env"], F, ""),
+    (["support.function.builtin", "support.function.magic", "entity.name.type", "entity.name.class", "entity.name.namespace.rust",
+      "support.class", "support.type", "entity.other.inherited-class", "storage.type.primitive", "storage.type.built-in",
+      "storage.type.java", "storage.type.generic.java", "storage.type.object.array.java", "storage.type.cs", "storage.type.go",
+      "storage.type.numeric.go", "storage.type.string.go", "storage.type.boolean.go", "storage.type.rust", "storage.type.sql",
+      "entity.name.tag", "meta.decorator", "punctuation.decorator", "storage.type.annotation", "punctuation.definition.annotation",
+      "meta.attribute.rust", "entity.name.function.preprocessor", "meta.preprocessor", "keyword.control.directive",
+      "keyword.other.important.css"], T, ""),
+    (["variable", "variable.parameter", "variable.other", "variable.language", "variable.other.property", "keyword.operator",
+      "punctuation", "meta.brace", "meta.embedded", "meta.template.expression", "source", "support.variable",
+      "support.type.property-name.json punctuation", "entity.name.namespace", "storage.type.function.arrow"], INK, ""),
+    (["punctuation.definition.string", "punctuation.definition.string.begin", "punctuation.definition.string.end"], S, ""),
+    (["punctuation.section.embedded", "punctuation.definition.template-expression"], K, ""),
+    (["support.type.property-name.json"], F, ""),
+    (["variable.other.global", "variable.other.static"], INK, "italic"),
+    (["markup.inserted", "punctuation.definition.inserted"], "success", ""),
+    (["markup.deleted", "punctuation.definition.deleted"], "danger", ""),
+    (["markup.changed"], "bluebonnet", ""),
+    (["markup.italic"], None, "italic"),
+    (["markup.bold"], None, "bold"),
+    (["markup.underline.link", "string.other.link", "markup.underline"], "bluebonnet", "underline"),
+    (["meta.diff.header", "meta.diff.range"], MUTED, ""),
+    (["invalid", "invalid.illegal"], "danger", "underline"),
+    (["invalid.deprecated"], MUTED, "strikethrough"),
+]
+
+
+def vscode_theme(theme, title, hexof):
+    """A VS Code color theme: workbench grounds and chrome from the same tokens as the IntelliJ theme,
+    syntax from VSC_TOKENS, terminal from ANSI."""
+    g = GROUND[theme]
+    h = lambda role, alpha="": hexof(role) + alpha
+    ed, frame, hover = h(g["editor"]), h(g["frame"]), h(g["hover"])
+    raised = h("surface-raised")
+    c = {
+        # base
+        "foreground": h(INK), "descriptionForeground": h(MUTED), "disabledForeground": h("line-strong"),
+        "errorForeground": h("danger"), "focusBorder": h("bluebonnet"), "contrastBorder": "#00000000",
+        "selection.background": h("bluebonnet-soft"), "widget.shadow": "#00000033", "widget.border": h("line"),
+        "icon.foreground": h(MUTED), "sash.hoverBorder": h("bluebonnet"),
+        "textLink.foreground": h("bluebonnet"), "textLink.activeForeground": h("bluebonnet-deep"),
+        "textPreformat.foreground": h(S), "textPreformat.background": h("chart-band"),
+        "textBlockQuote.background": h("surface-sunken"), "textBlockQuote.border": h("line-strong"),
+        "textCodeBlock.background": h("surface-sunken"), "textSeparator.foreground": h("line"),
+        # window chrome
+        "titleBar.activeBackground": frame, "titleBar.activeForeground": h(INK),
+        "titleBar.inactiveBackground": frame, "titleBar.inactiveForeground": h(MUTED), "titleBar.border": h("line"),
+        "activityBar.background": frame, "activityBar.foreground": h(INK), "activityBar.inactiveForeground": h(MUTED),
+        "activityBar.activeBorder": h("bluebonnet"), "activityBar.border": h("line"),
+        "activityBarBadge.background": h("bluebonnet"), "activityBarBadge.foreground": h("on-bluebonnet"),
+        "sideBar.background": frame, "sideBar.foreground": h(INK), "sideBar.border": h("line"),
+        "sideBarTitle.foreground": h(MUTED), "sideBarSectionHeader.background": frame,
+        "sideBarSectionHeader.foreground": h(INK), "sideBarSectionHeader.border": h("line"),
+        "statusBar.background": frame, "statusBar.foreground": h(MUTED), "statusBar.border": h("line"),
+        "statusBar.noFolderBackground": frame, "statusBar.debuggingBackground": h("paintbrush"),
+        "statusBar.debuggingForeground": h("on-bluebonnet"), "statusBarItem.hoverBackground": hover,
+        "statusBarItem.remoteBackground": h("bluebonnet"), "statusBarItem.remoteForeground": h("on-bluebonnet"),
+        "statusBarItem.errorBackground": h("danger"), "statusBarItem.errorForeground": h("on-bluebonnet"),
+        "panel.background": ed, "panel.border": h("line"),
+        "panelTitle.activeForeground": h(INK), "panelTitle.inactiveForeground": h(MUTED), "panelTitle.activeBorder": h("bluebonnet"),
+        "editorGroup.border": h("line"), "editorGroupHeader.tabsBackground": frame, "editorGroupHeader.tabsBorder": h("line"),
+        "tab.activeBackground": ed, "tab.activeForeground": h(INK), "tab.activeBorderTop": h("bluebonnet"),
+        "tab.inactiveBackground": frame, "tab.inactiveForeground": h(MUTED), "tab.border": h("line"),
+        "tab.hoverBackground": hover, "tab.unfocusedActiveBorderTop": h("line-strong"),
+        "tab.unfocusedActiveForeground": h(MUTED), "tab.unfocusedInactiveForeground": h(MUTED),
+        "breadcrumb.foreground": h(MUTED), "breadcrumb.focusForeground": h(INK), "breadcrumb.activeSelectionForeground": h(INK),
+        "breadcrumb.background": ed,
+        # controls
+        "button.background": h("bluebonnet"), "button.foreground": h("on-bluebonnet"), "button.hoverBackground": h("bluebonnet-deep"),
+        "button.secondaryBackground": raised, "button.secondaryForeground": h(INK), "button.secondaryHoverBackground": hover,
+        "button.border": "#00000000",
+        "input.background": raised, "input.foreground": h(INK), "input.border": h("line-strong"),
+        "input.placeholderForeground": h(MUTED), "inputOption.activeBorder": h("bluebonnet"),
+        "inputOption.activeBackground": h("bluebonnet-soft"), "inputOption.activeForeground": h(INK),
+        "inputValidation.errorBackground": h("danger-soft"), "inputValidation.errorBorder": h("danger"),
+        "inputValidation.warningBackground": h("warning-soft"), "inputValidation.warningBorder": h("firewheel"),
+        "inputValidation.infoBackground": h("bluebonnet-soft"), "inputValidation.infoBorder": h("bluebonnet"),
+        "dropdown.background": raised, "dropdown.border": h("line-strong"), "dropdown.foreground": h(INK),
+        "checkbox.background": raised, "checkbox.border": h("line-strong"), "checkbox.foreground": h(INK),
+        "badge.background": h("bluebonnet"), "badge.foreground": h("on-bluebonnet"),
+        "progressBar.background": h("bluebonnet"),
+        "scrollbarSlider.background": h("line-strong", "55"), "scrollbarSlider.hoverBackground": h("line-strong", "99"),
+        "scrollbarSlider.activeBackground": h("line-strong", "cc"), "scrollbar.shadow": "#00000000",
+        "list.activeSelectionBackground": h("bluebonnet-soft"), "list.activeSelectionForeground": h(INK),
+        "list.activeSelectionIconForeground": h(INK), "list.inactiveSelectionBackground": h("chart-band"),
+        "list.inactiveSelectionForeground": h(INK), "list.hoverBackground": hover, "list.hoverForeground": h(INK),
+        "list.focusOutline": h("bluebonnet"), "list.focusBackground": h("bluebonnet-soft"),
+        "list.highlightForeground": h("bluebonnet"), "list.errorForeground": h("danger"), "list.warningForeground": h("warning"),
+        "tree.indentGuidesStroke": h("line"),
+        "menu.background": raised, "menu.foreground": h(INK), "menu.border": h("line-strong"),
+        "menu.selectionBackground": h("bluebonnet-soft"), "menu.selectionForeground": h(INK), "menu.separatorBackground": h("line"),
+        "quickInput.background": raised, "quickInput.foreground": h(INK),
+        "quickInputList.focusBackground": h("bluebonnet-soft"), "quickInputList.focusForeground": h(INK),
+        "pickerGroup.foreground": h("bluebonnet"), "pickerGroup.border": h("line"),
+        "keybindingLabel.background": h("chart-band"), "keybindingLabel.foreground": h(INK),
+        "keybindingLabel.border": h("line"), "keybindingLabel.bottomBorder": h("line-strong"),
+        "notifications.background": raised, "notifications.foreground": h(INK), "notifications.border": h("line-strong"),
+        "notificationCenterHeader.background": frame, "notificationLink.foreground": h("bluebonnet"),
+        "notificationsErrorIcon.foreground": h("danger"), "notificationsWarningIcon.foreground": h("warning"),
+        "notificationsInfoIcon.foreground": h("bluebonnet"),
+        "editorWidget.background": raised, "editorWidget.foreground": h(INK), "editorWidget.border": h("line-strong"),
+        "editorSuggestWidget.background": raised, "editorSuggestWidget.border": h("line-strong"),
+        "editorSuggestWidget.foreground": h(INK), "editorSuggestWidget.selectedBackground": h("bluebonnet-soft"),
+        "editorSuggestWidget.selectedForeground": h(INK), "editorSuggestWidget.highlightForeground": h("bluebonnet"),
+        "editorSuggestWidget.focusHighlightForeground": h("bluebonnet"),
+        "editorHoverWidget.background": raised, "editorHoverWidget.border": h("line-strong"),
+        "debugToolBar.background": raised,
+        # editor
+        "editor.background": ed, "editor.foreground": h(INK),
+        "editorLineNumber.foreground": h(C), "editorLineNumber.activeForeground": h(INK),
+        "editorCursor.foreground": h("bluebonnet"), "editorCursor.background": ed,
+        "editor.lineHighlightBackground": h(g["caret"]), "editor.lineHighlightBorder": "#00000000",
+        "editor.selectionBackground": h("bluebonnet-soft"), "editor.inactiveSelectionBackground": h("chart-band"),
+        "editor.selectionHighlightBackground": h("bluebonnet-soft", "99"), "editor.selectionHighlightBorder": "#00000000",
+        "editor.wordHighlightBackground": h("chart-band"), "editor.wordHighlightStrongBackground": h("bluebonnet-soft"),
+        "editor.findMatchBackground": h("warning-soft"), "editor.findMatchBorder": h("firewheel"),
+        "editor.findMatchHighlightBackground": h("warning-soft"), "editor.findMatchHighlightBorder": "#00000000",
+        "editor.findRangeHighlightBackground": h("chart-band", "88"),
+        "editor.rangeHighlightBackground": h("chart-band", "88"),
+        "editor.hoverHighlightBackground": h("bluebonnet-soft", "88"),
+        "editorLink.activeForeground": h("bluebonnet"),
+        "editorWhitespace.foreground": h("line"), "editorRuler.foreground": h("line"),
+        "editorIndentGuide.background1": h("line"), "editorIndentGuide.activeBackground1": h("line-strong"),
+        "editorBracketMatch.background": h("bluebonnet-soft"), "editorBracketMatch.border": h("bluebonnet"),
+        "editorBracketHighlight.foreground1": h(INK), "editorBracketHighlight.foreground2": h(K),
+        "editorBracketHighlight.foreground3": h(F), "editorBracketHighlight.foreground4": h(N),
+        "editorBracketHighlight.foreground5": h(T), "editorBracketHighlight.foreground6": h(S),
+        "editorBracketHighlight.unexpectedBracket.foreground": h("danger"),
+        "editorCodeLens.foreground": h(MUTED),
+        "editorInlayHint.background": h(g["inlay"]), "editorInlayHint.foreground": h(MUTED),
+        "editorError.foreground": h("danger"), "editorWarning.foreground": h("warning"), "editorInfo.foreground": h("bluebonnet"),
+        "editorHint.foreground": h(MUTED),
+        "editorGutter.background": ed, "editorGutter.addedBackground": h("success"),
+        "editorGutter.modifiedBackground": h("bluebonnet"), "editorGutter.deletedBackground": h("danger"),
+        "editorGutter.foldingControlForeground": h(MUTED),
+        "editorOverviewRuler.border": "#00000000", "editorOverviewRuler.errorForeground": h("danger"),
+        "editorOverviewRuler.warningForeground": h("warning"), "editorOverviewRuler.findMatchForeground": h("firewheel"),
+        "editorOverviewRuler.addedForeground": h("success"), "editorOverviewRuler.modifiedForeground": h("bluebonnet"),
+        "editorOverviewRuler.deletedForeground": h("danger"),
+        "editorStickyScroll.background": ed, "editorStickyScrollHover.background": hover,
+        "minimap.findMatchHighlight": h("firewheel"), "minimap.selectionHighlight": h("bluebonnet-soft"),
+        "peekView.border": h("bluebonnet"), "peekViewEditor.background": h(g["caret"]),
+        "peekViewResult.background": frame, "peekViewTitle.background": frame,
+        "peekViewEditor.matchHighlightBackground": h("warning-soft"), "peekViewResult.matchHighlightBackground": h("warning-soft"),
+        "peekViewResult.selectionBackground": h("bluebonnet-soft"), "peekViewResult.selectionForeground": h(INK),
+        "diffEditor.insertedLineBackground": h("success-soft", "aa"), "diffEditor.insertedTextBackground": h("success-soft"),
+        "diffEditor.removedLineBackground": h("danger-soft", "aa"), "diffEditor.removedTextBackground": h("danger-soft"),
+        "diffEditor.diagonalFill": h("line"),
+        "merge.currentHeaderBackground": h("success-soft"), "merge.incomingHeaderBackground": h("bluebonnet-soft"),
+        # source control
+        "gitDecoration.addedResourceForeground": h("success"), "gitDecoration.untrackedResourceForeground": h("success"),
+        "gitDecoration.modifiedResourceForeground": h("bluebonnet"), "gitDecoration.deletedResourceForeground": h("danger"),
+        "gitDecoration.renamedResourceForeground": h(F), "gitDecoration.ignoredResourceForeground": h("line-strong"),
+        "gitDecoration.conflictingResourceForeground": h("paintbrush"),
+        "gitDecoration.submoduleResourceForeground": h(T),
+        # terminal
+        "terminal.background": ed, "terminal.foreground": h(INK), "terminal.selectionBackground": h("bluebonnet-soft"),
+        "terminalCursor.foreground": h(INK), "terminal.border": h("line"),
+        "terminalCommandDecoration.successBackground": h("success"), "terminalCommandDecoration.errorBackground": h("danger"),
+        "terminalCommandDecoration.defaultBackground": h("line-strong"),
+    }
+    names = ANSI_ORDER + [n + "_BRIGHT" for n in ANSI_ORDER]
+    for n in names:
+        base = n.replace("_BRIGHT", "").capitalize()
+        c["terminal.ansi" + ("Bright" if n.endswith("_BRIGHT") else "") + base] = h(ANSI[theme][n])
+    rules = []
+    for scopes, role, style in VSC_TOKENS:
+        s = {}
+        if role:
+            s["foreground"] = h(role)
+        if style or role in (INK, S, N, F, T, C):
+            s["fontStyle"] = style
+        rules.append({"scope": scopes, "settings": s})
+    return {
+        "$schema": "vscode://schemas/color-theme",
+        "name": title,
+        "type": theme,
+        "semanticHighlighting": True,
+        "colors": c,
+        "tokenColors": rules,
+        "semanticTokenColors": {
+            "variable.defaultLibrary": {"foreground": h(INK)},
+            "function.defaultLibrary": {"foreground": h(T)},
+            "*.static": {"italic": True},
+            "*.deprecated": {"strikethrough": True},
+            "enumMember": {"foreground": h(N)},
+            "typeParameter": {"foreground": h(T)},
+        },
+    }
+
+
+VSCODE_PATCH = 0
+VSIX_URL = f"{BASE}/themes/vscode/bluebonnet-theme.vsix"
+VSC_README = """# Bluebonnet Theme
+
+Light and dark color themes from the Bluebonnet design system: the same code colors as its syntax
+highlighting page, highlight.js themes and IntelliJ schemes, with Bluebonnet grounds and chrome.
+
+Built from `tokens.json` by `code_themes.py`. See {page}
+"""
+CONTENT_TYPES = """<?xml version="1.0" encoding="utf-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".vsixmanifest" ContentType="text/xml"/><Default Extension=".md" ContentType="text/markdown"/></Types>
+"""
+VSIX_MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
+  <Metadata>
+    <Identity Language="en-US" Id="bluebonnet-theme" Version="{version}" Publisher="danwatt"/>
+    <DisplayName>Bluebonnet Theme</DisplayName>
+    <Description xml:space="preserve">{description}</Description>
+    <Tags>theme,color-theme,light,dark</Tags>
+    <Categories>Themes</Categories>
+    <GalleryFlags>Public</GalleryFlags>
+    <Properties>
+      <Property Id="Microsoft.VisualStudio.Code.Engine" Value="{engine}"/>
+      <Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value=""/>
+      <Property Id="Microsoft.VisualStudio.Code.ExtensionPack" Value=""/>
+      <Property Id="Microsoft.VisualStudio.Code.ExtensionKind" Value="ui,workspace"/>
+      <Property Id="Microsoft.VisualStudio.Code.LocalizedLanguages" Value=""/>
+      <Property Id="Microsoft.VisualStudio.Services.Links.Source" Value="https://github.com/danwatt/ai-experiments.git"/>
+      <Property Id="Microsoft.VisualStudio.Services.Links.Learn" Value="{page}"/>
+    </Properties>
+  </Metadata>
+  <Installation>
+    <InstallationTarget Id="Microsoft.VisualStudio.Code"/>
+  </Installation>
+  <Dependencies/>
+  <Assets>
+    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/>
+    <Asset Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md" Addressable="true"/>
+  </Assets>
+</PackageManifest>
+"""
+
+
+def vscode_package(version, titles):
+    description = "Light and dark themes from the Bluebonnet design system, named for Texas wildflowers."
+    pkg = {
+        "name": "bluebonnet-theme",
+        "displayName": "Bluebonnet Theme",
+        "description": description,
+        "version": version,
+        "publisher": "danwatt",
+        "author": {"name": "Dan Watt", "url": "https://github.com/danwatt"},
+        "homepage": PAGE,
+        "repository": {"type": "git", "url": "https://github.com/danwatt/ai-experiments.git"},
+        "engines": {"vscode": "^1.80.0"},
+        "categories": ["Themes"],
+        "keywords": ["theme", "color-theme", "light", "dark", "bluebonnet"],
+        "contributes": {"themes": [
+            {"label": titles[t], "uiTheme": "vs" if t == "light" else "vs-dark",
+             "path": f"./themes/bluebonnet-{t}-color-theme.json"} for t in ["light", "dark"]
+        ]},
+    }
+    manifest = VSIX_MANIFEST.format(version=version, description=description, engine=pkg["engines"]["vscode"], page=PAGE)
+    return pkg, manifest
 
 
 def build(tokens, resolve, out_dir, root):
@@ -566,9 +840,28 @@ def build(tokens, resolve, out_dir, root):
             z.writestr(info, files[name])
     (ij / "bluebonnet-intellij.jar").write_bytes(buf.getvalue())
 
-    # 4. iTerm2 (dark only for now; add "light" to the loop for a light preset)
+    # 4. iTerm2
     it = root / "themes" / "iterm"
     it.mkdir(parents=True, exist_ok=True)
-    for t in ["dark"]:
+    for t in themes:
         (it / f"{titles[t]}.itermcolors").write_bytes(iterm(t, lambda role, t=t: resolve(role, t)))
-    print(f"wrote {out_dir.relative_to(root)}/bluebonnet-code.css, themes/highlightjs/*.css, themes/intellij/*, themes/iterm/*")
+
+    # 5. VS Code: the unpacked extension and a .vsix (a zip in the Open Packaging layout vsce writes)
+    vs = root / "themes" / "vscode"
+    (vs / "themes").mkdir(parents=True, exist_ok=True)
+    pkg, manifest = vscode_package(f"{version}.{VSCODE_PATCH}", titles)
+    ext = {"package.json": json.dumps(pkg, indent=2) + "\n", "README.md": VSC_README.format(page=PAGE)}
+    for t in themes:
+        ext[f"themes/bluebonnet-{t}-color-theme.json"] = json.dumps(vscode_theme(t, titles[t], lambda role, t=t: resolve(role, t)), indent=2) + "\n"
+    for name, text in ext.items():
+        (vs / name).write_text(text)
+    vsix = {"[Content_Types].xml": CONTENT_TYPES, "extension.vsixmanifest": manifest}
+    vsix.update({f"extension/{k}": v for k, v in ext.items()})
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for name in sorted(vsix, key=lambda n: (not n.startswith("[") and n != "extension.vsixmanifest", n)):
+            info = zipfile.ZipInfo(name, date_time=(2026, 12, 19, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            z.writestr(info, vsix[name])
+    (vs / "bluebonnet-theme.vsix").write_bytes(buf.getvalue())
+    print(f"wrote {out_dir.relative_to(root)}/bluebonnet-code.css, themes/highlightjs/*.css, themes/intellij/*, themes/iterm/*, themes/vscode/*")

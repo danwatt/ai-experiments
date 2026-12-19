@@ -38,15 +38,38 @@ Light editors are white (`surface-raised`) with `surface-sunken` around the isla
 
 Checked by loading the jar in a sandboxed IntelliJ IDEA 2026.3 (separate config and plugin folders): the plugin and both themes load with no warnings, and the IDE fetches `updatePlugins.xml` once it is set as a repository.
 
+## VS Code
+
+`vscode/bluebonnet-theme.vsix`: one extension with Bluebonnet Light and Bluebonnet Dark. `vscode/` also holds it unpacked (`package.json`, `themes/*-color-theme.json`).
+
+1. Install: Extensions view › ⋯ › Install from VSIX…, or `code --install-extension bluebonnet-theme.vsix`.
+2. Preferences: Color Theme (⌘K ⌘T) › Bluebonnet Light or Bluebonnet Dark.
+3. To update, install a newer `.vsix` over it. It isn't on the Marketplace or Open VSX; publishing needs a publisher account there and `vsce publish` / `ovsx publish` with this file.
+
+Syntax uses TextMate scopes (`VSC_TOKENS` in `code_themes.py`) in the same roles as highlight.js and IntelliJ: keywords bold, comments italic, variables, properties, operators and punctuation in `ink`. Semantic highlighting stays on, and VS Code maps semantic tokens onto those scopes; library functions take `code-type`, as highlight.js colors built-ins, and statics are italic, as in IntelliJ. The workbench uses the IntelliJ grounds: editor `surface-raised` (light) or `surface` (dark), sidebar, tabs, title and status bars on `surface-sunken`, selection `bluebonnet-soft`, focus and the active tab `bluebonnet`. The terminal takes the iTerm2 colors below.
+
+All text colors clear 4.5:1 on their grounds, syntax colors on the editor, the current line and the selection. Checked by installing the `.vsix` into a throwaway VS Code profile (`--user-data-dir`, `--extensions-dir`): it installs as `danwatt.bluebonnet-theme@1.2.0`.
+
+The `.vsix` is built with Python's `zipfile` in the layout `vsce` writes (`[Content_Types].xml`, `extension.vsixmanifest`, `extension/`), so the build needs no Node. Bump `VSCODE_PATCH` when the themes change.
+
 ## iTerm2
 
-`iterm/Bluebonnet Dark.itermcolors`: a dark color preset. Import with Settings › Profiles › Colors › Color Presets… › Import…, then pick Bluebonnet Dark from the same menu.
+`iterm/Bluebonnet Dark.itermcolors` and `iterm/Bluebonnet Light.itermcolors`. Import with Settings › Profiles › Colors › Color Presets… › Import…, then pick the preset from the same menu. VS Code's terminal and the IntelliJ console use the same sixteen colors.
 
-`ink` on `surface`, selection `bluebonnet-soft`, links `bluebonnet`. The eight normal ANSI colors are chart series (4.8 to 5.8:1 on the background) and the bright ones are text tokens (7.5:1 and up), so every normal and bright pair differs:
+Dark: `ink` on `surface`, selection `bluebonnet-soft`, links `bluebonnet`. The eight normal ANSI colors are chart series (4.8 to 5.8:1 on the background) and the bright ones are text tokens (7.5:1 and up), so every normal and bright pair differs:
 
 | | Black | Red | Green | Yellow | Blue | Magenta | Cyan | White |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Normal | `line-strong` | `chart-2` | `chart-6` | `chart-4` | `chart-1` | `chart-8` | `chart-3` | `ink-muted` |
 | Bright | `code-comment` | `paintbrush` | `success` | `firewheel` | `bluebonnet` | `winecup` | `code-function` | `ink` |
 
-Black is 3.9:1, as dark themes usually leave it; bright black, which shells use for dim text, is 6.2:1. The IntelliJ dark scheme's console uses the same sixteen. There is no light preset yet: add `"light"` to the iTerm loop in `code_themes.py` after giving the light ANSI set distinct bright colors.
+Black is 3.9:1, as dark themes usually leave it; bright black, which shells use for dim text, is 6.2:1.
+
+Light: `ink` on `surface-raised` (white). Normal colors are text tokens (6.4:1 and up); bright ones are lighter accents and chart series:
+
+| | Black | Red | Green | Yellow | Blue | Magenta | Cyan | White |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Normal | `ink` | `danger` | `success` | `warning` | `bluebonnet` | `winecup` | `code-function` | `ink-muted` |
+| Bright | `code-comment` | `paintbrush` | `chart-6` | `chart-4` | `bluebonnet-deep` | `code-type` | `chart-3` | `line-strong` |
+
+Bright yellow is 2.2:1 and bright cyan 3.8:1; bright yellow on white is always hard to read. Bright white is `line-strong` (4.2:1) rather than true white, so text printed in it still shows.
