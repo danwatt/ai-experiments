@@ -9,7 +9,7 @@ The page shows the course with mile or km markers, the streets it runs on and
 crosses, parking lots marked by whether a car can leave mid-race, parks along
 the course and nearby rail stations. See README.md.
 """
-import argparse, datetime, json, math, os, sys
+import argparse, datetime, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -22,6 +22,24 @@ BLUEBONNET_CANDIDATES = [
     os.environ.get("BLUEBONNET_CSS", ""),
     os.path.join(HERE, "..", "..", "design", "bluebonnet-design-system", "dist", "1.2", "bluebonnet.css"),
 ]
+TILES_CANDIDATES = [
+    os.environ.get("BLUEBONNET_TILES", ""),
+    os.path.join(HERE, "..", "..", "design", "bluebonnet-design-system", "dist", "1.2", "bluebonnet-tiles.js"),
+]
+
+
+def tiles_module():
+    """bluebonnet-tiles.js minus its Leaflet half, as a script block that defines BBTiles.
+
+    The page is one file, so the module is inlined: its exports become the fields of a BBTiles object,
+    inside a function so its helpers (css, rgb, mix) don't clash with the page's own names."""
+    src = next((open(p).read() for p in TILES_CANDIDATES if p and os.path.exists(p)), "")
+    if not src:
+        sys.exit("bluebonnet-tiles.js not found; set BLUEBONNET_TILES.")
+    src = src.split("// ---------- Leaflet ----------")[0]
+    names = re.findall(r"^export\s+(?:async\s+)?(?:function|const)\s+(\w+)", src, re.M)
+    body = re.sub(r"^export\s+", "", src, flags=re.M).strip()
+    return f"const BBTiles = (() => {{\n{body}\nreturn {{ {', '.join(names)} }};\n}})();"
 
 
 def track_length(coords):
@@ -158,6 +176,7 @@ def write_page(cfg, data, args):
     html = (tpl.replace("{{TITLE}}", title.replace("<", "&lt;"))
                .replace("{{BUILT}}", datetime.date.today().isoformat())
                .replace("{{BLUEBONNET_CSS}}", css)
+               .replace("{{BLUEBONNET_TILES}}", tiles_module())
                .replace("{{APP}}", app)
                .replace("{{DATA}}", blob))
     if args.data:

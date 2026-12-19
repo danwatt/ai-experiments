@@ -124,11 +124,11 @@ $("#tail").addEventListener("change", (e) => { state.tail = e.target.value === "
 if (!R.courses.some((c) => c.start_time)) { $("#lead").closest(".bb-control").hidden = true; $("#tail").closest(".bb-control").hidden = true; }
 
 // ---------- map ----------
-const dark = document.documentElement.dataset.theme === "dark" || (matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light");
 const bbox = (pts) => pts.reduce(([[a, b], [c, d]], [x, y]) => [[Math.min(a, x), Math.min(b, y)], [Math.max(c, x), Math.max(d, y)]], [[180, 90], [-180, -90]]);
 const map = new maplibregl.Map({
   container: "map",
-  style: `https://tiles.openfreemap.org/styles/${dark ? "dark" : "positron"}`,
+  // OpenFreeMap's Positron in Bluebonnet's map tokens (BBTiles is bluebonnet-tiles.js, inlined by race_map.py).
+  style: await BBTiles.maplibreStyle().catch(() => BBTiles.OPENFREEMAP),
   bounds: bbox(byKey[state.course].line),
   fitBoundsOptions: { padding: 30 },
   attributionControl: { compact: true },
@@ -171,59 +171,79 @@ function courseFC(k) {
 }
 const othersFC = () => fc(R.courses.filter((c) => c.key !== state.course).map((c) => line(c.line, { k: c.key })));
 
+// Overlay colors come from the tokens, so they're read again when the theme changes (followTheme below).
+const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+function palette() {
+  return {
+    blue: css("--bluebonnet"), deep: css("--bluebonnet-deep"), red: css("--paintbrush"), gold: css("--firewheel"), wine: css("--winecup"),
+    ink: css("--ink"), muted: css("--ink-muted"), surface: css("--surface-raised"), green: css("--chart-6"), line: css("--line-strong"), dark: isDark(),
+  };
+}
+// The color paint of each overlay layer, by id.
+function overlayPaint(C) {
+  const lot = ["case", ["==", ["get", "access"], "official"], C.wine, ["==", ["get", "access"], "private"], C.line, ["==", ["get", "status"], "locked"], C.red, C.blue];
+  return {
+    mask: { "fill-color": C.ink, "fill-opacity": C.dark ? 0.25 : 0.07 }, "mask-edge": { "line-color": C.line },
+    parks: { "fill-color": C.green }, "parks-edge": { "line-color": C.green },
+    lots: { "fill-color": lot }, "lots-edge": { "line-color": lot }, "lots-pt": { "circle-color": lot, "circle-stroke-color": C.surface },
+    walks: { "line-color": C.ink }, "walk-hi": { "line-color": C.wine }, others: { "line-color": C.muted }, closed: { "line-color": C.red },
+    "course-casing": { "line-color": C.surface }, course: { "line-color": C.blue }, "course-arrows": { "text-color": C.surface },
+    cross: { "circle-color": C.gold, "circle-stroke-color": C.ink },
+    poi: { "circle-color": ["match", ["get", "kind"], "station", C.ink, "waypoint", C.wine, C.muted], "circle-stroke-color": C.surface },
+    "poi-label": { "text-color": C.ink, "text-halo-color": C.surface },
+    markers: { "circle-color": C.surface, "circle-stroke-color": C.deep }, "markers-label": { "text-color": C.deep },
+  };
+}
+
 map.on("load", () => {
   $("#loading").remove();
   map.resize();
   map.fitBounds(bbox(byKey[state.course].line), { padding: { top: 30, bottom: 60, left: 30, right: 50 }, duration: 0 });
   const firstSymbol = map.getStyle().layers.find((l) => l.type === "symbol")?.id;
-  const C = {
-    blue: css("--bluebonnet"), deep: css("--bluebonnet-deep"), red: css("--paintbrush"), gold: css("--firewheel"), wine: css("--winecup"),
-    ink: css("--ink"), muted: css("--ink-muted"), surface: css("--surface-raised"), green: css("--chart-6"), line: css("--line-strong"),
-  };
+  const P = overlayPaint(palette());
   const world = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
   map.addSource("mask", { type: "geojson", data: { type: "Feature", geometry: { type: "Polygon", coordinates: [world, R.corridor[0]] } } });
-  map.addLayer({ id: "mask", type: "fill", source: "mask", paint: { "fill-color": C.ink, "fill-opacity": dark ? 0.25 : 0.07 } }, firstSymbol);
-  map.addLayer({ id: "mask-edge", type: "line", source: "mask", paint: { "line-color": C.line, "line-width": 1, "line-dasharray": [3, 3] } }, firstSymbol);
+  map.addLayer({ id: "mask", type: "fill", source: "mask", paint: P.mask }, firstSymbol);
+  map.addLayer({ id: "mask-edge", type: "line", source: "mask", paint: { ...P["mask-edge"], "line-width": 1, "line-dasharray": [3, 3] } }, firstSymbol);
 
   map.addSource("parks", { type: "geojson", data: parksFC() });
-  map.addLayer({ id: "parks", type: "fill", source: "parks", paint: { "fill-color": C.green, "fill-opacity": 0.22 } }, firstSymbol);
-  map.addLayer({ id: "parks-edge", type: "line", source: "parks", paint: { "line-color": C.green, "line-width": 1, "line-opacity": 0.6 } }, firstSymbol);
+  map.addLayer({ id: "parks", type: "fill", source: "parks", paint: { ...P.parks, "fill-opacity": 0.22 } }, firstSymbol);
+  map.addLayer({ id: "parks-edge", type: "line", source: "parks", paint: { ...P["parks-edge"], "line-width": 1, "line-opacity": 0.6 } }, firstSymbol);
 
   map.addSource("lots", { type: "geojson", data: lotsFC() });
-  const lotColor = ["case", ["==", ["get", "access"], "official"], C.wine, ["==", ["get", "access"], "private"], C.line, ["==", ["get", "status"], "locked"], C.red, C.blue];
   map.addLayer({ id: "lots", type: "fill", source: "lots", filter: ["==", ["geometry-type"], "Polygon"],
-    paint: { "fill-color": lotColor, "fill-opacity": ["case", ["==", ["get", "access"], "private"], 0.18, 0.4] } }, firstSymbol);
+    paint: { ...P.lots, "fill-opacity": ["case", ["==", ["get", "access"], "private"], 0.18, 0.4] } }, firstSymbol);
   map.addLayer({ id: "lots-edge", type: "line", source: "lots", filter: ["==", ["geometry-type"], "Polygon"],
-    paint: { "line-color": lotColor, "line-width": ["case", ["==", ["get", "access"], "official"], 2.5, 1] } }, firstSymbol);
+    paint: { ...P["lots-edge"], "line-width": ["case", ["==", ["get", "access"], "official"], 2.5, 1] } }, firstSymbol);
   map.addLayer({ id: "lots-pt", type: "circle", source: "lots", filter: ["==", ["geometry-type"], "Point"],
-    paint: { "circle-radius": ["case", ["==", ["get", "access"], "official"], 7, 4], "circle-color": lotColor, "circle-stroke-color": C.surface, "circle-stroke-width": 1.5 } });
+    paint: { ...P["lots-pt"], "circle-radius": ["case", ["==", ["get", "access"], "official"], 7, 4], "circle-stroke-width": 1.5 } });
 
   map.addSource("walks", { type: "geojson", data: walksFC() });
   map.addLayer({ id: "walks", type: "line", source: "walks", minzoom: 13, layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": C.ink, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1, 17, 2.5], "line-dasharray": [1, 1.6], "line-opacity": 0.55 } });
+    paint: { ...P.walks, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1, 17, 2.5], "line-dasharray": [1, 1.6], "line-opacity": 0.55 } });
   map.addLayer({ id: "walk-hi", type: "line", source: "walks", filter: ["==", ["get", "id"], ""], layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": C.wine, "line-width": 4, "line-dasharray": [1, 1.2] } });
+    paint: { ...P["walk-hi"], "line-width": 4, "line-dasharray": [1, 1.2] } });
 
   map.addSource("others", { type: "geojson", data: othersFC() });
   map.addLayer({ id: "others", type: "line", source: "others", layout: { visibility: "none", "line-cap": "round" },
-    paint: { "line-color": C.muted, "line-width": 2, "line-dasharray": [1.5, 1.5], "line-opacity": 0.8 } });
+    paint: { ...P.others, "line-width": 2, "line-dasharray": [1.5, 1.5], "line-opacity": 0.8 } });
 
   const cf = courseFC(state.course);
   map.addSource("closed", { type: "geojson", data: cf.closed });
   map.addLayer({ id: "closed", type: "line", source: "closed", layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": C.red, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 7, 16, 20], "line-opacity": 0.6 } });
+    paint: { ...P.closed, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 7, 16, 20], "line-opacity": 0.6 } });
   map.addSource("course", { type: "geojson", data: cf.course });
   map.addLayer({ id: "course-casing", type: "line", source: "course", layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": C.surface, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 5, 16, 9] } });
+    paint: { ...P["course-casing"], "line-width": ["interpolate", ["linear"], ["zoom"], 12, 5, 16, 9] } });
   map.addLayer({ id: "course", type: "line", source: "course", layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": C.blue, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 5] } });
+    paint: { ...P.course, "line-width": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 5] } });
   map.addLayer({ id: "course-arrows", type: "symbol", source: "course", minzoom: 13.5,
     layout: { "symbol-placement": "line", "symbol-spacing": 90, "text-field": "›", "text-size": 18, "text-font": ["Noto Sans Bold"], "text-keep-upright": false, "text-rotation-alignment": "map", "text-allow-overlap": true },
-    paint: { "text-color": C.surface } });
+    paint: P["course-arrows"] });
   map.addSource("cross", { type: "geojson", data: cf.cross });
   map.addLayer({ id: "cross", type: "circle", source: "cross", filter: ["any", ["==", ["get", "kind"], "street"], [">=", ["zoom"], 15]],
-    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, ["case", ["==", ["get", "kind"], "street"], 2.5, 1.5], 16, ["case", ["==", ["get", "kind"], "street"], 6, 3.5]],
-      "circle-color": C.gold, "circle-stroke-color": C.ink, "circle-stroke-width": ["case", ["==", ["get", "kind"], "street"], 1, 0.5] } });
+    paint: { ...P.cross, "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, ["case", ["==", ["get", "kind"], "street"], 2.5, 1.5], 16, ["case", ["==", ["get", "kind"], "street"], 6, 3.5]],
+      "circle-stroke-width": ["case", ["==", ["get", "kind"], "street"], 1, 0.5] } });
 
   map.addSource("poi", { type: "geojson", data: fc([
     ...R.stations.map((s) => pt(s.ll, { label: [s.network, s.name].filter(Boolean).join(" "), kind: "station" })),
@@ -231,18 +251,23 @@ map.on("load", () => {
     ...R.waypoints.map((w) => pt(w.ll, { label: w.name, kind: "waypoint" })),
   ]) });
   map.addLayer({ id: "poi", type: "circle", source: "poi",
-    paint: { "circle-radius": ["match", ["get", "kind"], "station", 6, "waypoint", 5, 3.5], "circle-color": ["match", ["get", "kind"], "station", C.ink, "waypoint", C.wine, C.muted], "circle-stroke-color": C.surface, "circle-stroke-width": 1.5 } });
+    paint: { ...P.poi, "circle-radius": ["match", ["get", "kind"], "station", 6, "waypoint", 5, 3.5], "circle-stroke-width": 1.5 } });
   map.addLayer({ id: "poi-label", type: "symbol", source: "poi", minzoom: 14,
     layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Regular"], "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top" },
-    paint: { "text-color": C.ink, "text-halo-color": C.surface, "text-halo-width": 1.5 } });
+    paint: { ...P["poi-label"], "text-halo-width": 1.5 } });
 
   map.addSource("markers", { type: "geojson", data: cf.markers });
   map.addLayer({ id: "markers", type: "circle", source: "markers",
-    paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 8, 16, 11], "circle-color": C.surface, "circle-stroke-color": C.deep, "circle-stroke-width": 2 } });
+    paint: { ...P.markers, "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 8, 16, 11], "circle-stroke-width": 2 } });
   map.addLayer({ id: "markers-label", type: "symbol", source: "markers",
     layout: { "text-field": ["get", "label"], "text-font": ["Noto Sans Bold"], "text-size": 11, "text-allow-overlap": true },
-    paint: { "text-color": C.deep } });
+    paint: P["markers-label"] });
 
+  // The base map recolors itself with the theme; the overlays follow from the same tokens.
+  BBTiles.followTheme(map, { onChange: () => {
+    for (const [id, paint] of Object.entries(overlayPaint(palette())))
+      for (const [k, v] of Object.entries(paint)) map.setPaintProperty(id, k, v);
+  } });
   wirePopups();
   applyLayers();
 });
@@ -419,9 +444,9 @@ function renderParks() {
 
 function renderLegend() {
   const items = [
-    ["line", css("--bluebonnet"), `${byKey[state.course].long} course`], ["line", css("--paintbrush"), "Street closed"], ["dot", css("--firewheel"), "Crossing blocked"],
-    ["square", css("--bluebonnet"), "Lot, free to leave"], ["square", css("--paintbrush"), "Lot, boxed in"],
-    R.parking.some((p) => p.official) ? ["square", css("--winecup"), "Race parking"] : null, ["square", css("--chart-6"), "Park"], ["dash", css("--ink"), "Walk to course"],
+    ["line", "var(--bluebonnet)", `${byKey[state.course].long} course`], ["line", "var(--paintbrush)", "Street closed"], ["dot", "var(--firewheel)", "Crossing blocked"],
+    ["square", "var(--bluebonnet)", "Lot, free to leave"], ["square", "var(--paintbrush)", "Lot, boxed in"],
+    R.parking.some((p) => p.official) ? ["square", "var(--winecup)", "Race parking"] : null, ["square", "var(--chart-6)", "Park"], ["dash", "var(--ink)", "Walk to course"],
   ].filter(Boolean);
   $("#legend").innerHTML = `<ul class="bb-legend__items">${items.map(([s, c, t]) => `<li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--${s}" style="--bb-swatch:${c};${s === "line" ? "border-top-width:4px" : ""}"></span>${esc(t)}</li>`).join("")}</ul>`;
 }

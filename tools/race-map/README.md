@@ -95,7 +95,7 @@ Draw the line in running direction. A KML track made of several pieces is joined
   - **Drive-out check**: the drivable ways form a graph with the course's streets and crossings removed. A lot is free to leave if its nearest road (or `parking_entrance`) still connects to a freeway or the corridor's edge. One-way rules are ignored.
   - **Walks**: a footpath graph from OSM (footways, paths, trails, streets with sidewalks; no freeways, no `foot=no`). For each distance, one Dijkstra search runs out from every walk node within 12 m of the course and one from the start; each lot or park starts from any walk node within 20 m of its outline (else the nearest within 200 m). The path to the course is kept for the map. Lots and parks over the course limit (and lots over the start limit, if set) are dropped for that distance, and from the page if no distance keeps them.
   - **Parks**: walked in 25 m steps to find where the course passes within 60 m.
-- `page/template.html` and `page/app.js` are the page; `race_map.py build` inlines the data, Bluebonnet CSS and script into one file.
+- `page/template.html` and `page/app.js` are the page; `race_map.py build` inlines the data, Bluebonnet CSS and script into one file. It also inlines the MapLibre half of Bluebonnet's `bluebonnet-tiles.js` (as a `BBTiles` object), which recolors OpenFreeMap's Positron with the `map-*` tokens and follows the light/dark theme; the page's own layers recolor with it.
 
 Times on the page: start time plus distance times pace. Front runners' pace is set for a half and scaled to other distances with Riegel's exponent (1.06); last finishers' pace is capped by the time limit.
 

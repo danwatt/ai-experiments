@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
-<!-- Built by tools/race-map ({{BUILT}}). Data, styles and script are inlined; MapLibre and the base map load from the web. -->
+<!-- Built by tools/race-map ({{BUILT}}). Data, styles and script (with Bluebonnet's tile colors) are inlined; MapLibre and the base map load from the web. -->
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <style>
@@ -13,7 +13,7 @@
 <style>
   .bb-head__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
   .stage { position: relative; height: min(74vh, 780px); min-height: 420px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  #map { position: absolute; inset: 0; }
+  #map { position: absolute; inset: 0; border-radius: 0; }
   .stage__loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: var(--text-caption); color: var(--ink-muted); }
   .bb-controls { margin-bottom: var(--space-3); }
   .layers { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: var(--text-caption); }
@@ -28,11 +28,10 @@
   .tag--locked { background: var(--paintbrush-soft); color: var(--paintbrush); }
   .tag--official { background: var(--winecup); color: #fff; }
   .tag--muted { background: var(--surface-sunken); color: var(--ink-muted); }
-  .maplibregl-popup-content { background: var(--surface-raised); color: var(--ink); font: var(--text-caption); padding: var(--space-2) var(--space-3); border-radius: var(--radius-md); box-shadow: var(--shadow-2); max-width: 270px; }
+  .maplibregl-popup-content { max-width: 270px; }
   .maplibregl-popup-content b { font-weight: 600; }
   .maplibregl-popup-content p { margin: 2px 0 0; }
-  .maplibregl-popup-tip { border-top-color: var(--surface-raised) !important; border-bottom-color: var(--surface-raised) !important; }
-  .maplibregl-popup-close-button { color: var(--ink-muted); font-size: 20px; width: 32px; height: 32px; }
+  .maplibregl-popup-close-button { font-size: 20px; width: 32px; height: 32px; }
   .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px solid var(--line); }
   .nav-links span { font-weight: 600; margin-right: auto; }
   .nav-links .bb-btn { width: 44px; height: 44px; min-height: 44px; padding: 0; display: inline-grid; place-items: center; }
@@ -89,7 +88,7 @@
     <div class="bb-legend bb-legend--inline" id="legend" aria-label="Legend"></div>
     <div class="stage">
       <p class="stage__loading" id="loading">Loading map…</p>
-      <div id="map" aria-label="Map of the course"></div>
+      <div id="map" class="bb-tilemap" aria-label="Map of the course"></div>
     </div>
     <p class="bb-chart__note" id="note" style="margin-top: var(--space-2)"></p>
   </div>
@@ -143,6 +142,8 @@
 </main>
 <script>window.RACE = {{DATA}};</script>
 <script type="module">
+{{BLUEBONNET_TILES}}
+
 {{APP}}
 </script>
 </body>
