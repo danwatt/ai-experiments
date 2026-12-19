@@ -1,0 +1,6 @@
+services:
+  build:
+    build: .
+    volumes:
+      - ..:/work
+    command: sh build.sh

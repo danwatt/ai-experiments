@@ -1,13 +1,15 @@
-// ERCOT interconnection queue report. Reads window.QUEUE (data.js) and window.BASEMAP (basemap.js).
+// ERCOT interconnection queue report. Reads window.QUEUE (data.js) and Bluebonnet's Texas base map.
 import { barX, barY, colorLegend, defineChart, lineY, mountChart, stack } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { categorical, focus, theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 import { endLabels, figureTools } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
-import { bars, copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { basemap, bins, mapPanel, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
+import { bars, copyLink, dataTable, downloadCSV, fmt, footnotes, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
-const Q = window.QUEUE, BM = window.BASEMAP;
+const Q = window.QUEUE;
 const P = Q.projects, S = Q.summary, LL = Q.largeLoads;
 const FIG = Object.fromEntries(LL.figures.map((f) => [f.id, f]));
 
@@ -108,10 +110,11 @@ const typeWord = (s) => (s.type === "all" ? "generation" : s.type === "Other" ? 
 const stageWord = (s) => ["in the queue", "with a signed agreement", "funded", "energized"][s.stage];
 
 // ---------- Map ----------
-const CUTS = [100, 300, 600, 1200, 2500, 5000];
-const binOf = (mw) => (mw <= 0 ? 0 : 1 + CUTS.filter((c) => mw >= c).length);
-document.getElementById("ramp").innerHTML = [1, 2, 3, 4, 5, 6, 7].map((i) => `<i style="background:var(--chart-seq-${i})"></i>`).join("");
-document.getElementById("ramp-labels").innerHTML = ["<100", "100", "300", "600", "1.2K", "2.5K", "5K+"].map((t) => `<span>${t}</span>`).join("");
+const BINS = bins([], { breaks: [100, 300, 600, 1200, 2500, 5000] });
+rampLegend(document.getElementById("ramp-legend"), {
+  title: "Capacity planned in the county, MW", bins: BINS, noData: "No projects",
+  format: (v) => (v >= 1000 ? `${v / 1000}K` : String(v)),
+});
 
 const DC = {};
 for (const f of LL.figures.filter((f) => f.group === "county-base" || f.group === "county-all")) {
@@ -119,21 +122,7 @@ for (const f of LL.figures.filter((f) => f.group === "county-base" || f.group ==
   DC[fips] ??= { name: f.county, base: null, all: null };
   DC[fips][f.group === "county-base" ? "base" : "all"] = f.mw;
 }
-const DC_LEFT = new Set(["Dallas", "Ellis", "Harris", "Haskell"]); // labels that would sit on a city label
-const MAJOR_CITIES = new Set(["Houston", "San Antonio", "Austin", "El Paso", "Lubbock", "Amarillo", "Corpus Christi", "Midland"]); // still labeled on phones
-const LABEL_CITIES = new Set(["Houston", "San Antonio", "Dallas", "Austin", "Fort Worth", "El Paso", "Corpus Christi", "Lubbock", "Amarillo", "Midland", "Laredo", "Brownsville", "Abilene", "Waco", "Odessa", "Wichita Falls", "Tyler", "Beaumont", "San Angelo"]);
-const [, , VW, VH] = BM.viewBox.split(" ").map(Number);
-const mapEl = document.getElementById("map");
-mapEl.innerHTML = `<svg viewBox="${BM.viewBox}" role="img" aria-labelledby="map-title" class="q-svg">
-  <g class="q-counties">${Object.entries(BM.counties).map(([f, c]) => `<path data-fips="${f}" d="${c.d}"/>`).join("")}</g>
-  <path class="q-outline" d="${BM.outline}"/>
-  <g class="q-roads"><path class="q-road-case" d="${BM.roads.us}"/><path class="q-road-case q-road-case--i" d="${BM.roads.i}"/><path class="q-road" d="${BM.roads.us}"/><path class="q-road q-road--i" d="${BM.roads.i}"/></g>
-  <path class="q-selected" id="sel" d=""/>
-  <g class="q-cities">${BM.cities.filter((c) => c[3] >= 150000 || LABEL_CITIES.has(c[0])).map(([n, x, y, pop]) => `<circle cx="${x}" cy="${y}" r="${pop > 1e6 ? 3.5 : 2.5}"/>${LABEL_CITIES.has(n) ? `<text x="${x + 5}" y="${y - 4}"${MAJOR_CITIES.has(n) ? "" : ' class="q-minor"'}>${esc(n)}</text>` : ""}`).join("")}</g>
-  <g class="q-dc" id="dc">${Object.entries(DC).map(([f, d]) => { const c = BM.counties[f]; const v = Math.max(d.base || 0, d.all || 0); const left = DC_LEFT.has(d.name); return `<g data-fips="${f}" transform="translate(${c.x},${c.y})"><rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/><text x="${left ? -14 : 14}" y="5" text-anchor="${left ? "end" : "start"}">${esc(d.name)} ${gw(v)}</text></g>`; }).join("")}</g>
-</svg>`;
-const countyPaths = new Map([...mapEl.querySelectorAll(".q-counties path")].map((el) => [el.dataset.fips, el]));
-const tip = floatingTip();
+const DC_LEFT = new Set(["Dallas", "Ellis", "Harris", "Haskell", "Jones"]); // labels that would sit on a city label
 let byCounty = {};
 
 function countyTip(fips) {
@@ -144,18 +133,20 @@ function countyTip(fips) {
     TYPES.filter((t) => rows[t]).map((t) => `<p class="bb-tip__row"><span class="bb-legend__swatch" style="background:${colorOf[t]}"></span>${t} <b>${mwFmt(rows[t])}</b></p>`).join("") +
     (d ? `<p class="bb-tip__note">Large loads in Batch Zero (Sep 2026): ${d.all ? `${mwFmt(d.all)} base and studied` : ""}${d.all && d.base ? "; " : ""}${d.base ? `${mwFmt(d.base)} base` : ""}</p>` : "");
 }
-mapEl.addEventListener("pointermove", (e) => {
-  const g = e.target.closest("[data-fips]");
-  if (!g) return tip.hide();
-  tip.show(countyTip(g.dataset.fips), e.clientX, e.clientY);
+const map = basemap(document.getElementById("map"), BM, {
+  labelledby: "map-title",
+  cities: { label: 1, dots: 2 }, // the data center callouts need the room
+  tip: countyTip,
+  onPick: (fips) => {
+    const name = BM.counties[fips].name;
+    view.set({ county: view.get().county === name ? "" : name });
+  },
 });
-mapEl.addEventListener("pointerleave", () => tip.hide());
-mapEl.addEventListener("click", (e) => {
-  const g = e.target.closest("[data-fips]");
-  if (!g) return;
-  const name = BM.counties[g.dataset.fips].name;
-  view.set({ county: view.get().county === name ? "" : name });
-});
+map.over.innerHTML = `<g class="q-dc" id="dc">${Object.entries(DC).map(([f, d]) => {
+  const c = BM.counties[f], v = Math.max(d.base || 0, d.all || 0), left = DC_LEFT.has(d.name);
+  return pin(c.x, c.y, `<rect x="-5" y="-5" width="10" height="10" transform="rotate(45)"/><text x="${left ? -12 : 12}" y="4" text-anchor="${left ? "end" : "start"}">${esc(d.name)} ${gw(v)}</text>`, `data-id="${f}"`);
+}).join("")}</g>`;
+const panel = mapPanel(document.getElementById("detail"), { onClose: () => view.set({ county: "" }) });
 
 // ---------- Charts ----------
 function mount(id, definition, height, ariaLabel) {
@@ -220,14 +211,11 @@ function render(s) {
     byCounty[p.fips] ??= {};
     byCounty[p.fips][p.type] = (byCounty[p.fips][p.type] || 0) + p.mw;
   }
-  let nonzero = 0;
-  for (const [f, el] of countyPaths) {
-    const v = Object.values(byCounty[f] || {}).reduce((a, b) => a + b, 0);
-    const b = binOf(v); if (b) nonzero++;
-    el.style.fill = b ? `var(--chart-seq-${b})` : "";
-  }
+  const countyMW = Object.fromEntries(Object.entries(byCounty).map(([f, r]) => [f, Object.values(r).reduce((a, b) => a + b, 0)]));
+  const nonzero = Object.values(countyMW).filter((v) => v > 0).length;
+  map.fill((f) => (countyMW[f] > 0 ? BINS.color(countyMW[f]) : null));
   const selFips = s.county ? fipsByName[s.county.toLowerCase()] : null;
-  document.getElementById("sel").setAttribute("d", selFips ? BM.counties[selFips].d : "");
+  map.select(selFips);
   document.getElementById("dc").style.display = s.dc ? "" : "none";
   const mapTotal = sum(mapRows);
   const topC = Object.entries(byCounty).map(([f, r]) => [BM.counties[f].name, Object.values(r).reduce((a, b) => a + b, 0)]).sort((a, b) => b[1] - a[1]);
@@ -241,16 +229,16 @@ function render(s) {
   shown = [...rows].sort((a, b) => b.mw - a.mw);
 
   // side panel
-  const det = document.getElementById("detail");
   const byType = TYPES.map((t) => ({ t, mw: sum(rows.filter((p) => p.type === t)) })).filter((r) => r.mw > 0);
   const dc = selFips && DC[selFips];
-  det.innerHTML = `<h4 class="q-detail__title">${s.county ? `${esc(s.county)} County` : "Statewide"}</h4>
+  const detail = `<h4 class="bb-mapgrid__title">${s.county ? `${esc(s.county)} County` : "Statewide"}</h4>
     <dl class="bb-facts">
       <div><dt>Capacity</dt><dd>${mwFmt(sum(rows))}</dd><dd class="bb-facts__note">${rows.length.toLocaleString()} project${rows.length === 1 ? "" : "s"}, ${stageWord(s)}</dd></div>
       ${byType.map((r) => `<div><dt><span class="bb-legend__swatch" style="background:${colorOf[r.t]}"></span> ${r.t}</dt><dd>${mwFmt(r.mw)}</dd></div>`).join("")}
       ${dc ? `<div><dt><span class="bb-legend__swatch bb-legend__swatch--diamond" style="--bb-swatch:var(--chart-focus)"></span> Large loads</dt><dd>${mwFmt(Math.max(dc.base || 0, dc.all || 0))}</dd><dd class="bb-facts__note">${dc.all ? "Base and studied" : "Base load"} in Batch Zero, Sep 2026</dd></div>` : ""}
     </dl>
     ${s.county ? `<button class="bb-btn bb-btn--quiet bb-btn--sm" type="button" id="clear">Show all counties</button>` : ""}`;
+  if (s.county) panel.open(detail); else panel.show(detail);
   document.getElementById("clear")?.addEventListener("click", () => view.set({ county: "" }));
 
   const notice = document.getElementById("notice");

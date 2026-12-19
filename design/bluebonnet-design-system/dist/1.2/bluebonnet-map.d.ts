@@ -1,0 +1,153 @@
+// Types for bluebonnet-map.js and maps/*.js (Bluebonnet 1.2). Plain ES module.
+
+/** Albers equal-area constants a base map was drawn with. */
+export interface MapProjection {
+  type: "albers";
+  /** Standard parallels, degrees. */
+  parallels: [number, number];
+  /** Center [longitude, latitude], degrees. */
+  origin: [number, number];
+  x0: number;
+  y0: number;
+  /** Page pixels per projected unit. */
+  k: number;
+}
+
+/** A base map from maps/build_*.py, e.g. `import texas from "./maps/texas.js"`. */
+export interface BaseMapData {
+  name: string;
+  viewBox: string;
+  proj: MapProjection;
+  /** The state outline, as SVG path data. */
+  outline: string;
+  /** Areas by id (county FIPS): name, path data and a label point. */
+  counties: Record<string, { name: string; d: string; x: number; y: number }>;
+  /** Interstates (i) and U.S. highways (us), as SVG path data. */
+  roads: { i: string; us: string };
+  /** [name, x, y, population, tier, side]: tier 1 is labeled on phones, 2 on wider maps, 3 is a dot; side "w" labels left of the dot. */
+  cities: [string, number, number, number, 1 | 2 | 3, ("w" | undefined)?][];
+}
+
+export interface BaseMapOptions {
+  /** id of the element that names the map (the figure title). */
+  labelledby?: string;
+  /** Accessible name when there's no title to point at. */
+  label?: string;
+  /** HTML for the floating tip over an area or any [data-id] mark; return "" for none. */
+  tip?: (id: string, target: Element) => string;
+  /** Click or tap on an area or any [data-id] mark. */
+  onPick?: (id: string, target: Element, event: MouseEvent) => void;
+  /** Areas answer tip and onPick, with a pointer and hover outline. Defaults to true when tip or onPick is given; false keeps areas plain while [data-id] marks still answer. */
+  interactive?: boolean;
+  /** Draw Interstates and U.S. highways. Default true. */
+  roads?: boolean;
+  /** Label cities up to this tier and draw dots up to that one. Default { label: 2, dots: 3 }; false for none. */
+  cities?: false | { label?: 0 | 1 | 2 | 3; dots?: 0 | 1 | 2 | 3 };
+  /** Draw city labels above the `over` layer too. Default false. */
+  citiesOver?: boolean;
+}
+
+export interface BaseMap {
+  el: HTMLElement;
+  svg: SVGSVGElement;
+  data: BaseMapData;
+  /** Area paths by id. */
+  paths: Map<string, SVGPathElement>;
+  /** Layer for marks under the city labels. */
+  under: SVGGElement;
+  /** Layer for marks over the city labels. */
+  over: SVGGElement;
+  /** Fill each area; null or undefined leaves map-land and adds .is-nodata. */
+  fill(colors: ((id: string) => string | null | undefined) | Record<string, string | null | undefined>): void;
+  /** Outline one or more areas as selected; null clears. Color: --bb-map-selected (default ink). */
+  select(ids: string | string[] | null): void;
+  /** Longitude and latitude to map units. */
+  project(lon: number, lat: number): [number, number];
+  pin: typeof pin;
+  /** Map units per screen pixel at the current size. */
+  scale(): number;
+}
+
+/** Draw a base map (areas, outline, roads, city labels) into el. */
+export declare function basemap(el: HTMLElement, data: BaseMapData, opts?: BaseMapOptions): BaseMap;
+
+/** Longitude and latitude to page pixels on a base map drawn with `proj`. */
+export declare function project(proj: MapProjection, lon: number, lat: number): [number, number];
+
+/** SVG for a mark that keeps its screen size: inner is drawn in screen pixels around 0,0. */
+export declare function pin(x: number, y: number, inner: string, attrs?: string): string;
+
+export interface BinOptions {
+  /** Number of steps. Default 7. Ignored when breaks is given. */
+  n?: number;
+  /** quantile (default): about as many areas per step, breaks rounded to two figures. equal: equal widths. */
+  method?: "quantile" | "equal";
+  /** Your own cut points, ascending: n − 1 of them for n steps. */
+  breaks?: number[];
+  /** chart-seq (default) or chart-div. */
+  scheme?: "sequential" | "diverging";
+  /** Center of a diverging equal-width scale. Default 0. */
+  center?: number;
+  /** Flip the colors (diverging: bluebonnet at the low end). */
+  reverse?: boolean;
+  /** Round computed breaks to two significant figures. Default true. */
+  round?: boolean;
+}
+
+export interface Bins {
+  breaks: number[];
+  colors: string[];
+  n: number;
+  /** Step index, or −1 for a missing value. */
+  index(v: number | null | undefined): number;
+  /** Step color, or null for a missing value. */
+  color(v: number | null | undefined): string | null;
+}
+
+/** Sort values into colored steps for a choropleth. */
+export declare function bins(values: Array<number | null | undefined>, opts?: BinOptions): Bins;
+
+export interface Continuous {
+  domain: [number, number];
+  /** color-mix() of the neighboring ramp tokens; null for a missing value. */
+  color(v: number | null | undefined): string | null;
+  /** CSS linear-gradient of the ramp, for the legend. */
+  gradient: string;
+}
+
+/** A continuous ramp over domain; values outside it take the end colors. */
+export declare function continuous(domain: [number, number], opts?: { scheme?: "sequential" | "diverging"; reverse?: boolean }): Continuous;
+
+export interface RampLegendOptions {
+  title?: string;
+  /** Steps from bins(). */
+  bins?: Bins;
+  /** A gradient from continuous(). */
+  continuous?: Continuous;
+  /** Formats the break and tick labels. */
+  format?: (v: number) => string;
+  /** Tick values for a continuous legend. Default: both ends and the middle. */
+  ticks?: number[];
+  /** Labels for the two ends of a stepped legend, e.g. ["0", "5K+"]. */
+  ends?: [string, string];
+  /** Label for the no-data swatch; false leaves it out. Default "No data". */
+  noData?: string | false;
+}
+
+/** Render a ramp legend (.bb-legend.bb-ramp) into el. */
+export declare function rampLegend(el: HTMLElement, opts?: RampLegendOptions): HTMLElement;
+
+export interface MapPanel {
+  el: HTMLElement;
+  body: HTMLElement;
+  /** Show the summary inline; drops the sheet without calling onClose. */
+  show(html?: string): void;
+  /** Show a selection: inline on wide screens, a bottom sheet on narrow ones when called just after a tap or key press (not on page load from the URL). */
+  open(html?: string): void;
+  /** Drop the sheet and call onClose (the close button and Escape do this). */
+  close(): void;
+  readonly isOpen: boolean;
+}
+
+/** The detail part of a .bb-mapgrid side panel, which becomes a bottom sheet on narrow screens. */
+export declare function mapPanel(el: HTMLElement, opts?: { onClose?: () => void; closeLabel?: string }): MapPanel;

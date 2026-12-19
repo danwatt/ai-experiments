@@ -100,11 +100,9 @@ state_series = {el: periods(state[el], LAST_YEAR) for el in ELEMENTS}
 fips_list = sorted(county["avg"])
 assert len(fips_list) == 254, len(fips_list)
 
-basemap_names = {}
-bm = open(os.path.join(HERE, "basemap.js")).read()
-bm = json.loads(bm[bm.index("{"):bm.rindex("}") + 1])
-for f, c in bm["counties"].items():
-    basemap_names[f] = c["name"]
+# County names from the Census outlines (us-atlas), the same names Bluebonnet's Texas base map uses.
+topo = json.load(open(os.path.join(RAW, "geo", "counties-10m.json")))
+basemap_names = {g["id"]: g["properties"]["name"] for g in topo["objects"]["counties"]["geometries"] if g["id"].startswith("48")}
 assert set(basemap_names) == set(fips_list), set(basemap_names) ^ set(fips_list)
 
 # Ten-year blocks for the map. Calendar decades, then the latest ten complete years.
@@ -151,7 +149,9 @@ def inventory(path):
 
 tx = inventory(os.path.join(CD, "tmax-inv-tx.txt"))
 tn = inventory(os.path.join(CD, "tmin-inv-tx.txt"))
-proj = json.load(open(os.path.join(RAW, "proj.json")))
+# Stations go on Bluebonnet's Texas base map (design/bluebonnet-design-system/dist/1.2/maps/texas.js),
+# so they use its projection: Albers equal-area, these parallels and origin, and its `proj` constants.
+proj = {"x0": -0.09823033476905718, "y0": -0.09666784966132003, "k": 4617.17722082717}
 lat1, lat2, lat0, lon0 = map(math.radians, (27.5, 35.0, 31.0, -100.0))
 n = (math.sin(lat1) + math.sin(lat2)) / 2
 C = math.cos(lat1) ** 2 + 2 * n * math.sin(lat1)

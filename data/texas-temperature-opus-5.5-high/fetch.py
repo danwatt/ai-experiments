@@ -8,7 +8,7 @@
   gridded values. The national files are ~340 MB each, so they are streamed and only Texas
   lines (state code 41) are kept.
 - GHCN-Daily station list, for station names.
-- County outlines (us-atlas, Census cartographic boundaries) and Natural Earth roads and cities.
+- County names (us-atlas, Census cartographic boundaries).
 """
 import json, os, re, subprocess, sys, urllib.request
 
@@ -20,9 +20,7 @@ BASE = "https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/cur
 SERIES = ["tmpcst", "tmaxst", "tminst", "tmpccy", "tmaxcy", "tmincy"]
 GEO = {
     "counties-10m.json": "https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json",
-    "ne_10m_roads.zip": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_roads.zip",
     "ghcnd-stations.txt": "https://www.ncei.noaa.gov/pub/data/ghcn/daily/ghcnd-stations.txt",
-    "ne_10m_populated_places_simple.zip": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places_simple.zip",
 }
 
 

@@ -1,4 +1,4 @@
-/* Page-specific additions on top of Bluebonnet 1.2: the year-by-season heatmap, the county and station maps, and their side panels. */
+/* Page-specific additions on top of Bluebonnet 1.2: the year-by-season heatmap, station marks and the station timelines. The maps, legend and side panels come from bluebonnet-map.js. */
 .t-place { display: inline-flex; gap: var(--space-2); align-items: center; }
 .t-heat { margin: var(--space-3) 0 var(--space-5); }
 .t-heat__rows { display: grid; gap: 3px; }
@@ -24,42 +24,19 @@
 .t-mainlegend { margin-top: var(--space-2); }
 .t-muted { color: var(--ink-muted); }
 
-.t-mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: var(--space-6); align-items: start; }
-@media (max-width: 52rem) { .t-mapgrid { grid-template-columns: minmax(0, 1fr); } }
-.t-map { position: relative; }
-.t-svg { display: block; width: 100%; height: auto; touch-action: manipulation; overflow: visible; }
-.t-counties path { fill: var(--map-land); stroke: var(--surface); stroke-width: 0.6; cursor: pointer; transition: fill 150ms; }
-.t-counties path:hover { stroke: var(--ink); stroke-width: 1.2; }
-.t-outline { fill: none; stroke: var(--ink-muted); stroke-width: 1.2; pointer-events: none; }
-.t-roads path { fill: none; pointer-events: none; stroke-linecap: round; stroke-linejoin: round; }
-.t-road-case { stroke: var(--map-boundary); stroke-width: 2.2; stroke-opacity: 0.45; }
-.t-road-case--i { stroke-width: 3; }
-.t-road { stroke: var(--map-road); stroke-width: 0.9; stroke-opacity: 0.85; }
-.t-road--i { stroke-width: 1.4; }
-.t-selected { fill: none; stroke: var(--ink); stroke-width: 2.5; pointer-events: none; }
-.t-stations circle { fill: var(--ink); stroke: var(--surface); stroke-width: 0.8; }
+/* Map marks (drawn by bluebonnet-map.js pin(), in screen pixels). */
+.t-stpin { fill: var(--ink); stroke: var(--surface); stroke-width: 0.8px; }
+.t-stdotpin { stroke: var(--surface); stroke-width: 1px; cursor: pointer; }
+.t-stdotpin:hover { stroke: var(--ink); stroke-width: 1.5px; }
+.t-stsel { fill: none; stroke: var(--chart-focus); stroke-width: 2.5px; pointer-events: none; }
+#stmap .bb-map__city text { font-weight: 700; }
 .t-stdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); margin-right: var(--space-2); }
-.t-cities { pointer-events: none; }
-.t-cities circle { fill: var(--map-label); stroke: var(--surface); stroke-width: 1; }
-.t-cities text {
-  font: 600 13px/1 var(--font-ui); fill: var(--ink);
-  paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round;
-}
-.t-side { display: grid; gap: var(--space-5); }
-.t-ramp-labels { display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 #place-clear { white-space: nowrap; }
 #place-clear[hidden] { display: none; }
-.t-detail__title { font: var(--text-h3); margin: 0 0 var(--space-2); }
 .t-detail__spark { margin: 0 0 var(--space-3); height: 40px; }
 .t-detail__spark .bb-spark { width: 100%; height: 40px; overflow: visible; }
 .t-detail__spark .bb-spark circle { display: none; }
 
-.t-counties--plain path { cursor: default; fill: var(--map-land); stroke: var(--map-boundary); stroke-opacity: 0.5; }
-.t-counties--plain path:hover { stroke: var(--map-boundary); stroke-width: 0.6; }
-.t-stdots circle { stroke: var(--surface); stroke-width: 1; cursor: pointer; }
-.t-stdots circle:hover { stroke: var(--ink); stroke-width: 1.5; }
-.t-cities--over text { font-weight: 700; }
-.t-stsel { fill: none; stroke: var(--chart-focus); stroke-width: 2.5; pointer-events: none; }
 .t-lenlegend { display: grid; gap: var(--space-1); }
 .t-timeline { display: block; width: 100%; max-width: 20rem; height: auto; margin: 0 0 var(--space-3); }
 .t-timeline__track { fill: var(--surface-sunken, var(--map-land)); }
@@ -87,17 +64,10 @@
 .t-combo__list .t-combo__empty:hover { background: none; }
 .t-combo__hint { color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Phones: the map draws at about 40% scale, so labels grow in map units and minor cities drop out. */
 /* Bluebonnet anchors margin notes to paragraphs directly in .bb-report; ours sit one level down in #main-text. */
 @media (min-width: 72rem) { #main-text > :has(> .bb-margin) { position: relative; } }
 
 @media (max-width: 40rem) {
-  .t-cities text { font-size: 26px; stroke-width: 5px; }
-  .t-cities text.t-minor { display: none; }
-  .t-stations circle { r: 4; }
-  .t-stdots circle { r: 8; stroke-width: 1.5; }
-  .t-cities--over text { font-weight: 700; }
-.t-stsel { r: 14; stroke-width: 4; }
   .bb-seg { flex-wrap: wrap; }
   .t-heat__row { grid-template-columns: 4.25rem minmax(0, 1fr); }
   .t-heat__axis, .t-heat__legend { margin-left: 4.25rem; }

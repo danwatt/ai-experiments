@@ -1,6 +1,6 @@
 # Texas interconnection queue: building the data
 
-The page loads two generated files, `data.js` and `basemap.js`. Both are built from official sources by scripts in this folder, in Docker:
+The page loads one generated file, `data.js`, built from official sources by scripts in this folder, in Docker. The county map is Bluebonnet's Texas base map (`design/bluebonnet-design-system/dist/1.2/maps/texas.js`, built by that folder's `maps/` scripts).
 
 ```sh
 docker compose run --rm build                        # download what's missing into raw/, then rebuild
@@ -11,9 +11,8 @@ Downloads (about 15 MB) go to `raw/`, which is git-ignored.
 
 | Step | Script | What it does |
 |---|---|---|
-| 1 | `fetch.py` | Lists ERCOT's GIS reports (MIS report type 15933) and downloads the latest one, plus the last report of each earlier year back to 2018 for the history. Downloads the three large-load PDFs and converts them to text. Downloads county outlines (us-atlas) and Natural Earth roads and cities. Writes `raw/manifest.json`. |
-| 2 | `build_basemap.py` | Projects counties, the state outline, Interstates, U.S. highways and cities into `basemap.js` (Albers, 900 px wide). |
-| 3 | `build_data.py` | Reads every project from the latest report's "Project Details – Large Gen" and "– Small Gen" sheets, stitches the monthly "GIM Trends" history from all the downloaded reports, reads the Summary sheet totals, and checks each figure in `large_loads.json` against its PDF. Writes `data.js`. |
+| 1 | `fetch.py` | Lists ERCOT's GIS reports (MIS report type 15933) and downloads the latest one, plus the last report of each earlier year back to 2018 for the history. Downloads the three large-load PDFs and converts them to text. Downloads county outlines (us-atlas), for county names and FIPS codes. Writes `raw/manifest.json`. |
+| 2 | `build_data.py` | Reads every project from the latest report's "Project Details – Large Gen" and "– Small Gen" sheets, stitches the monthly "GIM Trends" history from all the downloaded reports, reads the Summary sheet totals, and checks each figure in `large_loads.json` against its PDF. Writes `data.js`. |
 
 ## Monthly refresh
 

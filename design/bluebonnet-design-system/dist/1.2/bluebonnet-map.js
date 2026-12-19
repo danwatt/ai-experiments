@@ -1,0 +1,307 @@
+// Bluebonnet maps: a base map in SVG, color bins, a ramp legend and the side panel. Plain ES module.
+//
+//   import texas from "./maps/texas.js";
+//   import { basemap, bins, continuous, rampLegend, mapPanel, project } from "./bluebonnet-map.js";
+//
+// The base map draws areas (Texas counties), the state outline, Interstates and U.S. highways with a
+// casing, and city labels, all from the map-* tokens, with layers for your own marks above and below
+// the labels. Lines and labels keep their screen size at any width, so a phone gets the same 1 px
+// county lines and 13 px labels as a desktop. Hand-maintained; map data comes from maps/build_*.py.
+
+import { floatingTip } from "./bluebonnet-report.js";
+
+const SVG = "http://www.w3.org/2000/svg";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const r1 = (v) => Math.round(v * 10) / 10;
+
+/**
+ * Longitude and latitude to page pixels on a base map: `project(texas.proj, -97.74, 30.27)` → [x, y].
+ * Albers equal-area, the projection every Bluebonnet base map is drawn in.
+ */
+export function project(proj, lon, lat) {
+  const rad = Math.PI / 180;
+  const [p1, p2] = proj.parallels.map((d) => d * rad);
+  const [lon0, lat0] = proj.origin.map((d) => d * rad);
+  const n = (Math.sin(p1) + Math.sin(p2)) / 2;
+  const C = Math.cos(p1) ** 2 + 2 * n * Math.sin(p1);
+  const rho0 = Math.sqrt(C - 2 * n * Math.sin(lat0)) / n;
+  const rho = Math.sqrt(C - 2 * n * Math.sin(lat * rad)) / n;
+  const th = n * (lon * rad - lon0);
+  const x = rho * Math.sin(th), y = -(rho0 - rho * Math.cos(th));
+  return [r1((x - proj.x0) * proj.k), r1((y - proj.y0) * proj.k)];
+}
+
+/**
+ * A mark that keeps its screen size on a scaled map: `pin(x, y, '<circle r="4"/>')`. Draw the inner SVG
+ * in screen pixels around 0,0. Extra attributes (data-id, aria-label) go on the outer group.
+ */
+export function pin(x, y, inner, attrs = "") {
+  return `<g transform="translate(${x} ${y})"${attrs ? " " + attrs : ""}><g class="bb-map__mark">${inner}</g></g>`;
+}
+
+/**
+ * Draw a base map into `el`. Returns { svg, paths, under, over, fill, select, project, pin, scale }.
+ *
+ *   const map = basemap(document.getElementById("map"), texas, {
+ *     labelledby: "map-title",                       // or label: "Texas counties by …"
+ *     tip: (fips) => `<p class="bb-tip__title">${texas.counties[fips].name} County</p>…`,
+ *     onPick: (fips) => view.set({ county: fips }),  // click or tap on an area or any [data-id] mark
+ *   });
+ *   map.fill((fips) => color.color(values[fips]));   // a color, or null for no data
+ *   map.select("48453");                             // outline one area; null clears
+ *   map.over.innerHTML = pin(x, y, '<circle r="4"/>', 'data-id="48453"');
+ *
+ * Options: interactive (default true when tip or onPick is given) makes areas answer the tip and pick,
+ * with a pointer and a hover outline; false leaves them plain while [data-id] marks still answer. roads (true). cities: { label: 2, dots: 3 } labels cities up to that tier (1 = the eight
+ * largest, kept on phones; 2 = regional cities) and draws dots up to that tier; false hides them.
+ * citiesOver (false) draws city labels above `over` marks too.
+ */
+export function basemap(el, data, opts = {}) {
+  const { label, labelledby, tip, onPick, roads = true, cities = {}, citiesOver = false } = opts;
+  const interactive = opts.interactive ?? Boolean(tip || onPick);
+  const [, , vw] = data.viewBox.split(/\s+/).map(Number);
+  const cityOpts = cities === false ? { label: 0, dots: 0 } : { label: 2, dots: 3, ...cities };
+  const areas = Object.entries(data.counties || data.areas || {});
+  const cityMarks = (data.cities || [])
+    .filter(([, , , , tier]) => tier <= Math.max(cityOpts.label, cityOpts.dots))
+    .map(([name, x, y, pop, tier, side]) => {
+      const dot = tier <= cityOpts.dots ? `<circle r="${pop > 1e6 ? 3.5 : 2.5}"/>` : "";
+      const w = side === "w";
+      const text = tier <= cityOpts.label ? `<text x="${dot ? (w ? -5 : 5) : 0}" y="${dot ? -4 : 4}"${w ? ' text-anchor="end"' : ""}>${esc(name)}</text>` : "";
+      return pin(x, y, dot + text, `class="bb-map__city bb-map__city--t${tier}"`);
+    }).join("");
+  const aria = labelledby ? `aria-labelledby="${esc(labelledby)}"` : `aria-label="${esc(label || data.name || "Map")}"`;
+  el.classList.add("bb-map");
+  el.innerHTML = `<svg class="bb-map__svg" viewBox="${data.viewBox}" role="img" ${aria}>
+  <g class="bb-map__areas${interactive ? " bb-map__areas--interactive" : ""}">${areas.map(([id, a]) => `<path data-id="${esc(id)}" d="${a.d}"/>`).join("")}</g>
+  ${data.outline ? `<path class="bb-map__outline" d="${data.outline}"/>` : ""}
+  ${roads && data.roads ? `<g class="bb-map__roads"><path class="bb-map__casing" d="${data.roads.us}"/><path class="bb-map__casing bb-map__casing--i" d="${data.roads.i}"/><path class="bb-map__road" d="${data.roads.us}"/><path class="bb-map__road bb-map__road--i" d="${data.roads.i}"/></g>` : ""}
+  <g class="bb-map__under"></g>
+  <path class="bb-map__hover" d=""/>
+  <path class="bb-map__selected" d=""/>
+  ${citiesOver ? "" : `<g class="bb-map__cities">${cityMarks}</g>`}
+  <g class="bb-map__over"></g>
+  ${citiesOver ? `<g class="bb-map__cities">${cityMarks}</g>` : ""}
+</svg>`;
+  const svg = el.querySelector("svg");
+  const paths = new Map([...svg.querySelectorAll(".bb-map__areas path")].map((p) => [p.dataset.id, p]));
+  const hover = svg.querySelector(".bb-map__hover"), selected = svg.querySelector(".bb-map__selected");
+  const shapeOf = (id) => paths.get(id)?.getAttribute("d") || "";
+
+  // Screen pixels per map unit: lines use non-scaling strokes; marks and labels scale by --bb-map-k.
+  let k = 1;
+  const resize = () => {
+    const w = svg.getBoundingClientRect().width;
+    if (!w) return;
+    k = vw / w;
+    svg.style.setProperty("--bb-map-k", k.toFixed(3));
+    el.dataset.size = w < 480 ? "sm" : "lg";
+  };
+  resize();
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(svg);
+
+  const ft = tip ? floatingTip() : null;
+  // Areas answer only when interactive; marks with a data-id always do.
+  const target = (e) => {
+    const t = e.target.closest?.("[data-id]");
+    if (!t || !svg.contains(t)) return null;
+    return interactive || !paths.has(t.dataset.id) || t.parentNode.closest(".bb-map__under, .bb-map__over") ? t : null;
+  };
+  if (tip || onPick) {
+    svg.addEventListener("pointermove", (e) => {
+      const t = target(e);
+      hover.setAttribute("d", t && paths.has(t.dataset.id) ? shapeOf(t.dataset.id) : "");
+      if (!ft) return;
+      const html = t ? tip(t.dataset.id, t) : "";
+      html ? ft.show(html, e.clientX, e.clientY) : ft.hide();
+    });
+    svg.addEventListener("pointerleave", () => { hover.setAttribute("d", ""); ft?.hide(); });
+    if (onPick) svg.addEventListener("click", (e) => { const t = target(e); if (t) onPick(t.dataset.id, t, e); });
+  }
+
+  return {
+    el, svg, data, paths,
+    /** Marks below the city labels (stations, dots). */
+    under: svg.querySelector(".bb-map__under"),
+    /** Marks above the city labels (callouts, diamonds you can click). */
+    over: svg.querySelector(".bb-map__over"),
+    /** Fill each area: a function of id, or an object of id → color. null or undefined leaves map-land (no data). */
+    fill(f) {
+      const get = typeof f === "function" ? f : (id) => f[id];
+      for (const [id, p] of paths) {
+        const c = get(id);
+        p.style.fill = c ?? "";
+        p.classList.toggle("is-nodata", c == null);
+      }
+    },
+    /** Outline one area (or several) as selected; null clears. */
+    select(ids) {
+      const list = ids == null ? [] : [].concat(ids);
+      selected.setAttribute("d", list.map(shapeOf).join(""));
+      for (const [id, p] of paths) p.classList.toggle("is-selected", list.includes(id));
+    },
+    project: (lon, lat) => project(data.proj, lon, lat),
+    pin,
+    /** Map units per screen pixel at the current size. */
+    scale: () => k,
+  };
+}
+
+// ---------- Color bins ----------
+
+const RAMP = { sequential: "chart-seq", diverging: "chart-div" };
+const steps = (scheme, n) => {
+  const pick = Array.from({ length: n }, (_, i) => (n === 1 ? 4 : 1 + Math.round((i * 6) / (n - 1))));
+  return pick.map((i) => `var(--${RAMP[scheme]}-${i})`);
+};
+function nice(v) {
+  if (v === 0 || !Number.isFinite(v)) return v;
+  const p = 10 ** (Math.floor(Math.log10(Math.abs(v))) - 1);
+  return Math.round(v / p) * p;
+}
+const finite = (vals) => vals.filter((v) => typeof v === "number" && Number.isFinite(v)).sort((a, b) => a - b);
+
+/**
+ * Sort values into colored steps for a choropleth.
+ *
+ *   const b = bins(Object.values(mw), { breaks: [100, 300, 600, 1200, 2500, 5000] });  // your own cut points
+ *   const b = bins(values, { n: 5 });                                                   // quantiles, rounded
+ *   const b = bins(values, { n: 7, method: "equal", scheme: "diverging", center: 0 });  // symmetric around 0
+ *   map.fill((id) => b.color(values[id]));
+ *
+ * method: "quantile" (default; each step holds about as many areas, breaks rounded to two figures),
+ * "equal" (equal widths across the range, or across ±the largest distance from `center` for diverging).
+ * scheme: "sequential" (chart-seq, low to high) or "diverging" (chart-div; pass reverse: true to put
+ * bluebonnet at the low end). n defaults to 7; diverging n should be odd so the middle step is gray.
+ * Returns { breaks, colors, n, index(v), color(v) }: index is −1 and color null for missing values.
+ */
+export function bins(values, { n = 7, method = "quantile", breaks, scheme = "sequential", center = 0, reverse = false, round = true } = {}) {
+  const vals = finite(values);
+  let cuts;
+  if (breaks) cuts = [...breaks].sort((a, b) => a - b);
+  else if (!vals.length) cuts = [];
+  else if (method === "equal") {
+    let lo = vals[0], hi = vals[vals.length - 1];
+    if (scheme === "diverging") { const m = Math.max(Math.abs(lo - center), Math.abs(hi - center)); lo = center - m; hi = center + m; }
+    cuts = Array.from({ length: n - 1 }, (_, i) => lo + ((hi - lo) * (i + 1)) / n);
+  } else {
+    cuts = Array.from({ length: n - 1 }, (_, i) => vals[Math.min(vals.length - 1, Math.floor(((i + 1) * vals.length) / n))]);
+  }
+  if (round && !breaks) cuts = cuts.map(nice);
+  cuts = cuts.filter((c, i) => i === 0 || c > cuts[i - 1]);
+  const count = cuts.length + 1;
+  let colors = steps(scheme, count);
+  if (reverse) colors = colors.reverse();
+  const index = (v) => (typeof v !== "number" || !Number.isFinite(v) ? -1 : cuts.filter((c) => v >= c).length);
+  return { breaks: cuts, colors, n: count, index, color: (v) => { const i = index(v); return i < 0 ? null : colors[i]; } };
+}
+
+/**
+ * A continuous ramp, for values you'd rather not bin: `continuous([-2, 2], { scheme: "diverging" })`.
+ * Colors are color-mix() of the neighboring ramp tokens, so they follow the light or dark theme with
+ * no redraw. Returns { domain, color(v), gradient } (gradient is a CSS linear-gradient for the legend).
+ */
+export function continuous(domain, { scheme = "sequential", reverse = false } = {}) {
+  const [lo, hi] = domain;
+  let stops = steps(scheme, 7);
+  if (reverse) stops = stops.reverse();
+  const color = (v) => {
+    if (typeof v !== "number" || !Number.isFinite(v)) return null;
+    const t = Math.max(0, Math.min(1, hi === lo ? 0.5 : (v - lo) / (hi - lo))) * 6;
+    const i = Math.min(5, Math.floor(t)), f = t - i;
+    if (f < 0.005) return stops[i];
+    if (f > 0.995) return stops[i + 1];
+    return `color-mix(in oklab, ${stops[i + 1]} ${Math.round(f * 100)}%, ${stops[i]})`;
+  };
+  return { domain: [lo, hi], color, gradient: `linear-gradient(90deg, ${stops.join(", ")})` };
+}
+
+/**
+ * A ramp legend: steps from bins() or a gradient from continuous(), labeled at the boundaries.
+ *
+ *   rampLegend(el, { title: "Capacity planned, MW", bins: b, format: fmt.compact, noData: "No projects" });
+ *   rampLegend(el, { title: "Change, °F", continuous: c, ticks: [-2, -1, 0, 1, 2], format: (v) => fmt.change(v) });
+ *
+ * Steps are labeled at each break, with the lowest and highest values at the ends when you pass `ends`
+ * (two strings, e.g. ["0", "5K+"]). noData adds a map-land swatch with that label; false leaves it out.
+ */
+export function rampLegend(el, { title, bins: b, continuous: c, format = String, ticks, ends, noData = "No data" } = {}) {
+  const label = (v) => esc(typeof v === "number" ? format(v) : v);
+  let bar, marks = [];
+  if (b) {
+    bar = b.colors.map((col) => `<i style="background:${col}"></i>`).join("");
+    marks = b.breaks.map((v, i) => [(i + 1) / b.n, label(v)]);
+  } else if (c) {
+    const [lo, hi] = c.domain;
+    bar = `<i style="background:${c.gradient}"></i>`;
+    marks = (ticks || [lo, (lo + hi) / 2, hi]).map((v) => [(v - lo) / (hi - lo), label(v)]);
+  }
+  if (ends) marks = [[0, esc(ends[0])], ...marks.filter(([t]) => t > 0 && t < 1), [1, esc(ends[1])]];
+  const tick = ([t, text]) => `<span style="--at:${(t * 100).toFixed(2)}%"${t <= 0 ? ' class="is-start"' : t >= 1 ? ' class="is-end"' : ""}>${text}</span>`;
+  el.classList.add("bb-legend", "bb-ramp");
+  el.innerHTML = `${title ? `<p class="bb-legend__title">${esc(title)}</p>` : ""}
+  <div class="bb-ramp__bar${c ? " bb-ramp__bar--continuous" : ""}" aria-hidden="true">${bar || ""}</div>
+  <div class="bb-ramp__ticks" aria-hidden="true">${marks.map(tick).join("")}</div>
+  ${noData ? `<p class="bb-legend__item bb-ramp__nodata"><span class="bb-legend__swatch bb-ramp__nodata-swatch"></span>${esc(noData)}</p>` : ""}`;
+  // Screen readers get the bins as one sentence.
+  const words = b
+    ? b.breaks.length ? `Darker is higher; steps break at ${b.breaks.map((v) => format(v)).join(", ")}.` : ""
+    : c ? `From ${format(c.domain[0])} to ${format(c.domain[1])}.` : "";
+  el.setAttribute("role", "group");
+  el.setAttribute("aria-label", [title, words].filter(Boolean).join(". "));
+  return el;
+}
+
+// ---------- Side panel ----------
+
+/**
+ * The detail part of a .bb-mapgrid side panel. Inline on wide screens; on narrow ones (where the panel
+ * falls below the map) open() lifts it into a sheet at the bottom of the screen so a tapped county's
+ * figures show without scrolling, with a close button and Escape.
+ *
+ *   const panel = mapPanel(document.getElementById("detail"), { onClose: () => view.set({ county: "" }) });
+ *   panel.open(html);   // show a selection (a sheet on phones, when the pick was a tap or key press)
+ *   panel.show(html);   // show the summary inline (statewide); drops the sheet without calling onClose
+ *   panel.close();      // what the close button and Escape do: drop the sheet, then call onClose
+ */
+export function mapPanel(el, { onClose, closeLabel = "Close" } = {}) {
+  el.classList.add("bb-mapgrid__detail");
+  const body = document.createElement("div");
+  body.className = "bb-mapgrid__body";
+  while (el.firstChild) body.append(el.firstChild);
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "bb-mapgrid__close"; btn.setAttribute("aria-label", closeLabel); btn.textContent = "×";
+  el.append(btn, body);
+  const narrow = matchMedia("(max-width: 52rem)");
+  let open = false;
+  const setSheet = (on) => {
+    open = on;
+    const sheet = on && narrow.matches;
+    el.classList.toggle("is-sheet", sheet);
+    if (sheet) {
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-label", body.querySelector("h2, h3, h4, .bb-mapgrid__title")?.textContent || "Details");
+    } else {
+      el.removeAttribute("role"); el.removeAttribute("aria-label");
+    }
+  };
+  const close = () => { if (!open) return; setSheet(false); onClose?.(); };
+  btn.addEventListener("click", close);
+  // A link to elsewhere on the page ("See it year by year") lowers the sheet and keeps the pick.
+  body.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]') && el.classList.contains("is-sheet")) setSheet(false); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && el.classList.contains("is-sheet")) close(); });
+  narrow.addEventListener("change", () => setSheet(open));
+  return {
+    el, body,
+    show(html) { if (html != null) body.innerHTML = html; if (open) setSheet(false); },
+    open(html) {
+      if (html != null) body.innerHTML = html;
+      // Lift the sheet only right after a tap, click or key press, or if it's already up: a pick that
+      // comes from the URL on page load, or a filter change, shows the figures in place.
+      const user = navigator.userActivation ? navigator.userActivation.isActive : true;
+      if (open || user) setSheet(true);
+    },
+    close,
+    get isOpen() { return open; },
+  };
+}

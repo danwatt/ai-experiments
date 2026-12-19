@@ -1,12 +1,14 @@
-// Texas temperature since 1895. Reads window.TEMPS (data.js), window.BASEMAP (basemap.js) and counties/<fips>.json.
+// Texas temperature since 1895. Reads window.TEMPS (data.js), Bluebonnet's Texas base map and counties/<fips>.json.
 import { barY, defineChart, dot, lineY, mountChart } from "@tanstack/charts";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 import { endLabels, figureTools, refLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
+import { basemap, continuous, mapPanel, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
 import { copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
-const T = window.TEMPS, BM = window.BASEMAP;
+const T = window.TEMPS;
 const FIRST = T.first, N = T.years, LAST = FIRST + N - 1;
 const YEARS = Array.from({ length: N }, (_, i) => FIRST + i);
 const BLOCKS = T.blocks;
@@ -454,19 +456,12 @@ function drawNights(S, s) {
 }
 
 // ---------- Map ----------
-const LABEL_CITIES = new Set(["Houston", "San Antonio", "Dallas", "Austin", "Fort Worth", "El Paso", "Corpus Christi", "Lubbock", "Amarillo", "Midland", "Laredo", "Brownsville", "Abilene", "Waco", "Wichita Falls", "Tyler", "Beaumont", "San Angelo"]);
-const MAJOR_CITIES = new Set(["Houston", "San Antonio", "Dallas", "Austin", "El Paso", "Lubbock", "Amarillo", "Corpus Christi"]);
-const mapEl = document.getElementById("map");
-mapEl.innerHTML = `<svg viewBox="${BM.viewBox}" role="img" aria-labelledby="map-title" class="t-svg">
-  <g class="t-counties">${Object.entries(BM.counties).map(([f, c]) => `<path data-fips="${f}" d="${c.d}"/>`).join("")}</g>
-  <path class="t-outline" d="${BM.outline}"/>
-  <g class="t-roads"><path class="t-road-case" d="${BM.roads.us}"/><path class="t-road-case t-road-case--i" d="${BM.roads.i}"/><path class="t-road" d="${BM.roads.us}"/><path class="t-road t-road--i" d="${BM.roads.i}"/></g>
-  <g class="t-stations" id="stations"></g>
-  <path class="t-selected" id="sel" d=""/>
-  <g class="t-cities">${BM.cities.filter((c) => LABEL_CITIES.has(c[0])).map(([n, x, y, pop]) => `<circle cx="${x}" cy="${y}" r="${pop > 1e6 ? 3.5 : 2.5}"/><text x="${x + 5}" y="${y - 4}"${MAJOR_CITIES.has(n) ? "" : ' class="t-minor"'}>${esc(n)}</text>`).join("")}</g>
-</svg>`;
-const countyPaths = new Map([...mapEl.querySelectorAll(".t-counties path")].map((el) => [el.dataset.fips, el]));
-const tip = floatingTip();
+const map = basemap(document.getElementById("map"), BM, {
+  labelledby: "map-title",
+  tip: (f) => (mapState ? countyTip(f) : ""),
+  onPick: (f) => view.set({ place: view.get().place === f ? "" : f }),
+});
+const panel = mapPanel(document.getElementById("detail"), { onClose: () => view.set({ place: "" }) });
 let mapState = null;
 
 // Ten-year means per county. Seasons come with data.js; single months load from county-months.json the first time one is picked.
@@ -498,11 +493,13 @@ function drawMap(s, M) {
   // Continuous diverging color, symmetric around zero, so a map where every county warmed still shows how much.
   const spread = vals.map(Math.abs).sort((x, y) => x - y)[Math.floor(vals.length * 0.98)] || 1;
   const lim = Math.max(0.5, Math.ceil(spread * 2) / 2);
-  const cols = divColors();
-  for (const [f, p] of countyPaths) p.style.fill = change[f] == null ? "var(--map-land)" : interp(cols, (change[f] + lim) / (2 * lim));
-  document.getElementById("ramp").innerHTML = `<i style="background:linear-gradient(90deg, ${cols.join(", ")})"></i>`;
-  document.getElementById("ramp-labels").innerHTML = [-lim, -lim / 2, 0, lim / 2, lim].map((e) => `<span>${e === 0 ? "0" : fmt.change(e, { digits: Number.isInteger(e) ? 0 : e * 2 === Math.round(e * 2) ? 1 : 2 })}°</span>`).join("");
-  document.getElementById("ramp-title").textContent = `Change, °F (${blockShort(a)} minus ${blockShort(b)})`;
+  const ramp = continuous([-lim, lim], { scheme: "diverging", reverse: true }); // cold (bluebonnet) low, warm (paintbrush) high
+  map.fill((f) => ramp.color(change[f]));
+  rampLegend(document.getElementById("ramp-legend"), {
+    title: `Change, °F (${blockShort(a)} minus ${blockShort(b)})`, continuous: ramp, ticks: [-lim, -lim / 2, 0, lim / 2, lim],
+    format: (e) => (e === 0 ? "0" : fmt.change(e, { digits: Number.isInteger(e) ? 0 : e * 2 === Math.round(e * 2) ? 1 : 2 })) + "°",
+    noData: vals.length < Object.keys(change).length ? "No data" : false,
+  });
 
   const warmer = vals.filter((v) => v > 0).length, cooler = vals.filter((v) => v < 0).length;
   const sortedC = Object.entries(change).filter(([, v]) => v != null).sort((x, y) => y[1] - x[1]);
@@ -515,11 +512,11 @@ function drawMap(s, M) {
   const showBlock = s.st === "a" ? a : s.st === "b" ? b : null;
   document.getElementById("st-a").textContent = blockShort(a);
   document.getElementById("st-b").textContent = blockShort(b);
-  const stG = document.getElementById("stations"), stLegend = document.getElementById("st-legend");
+  const stG = map.under, stLegend = document.getElementById("st-legend");
   if (showBlock == null) { stG.innerHTML = ""; stLegend.hidden = true; }
   else {
     const used = T.stations.filter((st) => st[7] & (1 << showBlock));
-    stG.innerHTML = used.map((st) => `<circle cx="${st[2]}" cy="${st[3]}" r="2.6"><title>${esc(st[1] || st[0])}, used ${st[4]}–${st[5]}</title></circle>`).join("");
+    stG.innerHTML = used.map((st) => pin(st[2], st[3], `<circle class="t-stpin" r="2.5"><title>${esc(st[1] || st[0])}, used ${st[4]}–${st[5]}</title></circle>`)).join("");
     stLegend.hidden = false;
     stLegend.innerHTML = `<span class="bb-legend__item"><span class="t-stdot"></span><b>${fmt.num(used.length)}</b>&nbsp;weather stations used in ${blockLabel(showBlock)}</span>`;
   }
@@ -532,28 +529,15 @@ function countyTip(f) {
   return `<p class="bb-tip__title">${esc(T.counties[f])} County</p><p class="bb-tip__value">${ddeg(change[f])}</p>
     <p class="bb-tip__row">${blockLabel(a)}: <b>${deg(cb[a] / 10)}</b></p><p class="bb-tip__row">${blockLabel(b)}: <b>${deg(cb[b] / 10)}</b></p><p class="bb-tip__note">Click to chart this county</p>`;
 }
-mapEl.addEventListener("pointermove", (e) => {
-  const g = e.target.closest("[data-fips]");
-  if (!g || !mapState) return tip.hide();
-  tip.show(countyTip(g.dataset.fips), e.clientX, e.clientY);
-});
-mapEl.addEventListener("pointerleave", () => tip.hide());
-mapEl.addEventListener("click", (e) => {
-  const g = e.target.closest("[data-fips]");
-  if (!g) return;
-  const f = g.dataset.fips;
-  view.set({ place: view.get().place === f ? "" : f });
-});
 
 async function drawDetail(S, s) {
-  const el = document.getElementById("detail");
   const where = placeName(s.place);
   const vals = values(S[s.el][s.season]);
   const base = meanOver(vals, 1901, 2000);
   const [ra, rb] = BLOCKS[RECENT];
   const tr = fit(vals, TREND_FROM);
   const roll = rolling(vals);
-  el.innerHTML = `<h3 class="t-detail__title">${esc(where)}</h3>
+  const html = `<h3 class="bb-mapgrid__title">${esc(where)}</h3>
     <p class="t-detail__spark" style="color:var(--chart-focus)">${sparkline(roll, { label: `10-year average, ${where}` })}</p>
     <dl class="bb-facts">
       <div><dt>1901–2000 average</dt><dd>${deg(base)}</dd></div>
@@ -561,6 +545,7 @@ async function drawDetail(S, s) {
       <div><dt>Trend since ${TREND_FROM}</dt><dd>${fmt.change(tr.slope * 10, { digits: 2 })}°F a decade</dd></div>
     </dl>
     ${s.place ? `<p><a href="#chart">See ${esc(where)} year by year ↑</a></p>` : `<p class="t-muted">Click a county to chart it.</p>`}`;
+  if (s.place) panel.open(html); else panel.show(html);
 }
 
 // ---------- Stations chart (static) ----------
@@ -609,32 +594,20 @@ const ST_OPTIONS = [...ST].sort((p, q) => p.name.localeCompare(q.name))
 // Suggest only stations that pass the current filters, so a pick always lands on a visible dot.
 combobox(stSearch, { options: () => { const ok = new Set(shownStations.map((st) => st.id)); return ST_OPTIONS.filter((o) => ok.has(o.value)); }, onPick: (sid) => view.set({ sid }), empty: "No station by that name matches the filters" });
 
-const stMapEl = document.getElementById("stmap");
-stMapEl.innerHTML = `<svg viewBox="${BM.viewBox}" role="img" aria-labelledby="stmap-title" class="t-svg">
-  <g class="t-counties t-counties--plain">${Object.values(BM.counties).map((c) => `<path d="${c.d}"/>`).join("")}</g>
-  <path class="t-outline" d="${BM.outline}"/>
-  <g class="t-roads"><path class="t-road-case" d="${BM.roads.us}"/><path class="t-road-case t-road-case--i" d="${BM.roads.i}"/><path class="t-road" d="${BM.roads.us}"/><path class="t-road t-road--i" d="${BM.roads.i}"/></g>
-  <g class="t-stdots" id="stdots"></g>
-  <circle class="t-stsel" id="stsel" r="9" cx="-99" cy="-99"/>
-  <g class="t-cities t-cities--over">${BM.cities.filter((c) => LABEL_CITIES.has(c[0])).map(([n, x, y]) => `<text x="${x + 5}" y="${y - 4}"${MAJOR_CITIES.has(n) ? "" : ' class="t-minor"'}>${esc(n)}</text>`).join("")}</g>
-</svg>`;
-const stTip = floatingTip();
+const stMap = basemap(document.getElementById("stmap"), BM, {
+  labelledby: "stmap-title", interactive: false, cities: { label: 2, dots: 0 }, citiesOver: true,
+  tip: (sid) => stationTip(stById.get(sid)),
+  onPick: (sid) => view.set({ sid: view.get().sid !== sid ? sid : "" }),
+});
+const stPanel = mapPanel(document.getElementById("st-detail"), { onClose: () => view.set({ sid: "" }) });
+// A click off the dots clears. (onPick has already redrawn the dots, so test the clicked element, not its layer.)
+stMap.svg.addEventListener("click", (e) => { if (!e.target.closest("g[data-id]")) view.set({ sid: "" }); });
 let shownStations = [];
 
 function stationTip(st) {
   return `<p class="bb-tip__title">${esc(st.name)}</p><p class="bb-tip__value">${fmt.num(st.n)} years</p>
     <p class="bb-tip__row">${esc(runText(st))}</p><p class="bb-tip__note">${st.id}${st.elev != null ? ` · ${fmt.num(st.elev)} ft` : ""}</p>`;
 }
-stMapEl.addEventListener("pointermove", (e) => {
-  const c = e.target.closest("[data-sid]");
-  if (!c) return stTip.hide();
-  stTip.show(stationTip(stById.get(c.dataset.sid)), e.clientX, e.clientY);
-});
-stMapEl.addEventListener("pointerleave", () => stTip.hide());
-stMapEl.addEventListener("click", (e) => {
-  const c = e.target.closest("[data-sid]");
-  view.set({ sid: c && view.get().sid !== c.dataset.sid ? c.dataset.sid : "" });
-});
 document.querySelector("#st-table tbody").addEventListener("click", (e) => {
   const tr = e.target.closest("tr[data-sid]");
   if (tr && !e.target.closest("a")) view.set({ sid: tr.dataset.sid });
@@ -663,7 +636,7 @@ function drawStations(s) {
   const a = Math.min(s.sfrom, s.sto), b = Math.max(s.sfrom, s.sto);
   const all = a === FIRST && b === LAST;
   shownStations = ST.filter((st) => st.n >= s.smin && activeIn(st, a, b));
-  document.getElementById("stdots").innerHTML = shownStations.map((st) => `<circle data-sid="${st.id}" cx="${st.x}" cy="${st.y}" r="4.5" style="fill:${LEN_COLOR[lenBin(st.n)]}"/>`).join("");
+  stMap.under.innerHTML = shownStations.map((st) => pin(st.x, st.y, `<circle class="t-stdotpin" r="4" style="fill:${LEN_COLOR[lenBin(st.n)]}"/>`, `data-id="${st.id}"`)).join("");
   const range = a === b ? `in ${a}` : `between ${a} and ${b}`;
   const minText = s.smin ? ` with at least ${s.smin} years of records` : "";
   document.getElementById("stmap-title").textContent = shownStations.length
@@ -673,15 +646,13 @@ function drawStations(s) {
   document.getElementById("stmap-note").textContent = `Each dot is a weather station whose daily highs and lows went into NOAA's Texas temperatures, colored by how many years it was used. ${fmt.num(still)} of these were still in use in ${LAST - 1} or ${LAST}.`;
 
   const sel = s.sid && stById.get(s.sid);
-  const ring = document.getElementById("stsel");
-  ring.setAttribute("cx", sel ? sel.x : -99); ring.setAttribute("cy", sel ? sel.y : -99);
+  stMap.over.innerHTML = sel ? pin(sel.x, sel.y, `<circle class="t-stsel" r="8"/>`) : "";
   if (document.activeElement !== stSearch) stSearch.value = sel ? sel.name : "";
-  const det = document.getElementById("st-detail");
   if (!sel) {
     const longest = shownStations.slice(-3).reverse();
-    det.innerHTML = longest.length ? `<p class="t-muted">Longest records shown: ${longest.map((st) => `<a href="#" data-pick="${st.id}">${esc(st.name)}</a> (${st.n} years)`).join(", ")}. Click a dot for its record.</p>` : "";
+    stPanel.show(longest.length ? `<p class="t-muted">Longest records shown: ${longest.map((st) => `<a href="#" data-pick="${st.id}">${esc(st.name)}</a> (${st.n} years)`).join(", ")}. Click a dot for its record.</p>` : "");
   } else {
-    det.innerHTML = `<h3 class="t-detail__title">${esc(sel.name)}</h3>
+    stPanel.open(`<h3 class="bb-mapgrid__title">${esc(sel.name)}</h3>
       ${timeline(sel)}
       <dl class="bb-facts">
         <div><dt>Years with records</dt><dd>${fmt.num(sel.n)} <span class="t-muted">(${sel.first}–${sel.last})</span></dd></div>
@@ -689,7 +660,7 @@ function drawStations(s) {
         ${a !== FIRST || b !== LAST ? `<div><dt>${a}–${b}</dt><dd>${fmt.num(yearsIn(sel, a, b))} of ${b - a + 1} years</dd></div>` : ""}
         <div><dt>Location</dt><dd>${sel.lat.toFixed(3)}, ${sel.lon.toFixed(3)}${sel.elev != null ? ` · ${fmt.num(sel.elev)} ft` : ""}</dd></div>
       </dl>
-      <p><a href="${cdoLink(sel.id)}" target="_blank" rel="noopener">${sel.id} at NOAA Climate Data Online ↗</a></p>`;
+      <p><a href="${cdoLink(sel.id)}" target="_blank" rel="noopener">${sel.id} at NOAA Climate Data Online ↗</a></p>`);
   }
 
   const rows = [...shownStations].sort((p, q) => q.n - p.n || p.name.localeCompare(q.name));
@@ -728,7 +699,7 @@ async function render({ force = false } = {}) {
   if (s.place && !T.counties[s.place]) s.place = "";
   placeInput.value = s.place ? `${T.counties[s.place]} County` : "";
   placeClear.hidden = !s.place;
-  document.getElementById("sel").setAttribute("d", s.place ? BM.counties[s.place].d : "");
+  map.select(s.place || null);
   const my = ++token;
   let S, M = null;
   try { [S, M] = await Promise.all([seriesFor(s.place), isMonth(s.season) ? loadMonths() : null]); } catch (e) {

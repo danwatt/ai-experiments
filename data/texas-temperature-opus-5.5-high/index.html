@@ -25,7 +25,6 @@
 }
 </script>
 <script src="data.js"></script>
-<script src="basemap.js"></script>
 </head>
 <body>
 <nav class="bb-nav" aria-label="Site">
@@ -125,14 +124,10 @@
         <p class="bb-chart__note" id="map-note"></p>
       </div>
     </div>
-    <div class="t-mapgrid">
-      <div class="t-map" id="map"></div>
-      <div class="t-side">
-        <div class="bb-legend">
-          <p class="bb-legend__title" id="ramp-title">Change, °F</p>
-          <div class="bb-legend__ramp" id="ramp"></div>
-          <div class="bb-legend__ends t-ramp-labels" id="ramp-labels"></div>
-        </div>
+    <div class="bb-mapgrid">
+      <div id="map"></div>
+      <div class="bb-mapgrid__side">
+        <div id="ramp-legend"></div>
         <p class="bb-legend t-stlegend" id="st-legend" hidden></p>
         <div id="detail"></div>
       </div>
@@ -191,9 +186,9 @@
         <p class="bb-chart__note" id="stmap-note"></p>
       </div>
     </div>
-    <div class="t-mapgrid">
-      <div class="t-map" id="stmap"></div>
-      <div class="t-side">
+    <div class="bb-mapgrid">
+      <div id="stmap"></div>
+      <div class="bb-mapgrid__side">
         <div class="bb-legend">
           <p class="bb-legend__title">Years with records</p>
           <ul class="bb-legend__items t-lenlegend" id="st-legend-len"></ul>
@@ -232,7 +227,7 @@
       <p><b>Baseline and averages.</b> Colors compare each year with that place's 1901–2000 average, the baseline NOAA uses. The 10-year average for a year covers that year and the nine before it. The trend line is an ordinary least-squares fit to the yearly values from 1970 on, when Texas's current warming began; the fit from 1895 is in the text.</p>
       <p><b>Map.</b> Each county's change is the mean of its yearly values in one period minus the mean in the other. A period needs at least 8 of its 10 years.</p>
       <p><b>Stations.</b> A station counts for a month only if it is in both the high and low temperature inventories, as NOAA requires. A year counts toward a station's record if it was used in at least one month of that year. Dots on the county map are stations used in any month of the chosen period. The station map covers stations inside Texas; NOAA's grid also draws on stations in neighboring states and Mexico near the border.</p>
-      <p>The scripts are in this folder: <code>fetch.py</code>, <code>build_basemap.py</code> and <code>build_data.py</code>; run <code>docker compose run --rm build</code> to refresh. See the <a href="README.html">README</a>.</p>
+      <p>The scripts are in this folder: <code>fetch.py</code> and <code>build_data.py</code>; run <code>docker compose run --rm build</code> to refresh. See the <a href="README.html">README</a>.</p>
     </div>
   </details>
 

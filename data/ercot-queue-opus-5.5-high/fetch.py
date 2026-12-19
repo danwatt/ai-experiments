@@ -5,7 +5,7 @@
   year back to 2019 for the queue-size history in their "GIM Trends" sheets.
 - ERCOT large load PDFs (Batch Zero board update, verification report, data center impact report),
   converted to text so build_data.py can check every hand-entered figure against them.
-- County outlines (us-atlas, Census cartographic boundaries) and Natural Earth roads and cities.
+- County names and FIPS codes (us-atlas, Census cartographic boundaries).
 """
 import json, os, re, subprocess, sys, urllib.request
 
@@ -23,8 +23,6 @@ PDFS = {
 }
 GEO = {
     "counties-10m.json": "https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json",
-    "ne_10m_roads.zip": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_roads.zip",
-    "ne_10m_populated_places_simple.zip": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places_simple.zip",
 }
 
 

@@ -67,6 +67,9 @@ import { theme, focus } from "./dist/1.2/bluebonnet-charts.js";
 | `dist/1.2/bluebonnet-charts.js` | Chart colors for TanStack Charts: `palette`, `extendedPalette`, `theme`, `categorical()`, `focus()`, `story`, `dash`, `sequential`, `diverging`. |
 | `dist/1.2/bluebonnet-marks.js` | Annotations and recipes for TanStack Charts: `refLine`, `span`, `callout`, `endLabels`, `uncertainty`, `hatch`, `slopeChart`, `dumbbellChart`, `figureTools`, `figurePNG`. |
 | `dist/1.2/bluebonnet-report.js` | No dependencies: `fmt`, `sparkline`, `bars`, `dataTable`, `toCSV`, `downloadCSV`, `urlState`, `copyLink`, `segmented`, `yearRange`, `combobox`, `footnotes`, `printReady`. Types in `bluebonnet-report.d.ts`. |
+| `dist/1.2/bluebonnet-map.js` | Maps, no chart library: `basemap`, `project`, `pin`, `bins`, `continuous`, `rampLegend`, `mapPanel`. Types in `bluebonnet-map.d.ts`. |
+| `dist/1.2/maps/texas.js` | The Texas base map: 254 counties, the state outline, Interstates, U.S. highways and cities, in page pixels. Built by `maps/build_texas.py`. |
+| `maps/` | Scripts that build the base maps from US Census and Natural Earth files: `docker compose run --rm build` in that folder. See [maps/README.md](maps/README.md). |
 | `dist/1.2/tailwind.preset.js`, `tokens.figma.json` | Tailwind preset whose values are `var()` references, and the Tokens Studio (Figma) export. |
 | `dist/1.1/`, `dist/*` | Version 1.1, frozen. |
 | `templates/` | An analysis article, a data explorer, a one-page brief, a social card, a form and empty states, all on 1.2, with invented data in `sample-data.js`. |
@@ -176,6 +179,40 @@ Annotation text is italic `chart-annotation` (ink-muted). Annotations are TanSta
 - Small multiples (`.bb-multiples`) share one scale; say so in the note. For labeled bars a phone can read, use `.bb-bars` in plain HTML instead of a chart.
 - Every chart gets a tooltip and a data table (`<details>` under the plot), so no value depends on color alone.
 - One y-axis per chart. Two measures with different units go in two charts.
+
+### Maps
+
+`bluebonnet-map.js` draws a Texas county map in plain SVG from `maps/texas.js`, with the base layer on the `map-*` tokens: county lines, the state outline, Interstates and U.S. highways with a casing, and city labels with a halo. Lines and labels keep their screen size, so a phone gets the same 13px labels and hairline counties as a desktop, and narrow maps (under 480px drawn) keep only the eight largest cities' names.
+
+```html
+<div class="bb-mapgrid">
+  <div id="map"></div>
+  <div class="bb-mapgrid__side"><div id="legend"></div><div id="detail"></div></div>
+</div>
+<script type="module">
+import texas from "./dist/1.2/maps/texas.js";
+import { basemap, bins, rampLegend, mapPanel, pin } from "./dist/1.2/bluebonnet-map.js";
+import { fmt } from "./dist/1.2/bluebonnet-report.js";
+
+const b = bins(Object.values(mw), { breaks: [100, 300, 600, 1200, 2500, 5000] });
+const panel = mapPanel(document.getElementById("detail"), { onClose: () => pick(null) });
+const map = basemap(document.getElementById("map"), texas, {
+  labelledby: "map-title",
+  tip: (fips) => `<p class="bb-tip__title">${texas.counties[fips].name} County</p><p class="bb-tip__value">${mw[fips] ?? 0} MW</p>`,
+  onPick: (fips) => pick(fips),
+});
+map.fill((fips) => b.color(mw[fips]));                 // null leaves map-land: no data
+map.over.innerHTML = pin(...map.project(-97.74, 30.27), '<circle r="4"/>', 'data-id="48453"');
+rampLegend(document.getElementById("legend"), { title: "Capacity, MW", bins: b, format: fmt.compact, noData: "None" });
+</script>
+```
+
+- **Areas** carry `data-id` (the county FIPS). So does any mark you add with that attribute, so `tip` and `onPick` work on points too. `fill()` takes a function or an object of colors; `select()` outlines a county in `--bb-map-selected` (ink by default; set it to `var(--chart-focus)` when the map is on the sequential ramp and the pick is the story).
+- **Your marks** go in `map.under` (below the city labels: stations, dots) or `map.over` (above them: callouts you can click). Wrap them with `pin(x, y, svg)` so they keep their screen size; `map.project(lon, lat)` places them. Draw the inner SVG in screen pixels around 0,0.
+- **Bins.** `bins(values, { breaks })` for cut points that mean something (the same value gets the same color on every map); `{ n: 5 }` for quantiles rounded to two figures; `{ method: "equal", scheme: "diverging" }` for equal steps around `center`. Seven steps at most, one per ramp token. `continuous(domain, { scheme })` when steps would hide the gradient; its colors are `color-mix()` of the ramp tokens, so they follow the theme.
+- **Legend.** `rampLegend()` labels the breaks between steps (not the steps), ticks a continuous bar, and adds a `map-land` no-data swatch. Every choropleth gets one, beside the map in `.bb-mapgrid__side`.
+- **Side panel.** `.bb-mapgrid` puts a 17rem column (`--bb-mapgrid-side`) beside the map and drops it below on screens under 52rem. `mapPanel(el)` runs the detail part: `show()` for the statewide summary, `open()` for a picked county, which on a narrow screen rises as a sheet from the bottom with a close button and Escape. Keep a county search (`combobox`) in the controls: areas aren't keyboard stops, so the search is how a keyboard picks one.
+- **Other places.** `maps/build_texas.py` is the pattern for another base map: Albers equal-area fitted to the area, the constants written as `proj` so build scripts and `project()` agree.
 
 ### With TanStack Charts
 

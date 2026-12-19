@@ -25,7 +25,6 @@
 }
 </script>
 <script src="data.js"></script>
-<script src="basemap.js"></script>
 </head>
 <body>
 <nav class="bb-nav" aria-label="Site">
@@ -92,14 +91,10 @@
         <p class="bb-chart__note" id="map-note"></p>
       </div>
     </div>
-    <div class="q-mapgrid">
-      <div class="q-map" id="map"></div>
-      <div class="q-side">
-        <div class="bb-legend">
-          <p class="bb-legend__title">Capacity planned in the county, MW (at least)</p>
-          <div class="bb-legend__ramp" id="ramp"></div>
-          <div class="bb-legend__ends q-ramp-labels" id="ramp-labels"></div>
-        </div>
+    <div class="bb-mapgrid">
+      <div id="map"></div>
+      <div class="bb-mapgrid__side">
+        <div id="ramp-legend"></div>
         <div class="bb-legend" id="dc-legend">
           <ul class="bb-legend__items">
             <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--diamond" style="--bb-swatch:var(--chart-focus)"></span>Data center hot spot (ERCOT's top large load counties)</li>
@@ -109,7 +104,7 @@
         <div id="detail"></div>
       </div>
     </div>
-    <p class="bb-chart__source">Source: ERCOT GIS Report<sup class="bb-fn"><a href="#src-gis"></a></sup>; data center counties from ERCOT's Sep 2026 Batch Zero update<sup class="bb-fn"><a href="#src-bz-board"></a></sup>. Base map: US Census, Natural Earth.</p>
+    <p class="bb-chart__source">Source: ERCOT GIS Report<sup class="bb-fn"><a href="#src-gis"></a></sup>; data center counties from ERCOT's Sep 2026 Batch Zero update<sup class="bb-fn"><a href="#src-bz-board"></a></sup>. Base map: US Census, Natural Earth, via Bluebonnet.</p>
   </figure>
 
   <figure class="bb-chart bb-wide" id="fig-cod">
@@ -219,7 +214,7 @@
       <p><b>Types.</b> Any project with battery, energy storage or compressed-air technology counts as a battery, whatever fuel code the developer chose. Solar, wind and gas follow ERCOT's fuel code. Other covers nuclear uprates, pumped hydro, hydrogen and oil field generators. Solar-plus-storage sites usually file the two halves as separate requests, so they show up as one solar and one battery project.</p>
       <p><b>Stages.</b> Each project gets the furthest stage it has reached: <i>signed agreement</i> when the interconnection agreement date is filled in, <i>funded</i> when ERCOT also marks financial security and notice to proceed as provided, and <i>energized</i> when ERCOT has approved energization or synchronization.</p>
       <p><b>History.</b> Monthly totals from Dec 2015 come from the trends sheet of one report per year (Dec 2018 through Dec 2025, plus Nov 2026), each covering the previous three years. Where they overlap, the newer report wins. Before 2019 ERCOT didn't break out batteries.</p>
-      <p><b>Large loads.</b> Typed in from ERCOT's PDFs. The build script checks every figure's wording against the PDF text and records its page. The scripts are in this folder: <code>fetch.py</code>, <code>build_data.py</code> and <code>build_basemap.py</code>; run <code>docker compose run --rm build</code> to refresh. See the <a href="README.html">README</a>.</p>
+      <p><b>Large loads.</b> Typed in from ERCOT's PDFs. The build script checks every figure's wording against the PDF text and records its page. The scripts are in this folder: <code>fetch.py</code> and <code>build_data.py</code>; run <code>docker compose run --rm build</code> to refresh. See the <a href="README.html">README</a>.</p>
     </div>
   </details>
 

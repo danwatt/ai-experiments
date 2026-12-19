@@ -223,3 +223,13 @@ pick.set(county); // when the choice comes from elsewhere (a table row, the URL)
 - Up and down move, Enter picks, Escape closes the list and then leaves the field. Enter on an empty field clears the choice. Leaving the field puts the current choice back.
 - `combobox()` adds `.bb-combobox__list` (`role="listbox"`) and the `.bb-combobox__clear` (×) button when the markup lacks them, and sets `role="combobox"`, `aria-expanded`, `aria-controls` and `aria-activedescendant` on the input. Keep a visible label; the list takes its name from it.
 - `meta` is plain text at the right of each suggestion (`.bb-combobox__meta`): one number that helps tell similar names apart.
+
+## Map, ramp legend and map panel (1.2, CSS and `bluebonnet-map.js`)
+
+A county map of Texas in plain SVG, for showing where. Use it when place is the finding; when the ranking is the finding, a `Bars` list or a sorted table reads faster, and a map can sit beside it.
+
+- `basemap(el, texas, opts)` draws `.bb-map`: areas, outline, roads, city labels. Give it `labelledby` (the figure title), a `tip` and an `onPick`. Fill with `bins()` steps on `chart-seq` for magnitude, or `chart-div` (odd `n`, or `continuous()`) for change around a real center. Missing values stay `map-land`; say what they mean in the legend's `noData` ("Not surveyed", "No projects"), not "No data" when you know why.
+- `rampLegend()` goes beside every choropleth, titled with the measure and units. Prefer cut points that mean something and round numbers over raw quantiles.
+- `.bb-mapgrid` holds the map and `.bb-mapgrid__side` (legend, toggles, details). `mapPanel()` on the details: `show()` the statewide summary, `open()` a picked county. On phones that becomes a bottom sheet; its close button and Escape call `onClose`, which should clear the pick.
+- Areas aren't keyboard stops (254 tab stops is no help). Pair the map with a county `combobox` and a table, so every value is reachable without a pointer and without reading color.
+- Marks you add (`pin()`) carry `data-id` to share the tip and pick. Keep them few: a map with a choropleth and more than one kind of mark needs a legend item for each.

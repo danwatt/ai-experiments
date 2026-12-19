@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2 maps add-on · Dec 18, 2026
+Added inside `dist/1.2/`; `bluebonnet.css` gains the new classes and nothing that was there changes, except that `.bb-tip` paragraphs lose their margins.
+
+- **Texas base map**, `maps/texas.js`: 254 counties with names and label points, the state outline, Interstates and U.S. highways, and 27 cities in three label tiers, in Albers equal-area page pixels with the projection constants. Built by `maps/build_texas.py` from US Census (us-atlas) and Natural Earth files; `docker compose run --rm build` in `maps/`.
+- **`bluebonnet-map.js`** (new): `basemap()` draws the map with hover outline, floating tip, pick and selection, and `under`/`over` layers for your marks; `pin()` keeps a mark's screen size; `project()` places a longitude and latitude. `bins()` (cut points, quantiles or equal steps, sequential or diverging), `continuous()` (theme-following `color-mix()` colors) and `rampLegend()`. `mapPanel()` turns the side panel's detail into a bottom sheet on phones. Typed in `bluebonnet-map.d.ts`.
+- **CSS.** `.bb-map` layers on the `map-*` tokens with non-scaling lines and labels, `.bb-ramp` legends labeled at the breaks with a no-data swatch, and `.bb-mapgrid` with `__side`, `__title`, `__detail` and the sheet.
+- **Specimen page.** The schematic map is now Texas, with a stepped and a continuous measure, the side panel and code.
+
 ## 1.2 code add-on · Dec 18, 2026
 Added inside `dist/1.2/`; nothing that was there changes.
 

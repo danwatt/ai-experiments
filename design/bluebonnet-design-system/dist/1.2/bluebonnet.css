@@ -840,6 +840,7 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
   font: var(--text-caption); font-family: var(--font-ui); font-variant-numeric: tabular-nums;
 }
 .bb-tip[hidden] { display: none; }
+.bb-tip p { margin: 0; }
 .bb-tip__title { display: block; font-weight: 600; }
 .bb-tip__value { font: var(--text-ui); font-weight: 600; }
 .bb-tip__row { color: var(--ink-muted); }
@@ -966,6 +967,73 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-legend__ramp { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1px; height: 12px; }
 .bb-legend__ramp i { border-radius: 1px; }
 .bb-legend__ends { display: flex; justify-content: space-between; font: var(--text-label); font-weight: 400; color: var(--ink-muted); }
+/* Ramp legend for a choropleth: rampLegend() in bluebonnet-map.js. Steps (or a gradient) with labels at
+   the breaks between them, and a no-data swatch. Ticks sit at --at, a percentage along the bar. */
+.bb-ramp { min-width: 12rem; }
+.bb-ramp__bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1px; height: 12px; }
+.bb-ramp__bar i { border-radius: 1px; }
+.bb-ramp__ticks { position: relative; height: 1.25rem; font: var(--text-label); font-weight: 400; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.bb-ramp__ticks span { position: absolute; top: 2px; left: var(--at); transform: translateX(-50%); white-space: nowrap; }
+.bb-ramp__ticks span::before { content: ""; position: absolute; left: 50%; top: -6px; height: 4px; border-left: 1px solid var(--ink-muted); }
+.bb-ramp__bar:not(.bb-ramp__bar--continuous) + .bb-ramp__ticks span::before { display: none; }
+.bb-ramp__ticks span.is-start { transform: none; }
+.bb-ramp__ticks span.is-end { transform: translateX(-100%); }
+.bb-ramp__ticks span:is(.is-start, .is-end)::before { display: none; }
+.bb-ramp__nodata { margin: 0; color: var(--ink-muted); }
+.bb-ramp__nodata-swatch { background: var(--map-land); border-color: var(--map-boundary); }
+
+/* ---------- Maps ----------
+   basemap() in bluebonnet-map.js draws areas, outline, roads, marks and city labels into .bb-map.
+   Lines don't scale (non-scaling-stroke). Marks and labels sit in .bb-map__mark, which basemap()
+   scales by --bb-map-k (map units per screen pixel), so they keep their size on a phone. */
+.bb-map { position: relative; min-width: 0; }
+.bb-map__svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: manipulation; }
+.bb-map__svg :is(path, circle, rect, line) { vector-effect: non-scaling-stroke; }
+.bb-map__areas path { fill: var(--map-land); stroke: var(--map-boundary); stroke-width: .5px; stroke-opacity: .8; }
+.bb-map__areas--interactive path { cursor: pointer; }
+.bb-map__outline { fill: none; stroke: var(--ink-muted); stroke-width: 1.2px; pointer-events: none; }
+.bb-map__roads path { fill: none; pointer-events: none; stroke-linecap: round; stroke-linejoin: round; }
+.bb-map__casing { stroke: var(--map-boundary); stroke-width: 2.2px; stroke-opacity: .55; }
+.bb-map__casing--i { stroke-width: 3px; }
+.bb-map__road { stroke: var(--map-road); stroke-width: .9px; stroke-opacity: .9; }
+.bb-map__road--i { stroke-width: 1.5px; }
+.bb-map__hover { fill: none; stroke: var(--ink); stroke-width: 1.2px; pointer-events: none; }
+.bb-map__selected { fill: none; stroke: var(--bb-map-selected, var(--ink)); stroke-width: 2.5px; pointer-events: none; }
+.bb-map__mark { transform: scale(var(--bb-map-k, 1)); }
+.bb-map__cities { pointer-events: none; }
+.bb-map__city circle { fill: var(--map-label); stroke: var(--surface); stroke-width: 1px; }
+.bb-map__svg text {
+  font: 600 13px/1 var(--font-ui); fill: var(--map-label);
+  paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round;
+}
+.bb-map__city text { fill: var(--ink); }
+/* Narrow maps (under 480px drawn) keep only the tier-1 city labels and the tier-2 dots. */
+.bb-map[data-size="sm"] .bb-map__city--t2 text, .bb-map[data-size="sm"] .bb-map__city--t3 { display: none; }
+@media (prefers-reduced-motion: no-preference) { .bb-map__areas path { transition: fill 120ms; } }
+
+/* Map with a side panel: legend, filters and the selected area's figures beside the map, below it
+   on narrow screens. mapPanel() lifts .bb-mapgrid__detail into a bottom sheet there when something
+   is selected.
+   <div class="bb-mapgrid"><div class="bb-map" id="map"></div><div class="bb-mapgrid__side">…legend…<div id="detail"></div></div></div> */
+.bb-mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) var(--bb-mapgrid-side, 17rem); gap: var(--space-6); align-items: start; margin-top: var(--space-4); }
+.bb-mapgrid__side { display: grid; gap: var(--space-5); min-width: 0; align-content: start; }
+.bb-mapgrid__title { margin: 0 0 var(--space-2); font: var(--text-h3); color: var(--ink); }
+.bb-mapgrid__close { display: none; }
+@media (max-width: 52rem) {
+  .bb-mapgrid { grid-template-columns: minmax(0, 1fr); }
+  .bb-mapgrid__detail.is-sheet {
+    position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; max-height: min(60vh, 28rem); overflow-y: auto;
+    padding: var(--space-4) max(var(--space-4), env(safe-area-inset-right, 0px)) max(var(--space-4), env(safe-area-inset-bottom, 0px)) max(var(--space-4), env(safe-area-inset-left, 0px));
+    background: var(--surface-raised); border-top: var(--rule-heavy); box-shadow: var(--shadow-2);
+  }
+  .bb-mapgrid__detail.is-sheet .bb-mapgrid__close {
+    display: inline-flex; align-items: center; justify-content: center; float: right; width: var(--control-h-sm); height: var(--control-h-sm);
+    margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0 var(--space-2); padding: 0; border: 0; border-radius: var(--radius-sm);
+    background: none; color: var(--ink-muted); font: 400 24px/1 var(--font-ui); cursor: pointer;
+  }
+  .bb-mapgrid__detail.is-sheet .bb-mapgrid__close:hover { background: var(--bluebonnet-soft); color: var(--ink); }
+  .bb-mapgrid__detail.is-sheet .bb-mapgrid__close:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+}
 
 /* ======================================================================
    Report: layout, headline, commentary, sources
@@ -1157,5 +1225,8 @@ td.bb-est, th.bb-est { text-decoration: none; color: var(--ink-muted); }
   .bb-table--sticky :is(thead th, td, th) { position: static; }
   .bb-sources a[href^="http"]::after { content: " " attr(href); font-family: var(--font-mono); font-size: 8pt; color: var(--ink-muted); word-break: break-all; }
   .bb-chart__table, .bb-methods { break-inside: auto; }
+  .bb-mapgrid { grid-template-columns: minmax(0, 1fr) 14rem; }
+  .bb-mapgrid__detail.is-sheet { position: static; max-height: none; box-shadow: none; border: 0; padding: 0; }
+  .bb-mapgrid__close { display: none !important; }
   a { color: inherit !important; }
 }

@@ -363,43 +363,7 @@
       h(Card, { good: false, text: "Color alone fails for one in twelve men and in bright sun." }, h("div", { className: "row" }, h("span", { className: "bb-legend__swatch", style: { background: "var(--success)", width: 18, height: 18 } }), h("span", { className: "bb-legend__swatch", style: { background: "var(--danger)", width: 18, height: 18 } }))));
   }
 
-  /* ---------- Map specimen ---------- */
-  var COUNTIES = [
-    ["San Saba", 12], ["Lampasas", 24], ["Bell", 31], ["Milam", 8],
-    ["Llano", 78], ["Burnet", 64], ["Williamson", 41], ["Lee", 19],
-    ["Gillespie", 55], ["Blanco", 47], ["Travis", 36], ["Bastrop", 22],
-    ["Kendall", 29], ["Hays", 26], ["Caldwell", 14], ["Gonzales", 6]
-  ];
-  var BINS = [10, 25, 40, 55, 70, 85];
-  function binOf(v) { var i = 0; while (i < BINS.length && v >= BINS[i]) i++; return i + 1; }
-  function MapSpecimen() {
-    var W = 84, H = 64, X0 = 12, Y0 = 12;
-    var tiles = COUNTIES.map(function (c, i) {
-      var x = X0 + (i % 4) * W, y = Y0 + Math.floor(i / 4) * H;
-      return h("g", { key: c[0] },
-        h("rect", { x: x, y: y, width: W, height: H, fill: "var(--chart-seq-" + binOf(c[1]) + ")", stroke: "var(--map-boundary)", strokeWidth: 1 }),
-        h("text", { x: x + W / 2, y: y + H / 2 - 2, textAnchor: "middle", className: "map-label" }, c[0]),
-        h("text", { x: x + W / 2, y: y + H / 2 + 12, textAnchor: "middle", className: "map-label map-label--num" }, c[1] + "%"));
-    });
-    return h("div", { className: "map-wrap" },
-      h("svg", { viewBox: "0 0 360 280", role: "img", "aria-label": "Schematic county map, shaded by share of roadside in bloom. Llano 78 percent, Burnet 64 percent, Gillespie 55 percent, lowest in Gonzales at 6 percent." },
-        h("rect", { x: 0, y: 0, width: 360, height: 280, fill: "var(--map-land)" }),
-        tiles,
-        h("path", { d: "M12 204 C 60 198, 100 208, 150 203 S 250 199, 348 205", fill: "none", stroke: "var(--map-water)", strokeWidth: 8, strokeLinecap: "round" }),
-        h("g", { fill: "none", strokeLinecap: "round", strokeLinejoin: "round" },
-          h("polyline", { points: "12,140 96,137 180,142 264,138 348,141", stroke: "var(--map-boundary)", strokeWidth: 4.5 }),
-          h("polyline", { points: "12,140 96,137 180,142 264,138 348,141", stroke: "var(--map-road)", strokeWidth: 2.5 })),
-        h("circle", { cx: 22, cy: 150, r: 3.5, fill: "var(--map-label)", stroke: "var(--map-land)", strokeWidth: 1.5 }),
-        h("text", { x: 29, y: 154, className: "map-label map-label--city" }, "Fredericksburg"),
-        h("circle", { cx: 190, cy: 150, r: 3.5, fill: "var(--map-label)", stroke: "var(--map-land)", strokeWidth: 1.5 }),
-        h("text", { x: 197, y: 154, className: "map-label map-label--city" }, "Austin")),
-      h("p", { className: "bb-chart__source" }, "Schematic: sixteen counties as tiles, not to scale. Sample data."));
-  }
-  function MapLegend() {
-    return h("div", { className: "stack" },
-      h(B.Legend, { title: "Share of roadside in bloom", ramp: [1, 2, 3, 4, 5, 6, 7].map(function (i) { return "var(--chart-seq-" + i + ")"; }), min: "0%", max: "100%", noData: "No survey" }),
-      h("p", { className: "map-note" }, "Bins at 10, 25, 40, 55, 70 and 85 percent give seven classes, one per step. Lower classes are lighter in the light theme and darker in the dark theme."));
-  }
+  /* ---------- Map tokens (the live map is in index.html) ---------- */
   function MapTokens(p) {
     var theme = "light";
     return h("div", { className: "map-tokens" }, p.tokens.color.tokens.filter(function (t) { return /^map-/.test(t.name); }).map(function (t) {
@@ -463,8 +427,6 @@
     root("map-tokens").render(h(MapTokens, { tokens: tokens }));
   }).catch(function () { document.getElementById("contrast").textContent = "Couldn't load tokens.json. Open this page through a web server, not as a file."; });
   root("guidance").render(h(Guidance));
-  root("map-art").render(h(MapSpecimen));
-  root("map-legend").render(h(MapLegend));
   setupTemplates();
   setupChangelog();
 })();

@@ -132,14 +132,7 @@
   .dd figcaption { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); font-size: 14px; line-height: 22px; }
   .dd figcaption .bb-badge { flex: none; margin-top: 3px; }
 
-  .map-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--space-6); margin-top: var(--space-6); align-items: start; }
-  @media (max-width: 800px) { .map-grid { grid-template-columns: 1fr; } }
-  .map-wrap svg { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: var(--radius-md); }
-  .map-label { font: 600 11px/14px var(--font-ui); fill: var(--map-label); paint-order: stroke; stroke: var(--map-land); stroke-width: 3px; stroke-linejoin: round; }
-  .map-label--num { font-weight: 500; font-variant-numeric: tabular-nums; }
-  .map-label--city { font-style: italic; font-size: 10px; }
-  .map-note { font-size: 14px; color: var(--ink-muted); margin: 0; }
-  .map-tokens { display: grid; gap: var(--space-3); margin-top: var(--space-2); }
+  .map-tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-3) var(--space-6); margin-top: var(--space-6); }
   .map-token { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
   .map-token__chip { height: 40px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
 
@@ -423,11 +416,46 @@
   <section aria-labelledby="h-maps">
     <p class="text-label eyebrow">Maps</p>
     <h2 id="h-maps">Base layer and legend</h2>
-    <p>Five <code>map-*</code> tokens draw the quiet base map (land, water, roads, boundaries, labels) so data fills from the chart ramps read first. Every map needs a legend with the bins and a no-data swatch.</p>
-    <div class="map-grid">
-      <div id="map-art"></div>
-      <div class="stack"><div id="map-legend"></div><div id="map-tokens"></div></div>
-    </div>
+    <p>Five <code>map-*</code> tokens draw the quiet base map (land, water, roads, boundaries, labels) so data fills from the chart ramps read first. <code>bluebonnet-map.js</code> draws Texas from <code>maps/texas.js</code>: 254 counties, Interstates and U.S. highways, and city labels that keep their size on a phone. <code>bins()</code> sorts values into ramp steps, <code>rampLegend()</code> labels the breaks with a no-data swatch, and <code>.bb-mapgrid</code> puts the legend and the picked county's figures beside the map. On a phone, the figures for a tapped county rise from the bottom of the screen.</p>
+    <figure class="bb-chart bb-chart--unnumbered" id="spec-map-fig">
+      <div class="bb-chart__head">
+        <div>
+          <h3 class="bb-chart__title" id="spec-map-title">Llano and Burnet had the most roadside in bloom at peak</h3>
+          <p class="bb-chart__note" id="spec-map-note">Share of each surveyed route in bloom at peak, 2026. Hover or tap a county; click to pick it.</p>
+        </div>
+        <div class="bb-seg" role="group" aria-label="Measure" id="spec-map-measure"><button data-value="bloom" aria-pressed="true">In bloom</button><button data-value="peak" aria-pressed="false">Peak vs 2025</button></div>
+      </div>
+      <div class="bb-mapgrid">
+        <div id="spec-map"></div>
+        <div class="bb-mapgrid__side">
+          <div id="spec-map-legend"></div>
+          <div id="spec-map-detail"></div>
+        </div>
+      </div>
+      <p class="bb-chart__source">Sample data. Base map: US Census, Natural Earth.</p>
+    </figure>
+    <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>&lt;link rel="stylesheet" href="dist/1.2/bluebonnet.css"&gt;
+&lt;div class="bb-mapgrid"&gt;
+  &lt;div id="map"&gt;&lt;/div&gt;
+  &lt;div class="bb-mapgrid__side"&gt;&lt;div id="legend"&gt;&lt;/div&gt;&lt;div id="detail"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script type="module"&gt;
+import texas from "./dist/1.2/maps/texas.js";
+import { basemap, bins, rampLegend, mapPanel } from "./dist/1.2/bluebonnet-map.js";
+import { fmt } from "./dist/1.2/bluebonnet-report.js";
+
+const b = bins(Object.values(share), { breaks: [0.4, 0.5, 0.6, 0.7] });  // or { n: 5 } for quantiles
+const panel = mapPanel(document.getElementById("detail"), { onClose: () =&gt; pick(null) });
+const map = basemap(document.getElementById("map"), texas, {
+  labelledby: "map-title",
+  tip: (fips) =&gt; `&lt;p class="bb-tip__title"&gt;${texas.counties[fips].name} County&lt;/p&gt;…`,
+  onPick: (fips) =&gt; pick(fips),
+});
+map.fill((fips) =&gt; b.color(share[fips]));  // null leaves map-land: no data
+rampLegend(document.getElementById("legend"), { title: "Share in bloom", bins: b, format: (v) =&gt; fmt.pct(v, { digits: 0 }), noData: "Not surveyed" });
+function pick(fips) { map.select(fips); fips ? panel.open(detailHTML(fips)) : panel.show(statewideHTML()); }
+&lt;/script&gt;</code></pre></div></details>
+    <div id="map-tokens"></div>
   </section>
 
   <section aria-labelledby="h-charts">
@@ -728,7 +756,9 @@
 })();
 </script>
 <script type="module">
-import { sparkline, segmented, yearRange, footnotes, combobox } from "./dist/1.2/bluebonnet-report.js";
+import { sparkline, segmented, yearRange, footnotes, combobox, fmt } from "./dist/1.2/bluebonnet-report.js";
+import { basemap, bins, continuous, rampLegend, mapPanel } from "./dist/1.2/bluebonnet-map.js";
+import texas from "./dist/1.2/maps/texas.js";
 import { COUNTIES } from "./templates/sample-data.js";
 // Capture each demo's markup before the helpers fill it in, for the code under each part.
 const SOURCE = new Map([...document.querySelectorAll(".part__demo")].map((d) => [d, d.innerHTML]));
@@ -743,6 +773,56 @@ combobox(document.getElementById("spec-combo"), {
   onPick: (c) => { comboOut.textContent = `Showing ${c.county} County, ${c.region}.`; },
   onClear: () => { comboOut.textContent = "Showing all counties."; },
 });
+// Live Texas map: sample counties, binned share in bloom or a continuous change in peak day.
+{
+  const fips = Object.fromEntries(Object.entries(texas.counties).map(([f, c]) => [c.name, f]));
+  const rows = Object.fromEntries(COUNTIES.map((c) => [fips[c.county], c]));
+  const share = Object.fromEntries(Object.entries(rows).map(([f, c]) => [f, c.bloom]));
+  const shift = Object.fromEntries(Object.entries(rows).map(([f, c]) => [f, c.peak2026 - c.peak2025]));
+  const shareBins = bins(Object.values(share), { breaks: [0.4, 0.5, 0.6, 0.7] });
+  const shiftRamp = continuous([-12, 12], { scheme: "diverging" });
+  const pct = (v) => fmt.pct(v, { digits: 0 });
+  const days = (v) => (v === 0 ? "0" : fmt.change(v, { digits: 0 }));
+  const day = (doy) => new Date(2026, 0, doy).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const legendEl = document.getElementById("spec-map-legend");
+  let measure = "bloom", picked = null;
+  const facts = (c) => `<dl class="bb-facts">
+      <div><dt>In bloom at peak</dt><dd>${pct(c.bloom)}</dd><dd class="bb-facts__note">of ${fmt.num(c.miles, { digits: 1 })} route miles</dd></div>
+      <div><dt>Peak bloom</dt><dd>${day(c.peak2026)}</dd><dd class="bb-facts__note">${Math.abs(c.peak2026 - c.peak2025)} days ${c.peak2026 < c.peak2025 ? "earlier" : "later"} than 2025</dd></div>
+      <div><dt>Reports</dt><dd>${fmt.num(c.r2026)}</dd></div></dl>`;
+  const detail = (f) => {
+    if (!f) return `<h4 class="bb-mapgrid__title">12 counties surveyed</h4><p class="bb-chart__note">Pick a county on the map for its figures.</p>`;
+    const c = rows[f];
+    return `<h4 class="bb-mapgrid__title">${texas.counties[f].name} County</h4>` + (c ? facts(c) : `<p class="bb-chart__note">Not surveyed in 2026.</p>`);
+  };
+  const panel = mapPanel(document.getElementById("spec-map-detail"), { onClose: () => pick(null) });
+  const map = basemap(document.getElementById("spec-map"), texas, {
+    labelledby: "spec-map-title",
+    tip: (f) => {
+      const c = rows[f], name = `<p class="bb-tip__title">${texas.counties[f].name} County</p>`;
+      if (!c) return name + `<p class="bb-tip__row">Not surveyed</p>`;
+      return name + (measure === "bloom" ? `<p class="bb-tip__value">${pct(c.bloom)} in bloom</p>` : `<p class="bb-tip__value">${days(shift[f])} days</p><p class="bb-tip__row">Peak ${day(c.peak2026)}</p>`);
+    },
+    onPick: (f) => pick(picked === f ? null : f),
+  });
+  function pick(f) { picked = f; map.select(f); f ? panel.open(detail(f)) : panel.show(detail(null)); }
+  function draw() {
+    const title = document.getElementById("spec-map-title"), note = document.getElementById("spec-map-note");
+    if (measure === "bloom") {
+      map.fill((f) => shareBins.color(share[f]));
+      rampLegend(legendEl, { title: "Share of route in bloom at peak", bins: shareBins, format: pct, noData: "Not surveyed" });
+      title.textContent = "Llano and Burnet had the most roadside in bloom at peak";
+      note.textContent = "Share of each surveyed route in bloom at peak, 2026. Hover or tap a county; click to pick it.";
+    } else {
+      map.fill((f) => shiftRamp.color(shift[f]));
+      rampLegend(legendEl, { title: "Peak bloom, days vs 2025", continuous: shiftRamp, ticks: [-12, -6, 0, 6, 12], format: days, noData: "Not surveyed" });
+      title.textContent = "Every surveyed county peaked a week or more earlier than in 2025";
+      note.textContent = "Peak bloom day in 2026 minus 2025; negative is earlier. Continuous color, centered on no change.";
+    }
+  }
+  segmented(document.getElementById("spec-map-measure"), { onChange: (v) => { measure = v; draw(); } });
+  draw(); pick(null);
+}
 // Code under each part: the demo's own markup.
 const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 SOURCE.forEach((html, d) => {
