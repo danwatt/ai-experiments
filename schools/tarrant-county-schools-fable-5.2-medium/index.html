@@ -81,8 +81,6 @@ p { margin: 0 0 var(--space-3); }
 .axis text { font-size: 11px; fill: var(--ink-muted); }
 .end-label { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; }
 .sources li { margin-bottom: 6px; }
-.theme-toggle { float: right; margin: 0 0 8px 12px; }
-.theme-toggle > button { min-height: 32px; }
 @media (max-width: 640px) {
   #s-tableFilter { width: 100%; }
   .tag { display: none; }
@@ -93,15 +91,11 @@ p { margin: 0 0 var(--space-3); }
 .viewbar { margin: var(--space-3) 0 0; gap: var(--space-2) var(--space-4); }
 
 /* district view: Sankey, small multiples, year-over-year changes */
-.chart.wide { overflow-x: auto; }
-.chart.wide svg { min-width: 720px; }
 .multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
 .mini { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-3) var(--space-1); background: var(--surface-raised); }
 .mini .t { font-size: 14px; line-height: 20px; font-weight: 600; }
 .mini .n { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 .changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-2) var(--space-8); font-size: 14px; line-height: 22px; margin-top: var(--space-3); }
-.sankey-node-label { font-size: 12.5px; fill: var(--ink); paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; stroke-linejoin: round; }
-.sankey-node-val { font-size: 11px; fill: var(--ink-muted); }
 #view-district .bb-table-wrap { max-height: 520px; }
 
 /* schools view: map, side panel, ranking, sortable tables */
@@ -135,7 +129,7 @@ p { margin: 0 0 var(--space-3); }
 <div id="tip" class="bb-tip" role="tooltip" hidden></div>
 <div class="bb-container" style="--bb-container: 1240px">
 <header>
-  <div class="bb-seg theme-toggle" id="themeSeg" aria-label="Color theme">
+  <div class="bb-seg bb-head__tools" id="themeSeg" aria-label="Color theme">
     <button data-value="auto">Auto</button><button data-value="light">Light</button><button data-value="dark">Dark</button>
   </div>
   <h1>Tarrant County schools: 16 districts, their money, and every campus</h1>
@@ -300,7 +294,7 @@ p { margin: 0 0 var(--space-3); }
     <label><input type="checkbox" id="d-fixedScale" checked> Same scale for every year</label>
     <label><input type="checkbox" id="d-fedOnly"> Highlight federal money</label>
   </div>
-  <div class="chart wide" id="d-sankey"></div>
+  <div class="bb-sankey" id="d-sankey" style="--bb-sankey-min:720px"></div>
   <div class="changes" id="d-changes"></div>
 </section>
 
@@ -1166,29 +1160,28 @@ function drawSankey() {
     const dim = S.fedOnly && !isFed(l);
     const p = el("path", {
       d: `M${x0},${l.sy}C${xm},${l.sy} ${xm},${l.ty} ${x1},${l.ty}`,
-      fill: "none", stroke: color, "stroke-width": Math.max(1, l.v * k), "stroke-opacity": dim ? 0.08 : (l.s.col === 0 ? 0.42 : 0.5),
+      class: "bb-sankey__link" + (dim ? " is-dim" : ""), stroke: color, "stroke-width": Math.max(1, l.v * k),
     }, gl);
     p.addEventListener("mousemove", ev => {
-      p.setAttribute("stroke-opacity", 0.8);
       const share = l.v / l.s.vout;
       showTip(ev, `<div class="bb-tip__title">${l.s.label} → ${l.t.label}</div>${trow(fyLabel(y), money(l.v))}${trow("Share of what leaves " + l.s.label, (share * 100).toFixed(1) + "%")}`);
     });
-    p.addEventListener("mouseleave", () => { p.setAttribute("stroke-opacity", dim ? 0.08 : (l.s.col === 0 ? 0.42 : 0.5)); hideTip(); });
+    p.addEventListener("mouseleave", hideTip);
   });
   const total = colTot[0];
   Object.values(nodes).forEach(n => {
     const fill = n.group === "use" || n.group === "fund" ? css("--ink-muted") : groupColor(n.group);
     const dim = S.fedOnly && !["federal", "cn"].includes(n.group);
-    const rect = el("rect", { x: n.x, y: n.y, width: nodeW, height: n.h, fill, rx: 2, opacity: dim ? 0.35 : 1 }, s);
+    const rect = el("rect", { x: n.x, y: n.y, width: nodeW, height: n.h, fill, rx: 2, class: dim ? "is-dim" : "" }, s);
     rect.addEventListener("mousemove", ev => showTip(ev, `<div class="bb-tip__title">${n.label}</div>${trow(fyLabel(y), money(n.v))}${trow("Share of column", (n.v / colTot[n.col] * 100).toFixed(1) + "%")}`));
     rect.addEventListener("mouseleave", hideTip);
     if (n.h >= 6 || (n.col === 1 && n.h >= 3)) {
       const left = n.col === 0, mid = n.col === 1;
       const tx = left ? n.x - 6 : n.x + nodeW + 6;
-      const t = el("text", { x: tx, y: n.y + n.h / 2 + 4, "text-anchor": left ? "end" : "start", class: "sankey-node-label", opacity: dim ? 0.5 : 1 }, s);
+      const t = el("text", { x: tx, y: n.y + n.h / 2 + 4, "text-anchor": left ? "end" : "start", class: "bb-sankey__label" + (dim ? " is-dim" : "") }, s);
       t.textContent = n.label;
       if (!mid || n.h > 18) {
-        const vt = el("tspan", { class: "sankey-node-val", dx: 6 }, t);
+        const vt = el("tspan", { class: "bb-sankey__value", dx: 6 }, t);
         vt.textContent = money(n.v);
       }
     }
