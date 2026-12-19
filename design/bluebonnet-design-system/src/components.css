@@ -352,6 +352,10 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-chart__title { margin: 0; font: var(--text-h3); color: var(--ink); text-wrap: balance; }
 .bb-chart__note { margin: var(--space-1) 0 0; font: var(--text-data); color: var(--ink-muted); max-width: var(--measure-text); }
 .bb-chart__plot { margin-top: var(--space-4); min-height: 120px; }
+/* A plot of fixed height, for charts that size themselves to their box (mountChart reads the box's height):
+   --bb-plot-h, and --bb-plot-h-sm under 600px. Left unset, the plot is as tall as what's drawn in it. */
+.bb-chart__plot { height: var(--bb-plot-h); }
+@media (max-width: 600px) { .bb-chart__plot { height: var(--bb-plot-h-sm, var(--bb-plot-h)); } }
 .bb-chart__plot svg { display: block; overflow: visible; }
 /* A hand-drawn SVG chart (d3 or plain SVG with a viewBox) that scales with its box: <svg class="bb-chart__svg" viewBox="…">.
    Inside it, .bb-axis (a group, or a line or text) draws axis lines and labels and .bb-grid the gridlines, in the
@@ -655,7 +659,7 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-slider:focus-visible::-webkit-slider-thumb { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 .bb-slider:focus-visible::-moz-range-thumb { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 
-/* Player: a narrated, animated explainer drawn on a canvas, with its play bar, caption and chapter list.
+/* Player: a narrated, animated explainer drawn on a canvas or an SVG, with its play bar, caption and chapter list.
    <div class="bb-player">
      <div class="bb-player__stage"><canvas></canvas>
        <button class="bb-player__start" type="button"><span class="bb-player__disc"><svg>▶</svg></span>
@@ -668,11 +672,14 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
      <div class="bb-player__caption" aria-live="polite"><p class="bb-player__kicker">Chapter 1</p><p class="bb-player__line">…</p></div>
    </div>
    <ol class="bb-player__chapters"><li><button type="button" aria-current="true"><span class="bb-player__n">0:00</span>Title</button></li></ol>
-   The stage is 16:9 (--bb-player-ratio). Hide the start button once playing; add .is-off to the caption when captions are off,
-   so the bar keeps its height. */
+   The stage is 16:9 (--bb-player-ratio), at least --bb-player-min-h tall (so a wide chart stays readable on a phone), on
+   --bb-player-stage-bg (surface-sunken; set it to var(--surface) when the drawing has sunken fills of its own). A caption can
+   start with a <h2 class="bb-player__title">. The page's script runs the playback: hide the start button once playing, swap
+   play/pause icons with the hidden attribute (SVG elements have no .hidden property), add .is-off to the caption when
+   captions are off, so the bar keeps its height. */
 .bb-player { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); overflow: hidden; }
-.bb-player__stage { position: relative; aspect-ratio: var(--bb-player-ratio, 16 / 9); background: var(--surface-sunken); }
-.bb-player__stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.bb-player__stage { --bb-halo: var(--bb-player-stage-bg, var(--surface-sunken)); position: relative; width: 100%; aspect-ratio: var(--bb-player-ratio, 16 / 9); min-height: var(--bb-player-min-h, 0); background: var(--bb-player-stage-bg, var(--surface-sunken)); }
+.bb-player__stage > :is(canvas, svg) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .bb-player__start {
   position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
   border: 0; cursor: pointer; color: var(--ink); font-family: var(--font-ui); background: color-mix(in srgb, var(--surface-sunken) 55%, transparent);
@@ -691,6 +698,7 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-player__ticks { position: absolute; left: 0; right: 0; top: 50%; height: 0; pointer-events: none; }
 .bb-player__ticks > i { position: absolute; top: -8px; width: 1px; height: 16px; background: var(--line-strong); }
 .bb-player__caption { min-height: var(--bb-player-caption-h, 7rem); padding: var(--space-3) var(--space-4) var(--space-4); border-top: 1px solid var(--line); }
+.bb-player__title { margin: var(--space-1) 0 0; font: var(--text-h3); color: var(--ink); text-wrap: balance; }
 .bb-player__kicker { margin: 0; font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 .bb-player__line { margin: var(--space-1) 0 0; max-width: 70ch; font: 400 18px/28px var(--font-body); color: var(--ink); }
 .bb-player__caption.is-off .bb-player__line { visibility: hidden; }
@@ -1118,6 +1126,13 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
    bluebonnet-tiles.js colors the base layer (maplibreStyle, leafletTiles). These rules give the
    controls, popups, tooltips and attribution the same surfaces, type and corners as the rest. */
 .bb-tilemap { position: relative; min-height: 18rem; background: var(--map-land); border-radius: var(--radius-sm); font: var(--text-caption); font-family: var(--font-ui); color: var(--ink); }
+/* Height: --bb-tilemap-h, with --bb-tilemap-h-md under 900px and --bb-tilemap-h-sm under 600px. Left unset, the map
+   fills what it sits in (a .bb-stage, a panel). */
+.bb-tilemap { height: var(--bb-tilemap-h); }
+@media (max-width: 900px) { .bb-tilemap { height: var(--bb-tilemap-h-md, var(--bb-tilemap-h)); } }
+@media (max-width: 600px) { .bb-tilemap { height: var(--bb-tilemap-h-sm, var(--bb-tilemap-h-md, var(--bb-tilemap-h))); } }
+/* A map standing on its own in the page: a hairline frame, and Leaflet's panes kept under sticky bars and sheets. */
+.bb-tilemap--framed { border: 1px solid var(--line); border-radius: var(--radius-md); isolation: isolate; }
 .bb-tilemap :is(.maplibregl-ctrl-group, .leaflet-bar) {
   background: var(--surface-raised); border: var(--border-control); border-radius: var(--radius-sm); box-shadow: var(--shadow-1); overflow: hidden;
 }

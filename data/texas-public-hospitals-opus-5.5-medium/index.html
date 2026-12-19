@@ -38,9 +38,6 @@
     /* Source of a table number: hover or focus the cell for the cost report row or spreadsheet cell, with links. */
 
     /* This page's own sizes and offsets. */
-    .chart { position: relative; height: 340px; }
-    .chart.short { height: 260px; }
-    .mini { position: relative; height: 180px; }
     .bb-legend--inline { margin: var(--space-2) 0 var(--space-4); }
     #detail > .bb-chart__head { margin-bottom: var(--space-4); }
     .flag { margin-bottom: var(--space-4); }
@@ -141,18 +138,18 @@
         <h3 class="text-h3">Revenue and expenses</h3>
         <p class="bb-panel__dek">Stacked bars: where revenue came from. Line: total expenses.</p>
         <div class="bb-legend bb-legend--inline" aria-hidden="true"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--c-1)"></span>Patient revenue</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--c-3)"></span>Property tax levy</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--c-n)"></span>Other income</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--c-2)"></span>Total expenses</li></ul></div>
-        <div class="chart" id="cMain" data-label="Revenue by source and total expenses by year"></div>
+        <div class="bb-chart__plot" style="--bb-plot-h: 340px" id="cMain" data-label="Revenue by source and total expenses by year"></div>
       </div>
       <div class="bb-stack">
         <div class="bb-panel bb-panel--compact">
           <h3 class="text-h3">Net income</h3>
           <p class="bb-panel__dek">Revenue minus expenses. Bars below zero are losses.</p>
-          <div class="chart short" id="cNet" data-label="Net income by year"></div>
+          <div class="bb-chart__plot" style="--bb-plot-h: 260px" id="cNet" data-label="Net income by year"></div>
         </div>
         <div class="bb-panel bb-panel--compact">
           <h3 class="text-h3">Cost of uncompensated care</h3>
           <p class="bb-panel__dek">Charity care plus bad debt, at cost.</p>
-          <div class="chart short" id="cUnc" data-label="Cost of uncompensated care by year"></div>
+          <div class="bb-chart__plot" style="--bb-plot-h: 260px" id="cUnc" data-label="Cost of uncompensated care by year"></div>
         </div>
       </div>
     </div>
@@ -160,7 +157,7 @@
       <h3 class="text-h3">Audited results</h3>
       <p class="bb-panel__dek" id="auditMeta"></p>
       <div class="bb-legend bb-legend--inline" aria-hidden="true"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--c-2)"></span>Operating result</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--c-3)"></span>Property tax</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--c-1)"></span>Investment return</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--c-n)"></span>Everything else</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--ink)"></span>Change in net position</li></ul></div>
-      <div class="chart" id="cAudit" data-label="Audited operating result, property tax, investment return and change in net position by year"></div>
+      <div class="bb-chart__plot" style="--bb-plot-h: 340px" id="cAudit" data-label="Audited operating result, property tax, investment return and change in net position by year"></div>
       <hr class="bb-rule">
       <div class="bb-chart__head">
         <h3 class="bb-chart__title">Where the money came from and where it went</h3>
@@ -200,7 +197,7 @@
     <p class="bb-section__dek">The 15 largest hospital district levies for tax year <span id="tyLabel"></span>. Blue districts run one of the hospitals above. Gray ones don't appear in the cost reports as a hospital owner.</p>
     <div class="bb-panel bb-panel--compact">
       <div class="bb-legend bb-legend--inline" aria-hidden="true"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--c-1)"></span>Runs a hospital in this list</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--c-n)"></span>No hospital of its own in the cost reports</li></ul></div>
-      <div class="chart" style="height:460px" id="cDist" data-label="Largest hospital district property tax levies"></div>
+      <div class="bb-chart__plot" style="--bb-plot-h: 460px" id="cDist" data-label="Largest hospital district property tax levies"></div>
       <p class="bb-chart__note" id="distNote"></p>
     </div>
   </section>

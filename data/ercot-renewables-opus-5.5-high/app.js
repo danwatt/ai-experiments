@@ -801,7 +801,7 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     // chart margins are measured from the axis labels; measure again once the web fonts arrive
     if (document.fonts) document.fonts.ready.then(renderAll);
     // chart heights change at the phone breakpoint (.chart-box in index.html)
-    window.matchMedia('(max-width: 575.98px)').addEventListener('change', renderAll);
+    window.matchMedia('(max-width: 600px)').addEventListener('change', renderAll); // Bluebonnet's --bb-plot-h-sm breakpoint
   }
 
   init();

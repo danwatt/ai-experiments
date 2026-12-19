@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2 plot and map heights, player options · Dec 19, 2026
+
+- `--bb-plot-h` / `--bb-plot-h-sm` on `.bb-chart__plot`.
+- `--bb-tilemap-h` / `-md` / `-sm` on `.bb-tilemap`, and `.bb-tilemap--framed`.
+- Player: the stage takes an SVG as well as a canvas, `--bb-player-min-h` (a floor for phones), `--bb-player-stage-bg`, and a `.bb-player__title` in the caption (from the ERCOT duck-curve page).
+
 ## 1.2 tables of figures, dots, SVG charts · Dec 19, 2026
 
 - `.bb-dot` (`--square`, `--sm`, `--bb-dot-size`): a colored dot before a label; `.bb-dots` groups several into one key.

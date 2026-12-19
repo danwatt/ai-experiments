@@ -197,7 +197,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       return `<div class="bb-panel bb-panel--compact">
         <h3 class="text-h3">${esc(h.name)}</h3>
         <p class="bb-panel__dek">${esc(h.owner)}</p>
-        <div class="mini" id="m${id}" data-label="${esc(h.name)} revenue, expenses and property tax levy, FY${D.first} to FY${D.last}"></div>
+        <div class="bb-chart__plot" style="--bb-plot-h: 180px" id="m${id}" data-label="${esc(h.name)} revenue, expenses and property tax levy, FY${D.first} to FY${D.last}"></div>
         <dl class="bb-kv bb-kv--ruled">
           <div><dt>FY${y.fy} revenue</dt><dd>${money(y.rev)}</dd></div>
           <div><dt>Margin</dt><dd>${pct(margin(y))}</dd></div>

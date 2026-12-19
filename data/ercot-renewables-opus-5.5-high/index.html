@@ -49,10 +49,9 @@
     .pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); font: var(--text-control); color: var(--ink-muted); }
     .pick > .bb-select { width: auto; }
     .pick > .bb-seg { flex: none; }
-    /* chart heights: app.js redraws at the same 575.98px breakpoint */
-    .chart-box { position: relative; height: 420px; }
-    .chart-box.short { height: 340px; }
-    @media (max-width: 575.98px) { .chart-box { height: 340px; } .chart-box.short { height: 300px; } }
+    /* chart heights (Bluebonnet's --bb-plot-h; the -sm height is under 600px, where app.js redraws) */
+    .chart-box { --bb-plot-h: 420px; --bb-plot-h-sm: 340px; }
+    .chart-box.short { --bb-plot-h: 340px; --bb-plot-h-sm: 300px; }
     .bb-report > .bb-chart, .bb-report > .bb-split, .bb-report > .bb-methods { margin-block: var(--space-10) 0; }
     /* seasonality heatmap: one cell per month, colored by share */
     .heat { width: 100%; font: var(--text-caption); font-variant-numeric: tabular-nums; border-collapse: separate; border-spacing: 2px; }
