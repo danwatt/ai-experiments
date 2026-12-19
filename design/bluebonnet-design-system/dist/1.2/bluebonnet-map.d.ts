@@ -179,3 +179,27 @@ export interface MapPanel {
 
 /** The detail part of a .bb-mapgrid side panel, which becomes a bottom sheet on narrow screens. */
 export declare function mapPanel(el: HTMLElement, opts?: { onClose?: () => void; closeLabel?: string; /** show × beside a pick on wide screens too */ desktopClose?: boolean }): MapPanel;
+
+export interface ChoroplethOptions extends BaseMapOptions {
+  /** Each area's value: a function of id, or an object of id → value. */
+  value?: ((id: string) => number | null | undefined) | Record<string, number | null | undefined>;
+  /** bins() or continuous() (or any { color(v), domain, gradient }). */
+  scale?: Bins | Continuous | { color(v: number | null | undefined): string | null; domain: [number, number]; gradient: string };
+  /** rampLegend() options plus the element to draw it in. */
+  legend?: Omit<RampLegendOptions, "bins" | "continuous"> & { el: HTMLElement };
+  /** mapPanel() beside the map: html(selected) gives its HTML (null keeps it); opens for a pick, shows the summary otherwise. */
+  panel?: { el: HTMLElement; html?: (selected: string | null) => string | null; desktopClose?: boolean; closeLabel?: string };
+  selected?: string | null;
+  /** Called with the next pick (null when the selected area is picked again or the panel closed) and the area picked.
+   *  The page then calls update({ selected }). Without it, the map keeps its own pick. */
+  onSelect?: (next: string | null, picked: string | null) => void;
+}
+export interface Choropleth {
+  map: BaseMap;
+  panel: MapPanel | null;
+  /** Merge these options and redraw the fill, the pick, the legend and the panel. */
+  update(next?: Partial<Pick<ChoroplethOptions, "value" | "scale" | "legend" | "panel" | "selected" | "onSelect">>): Choropleth;
+  readonly selected: string | null;
+}
+/** A base map shaded by a value, with its legend, a detail panel and a pick that toggles. */
+export declare function choropleth(el: HTMLElement, data: BaseMapData, opts?: ChoroplethOptions): Choropleth;

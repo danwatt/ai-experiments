@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2 chart mount, table, tips, choropleth · Dec 19, 2026
+
+JavaScript the pages copied between each other, now in Bluebonnet (see `TASKS.md` for what's next).
+
+- `chart(el, definition, { height, label, id })` in `bluebonnet-marks.js` mounts a TanStack chart and destroys the one already in the box, so redraws don't leave pointer listeners and tooltips behind. Height from `--bb-plot-h`, label from `data-label`. The ERCOT queue, ERCOT renewables, Texas hospitals and Texas temperature pages, the templates and `charts.js` use it; the explorer template no longer leaks a chart on every filter change.
+- `table(el, { columns, sort, onRow, highlight, total, limit, more, … })` in `bluebonnet-report.js`: a `.bb-table` drawn from rows, with sortable heads (`sortHeaders`), clickable rows (`clickableRows`), `data-src` cells for `sourceCells`, `.bb-cellbar` columns, a total row and "Show all N". Nulls show a dash and sort last. `update(rows)` redraws and keeps the sort; `csv()` downloads. The Fort Worth, Tarrant and Texas ISD school pages, the hospitals table and the ERCOT queue table use it. Typed in `bluebonnet-report.d.ts`.
+- `tipHTML({ title, value, rows, lines, note })` and `tipRow(label, value, { color, total })`: the inside of a `.bb-tip`. `cssVar(name)` reads a token's computed value.
+- `choropleth(el, base, { value, scale, legend, tip, panel, selected, onSelect })` in `bluebonnet-map.js`: `basemap` + `fill` + `select` + `rampLegend` + `mapPanel` in one call, with a pick that clears when picked again. Takes `bins()`, `continuous()` or any `{ color, domain, gradient }`. The ERCOT queue, hospitals, temperature, Tarrant federal-share and Texas ISD maps use it. Typed in `bluebonnet-map.d.ts`.
+- The three school pages' main scripts are ES modules now, importing `bluebonnet-report.js` directly instead of through `import()` promises.
+
 ## 1.2 sortable heads, map legend row · Dec 19, 2026
 
 - `sortHeaders()` in `bluebonnet-report.js`: sortable column heads for redrawn tables. The schools pages and hospitals use it.

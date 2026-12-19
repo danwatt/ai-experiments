@@ -163,12 +163,12 @@
 </article>
 
 <script type="module">
-import { defineChart, lineY, dot, mountChart } from "@tanstack/charts";
+import { defineChart, lineY, dot } from "@tanstack/charts";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { theme, story } from "../dist/1.2/bluebonnet-charts.js";
-import { refLine, span, callout, uncertainty, dumbbellChart, figureTools } from "../dist/1.2/bluebonnet-marks.js";
+import { chart, refLine, span, callout, uncertainty, dumbbellChart, figureTools } from "../dist/1.2/bluebonnet-marks.js";
 import { fmt, sparkline, bars, dataTable, downloadCSV, footnotes, printReady } from "../dist/1.2/bluebonnet-report.js";
 import { peakByYear, NORMAL_DOY, COUNTIES, REGIONS, WEEKS, weekly, doyLabel } from "./sample-data.js";
 
@@ -220,7 +220,7 @@ const peakChart = defineChart({
   theme,
   tooltip: { use: tooltip, format: (p) => `${p.datum.year}: ${doyLabel(p.datum.doy)} (middle half ${doyLabel(p.datum.lo)}–${doyLabel(p.datum.hi)})` },
 });
-mountChart(document.getElementById("chart-peak"), { definition: peakChart, height: 360, ariaLabel: "Median peak bloom day, 2000 to 2026, with the 2026 record early peak called out", idPrefix: "peak" });
+chart("chart-peak", peakChart, { height: 360, label: "Median peak bloom day, 2000 to 2026, with the 2026 record early peak called out", id: "peak" });
 const figPeak = document.getElementById("fig-peak");
 figPeak.insertAdjacentHTML("beforeend", dataTable(peakByYear, [
   { key: "year", label: "Year" }, { key: "doy", label: "Median peak", numeric: true, format: doyLabel },
@@ -234,10 +234,8 @@ bars(document.getElementById("bars"), byReports, { label: "county", value: "r202
 
 // ---------- Fig. 3: dumbbell ----------
 const byPeak = [...COUNTIES].sort((a, b) => a.peak2026 - b.peak2026);
-mountChart(document.getElementById("chart-dumbbell"), {
-  definition: dumbbellChart(byPeak, { label: "county", a: "peak2025", b: "peak2026", names: ["2025", "2026"], focus: "Llano", format: yFmt, axisLabel: "Day of peak bloom" }),
-  height: 400, ariaLabel: "Peak bloom day by county, 2025 and 2026", idPrefix: "dumb",
-});
+chart("chart-dumbbell", dumbbellChart(byPeak, { label: "county", a: "peak2025", b: "peak2026", names: ["2025", "2026"], focus: "Llano", format: yFmt, axisLabel: "Day of peak bloom" }),
+  { height: 400, label: "Peak bloom day by county, 2025 and 2026", id: "dumb" });
 figureTools(document.getElementById("fig-dumbbell"), { rows: byPeak.map(({ county, peak2025, peak2026 }) => ({ county, peak_day_2025: peak2025, peak_day_2026: peak2026 })), name: "peak-by-county" });
 
 // ---------- Fig. 4: small multiples on one scale ----------
@@ -250,8 +248,7 @@ REGIONS.forEach((region, k) => {
   item.className = "bb-multiples__item" + (k === 0 ? " is-focus" : "");
   item.innerHTML = `<p class="bb-multiples__title">${region}</p><p class="bb-multiples__note">Peak ${peak.week}, ${peak.reports} reports</p><div class="bb-chart__plot"></div>`;
   host.appendChild(item);
-  mountChart(item.querySelector(".bb-chart__plot"), {
-    definition: defineChart({
+  chart(item.querySelector(".bb-chart__plot"), defineChart({
       marks: [
         lineY(rows, { x: "week", y: "reports", strokeWidth: 2, stroke: k === 0 ? story.focus : "var(--chart-1)" }),
         dot([peak], { x: "week", y: "reports", r: 3.5, fill: k === 0 ? story.focus : "var(--chart-1)" }),
@@ -262,9 +259,7 @@ REGIONS.forEach((region, k) => {
       },
       margin: { left: 32, right: 8, top: 8 },
       theme, tooltip,
-    }),
-    height: 150, ariaLabel: `${region}: reports per week, peaking ${peak.week}`, idPrefix: "sm" + k,
-  });
+    }), { height: 150, label: `${region}: reports per week, peaking ${peak.week}`, id: "sm" + k });
 });
 
 // ---------- Table 1: cell bars, heat cells, estimates, totals ----------

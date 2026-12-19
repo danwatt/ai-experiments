@@ -1,11 +1,11 @@
 // Texas grid transition: charts are TanStack Charts on Bluebonnet 1.2 (import map in index.html).
-import { areaY, barX, crosshair, defineChart, dot, group, lineY, mountChart, ruleX, stack, text } from '@tanstack/charts';
+import { areaY, barX, crosshair, defineChart, dot, group, lineY, ruleX, stack, text } from '@tanstack/charts';
 import { decorative } from '@tanstack/charts/mark/decorative';
 import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { tooltip } from '@tanstack/charts/tooltip';
 import { theme as chartTheme } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
-import { capAbove, endLabels, noteBadges, offScale, span, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
+import { capAbove, chart, endLabels, noteBadges, offScale, span, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
 import { chartNotes } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
 import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js';
 
@@ -124,15 +124,6 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
 
   // Colors are CSS var() references, so the charts follow the theme without being redrawn.
   const cv = name => `var(${name})`;
-  // One live chart per box: destroy the old one first, or its listeners and tooltip stay behind.
-  const mounted = new Map();
-  function mount(id, definition, host = {}) {
-    const el = document.getElementById(id);
-    mounted.get(id)?.destroy();
-    mounted.delete(id);
-    el.textContent = '';
-    if (definition) mounted.set(id, mountChart(el, { definition, height: el.clientHeight || 340, ariaLabel: el.dataset.label, idPrefix: id, ...host }));
-  }
   const tipRow = (label, value, color) => ({ label, value, color });
   const tipNote = label => ({ label, value: '' });
   // Top and bottom margins are locked so a data value's pixel height can be worked out for badges and labels.
@@ -171,7 +162,7 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
       decorative(ruleX([ft], { id: 'focus-rule', stroke: cv('--ink'), strokeOpacity: 1, strokeWidth: 1.5 })),
       decorative(text([{ x: ft, y: top, label: label(fi) }], { id: 'focus-label', x: 'x', y: 'y', text: 'label', anchor: nearRight ? 'end' : 'start', dx: nearRight ? -4 : 4, dy: 10, fontSize: 12, fontWeight: 600, fill: cv('--ink') })),
     ];
-    mount('mix', defineChart({
+    chart('mix', defineChart({
       chart: ({ width }) => ({
         marks: [
           areaY(rows, { id: 'mix', x: 't', y: 'v', z: 's', color: 's', layout: stack({ order: MIX.map(s => s.label) }), fillOpacity: 0.88, stroke: cv('--surface'), strokeWidth: 1 }),
@@ -227,7 +218,7 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const rows = SOURCES.flatMap(s => whens.map(i => ({ s: s.label, key: s.key, css: s.css, i, when: label(i), focus: i === f, v: val(s.key, i) })));
     const names = SOURCES.map(s => s.label);
     const PAD = 0.2, GPAD = 0.1;
-    mount('month', defineChart({
+    chart('month', defineChart({
       chart: ({ height }) => {
         // the focus bar is the lower one in each band: find its center so the value label lines up
         const plot = height - GUIDE.top - GUIDE.bottom;
@@ -284,7 +275,7 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
       const ms = months(y);
       return partial(y) ? `${y} (${MON[monthOf(ms[0])]}–${MON[monthOf(ms[ms.length - 1])]})` : String(y);
     };
-    mount('annual', defineChart({
+    chart('annual', defineChart({
       chart: ({ width }) => ({
         marks: [
           hover(),
@@ -392,13 +383,13 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const yTick = opts.yTick || (v => (v / 1000).toLocaleString() + ' GW');
     const newest = series.length ? String(series[series.length - 1].year) : null;
     const rows = series.flatMap(s => s.data.map((v, j) => ({ year: String(s.year), x: xs[j], v })));
-    if (!rows.length) { mount(id, null); return; }
+    if (!rows.length) { chart(id, null); return; }
     const vals = rows.map(r => r.v);
     const y = opts.fromZero
       ? { scale: scaleLinear().domain([0, niceTop(Math.max(...vals))]), grid: true, axis: { ticks: { format: yTick } } }
       : { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: yTick } } };
     const title = opts.title || (x => `${clock(x - 0.25)} – ${clock(x)}`);
-    mount(id, defineChart({
+    chart(id, defineChart({
       chart: ({ width }) => ({
         marks: [
           ...(opts.zero ? zeroLine() : []),
@@ -538,7 +529,7 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const empty = !idx.length;
     document.getElementById('price-empty').hidden = !empty;
     document.getElementById('price').hidden = empty;
-    if (empty) { mount('price', null); document.getElementById('price-sub').textContent = ''; document.getElementById('price-notes').hidden = true; return; }
+    if (empty) { chart('price', null); document.getElementById('price-sub').textContent = ''; document.getElementById('price-notes').hidden = true; return; }
     const ms = idx.map(i => PR.months[i]);
     const SER = [
       { label: 'Average', key: 'mean', color: cv('--bluebonnet') },
@@ -552,7 +543,7 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const t0 = tOf(ms[0]), t1 = tOf(ms[ms.length - 1]);
     const bands = PRICE_EVENTS.filter(e => e.from && ms.some(m => m >= e.from && m <= e.to));
     const notes = PRICE_EVENTS.filter(e => ms.includes(e.m)).map(e => ({ n: e.n, t: tOf(e.m), v: PR.mean[idx[ms.indexOf(e.m)]] }));
-    mount('price', defineChart({
+    chart('price', defineChart({
       chart: ({ width, height }) => {
         const narrow = width < 560;
         return {

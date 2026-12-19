@@ -87,11 +87,11 @@
 </main>
 
 <script type="module">
-import { defineChart, lineY, mountChart } from "@tanstack/charts";
+import { defineChart, lineY } from "@tanstack/charts";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { theme, focus } from "../dist/1.2/bluebonnet-charts.js";
-import { endLabels, refLine, figureTools } from "../dist/1.2/bluebonnet-marks.js";
+import { chart, endLabels, refLine, figureTools } from "../dist/1.2/bluebonnet-marks.js";
 import { fmt, sparkline, urlState, segmented, yearRange, copyLink, downloadCSV } from "../dist/1.2/bluebonnet-report.js";
 import { COUNTIES, peakByYear, NORMAL_DOY, doyLabel } from "./sample-data.js";
 
@@ -122,10 +122,8 @@ function render(s) {
     : `${s.region === "all" ? "Every county" : s.region} peaked earlier in recent springs`;
   document.getElementById("note").textContent = `Day of peak bloom, ${s.from}–${s.to}. ${counties.length} counties.`;
 
-  const el = document.getElementById("chart"); el.textContent = "";
   const lo = Math.min(...rows.map((r) => r.doy)), hi = Math.max(...rows.map((r) => r.doy));
-  mountChart(el, {
-    definition: defineChart({
+  chart("chart", defineChart({
       marks: [
         ...refLine(NORMAL_DOY, { label: "Statewide average", at: s.to, anchor: "end", dx: -4 }),
         lineY(rows, { x: "year", y: "doy", z: "county", strokeWidth: 2 }),
@@ -140,9 +138,7 @@ function render(s) {
       focus: "group-x",
       theme,
       tooltip: { use: tooltip, format: (p) => `${p.datum.county}: ${doyLabel(p.datum.doy)}` },
-    }),
-    height: 380, ariaLabel: `Peak bloom day by county, ${s.from} to ${s.to}`, idPrefix: "ex",
-  });
+    }), { height: 380, label: `Peak bloom day by county, ${s.from} to ${s.to}`, id: "ex" });
 
   shown = counties.map((county) => {
     const r = rows.filter((x) => x.county === county), sorted = [...r].sort((a, b) => a.doy - b.doy);

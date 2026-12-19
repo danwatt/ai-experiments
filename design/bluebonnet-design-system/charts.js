@@ -2,7 +2,7 @@
 // The import map in index.html resolves the bare specifiers to the package's own ES modules on jsDelivr,
 // so this file reads the same as it would in a bundled app. Sample data, not real field reports.
 
-import { barX, barY, cell, colorLegend, defineChart, lineY, mountChart, ruleY, stack, text } from "@tanstack/charts";
+import { barX, barY, cell, colorLegend, defineChart, lineY, ruleY, stack, text } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scalePoint } from "@tanstack/charts/scales/point";
@@ -125,8 +125,7 @@ const CHARTS = [
   ["chart-rain", rainChart, 300, "Llano County rainfall compared with normal, September to March"],
 ];
 for (const [id, definition, height, ariaLabel] of CHARTS) {
-  const el = document.getElementById(id);
-  if (el) { el.textContent = ""; mountChart(el, { definition, height, ariaLabel, idPrefix: id }); }
+  if (document.getElementById(id)) chart(id, definition, { height, label: ariaLabel });
 }
 
 // ---------- data tables (exact values without color) ----------
@@ -147,8 +146,8 @@ for (const [id, html] of Object.entries(TABLES)) {
 }
 
 // ---------- 1.2: annotations, the story color, recipes ----------
-import { defineChart as define2, lineY as line2, mountChart as mount2 } from "@tanstack/charts";
-import { refLine, span, callout, endLabels, uncertainty, dumbbellChart, slopeChart, figureTools, zeroLine, gapLine, slots, capAbove, offScale, noteBadges } from "./dist/1.2/bluebonnet-marks.js";
+import { defineChart as define2, lineY as line2 } from "@tanstack/charts";
+import { chart, refLine, span, callout, endLabels, uncertainty, dumbbellChart, slopeChart, figureTools, zeroLine, gapLine, slots, capAbove, offScale, noteBadges } from "./dist/1.2/bluebonnet-marks.js";
 import { chartNotes, fmt } from "./dist/1.2/bluebonnet-report.js";
 import { COUNTIES, regionTotals, doyLabel } from "./templates/sample-data.js";
 
@@ -201,8 +200,7 @@ for (const [id, definition, height, ariaLabel] of [
   ["chart-dumbbell", dumbbellChart(top6, { label: "county", a: "peak2025", b: "peak2026", names: ["2025", "2026"], focus: "Llano", format: doyLabel, axisLabel: "Peak bloom" }), 300, "Peak day by county, 2025 and 2026"],
   ["chart-slope", slopeChart(regionTotals, { label: "region", before: "r2025", after: "r2026", names: ["2025", "2026"], focus: "Hill Country", margin: 118 }), 300, "Reports by region, 2025 and 2026"],
 ]) {
-  const el = document.getElementById(id);
-  if (el) { el.textContent = ""; mount2(el, { definition, height, ariaLabel, idPrefix: id }); }
+  if (document.getElementById(id)) chart(id, definition, { height, label: ariaLabel });
 }
 const fa = document.getElementById("fig-annot");
 if (fa) figureTools(fa, { rows: peakRows.map(({ county, year, doy }) => ({ county, year, peak_day: doy })), name: "peak-by-county" });
@@ -268,8 +266,7 @@ for (const [id, definition, height, ariaLabel] of [
   ["chart-gap", gapChart, 280, "Reports per spring, 2016 to 2026, with no count in 2020"],
   ["chart-capped", cappedChart, 300, "Reports per day, March 1 to April 19, 2026, with one off-scale day on March 22"],
 ]) {
-  const el = document.getElementById(id);
-  if (el) { el.textContent = ""; mount2(el, { definition, height, ariaLabel, idPrefix: id }); }
+  if (document.getElementById(id)) chart(id, definition, { height, label: ariaLabel });
 }
 const notesEl = document.getElementById("chart-capped-notes");
 if (notesEl) chartNotes(notesEl, NOTES);

@@ -1,7 +1,7 @@
 // Bluebonnet maps: a base map in SVG, color bins, a ramp legend and the side panel. Plain ES module.
 //
 //   import texas from "./maps/texas.js";
-//   import { basemap, bins, continuous, rampLegend, mapPanel, project } from "./bluebonnet-map.js";
+//   import { basemap, choropleth, bins, continuous, rampLegend, mapPanel, project } from "./bluebonnet-map.js";
 //
 // The base map draws areas (Texas counties), the state outline, Interstates and U.S. highways with a
 // casing, and city labels, all from the map-* tokens, with layers for your own marks above and below
@@ -168,6 +168,61 @@ export function basemap(el, data, opts = {}) {
     /** Map units per screen pixel at the current size. */
     scale: () => k,
   };
+}
+
+// ---------- Choropleth ----------
+
+/**
+ * A base map shaded by a value, with its legend, a detail panel and a pick that toggles. It wires basemap(),
+ * fill(), select(), rampLegend() and mapPanel() together; call update() whenever the data, scale or pick changes.
+ *
+ *   const cmap = choropleth(document.getElementById("map"), texas, {
+ *     labelledby: "map-title",                                   // any basemap() option passes through
+ *     value: (fips) => mw[fips],                                 // or an object of id → value
+ *     scale: bins(Object.values(mw), { breaks: [100, 300, 600] }), // bins() or continuous()
+ *     legend: { el: document.getElementById("legend"), title: "Planned, MW", format: fmt.compact, noData: "None" },
+ *     tip: (fips) => tipHTML({ title: texas.counties[fips].name + " County", value: fmt.num(mw[fips]) }),
+ *     panel: { el: document.getElementById("detail"), html: (fips) => fips ? countyHTML(fips) : summaryHTML() },
+ *     selected: view.get().county || null,
+ *     onSelect: (fips) => view.set({ county: fips || "" }),    // null when the pick is cleared
+ *   });
+ *   view.subscribe((s) => cmap.update({ value: …, scale: …, selected: s.county || null }));
+ *
+ * Picking the selected area again, or closing the panel, clears the pick. With onSelect, the page owns the pick:
+ * onSelect(next) is called and the page calls update({ selected }); without it, the map updates itself.
+ * panel.html(selected) returns the panel's HTML (null keeps what's there); the panel opens (as a sheet on
+ * phones) for a pick and shows the summary otherwise. panel takes mapPanel()'s desktopClose and closeLabel.
+ * legend takes rampLegend()'s title, format, ticks, ends and noData. Returns { map, panel, update(opts), selected }.
+ */
+export function choropleth(el, base, opts = {}) {
+  const { value, scale, legend, panel: panelOpts, selected, onSelect, tip, ...mapOpts } = opts;
+  let o = { value, scale, legend, panel: panelOpts, selected: selected ?? null, onSelect };
+  const pick = (id) => {
+    const next = id != null && id === o.selected ? null : id ?? null;
+    if (o.onSelect) o.onSelect(next, id); else update({ selected: next });
+  };
+  const map = basemap(el, base, { ...mapOpts, tip, onPick: (id) => pick(id) });
+  const panel = panelOpts?.el
+    ? mapPanel(panelOpts.el, { desktopClose: panelOpts.desktopClose, closeLabel: panelOpts.closeLabel, onClose: () => { if (o.selected != null) pick(o.selected); } })
+    : null;
+  function update(next = {}) {
+    Object.assign(o, next);
+    const get = typeof o.value === "function" ? o.value : (id) => o.value?.[id];
+    if (o.scale) map.fill((id) => o.scale.color(get(id)));
+    map.select(o.selected);
+    if (o.legend?.el && o.scale) {
+      const { el: lel, ...lopts } = o.legend;
+      rampLegend(lel, { ...lopts, ...(o.scale.breaks ? { bins: o.scale } : { continuous: o.scale }) });
+    }
+    if (panel && o.panel?.html) {
+      const html = o.panel.html(o.selected);
+      if (o.selected != null) panel.open(html); else panel.show(html);
+    }
+    return api;
+  }
+  const api = { map, panel, update, get selected() { return o.selected; } };
+  if (o.scale) update(); // otherwise the first update() draws it
+  return api;
 }
 
 // ---------- Color bins ----------

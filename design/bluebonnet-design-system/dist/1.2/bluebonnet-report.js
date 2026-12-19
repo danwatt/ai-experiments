@@ -1,8 +1,8 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
-//   import { fmt, sparkline, bars, dataTable, downloadCSV, urlState, segmented, yearRange,
-//            copyLink, footnotes, printReady, floatingTip, combobox, chartNotes, clickableRows, sourceCells,
-//            themeToggle, onThemeChange, player } from "./bluebonnet-report.js";
+//   import { fmt, sparkline, bars, dataTable, table, downloadCSV, urlState, segmented, yearRange,
+//            copyLink, footnotes, printReady, floatingTip, tipHTML, tipRow, cssVar, combobox, chartNotes,
+//            clickableRows, sourceCells, themeToggle, onThemeChange, player } from "./bluebonnet-report.js";
 //
 // Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
 // wiring for the segmented control and year range, footnote numbering, print preparation, a
@@ -188,6 +188,126 @@ export function sortHeaders(box, { get, set, firstAsc = () => false }) {
       const s = get();
       const sort = s.key === key ? ` aria-sort="${s.asc ? "ascending" : "descending"}"` : "";
       return `<th scope="col" data-k="${esc(key)}"${cls ? ` class="${esc(cls)}"` : ""}${sort}><button type="button" class="bb-sort">${label}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`;
+    },
+  };
+}
+
+/**
+ * A data table the page redraws: sortable heads, clickable rows, sources, bars in cells, a total row and a
+ * "Show all" limit. The page filters; table() sorts, formats and draws.
+ *   const t = table(document.getElementById("schools"), {
+ *     columns: [
+ *       { key: "name", label: "School", text: true, rowHeader: true },
+ *       { key: "enr", label: "Enrollment", format: (v) => fmt.num(v), bar: true },
+ *       { key: "pp", label: "Per student", value: (r) => r.spend / r.enr, format: (v) => fmt.money(v, { compact: false }), src: (r) => r.srcId },
+ *     ],
+ *     sort: { key: "enr", asc: false }, onSort: (s) => view.set({ sort: s.key, asc: s.asc }),
+ *     rowId: (r) => r.id, onRow: (r) => select(r.id), highlight: (r) => r.id === selected,
+ *     className: "bb-table--compact bb-table--sticky", empty: "No schools match these filters.",
+ *   });
+ *   t.update(rows);                 // on every filter change; keeps the sort
+ * el is a <table> to fill, or a box (a .bb-table-wrap) to draw a new <table class="bb-table …"> into.
+ * Columns: key, label (HTML), value(r) (default r[key]), format(v, r) → HTML (default the value, escaped),
+ * cell(r, v) → HTML (replaces format), text (left-aligned, sorts A to Z first; default: the first value is a
+ * string), rowHeader (a <th scope="row">), bar (a .bb-cellbar scaled to the column's largest value), cls(v, r)
+ * (extra classes on the cell, such as "bb-neg"), src(r) (a data-src value for sourceCells), sort: false, and
+ * sortValue(r) when the sort differs from the value, and cardLabel (the data-label text; default the label without
+ * its tags). Nulls show as nullText ("–") and always sort last.
+ * Options: sort ({ key, asc }; leave out for a fixed order), onSort(s), firstAsc(key), rowId(r) (data-id),
+ * onRow(r, event) (rows become .bb-table--rows with keyboard access), highlight(r) (.is-highlight),
+ * rowClass(r), total ({ cells: { key: HTML }, position: "top" | "bottom" }, or a function of the shown rows
+ * that returns one), limit and more (a button: "Show all N"), empty, caption, className, labels (data-label on
+ * each cell, for .bb-table--cards; default true).
+ * Returns { update(rows, opts), sort(key, asc), rows(), csv(filename), el }.
+ */
+export function table(el, opts = {}) {
+  let o = { nullText: "–", labels: true, ...opts };
+  let data = [], state = o.sort ? { ...o.sort } : null, showAll = false;
+  const own = el.tagName !== "TABLE";
+  const isText = (c) => c.text ?? (typeof val(c, data.find((r) => val(c, r) != null)) === "string");
+  const val = (c, r) => (r == null ? null : c.value ? c.value(r) : r[c.key]);
+  const plain = (h) => String(h ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const sorter = state && sortHeaders(el, {
+    get: () => state,
+    set: (s) => { state = s; o.onSort?.(s); draw(); },
+    firstAsc: (k) => (o.firstAsc ? o.firstAsc(k) : isText(o.columns.find((c) => c.key === k) || {})),
+  });
+  if (o.onRow) {
+    el.addEventListener("click", (e) => {
+      const tr = e.target.closest?.("tbody tr[data-row]");
+      if (!tr || !el.contains(tr)) return;
+      const r = shownRows[+tr.dataset.row];
+      if (r) o.onRow(r, e);
+    });
+    clickableRows(el);
+  }
+  if (o.more) o.more.addEventListener("click", () => { showAll = true; draw(); });
+
+  let shownRows = [];
+  function sorted() {
+    const list = data.slice();
+    if (!state) return list;
+    const c = o.columns.find((x) => x.key === state.key);
+    if (!c) return list;
+    const get = c.sortValue || ((r) => val(c, r));
+    const dir = state.asc ? 1 : -1;
+    return list.sort((a, b) => {
+      const x = get(a), y = get(b);
+      if (x == null || Number.isNaN(x)) return y == null || Number.isNaN(y) ? 0 : 1;
+      if (y == null || Number.isNaN(y)) return -1;
+      return dir * (typeof x === "string" ? x.localeCompare(y) : x < y ? -1 : x > y ? 1 : 0);
+    });
+  }
+  function draw() {
+    const cols = o.columns, text = cols.map(isText);
+    const all = sorted();
+    shownRows = o.limit && !showAll ? all.slice(0, o.limit) : all;
+    const max = cols.map((c) => (c.bar ? Math.max(0, ...shownRows.map((r) => +val(c, r) || 0)) || 1 : 0));
+    const lbl = (c) => (o.labels ? ` data-label="${esc(c.cardLabel ?? plain(c.label ?? c.key))}"` : "");
+    const head = cols.map((c, i) => {
+      const cls = text[i] ? "bb-txt" : "bb-num";
+      return sorter && c.sort !== false ? sorter.th(c.key, c.label ?? esc(c.key), cls) : `<th scope="col" class="${cls}">${c.label ?? esc(c.key)}</th>`;
+    }).join("");
+    const cell = (c, i, r) => {
+      const v = val(c, r);
+      let html = c.cell ? c.cell(r, v) : v == null ? o.nullText : c.format ? c.format(v, r) : esc(v);
+      if (c.bar && v != null) html = `<span class="bb-cellbar" style="--v:${Math.max(0, +v || 0) / max[i]}">${html}</span>`;
+      const cls = [text[i] ? "bb-txt" : "bb-num", c.cls?.(v, r)].filter(Boolean).join(" ");
+      const src = c.src ? c.src(r) : null;
+      const tag = c.rowHeader ? 'th scope="row"' : "td";
+      return `<${tag} class="${cls}"${lbl(c)}${src != null ? ` data-src="${esc(src)}"` : ""}>${html}</${tag.slice(0, 2)}>`;
+    };
+    const body = shownRows.map((r, n) => {
+      const cls = [o.highlight?.(r) ? "is-highlight" : "", o.rowClass?.(r) || ""].filter(Boolean).join(" ");
+      const id = o.rowId ? ` data-id="${esc(o.rowId(r))}"` : "";
+      return `<tr data-row="${n}"${id}${cls ? ` class="${cls}"` : ""}>${cols.map((c, i) => cell(c, i, r)).join("")}</tr>`;
+    }).join("");
+    const t = typeof o.total === "function" ? o.total(all) : o.total;
+    const totalRow = t ? `<tr class="is-total">${cols.map((c, i) => `<td class="${text[i] ? "bb-txt" : "bb-num"}"${lbl(c)}>${t.cells?.[c.key] ?? ""}</td>`).join("")}</tr>` : "";
+    const empty = !all.length && o.empty ? `<tr><td colspan="${cols.length}">${o.empty}</td></tr>` : "";
+    const rowsHTML = t?.position === "bottom" ? body + totalRow : totalRow + body;
+    const inner = `${o.caption ? `<caption>${o.caption}</caption>` : ""}<thead><tr>${head}</tr></thead><tbody>${rowsHTML || empty}</tbody>`;
+    const classes = ["bb-table", o.onRow ? "bb-table--rows" : "", o.className || ""].filter(Boolean).join(" ");
+    if (own) {
+      const wrap = el.scrollTop; // keep the place in a scrolling box across redraws
+      el.innerHTML = `<table class="${classes}">${inner}</table>`;
+      el.scrollTop = wrap;
+    } else {
+      el.classList.add(...classes.split(/\s+/).filter(Boolean));
+      el.innerHTML = inner;
+    }
+    if (o.more) {
+      o.more.hidden = showAll || !o.limit || all.length <= o.limit;
+      o.more.textContent = `Show all ${all.length.toLocaleString("en-US")}`;
+    }
+  }
+  return {
+    el,
+    update(rows, next) { data = rows || []; if (next) { o = { ...o, ...next }; if (next.sort) state = { ...next.sort }; if ("limit" in next) showAll = false; } draw(); return this; },
+    sort(key, asc) { state = { key, asc: !!asc }; draw(); return this; },
+    rows: () => shownRows.slice(),
+    csv(filename = "data.csv") {
+      downloadCSV(sorted(), filename, o.columns.map((c) => ({ key: (r) => val(c, r), label: plain(c.label ?? c.key) })));
     },
   };
 }
@@ -423,6 +543,41 @@ export function floatingTip({ offset = 14, margin = 8 } = {}) {
   const hide = () => { el.hidden = true; };
   addEventListener("scroll", hide, { passive: true });
   return { el, show, showFor, move, hide };
+}
+
+/**
+ * One label–value line in a tip, the label left and the value right in bold: tipRow("Wind", "31%", { color: "var(--chart-2)" }).
+ * color puts a swatch before the label; total: true rules a line above it (a total, or the start of a second group).
+ * label and value are HTML.
+ */
+export function tipRow(label, value, { color, total = false } = {}) {
+  const sw = color ? `<i class="bb-tip__swatch" style="--bb-swatch:${esc(color)}"></i>` : "";
+  return `<p class="bb-tip__kv${total ? " bb-tip__kv--total" : ""}"><span>${sw}${label}</span><b>${value ?? "–"}</b></p>`;
+}
+
+/**
+ * The inside of a .bb-tip, for floatingTip().show(), basemap({ tip }) or heatStrip({ tip }):
+ *   tipHTML({ title: "Llano County", value: "+1.8°F",
+ *             rows: [["2016–2025", "66.1°F"], { label: "Total", value: "12 GW", total: true }],
+ *             lines: ["Peak Mar 27"], note: "Click to chart this county" })
+ * title is bold, value large, rows go through tipRow() ([label, value, color] or { label, value, color, total }),
+ * lines are muted sentences and note is the italic line at the end. Every part is optional; all are HTML.
+ */
+export function tipHTML({ title, value, rows = [], lines = [], note } = {}) {
+  const row = (r) => (Array.isArray(r) ? tipRow(r[0], r[1], { color: r[2] }) : tipRow(r.label, r.value, r));
+  return (title != null && title !== "" ? `<p class="bb-tip__title">${title}</p>` : "") +
+    (value != null && value !== "" ? `<p class="bb-tip__value">${value}</p>` : "") +
+    rows.filter(Boolean).map(row).join("") +
+    lines.filter((l) => l != null && l !== "").map((l) => `<p class="bb-tip__row">${l}</p>`).join("") +
+    (note ? `<p class="bb-tip__note">${note}</p>` : "");
+}
+
+/**
+ * A token's computed value, for libraries that can't read var(): cssVar("--ink") → "rgb(…)" or "#1b2a3a".
+ * Read it again after a theme change (onThemeChange). el defaults to <html>.
+ */
+export function cssVar(name, el = document.documentElement) {
+  return getComputedStyle(el).getPropertyValue(name.startsWith("--") ? name : "--" + name).trim();
 }
 
 /**

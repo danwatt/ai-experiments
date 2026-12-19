@@ -327,7 +327,7 @@
       <div class="part"><h3>Floating chart tip</h3>
         <div class="part__demo">
           <div class="bb-tip" style="position: static; display: inline-block"><span class="bb-tip__title">Kendall County, 2026 <span class="bb-badge bb-badge--prelim">Preliminary</span></span><div><span class="bb-tip__value">Mar 29</span> peak bloom</div><div class="bb-tip__row">Hill Country · 58 reports</div><div class="bb-tip__note">Late reports still being checked.</div></div>
-          <p style="margin-top: var(--space-3)"><code>floatingTip()</code> in <code>report.js</code> places it beside the pointer, or under a focused mark.</p>
+          <p style="margin-top: var(--space-3)"><code>floatingTip()</code> in <code>report.js</code> places it beside the pointer, or under a focused mark. <code>tipHTML({ title, value, rows, lines, note })</code> builds what goes inside, for a map, heat strip or hand-drawn chart; <code>tipRow(label, value, { color, total })</code> is one label–value line.</p>
         </div>
       </div>
 
@@ -494,6 +494,14 @@
         </div>
       </div>
 
+      <div class="part part--wide"><h3>Table from rows: sort, pick, total, bars</h3>
+        <div class="part__demo">
+          <div class="bb-table-wrap" id="spec-table"></div>
+          <p class="bb-notice" id="spec-table-out">Click a column to sort, a row to pick its county.</p>
+          <p><code>table(el, { columns, sort, onRow, highlight, total })</code> in <code>report.js</code> draws a <code>.bb-table</code> from rows and redraws it with <code>update(rows)</code>, keeping the sort. Columns take <code>value</code>, <code>format</code>, <code>bar</code> (a <code>.bb-cellbar</code>), <code>cls</code> and <code>src</code> (a number with its source); nulls show a dash and sort last. Rows get tab stops and Enter, a <code>limit</code> adds “Show all”, and <code>csv()</code> downloads what's shown.</p>
+        </div>
+      </div>
+
       <div class="part part--wide-chart"><h3>Dumbbell rows: two years per row</h3>
         <div class="part__demo">
           <div class="bb-legend bb-legend--inline"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--ring"></span>2025</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch: var(--chart-5)"></span>2026</li></ul></div>
@@ -656,7 +664,7 @@
   <section aria-labelledby="h-maps">
     <p class="text-label eyebrow">Maps</p>
     <h2 id="h-maps">Base layer and legend</h2>
-    <p>Five <code>map-*</code> tokens draw the quiet base map (land, water, roads, boundaries, labels) so data fills from the chart ramps read first. <code>bluebonnet-map.js</code> draws Texas from <code>maps/texas.js</code>: 254 counties, Interstates and U.S. highways, and city labels that keep their size on a phone. <code>bins()</code> sorts values into ramp steps, <code>rampLegend()</code> labels the breaks with a no-data swatch, and <code>.bb-mapgrid</code> puts the legend and the picked county's figures beside the map. On a phone, the figures for a tapped county rise from the bottom of the screen.</p>
+    <p>Five <code>map-*</code> tokens draw the quiet base map (land, water, roads, boundaries, labels) so data fills from the chart ramps read first. <code>bluebonnet-map.js</code> draws Texas from <code>maps/texas.js</code>: 254 counties, Interstates and U.S. highways, and city labels that keep their size on a phone. <code>bins()</code> sorts values into ramp steps, <code>rampLegend()</code> labels the breaks with a no-data swatch, and <code>.bb-mapgrid</code> puts the legend and the picked county's figures beside the map. <code>choropleth()</code> does all of it in one call: base map, fill, legend, detail panel and a pick that clears when you pick the county again. On a phone, the figures for a tapped county rise from the bottom of the screen.</p>
     <figure class="bb-chart bb-chart--unnumbered" id="spec-map-fig">
       <div class="bb-chart__head">
         <div>
@@ -681,19 +689,19 @@
 &lt;/div&gt;
 &lt;script type="module"&gt;
 import texas from "./dist/1.2/maps/texas.js";
-import { basemap, bins, rampLegend, mapPanel } from "./dist/1.2/bluebonnet-map.js";
-import { fmt } from "./dist/1.2/bluebonnet-report.js";
+import { bins, choropleth } from "./dist/1.2/bluebonnet-map.js";
+import { fmt, tipHTML } from "./dist/1.2/bluebonnet-report.js";
 
 const b = bins(Object.values(share), { breaks: [0.4, 0.5, 0.6, 0.7] });  // or { n: 5 } for quantiles
-const panel = mapPanel(document.getElementById("detail"), { onClose: () =&gt; pick(null) });
-const map = basemap(document.getElementById("map"), texas, {
+const cmap = choropleth(document.getElementById("map"), texas, {
   labelledby: "map-title",
-  tip: (fips) =&gt; `&lt;p class="bb-tip__title"&gt;${texas.counties[fips].name} County&lt;/p&gt;…`,
-  onPick: (fips) =&gt; pick(fips),
+  value: share, scale: b,                                     // an object of fips → value, or a function
+  legend: { el: document.getElementById("legend"), title: "Share in bloom", format: (v) =&gt; fmt.pct(v, { digits: 0 }), noData: "Not surveyed" },
+  tip: (fips) =&gt; tipHTML({ title: `${texas.counties[fips].name} County`, value: fmt.pct(share[fips]) }),
+  panel: { el: document.getElementById("detail"), html: (fips) =&gt; fips ? detailHTML(fips) : statewideHTML() },
 });
-map.fill((fips) =&gt; b.color(share[fips]));  // null leaves map-land: no data
-rampLegend(document.getElementById("legend"), { title: "Share in bloom", bins: b, format: (v) =&gt; fmt.pct(v, { digits: 0 }), noData: "Not surveyed" });
-function pick(fips) { map.select(fips); fips ? panel.open(detailHTML(fips)) : panel.show(statewideHTML()); }
+// picking a county opens its detail (a sheet on phones); picking it again, or ×, clears it.
+// cmap.update({ value, scale, legend, selected }) redraws after a filter change.
 &lt;/script&gt;</code></pre></div></details>
     <h3>Tarrant County</h3>
     <p><code>maps/tarrant.js</code> is the same kind of base map for one county: its 21 school districts as areas, keyed by the Census GEOID that is also the NCES district id, with freeways, highways, lakes, the Trinity and city labels. Pass it to <code>basemap()</code> like Texas. Each district carries <code>share</code>, the part of it inside the county, because six of them (Northwest, Azle and Burleson among them) lie mostly outside the county.</p>
@@ -748,6 +756,7 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
     <p class="text-label eyebrow">Charts</p>
     <h2 id="h-charts">Data in the field</h2>
     <p>Eight series colors in a fixed order, four more you opt into, one ramp for magnitude and one for values around a center. Assign series in order. Stop at eight unless the chart is a stack or labeled lines; past twelve, fold the rest into Other or use small multiples. Slots 13–16 are for maps of up to 16 areas, assigned so touching areas stay apart. The order was checked for colorblind separation between neighbors in both themes.</p>
+    <p>Mount every TanStack chart with <code>chart(el, definition, { height, label })</code> from <code>bluebonnet-marks.js</code>. It destroys the chart already in the box before drawing the new one, so a page that redraws on every filter change doesn't pile up pointer listeners and tooltips. Height comes from <code>--bb-plot-h</code> and the label from <code>data-label</code> unless you pass them.</p>
     <div class="series" id="series"></div>
     <div class="ramp-row"><span>chart-seq-1–7</span><div class="ramp" id="ramp-seq"></div></div>
     <div class="ramp-row"><span>chart-div-1–7</span><div class="ramp" id="ramp-div"></div></div>
@@ -1061,8 +1070,8 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
 })();
 </script>
 <script type="module">
-import { sparkline, segmented, yearRange, footnotes, combobox, fmt, heatStrip, sourceCells, player } from "./dist/1.2/bluebonnet-report.js";
-import { basemap, bins, continuous, rampLegend, mapPanel, markerLegend } from "./dist/1.2/bluebonnet-map.js";
+import { sparkline, segmented, yearRange, footnotes, combobox, fmt, heatStrip, sourceCells, player, table, tipHTML } from "./dist/1.2/bluebonnet-report.js";
+import { basemap, bins, choropleth, continuous, rampLegend, mapPanel, markerLegend } from "./dist/1.2/bluebonnet-map.js";
 import texas from "./dist/1.2/maps/texas.js";
 import { COUNTIES } from "./templates/sample-data.js";
 // Capture each demo's markup before the helpers fill it in, for the code under each part.
@@ -1133,6 +1142,26 @@ combobox(document.getElementById("spec-combo"), {
   onPick: (c) => { comboOut.textContent = `Showing ${c.county} County, ${c.region}.`; },
   onClear: () => { comboOut.textContent = "Showing all counties."; },
 });
+// Table from rows: sortable, clickable, with a total and bars in the reports column.
+{
+  const out = document.getElementById("spec-table-out");
+  let picked = null;
+  const t = table(document.getElementById("spec-table"), {
+    columns: [
+      { key: "county", label: "County", rowHeader: true },
+      { key: "region", label: "Region" },
+      { key: "r2026", label: 'Reports<span class="bb-unit">2026</span>', format: (v) => fmt.num(v), bar: true },
+      { key: "change", label: "Change", value: (c) => (c.r2026 - c.r2025) / c.r2025, format: (v) => fmt.change(v, { unit: "%", digits: 0 }), cls: (v) => (v < 0 ? "bb-neg" : "bb-pos") },
+      { key: "bloom", label: "In bloom", format: (v) => fmt.pct(v, { digits: 0 }) },
+    ],
+    sort: { key: "r2026", asc: false },
+    rowId: (c) => c.county, highlight: (c) => c.county === picked,
+    onRow: (c) => { picked = picked === c.county ? null : c.county; out.textContent = picked ? `Picked ${c.county} County, ${c.region}.` : "Click a column to sort, a row to pick its county."; t.update(COUNTIES.slice(0, 8)); },
+    total: (rows) => ({ cells: { county: `All ${rows.length}`, r2026: fmt.num(rows.reduce((a, c) => a + c.r2026, 0)) }, position: "bottom" }),
+    className: "bb-table--compact",
+  });
+  t.update(COUNTIES.slice(0, 8));
+}
 // Live Texas map: sample counties, binned share in bloom or a continuous change in peak day.
 {
   const fips = Object.fromEntries(Object.entries(texas.counties).map(([f, c]) => [c.name, f]));
@@ -1145,7 +1174,7 @@ combobox(document.getElementById("spec-combo"), {
   const days = (v) => (v === 0 ? "0" : fmt.change(v, { digits: 0 }));
   const day = (doy) => new Date(2026, 0, doy).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const legendEl = document.getElementById("spec-map-legend");
-  let measure = "bloom", picked = null;
+  let measure = "bloom";
   const facts = (c) => `<dl class="bb-facts">
       <div><dt>In bloom at peak</dt><dd>${pct(c.bloom)}</dd><dd class="bb-facts__note">of ${fmt.num(c.miles, { digits: 1 })} route miles</dd></div>
       <div><dt>Peak bloom</dt><dd>${day(c.peak2026)}</dd><dd class="bb-facts__note">${Math.abs(c.peak2026 - c.peak2025)} days ${c.peak2026 < c.peak2025 ? "earlier" : "later"} than 2025</dd></div>
@@ -1155,33 +1184,29 @@ combobox(document.getElementById("spec-combo"), {
     const c = rows[f];
     return `<h4 class="bb-mapgrid__title">${texas.counties[f].name} County</h4>` + (c ? facts(c) : `<p class="bb-chart__note">Not surveyed in 2026.</p>`);
   };
-  const panel = mapPanel(document.getElementById("spec-map-detail"), { onClose: () => pick(null) });
-  const map = basemap(document.getElementById("spec-map"), texas, {
+  const cmap = choropleth(document.getElementById("spec-map"), texas, {
     labelledby: "spec-map-title",
     tip: (f) => {
-      const c = rows[f], name = `<p class="bb-tip__title">${texas.counties[f].name} County</p>`;
-      if (!c) return name + `<p class="bb-tip__row">Not surveyed</p>`;
-      return name + (measure === "bloom" ? `<p class="bb-tip__value">${pct(c.bloom)} in bloom</p>` : `<p class="bb-tip__value">${days(shift[f])} days</p><p class="bb-tip__row">Peak ${day(c.peak2026)}</p>`);
+      const c = rows[f], title = `${texas.counties[f].name} County`;
+      if (!c) return tipHTML({ title, lines: ["Not surveyed"] });
+      return measure === "bloom" ? tipHTML({ title, value: `${pct(c.bloom)} in bloom` }) : tipHTML({ title, value: `${days(shift[f])} days`, lines: [`Peak ${day(c.peak2026)}`] });
     },
-    onPick: (f) => pick(picked === f ? null : f),
+    panel: { el: document.getElementById("spec-map-detail"), html: detail },
   });
-  function pick(f) { picked = f; map.select(f); f ? panel.open(detail(f)) : panel.show(detail(null)); }
   function draw() {
     const title = document.getElementById("spec-map-title"), note = document.getElementById("spec-map-note");
     if (measure === "bloom") {
-      map.fill((f) => shareBins.color(share[f]));
-      rampLegend(legendEl, { title: "Share of route in bloom at peak", bins: shareBins, format: pct, noData: "Not surveyed" });
+      cmap.update({ value: share, scale: shareBins, legend: { el: legendEl, title: "Share of route in bloom at peak", format: pct, noData: "Not surveyed" } });
       title.textContent = "Llano and Burnet had the most roadside in bloom at peak";
       note.textContent = "Share of each surveyed route in bloom at peak, 2026. Hover or tap a county; click to pick it.";
     } else {
-      map.fill((f) => shiftRamp.color(shift[f]));
-      rampLegend(legendEl, { title: "Peak bloom, days vs 2025", continuous: shiftRamp, ticks: [-12, -6, 0, 6, 12], format: days, noData: "Not surveyed" });
+      cmap.update({ value: shift, scale: shiftRamp, legend: { el: legendEl, title: "Peak bloom, days vs 2025", ticks: [-12, -6, 0, 6, 12], format: days, noData: "Not surveyed" } });
       title.textContent = "Every surveyed county peaked a week or more earlier than in 2025";
       note.textContent = "Peak bloom day in 2026 minus 2025; negative is earlier. Continuous color, centered on no change.";
     }
   }
   segmented(document.getElementById("spec-map-measure"), { onChange: (v) => { measure = v; draw(); } });
-  draw(); pick(null);
+  draw();
 }
 // Tarrant County: school districts by the share inside the county.
 {

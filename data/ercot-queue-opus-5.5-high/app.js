@@ -1,13 +1,13 @@
 // ERCOT interconnection queue report. Reads window.QUEUE (data.js) and Bluebonnet's Texas base map.
-import { barX, barY, colorLegend, defineChart, lineY, mountChart, stack } from "@tanstack/charts";
+import { barX, barY, colorLegend, defineChart, lineY, stack } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { categorical, focus, theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
-import { endLabels, figureTools } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
-import { basemap, bins, mapPanel, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import { chart, endLabels, figureTools } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
+import { bins, choropleth, pin } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { bars, combobox, copyLink, dataTable, downloadCSV, fmt, footnotes, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { bars, combobox, table, copyLink, dataTable, downloadCSV, fmt, footnotes, printReady, segmented, sparkline, tipHTML, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const Q = window.QUEUE;
 const P = Q.projects, S = Q.summary, LL = Q.largeLoads;
@@ -113,10 +113,6 @@ const stageWord = (s) => ["in the queue", "with a signed agreement", "funded", "
 
 // ---------- Map ----------
 const BINS = bins([], { breaks: [100, 300, 600, 1200, 2500, 5000] });
-rampLegend(document.getElementById("ramp-legend"), {
-  title: "Capacity planned in the county, MW", bins: BINS, noData: "No projects",
-  format: (v) => (v >= 1000 ? `${v / 1000}K` : String(v)),
-});
 
 const DC = {};
 for (const f of LL.figures.filter((f) => f.group === "county-base" || f.group === "county-all")) {
@@ -131,34 +127,29 @@ function countyTip(fips) {
   const c = BM.counties[fips], rows = byCounty[fips] || {};
   const tot = TYPES.reduce((s, t) => s + (rows[t] || 0), 0);
   const d = DC[fips];
-  return `<p class="bb-tip__title">${esc(c.name)} County</p><p class="bb-tip__value">${mwFmt(tot)}</p>` +
-    TYPES.filter((t) => rows[t]).map((t) => `<p class="bb-tip__row"><i class="bb-dot bb-dot--square" style="--bb-swatch:${colorOf[t]}"></i>${t} <b>${mwFmt(rows[t])}</b></p>`).join("") +
-    (d ? `<p class="bb-tip__note">Large loads in Batch Zero (Sep 2026): ${d.all ? `${mwFmt(d.all)} base and studied` : ""}${d.all && d.base ? "; " : ""}${d.base ? `${mwFmt(d.base)} base` : ""}</p>` : "");
+  return tipHTML({
+    title: `${esc(c.name)} County`, value: mwFmt(tot),
+    rows: TYPES.filter((t) => rows[t]).map((t) => [t, mwFmt(rows[t]), colorOf[t]]),
+    note: d && `Large loads in Batch Zero (Sep 2026): ${d.all ? `${mwFmt(d.all)} base and studied` : ""}${d.all && d.base ? "; " : ""}${d.base ? `${mwFmt(d.base)} base` : ""}`,
+  });
 }
-const map = basemap(document.getElementById("map"), BM, {
+let detail = "";
+const cmap = choropleth(document.getElementById("map"), BM, {
   labelledby: "map-title",
   cities: { label: 1, dots: 2 }, // the data center callouts need the room
   tip: countyTip,
-  onPick: (fips) => {
-    const name = BM.counties[fips].name;
-    view.set({ county: view.get().county === name ? "" : name });
-  },
+  legend: { el: document.getElementById("ramp-legend"), title: "Capacity planned in the county, MW", noData: "No projects",
+    format: (v) => (v >= 1000 ? `${v / 1000}K` : String(v)) },
+  panel: { el: document.getElementById("detail"), html: () => detail },
+  onSelect: (fips) => view.set({ county: fips ? BM.counties[fips].name : "" }),
 });
+const map = cmap.map;
 map.over.innerHTML = `<g class="q-dc" id="dc">${Object.entries(DC).map(([f, d]) => {
   const c = BM.counties[f], v = Math.max(d.base || 0, d.all || 0), left = DC_LEFT.has(d.name);
   return pin(c.x, c.y, `<rect x="-5" y="-5" width="10" height="10" transform="rotate(45)"/><text x="${left ? -12 : 12}" y="4" text-anchor="${left ? "end" : "start"}">${esc(d.name)} ${gw(v)}</text>`, `data-id="${f}"`);
 }).join("")}</g>`;
-const panel = mapPanel(document.getElementById("detail"), { onClose: () => view.set({ county: "" }) });
 
 // ---------- Charts ----------
-// Redraws destroy the old host first: clearing the element alone leaves its pointer listeners and tooltip alive.
-const hosts = {};
-function mount(id, definition, height, ariaLabel) {
-  const el = document.getElementById(id);
-  hosts[id]?.destroy();
-  el.textContent = "";
-  hosts[id] = mountChart(el, { definition, height, ariaLabel, idPrefix: id });
-}
 function replaceTable(fig, html) {
   fig.querySelector(".bb-chart__table")?.remove();
   fig.insertAdjacentHTML("beforeend", html);
@@ -184,7 +175,7 @@ function drawCod(rows, s) {
     : half === peakYear[0] ? `Developers say half of it will be online by the end of ${half}, the biggest year`
     : `Developers say half of it will be online by the end of ${half}; ${peakYear[0]} is the biggest year`;
   document.getElementById("cod-note").textContent = `Capacity ${stageWord(s)} by projected online year, GW${s.county ? `, ${s.county} County` : ""}. ${mwFmt(sum(rows.filter((p) => p.cod && p.cod < S.asOf)))} has a projected date that has already passed.`;
-  mount("chart-cod", defineChart({
+  chart("chart-cod", defineChart({
     marks: [barY(data, { x: "year", y: "gw", color: "type", layout: stack({ order: TYPES }), stroke: "var(--surface-raised)", strokeWidth: 1, radius: { end: 2 } })],
     scales: {
       x: { scale: () => scaleBand().domain(years).padding(0.25) },
@@ -194,7 +185,7 @@ function drawCod(rows, s) {
     focus: "group-x",
     theme,
     tooltip: { use: tooltip, format: (p) => `${p.datum.year}, ${p.datum.type}: ${fmt.num(p.datum.gw, { digits: 1 })} GW` },
-  }), 300, "Capacity by projected online year and type");
+  }), { height: 300, label: "Capacity by projected online year and type" });
   const table = years.map((y) => ({ year: y, ...Object.fromEntries(types.map((t) => [t, data.find((d) => d.year === y && d.type === t)?.gw ?? 0])) }));
   replaceTable(document.getElementById("fig-cod"), dataTable(table, [{ key: "year", label: "Year" }, ...types.map((t) => ({ key: t, label: `${t}, GW`, numeric: true, format: (v) => fmt.num(v, { digits: 1 }) }))], { caption: "Capacity by projected online year" }));
   codRows.splice(0, codRows.length, ...table);
@@ -202,8 +193,7 @@ function drawCod(rows, s) {
 const codRows = [];
 
 // ---------- Render ----------
-let shown = [], limit = 60;
-const tbody = document.querySelector("#table tbody");
+let shown = [];
 function render(s) {
   segType.set(s.type); segStage.set(String(s.stage)); range.set([s.from, s.to]);
   countyPick.set(s.county || null); document.getElementById("dc-toggle").checked = s.dc;
@@ -218,9 +208,7 @@ function render(s) {
   }
   const countyMW = Object.fromEntries(Object.entries(byCounty).map(([f, r]) => [f, Object.values(r).reduce((a, b) => a + b, 0)]));
   const nonzero = Object.values(countyMW).filter((v) => v > 0).length;
-  map.fill((f) => (countyMW[f] > 0 ? BINS.color(countyMW[f]) : null));
   const selFips = s.county ? fipsByName[s.county.toLowerCase()] : null;
-  map.select(selFips);
   document.getElementById("dc").style.display = s.dc ? "" : "none";
   const mapTotal = sum(mapRows);
   const topC = Object.entries(byCounty).map(([f, r]) => [BM.counties[f].name, Object.values(r).reduce((a, b) => a + b, 0)]).sort((a, b) => b[1] - a[1]);
@@ -236,14 +224,14 @@ function render(s) {
   // side panel
   const byType = TYPES.map((t) => ({ t, mw: sum(rows.filter((p) => p.type === t)) })).filter((r) => r.mw > 0);
   const dc = selFips && DC[selFips];
-  const detail = `<h4 class="bb-mapgrid__title">${s.county ? `${esc(s.county)} County` : "Statewide"}</h4>
+  detail = `<h4 class="bb-mapgrid__title">${s.county ? `${esc(s.county)} County` : "Statewide"}</h4>
     <dl class="bb-facts">
       <div><dt>Capacity</dt><dd>${mwFmt(sum(rows))}</dd><dd class="bb-facts__note">${rows.length.toLocaleString()} project${rows.length === 1 ? "" : "s"}, ${stageWord(s)}</dd></div>
       ${byType.map((r) => `<div><dt><i class="bb-dot bb-dot--square" style="--bb-swatch:${colorOf[r.t]}"></i>${r.t}</dt><dd>${mwFmt(r.mw)}</dd></div>`).join("")}
       ${dc ? `<div><dt><i class="bb-dot bb-dot--diamond" style="--bb-swatch:var(--chart-focus)"></i>Large loads</dt><dd>${mwFmt(Math.max(dc.base || 0, dc.all || 0))}</dd><dd class="bb-facts__note">${dc.all ? "Base and studied" : "Base load"} in Batch Zero, Sep 2026</dd></div>` : ""}
     </dl>
     ${s.county ? `<button class="bb-btn bb-btn--quiet bb-btn--sm" type="button" id="clear">Show all counties</button>` : ""}`;
-  if (s.county) panel.open(detail); else panel.show(detail);
+  cmap.update({ value: (f) => (countyMW[f] > 0 ? countyMW[f] : null), scale: BINS, selected: selFips || null });
   document.getElementById("clear")?.addEventListener("click", () => view.set({ county: "" }));
 
   const notice = document.getElementById("notice");
@@ -253,26 +241,24 @@ function render(s) {
   drawCod(rows, s);
 
   // table
-  document.getElementById("caption").textContent = `${shown.length.toLocaleString()} projects${s.county ? ` in ${s.county} County` : ""}, largest first`;
-  limit = 60;
   drawTable();
 }
+const queueTable = table(document.getElementById("table"), {
+  columns: [
+    { key: "name", label: "Project", text: true, rowHeader: true, cell: (p) => `${esc(p.name)}<span class="q-inr bb-id bb-muted">${esc(p.inr)}</span>` },
+    { key: "county", label: "County", text: true },
+    { key: "type", label: "Type", text: true, cell: (p) => `<i class="bb-dot bb-dot--square" style="--bb-swatch:${colorOf[p.type]}"></i>${p.type} <span class="bb-id bb-muted" title="ERCOT fuel/technology code">${esc(p.fuel)}/${esc(p.tech)}</span>` },
+    { key: "stage", label: "Stage", text: true, value: (p) => STAGES[p.stage] },
+    { key: "mw", label: 'Capacity<span class="bb-unit">MW</span>', cardLabel: "Capacity MW", format: (v) => fmt.num(v, { digits: v % 1 && v < 100 ? 1 : 0 }), bar: true },
+    { key: "cod", label: 'Online<span class="bb-unit">projected</span>', cardLabel: "Online", format: (v) => fmt.month(v) },
+    { key: "entity", label: 'Developer<span class="bb-unit">interconnecting entity</span>', cardLabel: "Developer", text: true },
+  ],
+  className: "bb-table--sticky bb-table--cards bb-table--compact",
+  limit: 60, more: document.getElementById("more"), empty: "No projects match these filters.",
+});
 function drawTable() {
-  const maxMW = Math.max(1, ...shown.map((p) => p.mw));
-  tbody.innerHTML = shown.slice(0, limit).map((p) => `<tr>
-    <th scope="row">${esc(p.name)}<span class="q-inr bb-id bb-muted">${esc(p.inr)}</span></th>
-    <td data-label="County">${esc(p.county)}</td>
-    <td data-label="Type"><i class="bb-dot bb-dot--square" style="--bb-swatch:${colorOf[p.type]}"></i>${p.type} <span class="bb-id bb-muted" title="ERCOT fuel/technology code">${esc(p.fuel)}/${esc(p.tech)}</span></td>
-    <td data-label="Stage">${STAGES[p.stage]}</td>
-    <td class="bb-num" data-label="Capacity MW"><span class="bb-cellbar" style="--v:${Math.max(0, p.mw) / maxMW}">${fmt.num(p.mw, { digits: p.mw % 1 && p.mw < 100 ? 1 : 0 })}</span></td>
-    <td class="bb-num" data-label="Online">${p.cod ? fmt.month(p.cod) : "–"}</td>
-    <td data-label="Developer">${esc(p.entity)}</td>
-  </tr>`).join("") || `<tr><td colspan="7">No projects match these filters.</td></tr>`;
-  const more = document.getElementById("more");
-  more.hidden = shown.length <= limit;
-  more.textContent = `Show all ${shown.length.toLocaleString()}`;
+  queueTable.update(shown, { limit: 60, caption: `${shown.length.toLocaleString()} projects${view.get().county ? ` in ${view.get().county} County` : ""}, largest first` });
 }
-document.getElementById("more").addEventListener("click", () => { limit = Infinity; drawTable(); });
 document.getElementById("csv").addEventListener("click", () => {
   const s = view.get();
   downloadCSV(shown.map((p) => ({ inr: p.inr, project: p.name, county: p.county, cdr_zone: p.zone, type: p.type, fuel: p.fuel, technology: p.tech, stage: STAGES[p.stage], mw: p.mw, projected_cod: p.cod ?? "", ia_signed: p.ia ?? "", interconnecting_entity: p.entity })),
@@ -291,7 +277,7 @@ render(view.get());
     data.push({ id: `${t}-${k}`, type: t, stage: STAGES[k], gw: Math.max(0, mw) / 1000 });
   }
   const order = TYPES.filter((t) => t !== "Other").sort((a, b) => sum(data.filter((d) => d.type === b), (d) => d.gw) - sum(data.filter((d) => d.type === a), (d) => d.gw)).concat("Other");
-  mount("chart-stage", defineChart({
+  chart("chart-stage", defineChart({
     marks: [barX(data, { x: "gw", y: "type", color: "stage", layout: stack({ order: STAGES }), stroke: "var(--surface-raised)", strokeWidth: 1, radius: { end: 2 } })],
     scales: {
       x: { scale: scaleLinear, nice: true, grid: true, axis: { label: "GW" } },
@@ -301,7 +287,7 @@ render(view.get());
     margin: { left: 64 },
     theme,
     tooltip: { use: tooltip, format: (p) => `${p.datum.type}, ${p.datum.stage.toLowerCase()}: ${fmt.num(p.datum.gw, { digits: 1 })} GW` },
-  }), 280, "Queue capacity by type and stage reached");
+  }), { height: 280, label: "Queue capacity by type and stage reached" });
   const table = order.map((t) => ({ type: t, ...Object.fromEntries(STAGES.map((st) => [st, data.find((d) => d.type === t && d.stage === st).gw])) }));
   const fig = document.getElementById("fig-stage");
   fig.insertAdjacentHTML("beforeend", dataTable(table, [{ key: "type", label: "Type" }, ...STAGES.map((st) => ({ key: st, label: `${st}, GW`, numeric: true, format: (v) => fmt.num(v, { digits: 1 }) }))], { caption: "Capacity by stage" }));
@@ -315,7 +301,7 @@ render(view.get());
 // ---------- Trend chart (static) ----------
 {
   const rows = T.flatMap((t) => TYPES.map((k) => ({ id: `${t.month}-${k}`, x: +t.month.slice(0, 4) + (+t.month.slice(5) - 1) / 12, month: t.month, type: k, gw: t[k] / 1000 })));
-  mount("chart-trend", defineChart({
+  chart("chart-trend", defineChart({
     marks: [
       lineY(rows, { x: "x", y: "gw", z: "type", strokeWidth: 2 }),
       ...endLabels(rows, { x: "x", y: "gw", z: "type", focus: "Gas", gap: 9, format: (r) => `${r.type} ${fmt.num(r.gw)}` }),
@@ -329,7 +315,7 @@ render(view.get());
     focus: "group-x",
     theme,
     tooltip: { use: tooltip, format: (p) => `${fmt.month(p.datum.month)}, ${p.datum.type}: ${fmt.num(p.datum.gw, { digits: 1 })} GW` },
-  }), 360, "Generation queue capacity by type, Dec 2015 to Nov 2026, with gas highlighted");
+  }), { height: 360, label: "Generation queue capacity by type, Dec 2015 to Nov 2026, with gas highlighted" });
   const table = T.filter((t) => t.month.endsWith("-12") || t === tLast).map((t) => ({ month: fmt.month(t.month), ...Object.fromEntries(TYPES.map((k) => [k, t[k] / 1000])), total: trendTotal(t) / 1000 }));
   const fig = document.getElementById("fig-trend");
   fig.insertAdjacentHTML("beforeend", dataTable(table, [{ key: "month", label: "Month" }, ...TYPES.map((k) => ({ key: k, label: `${k}, GW`, numeric: true, format: (v) => fmt.num(v, { digits: 1 }) })), { key: "total", label: "Total, GW", numeric: true, format: (v) => fmt.num(v, { digits: 0 }) }], { caption: "Queue capacity at each year's end" }));
@@ -358,7 +344,7 @@ render(view.get());
 
   const R = LL.figures.filter((f) => f.group === "region").map((f) => ({ ...f, total: f.base + f.studied })).sort((a, b) => b.total - a.total);
   const data = R.flatMap((r) => [{ id: r.region + "-b", region: r.region, kind: "Base load", gw: r.base / 1000 }, { id: r.region + "-s", region: r.region, kind: "Studied load", gw: r.studied / 1000 }]);
-  mount("chart-region", defineChart({
+  chart("chart-region", defineChart({
     marks: [barX(data, { x: "gw", y: "region", color: "kind", layout: stack({ order: ["Base load", "Studied load"] }), stroke: "var(--surface-raised)", strokeWidth: 1, radius: { end: 2 } })],
     scales: {
       x: { scale: scaleLinear, nice: true, grid: true, axis: { label: "GW in 2032" } },
@@ -368,7 +354,7 @@ render(view.get());
     margin: { left: 96 },
     theme,
     tooltip: { use: tooltip, format: (p) => `${p.datum.region}, ${p.datum.kind.toLowerCase()}: ${fmt.num(p.datum.gw, { digits: 1 })} GW` },
-  }), 300, "Batch Zero large loads by ERCOT region, base and studied, GW in 2032");
+  }), { height: 300, label: "Batch Zero large loads by ERCOT region, base and studied, GW in 2032" });
   const fig = document.getElementById("fig-region");
   fig.insertAdjacentHTML("beforeend", dataTable(R, [{ key: "region", label: "Region" }, { key: "base", label: "Base, MW", numeric: true, format: (v) => fmt.num(v) }, { key: "studied", label: "Studied, MW", numeric: true, format: (v) => fmt.num(v) }, { key: "total", label: "Total, MW", numeric: true, format: (v) => fmt.num(v) }], { caption: "Batch Zero large loads by region, Sep 2026" }));
   figureTools(fig, { name: "batch-zero-by-region", rows: R.map(({ region, base, studied }) => ({ region, base_mw: base, studied_mw: studied })) });

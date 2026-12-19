@@ -1,14 +1,14 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
    and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
-import { basemap, bins, continuous, mapPanel, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
-import { fmt, heatStrip, segmented, sortHeaders, sourceCells, themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { bins, choropleth, continuous, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import { fmt, heatStrip, segmented, sourceCells, table, themeToggle, tipHTML } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { barX, barY, defineChart, dot, mountChart, stack } from "@tanstack/charts";
+import { barX, barY, defineChart, dot, stack } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { theme as chartTheme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
-import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
+import { chart, gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 
 (function () {
   const D = window.HOSP;
@@ -144,15 +144,6 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
 
   // ---------- chart helpers (TanStack Charts with the Bluebonnet theme) ----------
   const COL = { c1: "var(--c-1)", c2: "var(--c-2)", c3: "var(--c-3)", n: "var(--c-n)", ink: "var(--ink)", raised: "var(--surface-raised)" };
-  // One live chart per box: destroy the old one first, or its listeners and tooltip stay behind.
-  const mounted = new Map();
-  function mount(id, definition) {
-    const el = document.getElementById(id);
-    mounted.get(id)?.destroy();
-    mounted.delete(id);
-    el.textContent = "";
-    if (definition) mounted.set(id, mountChart(el, { definition, height: el.clientHeight || 300, ariaLabel: el.dataset.label, idPrefix: id }));
-  }
   const tick = v => fmt.tick(v, { unit: "$" });
   const yMoney = (opts = {}) => ({ scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: tick, count: opts.count || 5 } } });
   const fyLabel = fy => "FY" + fy, shortLabel = fy => "'" + String(fy).slice(2);
@@ -217,7 +208,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       // Short (transition) years would read as a collapse; leave them out and dash across the gap.
       const pts = MINI.flatMap(([s, f]) => YEARS.map(fy => { const y = yearOf(h, fy), v = y && !partial(y) ? f(y) : null; return v == null ? null : { s, year: fy, v }; }).filter(Boolean));
       const top = Math.max(0, ...pts.map(p => p.v));
-      mount("m" + id, defineChart({
+      chart("m" + id, defineChart({
         marks: gapLine(pts, { id: "line", x: "year", y: "v", z: "s", color: "s", strokeWidth: 2 }),
         scales: {
           x: { scale: scaleLinear().domain([D.first - 0.4, D.last + 0.4]), axis: { ticks: { values: YEARS, format: shortLabel } } },
@@ -289,7 +280,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     };
     const bars = ys.flatMap(y => MAIN.map(([s]) => ({ s, year: y.fy, fx: fyLabel(y.fy), v: val[s](y) })).filter(b => b.v != null));
     const exp = ys.filter(y => y.exp != null).map(y => ({ year: y.fy, fx: fyLabel(y.fy), v: y.exp, short: partial(y) }));
-    mount("cMain", defineChart({
+    chart("cMain", defineChart({
       marks: [
         barY(bars, { x: "fx", y: "v", color: "s", layout: stack({ order: MAIN.map(m => m[0]) }), stroke: COL.raised, strokeWidth: 1, radius: { end: 3 } }),
         ...gapLine(exp, { id: "exp", x: "fx", y: "v", at: "year", bridge: false, stroke: COL.c2, strokeWidth: 2 }),
@@ -313,7 +304,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       },
     }));
 
-    const small = (id, rows, fill, rowsFor) => mount(id, defineChart({
+    const small = (id, rows, fill, rowsFor) => chart(id, defineChart({
       marks: [...zeroLine(), barY(rows, { x: "fx", y: "v", fill, radius: { end: 3 } })],
       scales: { x: xBand(shortLabel, 0.3), y: yMoney({ count: 4 }) },
       focus: "nearest-x",
@@ -391,11 +382,11 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
   const AUD = [["Operating result", a => a.opInc, COL.c2], ["Property tax", a => a.tax, COL.c3], ["Investment return", a => a.invest, COL.c1], ["Everything else", auditOther, COL.n]];
   function drawAudit() {
     const h = byId[current];
-    if (!h.audit) { mount("cAudit", null); return; }
+    if (!h.audit) { chart("cAudit", null); return; }
     const as = YEARS.map(fy => ({ fy, a: auditYear(h, fy) })).filter(r => r.a);
     const bars = as.flatMap(({ fy, a }) => AUD.map(([s, f]) => ({ s, year: fy, fx: fyLabel(fy), v: f(a) })).filter(b => b.v != null));
     const chg = as.filter(r => r.a.chg != null).map(({ fy, a }) => ({ year: fy, fx: fyLabel(fy), v: a.chg }));
-    mount("cAudit", defineChart({
+    chart("cAudit", defineChart({
       marks: [
         ...zeroLine(),
         barY(bars, { x: "fx", y: "v", color: "s", layout: stack({ order: AUD.map(m => m[0]), offset: "diverging" }), stroke: COL.raised, strokeWidth: 1 }),
@@ -561,9 +552,9 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       color: v => ramp.color(v),
       tip: (r, i) => {
         const fy = fys[i], a = r.h.audit.years[fy];
-        if (!a) return `<p class="bb-tip__title">${esc(r.label)}, FY${fy}</p><p class="bb-tip__row">No audit in this data</p>`;
-        return `<p class="bb-tip__title">${esc(r.label)}, FY${fy}${a.months ? ` (${a.months} months)` : ""}</p><p class="bb-tip__value">${signedPct(M.f(a))}</p><p class="bb-tip__row">${M.row(a)}</p>` +
-          (a.months ? `<p class="bb-tip__note">A transition period: property tax is booked in the year it is levied for, so little lands here.</p>` : "");
+        if (!a) return tipHTML({ title: `${esc(r.label)}, FY${fy}`, lines: ["No audit in this data"] });
+        return tipHTML({ title: `${esc(r.label)}, FY${fy}${a.months ? ` (${a.months} months)` : ""}`, value: signedPct(M.f(a)), lines: [M.row(a)],
+          note: a.months && "A transition period: property tax is booked in the year it is levied for, so little lands here." });
       },
       onSelect: id => openDetail(id, true),
       label: `${M.title}, one row per hospital system, FY${first} to FY${D.last}. Red is a loss, blue a gain. Pick a system to see its detail.`,
@@ -574,16 +565,22 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
   segmented(document.getElementById("auditStripSeg"), { value: stripKey, onChange: v => { stripKey = v; auditStrip(); } });
 
   // ---------- all hospitals table ----------
+  const srcKey = spec => spec ? SRC.push(spec) - 1 : null;
+  const negCls = h => latest(h).net < 0 ? "bb-neg" : "";
   const COLS = [
-    { k: "name", l: "Hospital", s: h => h.name.toLowerCase() },
-    { k: "beds", l: "Beds", n: 1, s: h => latest(h).beds || 0, f: h => latest(h).beds ?? "–", src: h => cmsSrc(h, latest(h), "beds") },
-    { k: "rev", l: "Revenue", n: 1, s: h => latest(h).rev, f: h => money(latest(h).rev), src: h => cmsSrc(h, latest(h), "rev") },
-    { k: "exp", l: "Expenses", n: 1, s: h => latest(h).exp, f: h => money(latest(h).exp), src: h => cmsSrc(h, latest(h), "exp") },
-    { k: "net", l: "Net income", n: 1, s: h => latest(h).net, f: h => `<span class="${latest(h).net < 0 ? "bb-neg" : ""}">${money(latest(h).net)}</span>`, src: h => cmsSrc(h, latest(h), "net") },
-    { k: "mar", l: "Margin", n: 1, s: h => margin(latest(h)) ?? -9, f: h => `<span class="${latest(h).net < 0 ? "bb-neg" : ""}">${pct(margin(latest(h)))}</span>`, src: h => cmsSrc(h, latest(h), "margin") },
-    { k: "tax", l: "Property tax", n: 1, s: h => latest(h).tax ?? -1, f: h => money(latest(h).tax), src: h => levySrc(h, latest(h)) },
-    { k: "tsh", l: "Tax share", n: 1, s: h => taxShare(latest(h)) ?? -1, f: h => pct(taxShare(latest(h))), src: h => taxShareSrc(h) },
-    { k: "trend", l: "Revenue, FY" + D.first + "–" + D.last, n: 1, s: h => { const a = h.years[0], b = latest(h); return a.rev ? b.rev / a.rev : 0; }, f: h => spark(h) },
+    { key: "name", label: "Hospital", text: true, sortValue: h => h.name.toLowerCase(), cell: h => {
+      const y = latest(h);
+      const sub = [h.city, h.county ? h.county + " County" : "", y.fy !== D.last ? "last filed FY" + y.fy : "", nursingFlag(h) ? "nursing home programs" : ""].filter(Boolean).join(" · ");
+      return `<b>${esc(h.name)}</b><span class="bb-subline">${esc(sub)}</span>`;
+    } },
+    { key: "beds", label: "Beds", value: h => latest(h).beds, sortValue: h => latest(h).beds || 0, src: h => srcKey(cmsSrc(h, latest(h), "beds")) },
+    { key: "rev", label: "Revenue", value: h => latest(h).rev, format: money, src: h => srcKey(cmsSrc(h, latest(h), "rev")) },
+    { key: "exp", label: "Expenses", value: h => latest(h).exp, format: money, src: h => srcKey(cmsSrc(h, latest(h), "exp")) },
+    { key: "net", label: "Net income", value: h => latest(h).net, format: money, cls: (v, h) => negCls(h), src: h => srcKey(cmsSrc(h, latest(h), "net")) },
+    { key: "mar", label: "Margin", value: h => margin(latest(h)), format: pct, cls: (v, h) => negCls(h), src: h => srcKey(cmsSrc(h, latest(h), "margin")) },
+    { key: "tax", label: "Property tax", value: h => latest(h).tax, format: money, src: h => srcKey(levySrc(h, latest(h))) },
+    { key: "tsh", label: "Tax share", value: h => taxShare(latest(h)), format: pct, src: h => srcKey(taxShareSrc(h)) },
+    { key: "trend", label: "Revenue, FY" + D.first + "–" + D.last, sortValue: h => { const a = h.years[0], b = latest(h); return a.rev ? b.rev / a.rev : 0; }, cell: h => spark(h) },
   ];
   // tax share: the levy over cost report revenue, so both sources
   function taxShareSrc(h) {
@@ -591,11 +588,9 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     if (!a || !b) return null;
     return { title: "Property tax levy ÷ cost report revenue", lines: [...a.lines.slice(0, 3), ...b.lines.slice(0, 2)], links: [a.links[0], ...b.links] };
   }
-  let sortK = "rev", sortDir = -1;
-  const sorter = sortHeaders(document.getElementById("allTable"), {
-    get: () => ({ key: sortK, asc: sortDir > 0 }),
-    set: ({ key, asc }) => { sortK = key; sortDir = asc ? 1 : -1; table(); },
-    firstAsc: (k) => k === "name",
+  const allTable = table(document.getElementById("allTable"), {
+    columns: COLS, sort: { key: "rev", asc: false }, firstAsc: k => k === "name",
+    rowId: h => h.id, onRow: h => openDetail(h.id, true),
   });
   function spark(h) {
     const vals = YEARS.map(fy => { const y = yearOf(h, fy); return y && !partial(y) ? y.rev : null; }), w = 96, ht = 24;
@@ -607,28 +602,16 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     const a = h.years[0], b = latest(h), g = a.rev ? b.rev / a.rev - 1 : null;
     return `<span style="display:inline-flex;align-items:center;gap:8px"><svg class="bb-spark" viewBox="0 0 ${w} ${ht}" preserveAspectRatio="none" style="--bb-spark-w:${w}px;height:${ht}px;color:var(--c-1)" aria-hidden="true"><path d="${d}"/></svg><span style="min-width:52px">${g == null ? "–" : (g >= 0 ? "+" : "") + pct(g)}</span></span>`;
   }
-  function table() {
+  function drawAll() {
     const q = document.getElementById("q").value.trim().toLowerCase();
     const onlyNow = document.getElementById("onlyNow").checked;
-    let rows = H.filter(h => (!onlyNow || yearOf(h, D.last)) && (!q || (h.name + " " + h.cmsName + " " + h.city + " " + (h.county || "")).toLowerCase().includes(q)));
-    const col = COLS.find(c => c.k === sortK);
-    rows.sort((a, b) => { const x = col.s(a), y = col.s(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
-    const th = COLS.map(c => sorter.th(c.k, c.l, c.n ? "bb-num" : "")).join("");
-    const tb = rows.map(h => {
-      const y = latest(h);
-      const sub = [h.city, h.county ? h.county + " County" : "", y.fy !== D.last ? "last filed FY" + y.fy : "", nursingFlag(h) ? "nursing home programs" : ""].filter(Boolean).join(" · ");
-      return `<tr data-id="${h.id}" tabindex="0"><td><b>${esc(h.name)}</b><span class="bb-subline">${esc(sub)}</span></td>${COLS.slice(1).map(c => td(c.f(h), c.src && c.src(h))).join("")}</tr>`;
-    }).join("");
-    const t = document.getElementById("allTable");
-    t.innerHTML = `<thead><tr>${th}</tr></thead><tbody>${tb}</tbody>`;
-    t.querySelectorAll("tbody tr").forEach(tr => {
-      tr.addEventListener("click", () => openDetail(tr.dataset.id, true));
-      tr.addEventListener("keydown", e => { if (e.key === "Enter") openDetail(tr.dataset.id, true); });
-    });
+    const rows = H.filter(h => (!onlyNow || yearOf(h, D.last)) && (!q || (h.name + " " + h.cmsName + " " + h.city + " " + (h.county || "")).toLowerCase().includes(q)));
+    allTable.update(rows);
     document.getElementById("allNote").textContent = rows.length + " hospitals shown. Hover a number to see the cost report row or levy spreadsheet cell it comes from; click it for the links. Property tax is the district's levy for the tax year due during that fiscal year. A dash means no hospital district levies a tax for it: county- and city-owned hospitals are funded from the county or city budget instead.";
   }
-  document.getElementById("q").addEventListener("input", table);
-  document.getElementById("onlyNow").addEventListener("change", table);
+
+  document.getElementById("q").addEventListener("input", drawAll);
+  document.getElementById("onlyNow").addEventListener("change", drawAll);
 
   // ---------- county map ----------
   const MAPM = {
@@ -662,32 +645,35 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
   }
   // Diverging measures run paintbrush (losses) through gray to bluebonnet (gains); the rest are sequential.
   Object.values(MAPM).forEach(m => { m.ramp = bins([], { breaks: m.bins, scheme: m.kind === "div" ? "diverging" : "sequential" }); });
-  const pickCounty = f => { mapSel = f && mapSel !== f && mapState.G[f] ? f : null; drawMap(); };
-  const map = basemap(document.getElementById("txmap"), BM, {
-    labelledby: "mapTitle", tip: f => countyTip(f), onPick: pickCounty, cities: { label: 1, dots: 2 },
+  const pickCounty = f => { mapSel = f && mapState.G[f] ? f : null; drawMap(); };
+  const cmap = choropleth(document.getElementById("txmap"), BM, {
+    labelledby: "mapTitle", tip: f => countyTip(f), cities: { label: 1, dots: 2 },
+    legend: { el: document.getElementById("mapLegend") },
+    panel: { el: document.getElementById("mapSide"), html: () => sideHTML() },
+    onSelect: pickCounty,
   });
-  const panel = mapPanel(document.getElementById("mapSide"), { onClose: () => { mapSel = null; drawMap(); } });
   function drawMap() {
     const m = MAPM[mapMetric.value], fy = +mapYear.value, G = countyGroups(fy);
     mapState = { m, fy, G };
     if (mapSel && !G[mapSel]) mapSel = null;
-    map.fill(f => { const g = G[f], v = g ? m.val(g) : null; return v == null ? null : m.ramp.color(v); });
-    map.select(mapSel);
-    rampLegend(document.getElementById("mapLegend"), { title: `${m.label}, FY${fy}`, bins: m.ramp, format: m.fmt,
-      noData: "No public hospital" + (m.val === MAPM.tax.val ? " or levy" : "") });
-    mapSide();
+    cmap.update({
+      value: f => G[f] ? m.val(G[f]) : null, scale: m.ramp, selected: mapSel,
+      legend: { el: document.getElementById("mapLegend"), title: `${m.label}, FY${fy}`, format: m.fmt, noData: "No public hospital" + (m.val === MAPM.tax.val ? " or levy" : "") },
+    });
+    wireSide();
     const n = Object.values(G).filter(g => m.val(g) != null).length;
     document.getElementById("mapTitle").textContent = `Texas counties shaded by ${m.label.toLowerCase()}, FY${fy}. ${n} counties have data.`;
     document.getElementById("mapNote").textContent = (m.note ? m.note + " " : "") + `FY${fy}: ${n} counties with a public hospital reporting. ` +
       "Margins at small hospitals that run nursing homes through Medicaid programs, and at hospitals with short reporting years, can swing widely.";
   }
   function countyTip(f) {
-    const { m, fy, G } = mapState, g = G[f], title = `<p class="bb-tip__title">${esc(countyName(f))}</p>`;
-    if (!g) return title + `<p>No public hospital filing in FY${fy}</p>`;
+    const { m, fy, G } = mapState, g = G[f], title = esc(countyName(f));
+    if (!g) return tipHTML({ title, lines: [`No public hospital filing in FY${fy}`] });
     const v = m.val(g);
-    return title + `<p>${m.label}: ${v == null ? "–" : m.fmt(v)}</p>` + g.hosp.map(({ h, y }) => `<p>${esc(h.name)}: ${money(y.rev)} revenue, ${pct(margin(y))} margin</p>`).join("");
+    return tipHTML({ title, rows: [[m.label, v == null ? "–" : m.fmt(v)]],
+      lines: g.hosp.map(({ h, y }) => `${esc(h.name)}: ${money(y.rev)} revenue, ${pct(margin(y))} margin`) });
   }
-  function mapSide() {
+  function sideHTML() {
     const { m, fy, G } = mapState;
     const hospRow = (h, right) => `<div data-open="${h.id}" tabindex="0" role="button"><dt>${esc(h.name)}</dt><dd>${right}</dd></div>`;
     let html;
@@ -704,11 +690,13 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
         `<p class="bb-chart__note">FY${fy}, by county. Select a county on the map for its hospitals.</p><dl class="bb-kv bb-kv--ruled bb-kv--interactive">` +
         rows.map(([f, g, v]) => `<div data-county="${f}" tabindex="0" role="button"><dt>${esc(countyName(f))}<span class="bb-subline">${esc(g.hosp[0].h.name)}${g.hosp.length > 1 ? " and " + (g.hosp.length - 1) + " more" : ""}</span></dt><dd class="${m.kind === "div" && v < 0 ? "bb-neg" : ""}">${m.fmt(v)}</dd></div>`).join("") + "</dl>";
     }
-    if (mapSel) panel.open(html); else panel.show(html);
+    return html;
+  }
+  function wireSide() {
     const L = document.getElementById("mapSide");
     // Rows are role=button: Enter and Space act like a click.
     const act = (el, fn) => { el.addEventListener("click", fn); el.addEventListener("keydown", e => { if (el.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fn(); } }); };
-    L.querySelectorAll("[data-open]").forEach(b => act(b, () => { panel.show(); openDetail(b.dataset.open, true); }));
+    L.querySelectorAll("[data-open]").forEach(b => act(b, () => { cmap.panel.show(); openDetail(b.dataset.open, true); }));
     L.querySelectorAll("[data-clear]").forEach(b => act(b, () => pickCounty(null)));
     L.querySelectorAll("[data-county]").forEach(b => act(b, () => pickCounty(b.dataset.county)));
   }
@@ -721,7 +709,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     const top = D.districts.filter(d => d.levy[TY]).sort((a, b) => b.levy[TY] - a.levy[TY]).slice(0, 15);
     const short = n => n.replace(/ Hospital District$| HD$/, "").replace("R. E. Thomason General", "El Paso County (Thomason)").replace("University Health System", "Bexar County (University Health)").replace("Travis County Healthcare District", "Travis County (Central Health)");
     const rows = top.map(d => ({ d, name: short(d.name), v: d.levy[TY] }));
-    mount("cDist", defineChart({
+    chart("cDist", defineChart({
       marks: [barX(rows, { x: "v", y: "name", fill: r => r.d.hospital ? COL.c1 : COL.n, radius: { end: 3 } })],
       scales: {
         x: { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: tick, count: 5 } } },
@@ -761,7 +749,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
   auditSummary();
   drawDistricts();
   renderDetail();
-  table();
+  drawAll();
   document.getElementById("tyLabel").textContent = TY;
   document.getElementById("exList").textContent = "Also left out: " + Object.values(D.excluded).join("; ") + ".";
 })();

@@ -53,6 +53,84 @@ export declare function toCSV<R>(rows: R[], cols?: Column<R>[]): string;
 /** Download rows as a CSV file. */
 export declare function downloadCSV<R>(rows: R[], filename?: string, cols?: Column<R>[]): void;
 
+export interface TableColumn<R = any> {
+  key: string;
+  /** Head text, HTML. Defaults to key. */
+  label?: string;
+  /** The cell's value; defaults to row[key]. Also what the column sorts by and what csv() writes. */
+  value?: (row: R) => any;
+  /** HTML for a non-null value; defaults to the value, escaped. */
+  format?: (v: any, row: R) => string;
+  /** HTML for the whole cell, null or not; replaces format. */
+  cell?: (row: R, v: any) => string;
+  /** Left-aligned text that sorts A to Z first. Defaults to true when the first non-null value is a string. */
+  text?: boolean;
+  /** Draw the cell as <th scope="row">. */
+  rowHeader?: boolean;
+  /** A .bb-cellbar scaled to the column's largest shown value. */
+  bar?: boolean;
+  /** Extra classes on the cell, such as "bb-neg". */
+  cls?: (v: any, row: R) => string | undefined;
+  /** A data-src value, for sourceCells(). */
+  src?: (row: R) => string | number | null | undefined;
+  /** false: the head isn't a sort button. */
+  sort?: boolean;
+  /** Sort by this instead of value. */
+  sortValue?: (row: R) => any;
+  /** The data-label text for .bb-table--cards; default the label without its tags. */
+  cardLabel?: string;
+}
+export interface TableTotal { cells?: Record<string, string>; position?: "top" | "bottom" }
+export interface TableOptions<R = any> {
+  columns: TableColumn<R>[];
+  /** Sortable heads, starting here. Leave out for rows in the order given. */
+  sort?: { key: string; asc: boolean };
+  onSort?: (sort: { key: string; asc: boolean }) => void;
+  firstAsc?: (key: string) => boolean;
+  /** data-id on each row. */
+  rowId?: (row: R) => string | number;
+  /** Rows become .bb-table--rows with tab stops; Enter or Space clicks. */
+  onRow?: (row: R, event: Event) => void;
+  highlight?: (row: R) => boolean;
+  rowClass?: (row: R) => string;
+  total?: TableTotal | ((rows: R[]) => TableTotal | null);
+  /** Show this many rows, and a "Show all N" button in more. */
+  limit?: number;
+  more?: HTMLButtonElement;
+  /** HTML for a table with no rows. */
+  empty?: string;
+  caption?: string;
+  /** Classes after "bb-table", such as "bb-table--compact bb-table--sticky". */
+  className?: string;
+  /** Shown for null values; default "–". */
+  nullText?: string;
+  /** data-label on each cell for .bb-table--cards; default true. */
+  labels?: boolean;
+}
+/** A data table the page redraws: sortable heads, clickable rows, sources, cell bars, a total row, a row limit.
+ *  el is a <table> to fill or a box to draw one into. */
+export declare function table<R>(el: HTMLElement, opts: TableOptions<R>): {
+  el: HTMLElement;
+  /** Draw these rows (the page filters); next merges options. Keeps the sort. */
+  update(rows: R[], next?: Partial<TableOptions<R>>): any;
+  sort(key: string, asc?: boolean): any;
+  /** The rows shown, in order. */
+  rows(): R[];
+  /** Download the sorted rows, raw values, as CSV. */
+  csv(filename?: string): void;
+};
+
+/** One label–value line in a .bb-tip (label and value are HTML); color adds a swatch, total a rule above. */
+export declare function tipRow(label: string, value: string | number | null | undefined, opts?: { color?: string; total?: boolean }): string;
+/** The inside of a .bb-tip: bold title, large value, label–value rows, muted lines, italic note. All HTML, all optional. */
+export declare function tipHTML(opts?: {
+  title?: string; value?: string;
+  rows?: Array<[string, string | number | null | undefined, string?] | { label: string; value: string | number | null | undefined; color?: string; total?: boolean } | null | false>;
+  lines?: Array<string | null | undefined>; note?: string | false | null;
+}): string;
+/** A token's computed value ("--ink" or "ink"), for libraries that can't read var(). */
+export declare function cssVar(name: string, el?: Element): string;
+
 /** The current view in the URL. Types follow the defaults. */
 /** Sortable column headers: clicks caught once on box (the table may be redrawn); th() builds each header cell (label is HTML). */
 export declare function sortHeaders(box: Element, opts: {

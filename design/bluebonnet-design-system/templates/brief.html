@@ -78,8 +78,7 @@
   </ol>
 </main>
 <script type="module">
-import { mountChart } from "@tanstack/charts";
-import { slopeChart } from "../dist/1.2/bluebonnet-marks.js";
+import { chart, slopeChart } from "../dist/1.2/bluebonnet-marks.js";
 import { fmt, sparkline, printReady } from "../dist/1.2/bluebonnet-report.js";
 import { COUNTIES, regionTotals, peakByYear, doyLabel } from "./sample-data.js";
 
@@ -90,10 +89,8 @@ document.getElementById("stats").innerHTML = `
   <div class="bb-stat"><p class="bb-stat__label">Reports</p><p class="bb-stat__value">${fmt.num(t26)}</p><p class="bb-stat__compare"><b>${fmt.change((t26 - t25) / t25, { unit: "%", digits: 0 })}</b> from 2025</p></div>
   <div class="bb-stat"><p class="bb-stat__label">Counties</p><p class="bb-stat__value">12</p><p class="bb-stat__compare">all peaked earlier</p></div>`;
 
-mountChart(document.getElementById("chart"), {
-  definition: slopeChart(regionTotals, { label: "region", before: "r2025", after: "r2026", names: ["2025", "2026"], focus: "Hill Country", format: (v) => fmt.num(v), margin: 118 }),
-  height: 260, ariaLabel: "Reports by region in 2025 and 2026", idPrefix: "slope",
-});
+chart("chart", slopeChart(regionTotals, { label: "region", before: "r2025", after: "r2026", names: ["2025", "2026"], focus: "Hill Country", format: (v) => fmt.num(v), margin: 118 }),
+  { height: 260, label: "Reports by region in 2025 and 2026", id: "slope" });
 
 document.querySelector("#table tbody").innerHTML = [...COUNTIES].sort((a, b) => b.r2026 - a.r2026).slice(0, 5).map((c) => `
   <tr><th scope="row">${c.county}</th><td class="bb-num">${fmt.num(c.r2026)}</td><td class="bb-num">${fmt.change((c.r2026 - c.r2025) / c.r2025, { unit: "%", digits: 0 })}</td>

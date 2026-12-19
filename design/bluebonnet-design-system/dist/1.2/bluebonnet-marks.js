@@ -1,6 +1,6 @@
 // Bluebonnet annotations and chart recipes for TanStack Charts (@tanstack/charts).
 //
-//   import { refLine, span, callout, endLabels, zeroLine, gapLine, slots, capAbove, offScale, noteBadges,
+//   import { chart, refLine, span, callout, endLabels, zeroLine, gapLine, slots, capAbove, offScale, noteBadges,
 //            uncertainty, hatch, slopeChart, dumbbellChart, figureTools } from "./bluebonnet-marks.js";
 //
 // Annotations return arrays of marks: spread them into `marks: [...]` after the data marks.
@@ -11,7 +11,7 @@
 // Needs an import map for "@tanstack/charts", its scales, "@tanstack/charts/tooltip",
 // "@tanstack/charts/export" and "@tanstack/charts/mark/decorative" (see templates/article.html).
 
-import { areaY, dot, defineChart, link, lineY, rect, ruleX, ruleY, text } from "@tanstack/charts";
+import { areaY, dot, defineChart, link, lineY, mountChart, rect, ruleX, ruleY, text } from "@tanstack/charts";
 import { renderChartImage } from "@tanstack/charts/export";
 import { decorative } from "@tanstack/charts/mark/decorative";
 import { scaleBand } from "@tanstack/charts/scales/band";
@@ -20,6 +20,37 @@ import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { dash, story, theme } from "./bluebonnet-charts.js";
 import { downloadCSV } from "./bluebonnet-report.js";
+
+// ---------- mounting ----------
+const live = new WeakMap();
+
+/**
+ * Mount a chart into el (an element or its id), replacing the one already there. Call it again with a new
+ * definition on every redraw: the old chart is destroyed first, so its pointer listeners and tooltip don't
+ * pile up, which clearing the element alone leaves behind. A null definition just clears el.
+ *   chart("chart-trend", defineChart({ ... }));                     // height from CSS, label from data-label
+ *   chart(el, definition, { height: 320, label: "GW by year", onSelect: (p) => … });
+ * height defaults to el's own height (.bb-chart__plot sets it with --bb-plot-h), then 300. label (the
+ * chart's aria-label) defaults to data-label, id (the idPrefix for the chart's ids) to el.id. Any other
+ * option goes to mountChart. Returns the chart handle, or null.
+ */
+export function chart(el, definition, { height, label, id, ...host } = {}) {
+  const box = typeof el === "string" ? document.getElementById(el) : el;
+  if (!box) throw new Error(`Bluebonnet chart(): no element ${el}`);
+  live.get(box)?.destroy();
+  live.delete(box);
+  box.textContent = "";
+  if (!definition) return null;
+  const handle = mountChart(box, {
+    definition,
+    height: height ?? (box.clientHeight || 300),
+    ariaLabel: label ?? box.dataset.label,
+    idPrefix: id ?? (box.id || undefined),
+    ...host,
+  });
+  live.set(box, handle);
+  return handle;
+}
 
 let n = 0;
 const nid = (kind) => `bb-annot-${kind}-${++n}`;

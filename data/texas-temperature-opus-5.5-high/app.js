@@ -1,12 +1,12 @@
 // Texas temperature since 1895. Reads window.TEMPS (data.js), Bluebonnet's Texas base map and counties/<fips>.json.
-import { barY, defineChart, dot, lineY, mountChart } from "@tanstack/charts";
+import { barY, defineChart, dot, lineY } from "@tanstack/charts";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
-import { endLabels, figureTools, refLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
-import { basemap, continuous, mapPanel, markerLegend, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import { chart, endLabels, figureTools, refLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
+import { basemap, choropleth, continuous, mapPanel, markerLegend, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { clickableRows, combobox, copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { clickableRows, combobox, copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, tipHTML, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const T = window.TEMPS;
 const FIRST = T.first, N = T.years, LAST = FIRST + N - 1;
@@ -192,14 +192,6 @@ function niceStep(x) {
 }
 
 // ---------- Main chart ----------
-// One live chart per box: destroy the old one first, or its pointer listeners and tooltip stay behind.
-const mounted = new Map();
-function mount(id, definition, height, ariaLabel) {
-  const el = document.getElementById(id);
-  mounted.get(id)?.destroy();
-  el.textContent = "";
-  mounted.set(id, mountChart(el, { definition, height, ariaLabel, idPrefix: id }));
-}
 const narrow = () => innerWidth < 640;
 
 function drawMain(S, s) {
@@ -237,7 +229,7 @@ function drawMain(S, s) {
   const lo = Math.min(...rows.map((r) => r.t)), hi = Math.max(...rows.map((r) => r.t));
   const pad = (hi - lo) * 0.06;
   const xTicks = narrow() ? [1900, 1940, 1980, 2020] : [1900, 1920, 1940, 1960, 1980, 2000, 2020];
-  mount("chart-main", defineChart({
+  chart("chart-main", defineChart({
     marks: [
       ...(narrow() ? refLine(base, {}) : refLine(base, { label: "1901–2000 average", at: FIRST + 1, dy: hi - base < (hi - lo) * 0.12 ? 14 : -6 })),
       dot(rows, { x: "year", y: "t", color: "bin", r: narrow() ? 2.6 : 3.6, stroke: "var(--ink-muted)", strokeOpacity: 0.35, strokeWidth: 0.75 }),
@@ -269,7 +261,7 @@ function drawMain(S, s) {
         return { title: String(y), rows };
       },
     },
-  }), narrow() ? 300 : 380, `${word} in ${where} each year from ${FIRST} to ${lastY}, with a 10-year average and the trend since ${TREND_FROM}`);
+  }), { height: narrow() ? 300 : 380, label: `${word} in ${where} each year from ${FIRST} to ${lastY}, with a 10-year average and the trend since ${TREND_FROM}` });
 
   const fig = document.getElementById("fig-main");
   fig.querySelector(".bb-chart__table")?.remove();
@@ -313,8 +305,9 @@ function drawHeat(S, s, where) {
     color: (v, r) => ramp.color(v - r.base),
     tip: (r, i) => {
       const v = r.values[i];
-      return `<p class="bb-tip__title">${r.key === "year" ? "" : r.label + " "}${FIRST + i}</p>` + (v == null ? `<p class="bb-tip__row">No data${FIRST + i === FIRST && r.key === "winter" ? " (needs Dec 1894)" : " yet"}</p>`
-        : `<p class="bb-tip__value">${deg(v)}</p><p class="bb-tip__row"><b>${ddeg(v - r.base)}</b> vs. the 1901–2000 average, ${deg(r.base)}</p>`);
+      const title = `${r.key === "year" ? "" : r.label + " "}${FIRST + i}`;
+      return v == null ? tipHTML({ title, lines: [`No data${FIRST + i === FIRST && r.key === "winter" ? " (needs Dec 1894)" : " yet"}`] })
+        : tipHTML({ title, value: deg(v), lines: [`<b>${ddeg(v - r.base)}</b> vs. the 1901–2000 average, ${deg(r.base)}`] });
     },
     selected: s.season, onSelect: (season) => view.set({ season }),
     label: `${SEASON_ADJ.year} and seasonal ${what} in ${where}, ${FIRST} to ${LAST}: one cell per year, blue for cooler and red for warmer than the 1901–2000 average`,
@@ -343,7 +336,7 @@ function drawNights(S, s) {
     : `${where}: ${lead === "min" ? "nights have warmed more than days" : "days have warmed more than nights"}${s.season === "year" ? "" : ` in ${periodWord(s.season)}`}`;
   document.getElementById("nights-note").textContent = `10-year average of the ${s.season === "year" ? "yearly" : periodWord(s.season)} mean daily high and mean daily low, each compared with its own 1901–2000 average, °F. In ${ra}–${rb}: highs ${ddeg(d.max)}, lows ${ddeg(d.min)}.`;
   const xTicks = narrow() ? [1910, 1950, 1990, 2020] : [1910, 1930, 1950, 1970, 1990, 2010];
-  mount("chart-nights", defineChart({
+  chart("chart-nights", defineChart({
     marks: [
       ...refLine(0, {}),
       lineY(rows, { x: "year", y: "v", z: "el", color: "el", strokeWidth: 2.25 }),
@@ -358,7 +351,7 @@ function drawNights(S, s) {
     focus: "group-x",
     theme,
     tooltip: { use: tooltip, format: (p) => `${p.datum.year - 9}–${p.datum.year}, ${p.datum.el.toLowerCase()}: ${fmt.change(p.datum.v, { digits: 2 })}°F` },
-  }), narrow() ? 260 : 320, `10-year averages of daytime highs and overnight lows in ${where}, compared with 1901–2000`);
+  }), { height: narrow() ? 260 : 320, label: `10-year averages of daytime highs and overnight lows in ${where}, compared with 1901–2000` });
   const fig = document.getElementById("fig-nights");
   fig.querySelector(".bb-chart__tools").textContent = "";
   figureTools(fig, { name: `texas-days-nights-${s.place || "statewide"}-${s.season}`, rows: YEARS.map((y, i) => ({ year: y, high_f: series[0].vals[i], low_f: series[1].vals[i] })) });
@@ -368,11 +361,12 @@ function drawNights(S, s) {
 }
 
 // ---------- Map ----------
-const map = basemap(document.getElementById("map"), BM, {
+const cmap = choropleth(document.getElementById("map"), BM, {
   labelledby: "map-title",
   tip: (f) => (mapState ? countyTip(f) : ""),
-  onPick: (f) => view.set({ place: view.get().place === f ? "" : f }),
+  onSelect: (f) => view.set({ place: f || "" }),
 });
+const map = cmap.map;
 const panel = mapPanel(document.getElementById("detail"), { onClose: () => view.set({ place: "" }) });
 let mapState = null;
 
@@ -406,12 +400,12 @@ function drawMap(s, M) {
   const spread = vals.map(Math.abs).sort((x, y) => x - y)[Math.floor(vals.length * 0.98)] || 1;
   const lim = Math.max(0.5, Math.ceil(spread * 2) / 2);
   const ramp = continuous([-lim, lim], { scheme: "diverging", reverse: true }); // cold (bluebonnet) low, warm (paintbrush) high
-  map.fill((f) => ramp.color(change[f]));
-  rampLegend(document.getElementById("ramp-legend"), {
+  cmap.update({ value: change, scale: ramp, legend: {
+    el: document.getElementById("ramp-legend"),
     title: `Change, °F (${blockShort(a)} minus ${blockShort(b)})`, continuous: ramp, ticks: [-lim, -lim / 2, 0, lim / 2, lim],
     format: (e) => (e === 0 ? "0" : fmt.change(e, { digits: Number.isInteger(e) ? 0 : e * 2 === Math.round(e * 2) ? 1 : 2 })) + "°",
     noData: vals.length < Object.keys(change).length ? "No data" : false,
-  });
+  } });
 
   const warmer = vals.filter((v) => v > 0).length, cooler = vals.filter((v) => v < 0).length;
   const sortedC = Object.entries(change).filter(([, v]) => v != null).sort((x, y) => y[1] - x[1]);
@@ -438,8 +432,8 @@ function drawMap(s, M) {
 function countyTip(f) {
   const { change, a, b, el, season, M } = mapState;
   const cb = blocksFor(f, el, season, M);
-  return `<p class="bb-tip__title">${esc(T.counties[f])} County</p><p class="bb-tip__value">${ddeg(change[f])}</p>
-    <p class="bb-tip__row">${blockLabel(a)}: <b>${deg(cb[a] / 10)}</b></p><p class="bb-tip__row">${blockLabel(b)}: <b>${deg(cb[b] / 10)}</b></p><p class="bb-tip__note">Click to chart this county</p>`;
+  return tipHTML({ title: `${esc(T.counties[f])} County`, value: ddeg(change[f]),
+    rows: [[blockLabel(a), deg(cb[a] / 10)], [blockLabel(b), deg(cb[b] / 10)]], note: "Click to chart this county" });
 }
 
 async function drawDetail(S, s) {
@@ -468,7 +462,7 @@ async function drawDetail(S, s) {
   const peak = rows.reduce((m, r) => (r.n > m.n ? r : m));
   document.getElementById("stations-title").textContent = `NOAA had ${at(1900)} Texas stations to work with in 1900 and ${at(1950)} by 1950`;
   document.getElementById("stations-text").innerHTML = `The county numbers above come from weather stations, mostly volunteer cooperative observers reading a thermometer once a day, plus airports and National Weather Service offices. In ${FIRST} NOAA's analysis drew on ${at(FIRST)} Texas stations; by ${peak.year} there were ${fmt.num(peak.n)}, and in ${endYear} ${fmt.num(at(endYear))}. Stations in nearby states and Mexico also count toward border counties. Early county values in West Texas, where stations were far apart, are the least certain. Switch the map's <i>Weather stations</i> control to compare.`;
-  mount("chart-stations", defineChart({
+  chart("chart-stations", defineChart({
     marks: [barY(rows, { x: "year", y: "n", fill: "var(--chart-1)" })],
     scales: {
       x: { scale: scaleLinear().domain([FIRST - 1, endYear + 1]), axis: { ticks: { format: (v) => String(Math.round(v)), values: [1900, 1940, 1980, 2020] } } },
@@ -477,7 +471,7 @@ async function drawDetail(S, s) {
     focus: "nearest",
     theme,
     tooltip: { use: tooltip, format: (p) => `${p.datum.year}: ${fmt.num(p.datum.n)} stations` },
-  }), 220, "Number of Texas weather stations used by NOAA each year");
+  }), { height: 220, label: "Number of Texas weather stations used by NOAA each year" });
 }
 
 // ---------- Station map ----------
@@ -521,8 +515,8 @@ stMap.svg.addEventListener("click", (e) => { if (!e.target.closest("g[data-id]")
 let shownStations = [];
 
 function stationTip(st) {
-  return `<p class="bb-tip__title">${esc(st.name)}</p><p class="bb-tip__value">${fmt.num(st.n)} years</p>
-    <p class="bb-tip__row">${esc(runText(st))}</p><p class="bb-tip__note">${st.id}${st.elev != null ? ` · ${fmt.num(st.elev)} ft` : ""}</p>`;
+  return tipHTML({ title: esc(st.name), value: `${fmt.num(st.n)} years`, lines: [esc(runText(st))],
+    note: `${st.id}${st.elev != null ? ` · ${fmt.num(st.elev)} ft` : ""}` });
 }
 clickableRows(document.getElementById("st-table")); // tab stops and Enter on the station rows
 document.querySelector("#st-table tbody").addEventListener("click", (e) => {
@@ -615,7 +609,7 @@ async function render({ force = false } = {}) {
   selA.value = String(s.a); selB.value = String(s.b);
   if (s.place && !T.counties[s.place]) s.place = "";
   placeBox.set(s.place ? placeByFips.get(s.place) : null);
-  map.select(s.place || null);
+  cmap.update({ selected: s.place || null });
   const my = ++token;
   let S, M = null;
   try { [S, M] = await Promise.all([seriesFor(s.place), isMonth(s.season) ? loadMonths() : null]); } catch (e) {
