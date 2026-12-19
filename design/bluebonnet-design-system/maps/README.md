@@ -31,3 +31,16 @@ The Gulf is clipped to the map frame; `basemap()` fades it out toward the right 
 | Lakes and the Trinity | TIGER/Line 2023 area water over 0.3 km² and the named Trinity River lines |
 
 Areas are the 21 school districts, clipped to the county and keyed by Census GEOID, which is also the NCES district id (LEAID) in TEA and NCES files. Each carries `share`, the part of the district inside the county. Same Albers as Texas, fitted to 900px across (viewBox 900 × 921). City labels: Fort Worth and Arlington (tier 1, at their city halls) stay on phones; 16 other cities are tier 2; the rest are dots. Cities don't carry population. Needs shapely, which the Docker image installs.
+
+## Area colors (`area_colors.py`)
+
+Gives each area of a map one of the series colors (`chart-1` to `chart-16`) so that areas that touch pass the neighbor checks in both themes: OKLab ΔE of at least 15, and at least 8 under protanopia and deuteranopia. Standard library only, run on the host.
+
+```bash
+python3 maps/area_colors.py dist/1.2/maps/tarrant.js                     # which districts touch
+python3 maps/area_colors.py dist/1.2/maps/tarrant.js --search --pin 4819700=1
+python3 maps/area_colors.py districts.geojson --id GEOID --check assign.json
+```
+
+It reads a GeoJSON FeatureCollection or `{id: geometry}` in longitude and latitude, or a map module's `areas` in page pixels. Two areas touch when three boundary vertices of one lie within 130 m (1.5 px) of the other's. With more areas than colors, each color is used about equally often and repeats stay off touching areas. Import it to call `load_areas()`, `touching()`, `check()` and `search()` from a build script, as Tarrant County Schools does in `build/district_colors.py`.
+

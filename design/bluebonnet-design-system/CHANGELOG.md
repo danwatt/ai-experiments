@@ -4,6 +4,7 @@
 Added to `tokens.json` and the files built from it in `dist/1.2/`; slots 1–12 don't change.
 
 - **`chart-13` to `chart-16`**: Comal teal, Mexican hat red-brown, spiderwort indigo and cenizo green, for maps of up to 16 areas. Picked by a search for the colors farthest from the first twelve in both themes, then ordered so 12 to 16 pass the series neighbor checks. Each is 3:1 or better on light `surface`. Use them with an assignment that keeps touching areas apart (README, Color).
+- **`maps/area_colors.py`** (new): finds which areas of a map touch, checks an assignment of series colors against the neighbor checks and searches for one. Reads GeoJSON or a map module such as `tarrant.js`.
 
 ## 1.2 report and map additions · Dec 18, 2026
 Added inside `dist/1.2/`; nothing that was there changes.
