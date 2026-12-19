@@ -3,8 +3,8 @@
 - **Model:** claude-opus-5-5
 - **Effort:** high
 - **Session(s):** b8df9a15-ddce-4b4d-8c5a-5cbf0e14a9b6
-- **Tokens:** input 242, output 173003, cache read 26612471, cache write 409247
-- **Cost (tokscale estimate):** $12.06
+- **Tokens:** input 322, output 196526, cache read 33220291, cache write 459298
+- **Cost (tokscale estimate):** $14.25
 
 ## You
 
@@ -317,3 +317,67 @@ The table, page text and README are updated. I rebuilt the Irving page and the t
 ## You
 
 Alright, lets commit and push
+
+## Claude
+
+Generated prompt.md; now landing screenshots.
+
+![screenshot 23](prompt-assets/023.webp)
+
+Tiles not loaded yet; waiting.
+
+![screenshot 24](prompt-assets/024.webp)
+
+![screenshot 25](prompt-assets/025.webp)
+
+count-turns touched other entries; restoring those and keeping only the two new lines.
+
+Committed and pushed to master as `f43eaa9`. The commit has 45 files:
+
+- **`data/irving-frost-marathon/`**: the page, `race.yml`, `routes.kml`, README, and `prompt.md` with 22 screenshots in `prompt-assets/`.
+- **`tools/race-map/`**: the generator, its Docker setup and README. Its `.cache/` folder (cached OpenStreetMap data and the test race) is gitignored.
+- **Landing page:**
+  - Card images at `screenshots/projects/irving-frost-marathon.webp` and `race-map.webp`.
+  - Two `demos.js` entries: Irving under Data & analysis, and "Race map builder" under Tools, linking to the README, the Irving example and the prompt.
+
+The repo's turn-count script also rewrote turn counts on 9 other `demos.js` entries. I put those back so the commit only adds the two new lines.
+
+The other uncommitted work (patent demo, `.claude/launch.json`) is untouched.
+
+## You
+
+Lets make sure that parks and parking lots can be clicked on in such a way that we can open up google / apple / waze maps on the phone to navigate to that place.
+
+## Claude
+
+Popups now carry directions buttons; wiring table rows to open the same popup.
+
+Testing tab is in background, so map animation stalls there. Making row clicks open popup immediately instead of waiting for the fly to end — more robust anyway.
+
+![screenshot 26](prompt-assets/026.webp)
+
+Links correct (garage entrance used, not centroid). Popup gets cut off at bottom on phone; adding auto-pan so whole popup fits in map.
+
+![screenshot 27](prompt-assets/027.webp)
+
+Table-row popup fits with buttons visible. Checking a direct map tap near the edge.
+
+Swapping text for icon buttons (with labels for screen readers). Pulling CC0 brand icons from simple-icons to inline.
+
+![screenshot 28](prompt-assets/028.webp)
+
+Every parking lot and park popup now has a Directions row with three icon buttons: Google Maps, Apple Maps and Waze. Each opens that app on the phone with driving directions to the place. I checked it at phone width with no console errors, but haven't opened the links on a real phone.
+
+- **Icons:** each button shows the app's own icon (from Simple Icons, which are free to use, inlined so the page still works on its own). The buttons are 44 px square, easy to tap.
+- **Lots:** directions go to the car entrance where OpenStreetMap has one mapped, otherwise to the lot itself. For example, Urban Towers garage routes to its entrance.
+- **Parks:** directions go to the edge of the park nearest the course for the distance on show, not the middle. That matters for big parks like Sam Houston Trail Park (665 acres).
+- **Table rows:** tapping a lot or park row now opens the same popup, so the directions buttons are reachable from the tables too. The map moves the place low and puts the popup above it so the buttons stay on screen.
+- **Popups:** a popup near the edge of the map now pans so the whole thing is visible. Only one popup is open at a time.
+
+The README and the map note mention the directions. I rebuilt the Irving page and the test page; the changes are not committed yet.
+
+Want me to commit and push these changes?
+
+## You
+
+Commit and push

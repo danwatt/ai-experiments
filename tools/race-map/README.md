@@ -7,6 +7,7 @@ Give it a race route (KML, KMZ, GPX or GeoJSON) and a few facts, and it writes o
 - parking lots, marked "free to leave" or "boxed in" depending on whether a car can still reach a freeway without crossing the course;
 - for every lot and park, the shortest walk to the course (drawn as a dotted line) and to the start; lots and parks more than 5 minutes from every point on the course are left off, boxed-in lots included;
 - parks along the course, rail stations, restrooms, cafes and water fountains nearby;
+- a Directions row on every lot and park, with icon buttons for Google Maps, Apple Maps and Waze (icons from Simple Icons, CC0): lots go to a mapped car entrance when OSM has one, parks to the spot nearest the course;
 - a switch between distances when the race has several (5K, half, marathon…).
 
 Everything except the course comes from OpenStreetMap, pulled for a corridor around the course (half a mile, or 1 km). The page inlines its data, styles ([Bluebonnet](../../design/bluebonnet-design-system/)) and script; only MapLibre and the OpenFreeMap base map load from the web. Example: [Irving Frost Marathon](../../data/irving-frost-marathon/).

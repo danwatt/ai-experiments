@@ -395,7 +395,8 @@ def analyze(cfg, courses_in, osm):
             pts.append((onto.x, onto.y))
             at = round(c.unit_at(c.line.project(onto), U), 2)
             path = ll_list(pts, 2) if sum(math.dist(a, b) for a, b in zip(pts, pts[1:])) > 15 else None
-            return [round(cm / speed, 1), round(sm / speed, 1) if sm < math.inf else None, at, path]
+            # last: where to send someone navigating here (the feature's end of the walk)
+            return [round(cm / speed, 1), round(sm / speed, 1) if sm < math.inf else None, at, path, ll_pt(Point(pts[0]))]
 
         walk_lots = {i: w for i, lot in enumerate(parking) if (w := walk_for(lot["orig"]))}
         # Parks only need to be near some point on the course; spectators get there however they like.
@@ -445,6 +446,8 @@ def analyze(cfg, courses_in, osm):
             "fee": t.get("fee"), "capacity": t.get("capacity"), "near": near,
             "area_m2": round(poly.area) if poly is not None else None, "ll": ll_pt(pt), "poly": geom,
             "to_start_m": round(pt.distance(start_pt)),
+            # navigation target: a mapped car entrance if there is one, else the lot itself
+            "go": ll_pt(next((e for e in entrances if poly.buffer(5).contains(e)), pt)) if poly is not None else ll_pt(pt),
         })
 
     # ---- parks: only those within the walk limits for at least one course ----

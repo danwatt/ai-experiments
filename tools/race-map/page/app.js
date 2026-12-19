@@ -80,7 +80,7 @@ function fmtDate(d) {
 }
 $("#kicker").innerHTML = [R.home ? `<a href="${esc(R.home)}">${esc(R.home_label || "Home")}</a>` : "", esc(R.place)].filter(Boolean).join(" · ");
 $("#date").textContent = fmtDate(R.date) || "Race day";
-$("#note").textContent = `Shaded area: ${R.units === "km" ? `${f1(R.corridor_m / 1000)} km` : R.corridor_m > 800 && R.corridor_m < 810 ? "half a mile" : `${f1(R.corridor_m / 1609.344)} miles`} either side of the course, the area pulled from OpenStreetMap. Tap a street, lot, park or crossing for details.`;
+$("#note").textContent = `Shaded area: ${R.units === "km" ? `${f1(R.corridor_m / 1000)} km` : R.corridor_m > 800 && R.corridor_m < 810 ? "half a mile" : `${f1(R.corridor_m / 1609.344)} miles`} either side of the course, the area pulled from OpenStreetMap. Tap a street, lot, park or crossing for details; lots and parks have directions for Google Maps, Apple Maps and Waze.`;
 for (const id of ["closed-unit", "parks-unit"]) $(`#${id}`).textContent = id === "parks-unit" ? `Course ${U.plural}` : U.Word + (R.units === "km" ? "" : "s");
 $("#cross-unit").textContent = U.Word;
 document.querySelector("#h-parks + .sub").textContent = `Parks within ${R.walk_max_to_course} minutes' walk of some point on the course, and when runners go by. Course ${U.plural} are where the course passes within ${R.units === "km" ? "60 m" : "200 feet"}, or the nearest point on it.`;
@@ -254,7 +254,21 @@ function applyLayers() {
 }
 document.querySelectorAll("#layers input").forEach((cb) => cb.addEventListener("change", applyLayers));
 
-const popup = (ll, html) => new maplibregl.Popup({ maxWidth: "280px" }).setLngLat(ll).setHTML(html).addTo(map);
+let openPopup = null;
+function popup(ll, html, anchor) {
+  openPopup?.remove();
+  openPopup = new maplibregl.Popup({ maxWidth: "290px", ...(anchor ? { anchor } : {}) }).setLngLat(ll).setHTML(html).addTo(map);
+  return openPopup;
+}
+// Pan just enough that the whole popup is inside the map (tall popups on a phone).
+function fitPopup() {
+  const el = openPopup?.getElement();
+  if (!el) return;
+  const r = el.getBoundingClientRect(), m = map.getContainer().getBoundingClientRect(), pad = 10;
+  const dx = r.left < m.left + pad ? r.left - m.left - pad : r.right > m.right - pad ? r.right - m.right + pad : 0;
+  const dy = r.top < m.top + pad ? r.top - m.top - pad : r.bottom > m.bottom - pad ? r.bottom - m.bottom + pad : 0;
+  if (dx || dy) map.panBy([dx, dy], { duration: 300 });
+}
 function lotHTML(p, i) {
   const st = byKey[state.course].lot_status[i];
   const acc = { official: esc(p.note || "Race parking."), public: "No access restriction in OpenStreetMap.", customers: "Customers only.", private: "Private." }[p.access];
@@ -262,6 +276,34 @@ function lotHTML(p, i) {
     : st === "free" ? `<span class="tag tag--free">Free to leave</span> A road out avoids the course.` : "No road found nearby.";
   const w = walkLots()[i];
   return `<b>${esc(lotName(p))}</b>${p.type ? ` · ${esc(p.type.replace("-", " "))}` : ""}<p>${acc}${p.fee === "yes" ? " Fee." : ""}</p><p>${stTxt}</p><p>${walkText(w)} ${esc(lotSpaces(p))}</p>`;
+}
+// Directions in the phone's map apps. ll is [lng, lat].
+// Icons: Simple Icons 16.41 (CC0), https://simpleicons.org
+const NAV_ICONS = {
+  google: "M19.527 4.799c1.212 2.608.937 5.678-.405 8.173-1.101 2.047-2.744 3.74-4.098 5.614-.619.858-1.244 1.75-1.669 2.727-.141.325-.263.658-.383.992-.121.333-.224.673-.34 1.008-.109.314-.236.684-.627.687h-.007c-.466-.001-.579-.53-.695-.887-.284-.874-.581-1.713-1.019-2.525-.51-.944-1.145-1.817-1.79-2.671L19.527 4.799zM8.545 7.705l-3.959 4.707c.724 1.54 1.821 2.863 2.871 4.18.247.31.494.622.737.936l4.984-5.925-.029.01c-1.741.601-3.691-.291-4.392-1.987a3.377 3.377 0 0 1-.209-.716c-.063-.437-.077-.761-.004-1.198l.001-.007zM5.492 3.149l-.003.004c-1.947 2.466-2.281 5.88-1.117 8.77l4.785-5.689-.058-.05-3.607-3.035zM14.661.436l-3.838 4.563a.295.295 0 0 1 .027-.01c1.6-.551 3.403.15 4.22 1.626.176.319.323.683.377 1.045.068.446.085.773.012 1.22l-.003.016 3.836-4.561A8.382 8.382 0 0 0 14.67.439l-.009-.003zM9.466 5.868L14.162.285l-.047-.012A8.31 8.31 0 0 0 11.986 0a8.439 8.439 0 0 0-6.169 2.766l-.016.018 3.665 3.084z",
+  apple: "M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701",
+  waze: "M13.218 0C9.915 0 6.835 1.49 4.723 4.148c-1.515 1.913-2.31 4.272-2.31 6.706v1.739c0 .894-.62 1.738-1.862 1.813-.298.025-.547.224-.547.522-.05.82.82 2.31 2.012 3.502.82.844 1.788 1.515 2.832 2.036a3 3 0 0 0 2.955 3.528 2.966 2.966 0 0 0 2.931-2.385h2.509c.323 1.689 2.086 2.856 3.974 2.21 1.64-.546 2.36-2.409 1.763-3.924a12.84 12.84 0 0 0 1.838-1.465 10.73 10.73 0 0 0 3.18-7.65c0-2.882-1.118-5.589-3.155-7.625A10.899 10.899 0 0 0 13.218 0zm0 1.217c2.558 0 4.967.994 6.78 2.807a9.525 9.525 0 0 1 2.807 6.78A9.526 9.526 0 0 1 20 17.585a9.647 9.647 0 0 1-6.78 2.807h-2.46a3.008 3.008 0 0 0-2.93-2.41 3.03 3.03 0 0 0-2.534 1.367v.024a8.945 8.945 0 0 1-2.41-1.788c-.844-.844-1.316-1.614-1.515-2.11a2.858 2.858 0 0 0 1.441-.846 2.959 2.959 0 0 0 .795-2.036v-1.789c0-2.11.696-4.197 2.012-5.861 1.863-2.385 4.62-3.726 7.6-3.726zm-2.41 5.986a1.192 1.192 0 0 0-1.191 1.192 1.192 1.192 0 0 0 1.192 1.193A1.192 1.192 0 0 0 12 8.395a1.192 1.192 0 0 0-1.192-1.192zm7.204 0a1.192 1.192 0 0 0-1.192 1.192 1.192 1.192 0 0 0 1.192 1.193 1.192 1.192 0 0 0 1.192-1.193 1.192 1.192 0 0 0-1.192-1.192zm-7.377 4.769a.596.596 0 0 0-.546.845 4.813 4.813 0 0 0 4.346 2.757 4.77 4.77 0 0 0 4.347-2.757.596.596 0 0 0-.547-.845h-.025a.561.561 0 0 0-.521.348 3.59 3.59 0 0 1-3.254 2.061 3.591 3.591 0 0 1-3.254-2.061.64.64 0 0 0-.546-.348z",
+};
+function navLinks(ll, name) {
+  const at = `${ll[1]},${ll[0]}`, q = encodeURIComponent(name || "");
+  const links = [
+    ["google", "Google Maps", `https://www.google.com/maps/dir/?api=1&destination=${at}&travelmode=driving`],
+    ["apple", "Apple Maps", `https://maps.apple.com/?daddr=${at}&dirflg=d${q ? `&q=${q}` : ""}`],
+    ["waze", "Waze", `https://waze.com/ul?ll=${at}&navigate=yes`],
+  ];
+  return `<div class="nav-links"><span>Directions</span>${links.map(([k, t, u]) =>
+    `<a class="bb-btn bb-btn--secondary nav-${k}" href="${u}" target="_blank" rel="noopener" aria-label="Directions in ${t}" title="${t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${NAV_ICONS[k]}"/></svg></a>`).join("")}</div>`;
+}
+function openLot(i, ll, anchor) {
+  highlightWalk(`lot-${i}`);
+  const p = R.parking[i];
+  popup(ll || p.ll, lotHTML(p, i) + navLinks(p.go || p.ll, lotName(p)), anchor);
+}
+function openPark(i, ll, anchor) {
+  const p = R.parks[i], w = walkParks()[i];
+  const spans = mergeSpans(p.along[state.course] || []);
+  highlightWalk(`park-${i}`);
+  popup(ll || p.ll, `<b>${esc(p.name || "Park")}</b><p>${p.acres.toFixed(1)} acres. ${spans.length ? `On the course at ${U.word} ${spansText(spans)}.` : `${feet(p.to_course_m)} from the course.`}</p>${w ? `<p>${walkText(w)}</p>` : ""}${navLinks((w && w[4]) || p.ll, p.name)}`, anchor);
 }
 const walkText = (w) => `${w[1] != null ? `${mins(w[1])} walk to the start; ` : ""}${mins(w[0])} to the course at ${U.word} ${f1(w[2])}${w[3] ? " (dotted line)" : ""}.`;
 function wirePopups() {
@@ -281,23 +323,22 @@ function wirePopups() {
   });
   click("cross", (f, ll) => popup(ll, `<b>${esc(f.properties.name)}</b><p>Crosses the course at ${U.word} ${f1(f.properties.at)}.${hasTimes(k()) ? ` Runners pass from about ${span(k(), f.properties.at, f.properties.at)}.` : ""}</p>`));
   click("closed", (f, ll) => popup(ll, `<b>${esc(f.properties.name)}</b><p>On the course, ${U.plural} ${f1(f.properties.from)}–${f1(f.properties.to)}.${hasTimes(k()) ? ` Runners on it from about ${span(k(), f.properties.from, f.properties.to)}.` : ""}</p>`));
-  for (const id of ["lots", "lots-pt"]) click(id, (f, ll) => { highlightWalk(`lot-${f.properties.i}`); popup(ll, lotHTML(R.parking[f.properties.i], f.properties.i)); });
-  click("parks", (f, ll) => {
-    const p = R.parks[f.properties.i];
-    const spans = mergeSpans(p.along[k()] || []);
-    highlightWalk(`park-${f.properties.i}`);
-    popup(ll, `<b>${esc(p.name || "Park")}</b><p>${p.acres.toFixed(1)} acres. ${spans.length ? `On the course at ${U.word} ${spansText(spans)}.` : `${feet(p.to_course_m)} from the course.`}</p><p>${walkText(walkParks()[f.properties.i])}</p>`);
-  });
+  for (const id of ["lots", "lots-pt"]) click(id, (f, ll) => { openLot(f.properties.i, ll); fitPopup(); });
+  click("parks", (f, ll) => { openPark(f.properties.i, ll); fitPopup(); });
   click("poi", (f, ll) => popup(ll, `<b>${esc(f.properties.label)}</b>`));
 }
 
 // ---------- panels ----------
-function fly(ll, z = 16) { map.flyTo({ center: ll, zoom: z, duration: 900 }); $(".stage").scrollIntoView({ behavior: "smooth", block: "center" }); }
+function fly(ll, z = 16, offset = [0, 0]) { map.flyTo({ center: ll, zoom: z, duration: 900, offset }); $(".stage").scrollIntoView({ behavior: "smooth", block: "center" }); }
 document.addEventListener("click", (e) => {
   const tr = e.target.closest("tr[data-fly]");
   if (!tr) return;
-  highlightWalk(tr.dataset.walk);
-  fly(tr.dataset.fly.split(",").map(Number));
+  const ll = tr.dataset.fly.split(",").map(Number);
+  const [kind, i] = (tr.dataset.walk || "").split("-");
+  if (kind !== "lot" && kind !== "park") { highlightWalk(null); return fly(ll); }
+  // Put the place low in the map with its popup above it, so the directions buttons show on a phone.
+  fly(ll, 16, [0, map.getContainer().clientHeight * 0.32]);
+  (kind === "lot" ? openLot : openPark)(+i, ll, "bottom");
 });
 
 function renderFacts() {
