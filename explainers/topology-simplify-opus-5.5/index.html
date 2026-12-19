@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simplifying shared borders</title>
   <meta name="description" content="A narrated motion explainer: what topology-preserving geometry simplification does, compared with simplifying each shape on its own.">
-  <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/bluebonnet.css">
+  <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
   <style>
     body { min-height: 100vh; }
     .wrap { max-width: 1180px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-12); }
@@ -19,7 +19,7 @@
     .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
     .start {
       position: absolute; inset: 0; display: grid; place-items: center; background: transparent; border: 0; cursor: pointer;
-      color: var(--ink); font: inherit;
+      color: var(--ink); font: inherit; font-family: var(--font-ui);
     }
     .start[hidden] { display: none; }
     .start__inner { display: grid; justify-items: center; gap: var(--space-3); }
@@ -38,11 +38,11 @@
     .caption[hidden] { display: none; }
     .controls { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-top: var(--space-3); }
     .controls .grow { flex: 1 1 220px; display: flex; align-items: center; gap: var(--space-3); }
-    .time { font-size: 14px; color: var(--ink-muted); white-space: nowrap; min-width: 92px; text-align: right; }
+    .time { font-family: var(--font-ui); font-variant-numeric: tabular-nums; font-size: 14px; color: var(--ink-muted); white-space: nowrap; min-width: 92px; text-align: right; }
     input[type=range] { width: 100%; accent-color: var(--bluebonnet); }
     .chapters { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); padding: 0; list-style: none; max-width: none; }
     .chapters button {
-      font: inherit; font-size: 14px; line-height: 20px; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
+      font: inherit; font-family: var(--font-ui); font-size: 14px; line-height: 20px; padding: var(--space-1) var(--space-3); border-radius: var(--radius-pill);
       border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; transition: background-color 120ms, color 120ms;
     }
     .chapters button:hover { background: var(--bluebonnet-soft); }

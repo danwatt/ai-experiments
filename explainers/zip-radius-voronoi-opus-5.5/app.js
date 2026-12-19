@@ -227,10 +227,12 @@
   const pop = (s, a, dur = 0.35) => { const t = ramp(s, a, a + dur); return t <= 0 ? 0 : 1 + 0.25 * Math.sin(t * Math.PI) * (1 - t) + (easeOut(t) - 1); };
   const lerp = (a, b, t) => a + (b - a) * t;
 
+  // Canvas text uses Bluebonnet's font tokens: labels in --font-ui, titles in --font-display.
+  const tok = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
   const FAM = {
-    body: '"Public Sans", "Segoe UI", system-ui, sans-serif',
-    mono: '"IBM Plex Mono", ui-monospace, Menlo, monospace',
-    display: '"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif',
+    body: tok('--font-ui', 'system-ui, sans-serif'),
+    mono: tok('--font-mono', 'ui-monospace, Menlo, monospace'),
+    display: tok('--font-display', 'Georgia, serif'),
   };
   function font(size, weight = 400, fam = 'body') { ctx.font = `${weight} ${size * u}px ${FAM[fam]}`; }
   function text(s, x, y, o = {}) {

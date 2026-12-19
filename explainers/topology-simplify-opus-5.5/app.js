@@ -62,7 +62,9 @@
   const lerpP = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
 
   // ---------- drawing helpers ----------
-  const FONT = { display: '"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif', body: '"Public Sans", "Segoe UI", system-ui, sans-serif', mono: '"IBM Plex Mono", ui-monospace, Menlo, monospace' };
+  // Canvas text uses Bluebonnet's font tokens: labels in --font-ui, titles in --font-display.
+  const tok = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+  const FONT = { display: tok("--font-display", "Georgia, serif"), body: tok("--font-ui", "system-ui, sans-serif"), mono: tok("--font-mono", "ui-monospace, Menlo, monospace") };
   function font(c, size, weight, fam) { c.font = `${weight || 400} ${size}px ${FONT[fam || "body"]}`; }
   function path(c, pts, closed) {
     c.beginPath();
@@ -250,7 +252,7 @@
     if (fa > 0) drawCounties(RINGS, cam, { alpha: () => fa, stroke: () => "transparent" });
     // names
     const names = RINGS.map(centroid);
-    MAP.polys.forEach((p, i) => { const c = T(names[i]); text(ctx, p.name, c[0], c[1], { size: 24, weight: 600, fam: "display", color: rgba(C.ink, 0.8 * fa), align: "center" }); });
+    MAP.polys.forEach((p, i) => { const c = T(names[i]); text(ctx, p.name, c[0], c[1], { size: 24, weight: 600, color: rgba(C.ink, 0.8 * fa), align: "center" }); });
     // every vertex
     const vp = span(t, q(1), q(1) + 3.2);
     const simp = span(t, q(2) + 0.6, q(2) + 3.6);
