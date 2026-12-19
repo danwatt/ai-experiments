@@ -10,6 +10,18 @@ SOURCES = {
     "counties-10m.json": "https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json",
     "ne_10m_roads.zip": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_roads.zip",
     "ne_10m_populated_places_simple.zip": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_populated_places_simple.zip",
+    "ne_10m_ocean.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_ocean.zip",
+    "ne_10m_lakes.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_lakes.zip",
+    "ne_10m_lakes_north_america.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_lakes_north_america.zip",
+    "ne_10m_rivers_lake_centerlines.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_rivers_lake_centerlines.zip",
+    "ne_10m_rivers_north_america.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_rivers_north_america.zip",
+    # Tarrant County (FIPS 48439): Census cartographic boundaries and TIGER/Line features.
+    "cb_2023_us_county_500k.zip": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_500k.zip",
+    "cb_2023_48_unsd_500k.zip": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_48_unsd_500k.zip",
+    "cb_2023_48_place_500k.zip": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_48_place_500k.zip",
+    "tl_2023_48439_roads.zip": "https://www2.census.gov/geo/tiger/TIGER2023/ROADS/tl_2023_48439_roads.zip",
+    "tl_2023_48439_areawater.zip": "https://www2.census.gov/geo/tiger/TIGER2023/AREAWATER/tl_2023_48439_areawater.zip",
+    "tl_2023_48439_linearwater.zip": "https://www2.census.gov/geo/tiger/TIGER2023/LINEARWATER/tl_2023_48439_linearwater.zip",
 }
 
 os.makedirs(GEO, exist_ok=True)

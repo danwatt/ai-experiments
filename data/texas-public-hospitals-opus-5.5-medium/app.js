@@ -1,5 +1,8 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
-   and a sortable table from window.HOSP (data.js). */
+   and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
+import { basemap, bins, mapPanel, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
+
 (function () {
   const D = window.HOSP;
   const H = D.hospitals;
@@ -664,8 +667,8 @@
     uncompShare: { label: "Uncompensated care share of expenses", kind: "seq", bins: [0.02, 0.05, 0.10, 0.15, 0.20], fmt: v => pct(v), val: g => g.uncompN && g.exp ? g.uncomp / g.exp : null },
   };
   const mapMetric = document.getElementById("mapMetric"), mapYear = document.getElementById("mapYear");
-  const tip = document.createElement("div"); tip.className = "map-tip"; tip.hidden = true; document.body.appendChild(tip);
-  let mapSel = null;
+  const countyName = f => BM.counties[f].name + " County";
+  let mapSel = null, mapState = null;
   mapYear.innerHTML = YEARS.slice().reverse().map(y => `<option value="${y}">FY${y}</option>`).join("");
   function countyGroups(fy) {
     const G = {};
@@ -681,73 +684,55 @@
     Object.values(G).forEach(g => g.hosp.sort((a, b) => (b.y.rev || 0) - (a.y.rev || 0)));
     return G;
   }
-  function binOf(m, v) { let i = 0; while (i < m.bins.length && v >= m.bins[i]) i++; return i; }
-  function binColor(m, i) { return m.kind === "div" ? `var(--dv-${i})` : `var(--sq-${i})`; }
-  function mapLegend(m) {
-    const b = m.bins, f = m.fmt, items = [];
-    for (let i = 0; i <= b.length; i++) {
-      const lab = i === 0 ? "< " + f(b[0]) : i === b.length ? f(b[b.length - 1]) + "+" : (m.kind === "div" && i === b.length / 2 ? "about 0" : f(b[i - 1]) + " to " + f(b[i]));
-      items.push(`<span class="k"><i style="background:${binColor(m, i)}"></i>${lab}</span>`);
-    }
-    items.push(`<span class="k none"><i></i>No public hospital${m.val === MAPM.tax.val ? " or levy" : ""}</span>`);
-    document.getElementById("mapLegend").innerHTML = items.join("");
-  }
+  // Diverging measures run paintbrush (losses) through gray to bluebonnet (gains); the rest are sequential.
+  Object.values(MAPM).forEach(m => { m.ramp = bins([], { breaks: m.bins, scheme: m.kind === "div" ? "diverging" : "sequential" }); });
+  const pickCounty = f => { mapSel = f && mapSel !== f && mapState.G[f] ? f : null; drawMap(); };
+  const map = basemap(document.getElementById("txmap"), BM, {
+    labelledby: "mapTitle", tip: f => countyTip(f), onPick: pickCounty, cities: { label: 1, dots: 2 },
+  });
+  const panel = mapPanel(document.getElementById("mapSide"), { onClose: () => { mapSel = null; drawMap(); } });
   function drawMap() {
-    const m = MAPM[mapMetric.value], fy = +mapYear.value, G = countyGroups(fy), svg = document.getElementById("txmap");
-    svg.setAttribute("viewBox", TX_COUNTIES.viewBox);
-    if (!svg.querySelector("path")) {
-      Object.entries(TX_COUNTIES.counties).forEach(([f, c]) => {
-        const p = document.createElementNS(SVGNS, "path"); p.setAttribute("d", c.d); p.dataset.fips = f; svg.appendChild(p);
-      });
-      svg.addEventListener("mousemove", e => {
-        const f = e.target.dataset && e.target.dataset.fips; if (!f) { tip.hidden = true; return; }
-        tip.innerHTML = countyTip(f); tip.hidden = false;
-        const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, innerHeight - tip.offsetHeight - 8);
-        tip.style.left = x + "px"; tip.style.top = y + "px";
-      });
-      svg.addEventListener("mouseleave", () => tip.hidden = true);
-      svg.addEventListener("click", e => { const f = e.target.dataset && e.target.dataset.fips; if (f) { mapSel = f; mapSide(); svg.querySelectorAll("path").forEach(p => p.classList.toggle("sel", p.dataset.fips === mapSel)); } });
-    }
-    svg.querySelectorAll("path").forEach(p => {
-      const g = G[p.dataset.fips], v = g ? m.val(g) : null;
-      p.classList.toggle("nodata", v == null); p.classList.toggle("has", !!g); p.classList.toggle("sel", p.dataset.fips === mapSel);
-      p.style.fill = v == null ? "" : binColor(m, binOf(m, v));
-    });
-    mapLegend(m);
+    const m = MAPM[mapMetric.value], fy = +mapYear.value, G = countyGroups(fy);
     mapState = { m, fy, G };
+    if (mapSel && !G[mapSel]) mapSel = null;
+    map.fill(f => { const g = G[f], v = g ? m.val(g) : null; return v == null ? null : m.ramp.color(v); });
+    map.select(mapSel);
+    rampLegend(document.getElementById("mapLegend"), { title: `${m.label}, FY${fy}`, bins: m.ramp, format: m.fmt,
+      noData: "No public hospital" + (m.val === MAPM.tax.val ? " or levy" : "") });
     mapSide();
     const n = Object.values(G).filter(g => m.val(g) != null).length;
     document.getElementById("mapTitle").textContent = `Texas counties shaded by ${m.label.toLowerCase()}, FY${fy}. ${n} counties have data.`;
     document.getElementById("mapNote").textContent = (m.note ? m.note + " " : "") + `FY${fy}: ${n} counties with a public hospital reporting. ` +
       "Margins at small hospitals that run nursing homes through Medicaid programs, and at hospitals with short reporting years, can swing widely.";
   }
-  let mapState = null;
   function countyTip(f) {
-    const { m, fy, G } = mapState, g = G[f], name = TX_COUNTIES.counties[f].name + " County";
-    if (!g) return `<b>${esc(name)}</b>No public hospital filing in FY${fy}`;
+    const { m, fy, G } = mapState, g = G[f], title = `<p class="bb-tip__title">${esc(countyName(f))}</p>`;
+    if (!g) return title + `<p>No public hospital filing in FY${fy}</p>`;
     const v = m.val(g);
-    return `<b>${esc(name)}</b>${m.label}: ${v == null ? "–" : m.fmt(v)}<br>` + g.hosp.map(({ h, y }) => `${esc(h.name)}: ${money(y.rev)} revenue, ${pct(margin(y))} margin`).join("<br>");
+    return title + `<p>${m.label}: ${v == null ? "–" : m.fmt(v)}</p>` + g.hosp.map(({ h, y }) => `<p>${esc(h.name)}: ${money(y.rev)} revenue, ${pct(margin(y))} margin</p>`).join("");
   }
   function mapSide() {
     const { m, fy, G } = mapState;
-    const T = document.getElementById("mapSideTitle"), M = document.getElementById("mapSideMeta"), L = document.getElementById("mapSideList");
     const hospBtn = (h, right) => `<li><span><button class="linkish" data-open="${h.id}">${esc(h.name)}</button></span><span>${right}</span></li>`;
-    if (mapSel && G[mapSel]) {
+    let html;
+    if (mapSel) {
       const g = G[mapSel], v = m.val(g);
-      T.textContent = TX_COUNTIES.counties[mapSel].name + " County";
-      M.textContent = `FY${fy} · ${m.label}: ${v == null ? "–" : m.fmt(v)} · revenue ${money(g.rev)} · net ${money(g.net)}`;
-      L.innerHTML = g.hosp.map(({ h, y }) => hospBtn(h, `<span class="${y.net < 0 ? "neg" : ""}">${pct(margin(y))}</span>`)).join("") +
+      html = `<h3 class="bb-mapgrid__title">${esc(countyName(mapSel))}</h3>` +
+        `<div class="meta">FY${fy} · ${m.label}: ${v == null ? "–" : m.fmt(v)} · revenue ${money(g.rev)} · net ${money(g.net)}</div><ul>` +
+        g.hosp.map(({ h, y }) => hospBtn(h, `<span class="${y.net < 0 ? "neg" : ""}">${pct(margin(y))}</span>`)).join("") +
         `<li><span style="color:var(--ink-muted)">Select a hospital to open it below.</span><span></span></li>` +
-        `<li><span><button class="linkish" data-clear="1">Back to the county ranking</button></span><span></span></li>`;
+        `<li><span><button class="linkish" data-clear="1">Back to the county ranking</button></span><span></span></li></ul>`;
     } else {
       const rows = Object.entries(G).map(([f, g]) => [f, g, m.val(g)]).filter(r => r[2] != null).sort((a, b) => m.low ? a[2] - b[2] : b[2] - a[2]).slice(0, 10);
-      T.textContent = (m.low ? "Lowest " : "Highest ") + m.label.toLowerCase();
-      M.textContent = `FY${fy}, by county. Select a county on the map for its hospitals.`;
-      L.innerHTML = rows.map(([f, g, v]) => `<li><span><button class="linkish" data-county="${f}">${esc(TX_COUNTIES.counties[f].name)} County</button><span class="hn">${esc(g.hosp[0].h.name)}${g.hosp.length > 1 ? " and " + (g.hosp.length - 1) + " more" : ""}</span></span><span class="${m.kind === "div" && v < 0 ? "neg" : ""}">${m.fmt(v)}</span></li>`).join("");
+      html = `<h3 class="bb-mapgrid__title">${(m.low ? "Lowest " : "Highest ") + esc(m.label.toLowerCase())}</h3>` +
+        `<div class="meta">FY${fy}, by county. Select a county on the map for its hospitals.</div><ul>` +
+        rows.map(([f, g, v]) => `<li><span><button class="linkish" data-county="${f}">${esc(countyName(f))}</button><span class="hn">${esc(g.hosp[0].h.name)}${g.hosp.length > 1 ? " and " + (g.hosp.length - 1) + " more" : ""}</span></span><span class="${m.kind === "div" && v < 0 ? "neg" : ""}">${m.fmt(v)}</span></li>`).join("") + "</ul>";
     }
-    L.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openDetail(b.dataset.open, true)));
-    L.querySelectorAll("[data-clear]").forEach(b => b.addEventListener("click", () => { mapSel = null; drawMap(); }));
-    L.querySelectorAll("[data-county]").forEach(b => b.addEventListener("click", () => { mapSel = b.dataset.county; drawMap(); }));
+    if (mapSel) panel.open(html); else panel.show(html);
+    const L = document.getElementById("mapSide");
+    L.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { panel.show(); openDetail(b.dataset.open, true); }));
+    L.querySelectorAll("[data-clear]").forEach(b => b.addEventListener("click", () => pickCounty(null)));
+    L.querySelectorAll("[data-county]").forEach(b => b.addEventListener("click", () => pickCounty(b.dataset.county)));
   }
   mapMetric.addEventListener("change", drawMap);
   mapYear.addEventListener("change", drawMap);

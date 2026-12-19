@@ -455,6 +455,52 @@ map.fill((fips) =&gt; b.color(share[fips]));  // null leaves map-land: no data
 rampLegend(document.getElementById("legend"), { title: "Share in bloom", bins: b, format: (v) =&gt; fmt.pct(v, { digits: 0 }), noData: "Not surveyed" });
 function pick(fips) { map.select(fips); fips ? panel.open(detailHTML(fips)) : panel.show(statewideHTML()); }
 &lt;/script&gt;</code></pre></div></details>
+    <h3>Tarrant County</h3>
+    <p><code>maps/tarrant.js</code> is the same kind of base map for one county: its 21 school districts as areas, keyed by the Census GEOID that is also the NCES district id, with freeways, highways, lakes, the Trinity and city labels. Pass it to <code>basemap()</code> like Texas. Each district carries <code>share</code>, the part of it inside the county, because six of them (Northwest, Azle and Burleson among them) lie mostly outside the county.</p>
+    <figure class="bb-chart bb-chart--unnumbered">
+      <div class="bb-chart__head"><div>
+        <h3 class="bb-chart__title" id="spec-tarrant-title">Six of Tarrant County's 21 school districts lie mostly outside it</h3>
+        <p class="bb-chart__note">Shaded by the share of each district inside the county: Lewisville, Aledo, Godley, Northwest, Burleson and Azle have less than half their area inside. Hover for names.</p>
+      </div></div>
+      <div class="bb-mapgrid">
+        <div id="spec-tarrant"></div>
+        <div class="bb-mapgrid__side"><div id="spec-tarrant-legend"></div></div>
+      </div>
+      <p class="bb-chart__source">Base map: US Census cartographic boundaries and TIGER/Line, 2023.</p>
+    </figure>
+    <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>import tarrant from "./dist/1.2/maps/tarrant.js";
+const b = bins([], { breaks: [0.5, 0.9, 0.99] });
+const map = basemap(document.getElementById("map"), tarrant, {
+  tip: (id) =&gt; `&lt;p class="bb-tip__title"&gt;${tarrant.areas[id].name}&lt;/p&gt;`,
+});
+map.fill((id) =&gt; b.color(tarrant.areas[id].share));</code></pre></div></details>
+    <h3>Street maps</h3>
+    <p>For streets and neighborhoods, use MapLibre or Leaflet with <code>bluebonnet-tiles.js</code>. <code>maplibreStyle()</code> recolors OpenFreeMap's vector tiles with the same <code>map-*</code> tokens, and <code>followTheme()</code> recolors them when the theme changes. Leaflet's raster tiles can't take the tokens, so <code>leafletTiles()</code> picks Esri's light or dark gray canvas and puts place names above your markers. <code>.bb-tilemap</code> on the container styles the zoom buttons, popups and attribution.</p>
+    <figure class="bb-chart bb-chart--unnumbered">
+      <div class="bb-chart__head"><div>
+        <h3 class="bb-chart__title" id="spec-tiles-title">Three roadside survey stops near the Capitol</h3>
+        <p class="bb-chart__note">MapLibre with maplibreStyle(). Click a stop. Switch the theme at the top of the page to see the tiles follow.</p>
+      </div></div>
+      <div class="bb-tilemap" id="spec-tiles" style="height: 22rem" role="region" aria-labelledby="spec-tiles-title"></div>
+      <p class="bb-chart__source">Sample data. Base map: <a href="https://openfreemap.org">OpenFreeMap</a>, OpenMapTiles, OpenStreetMap contributors.</p>
+    </figure>
+    <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>&lt;link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css"&gt;
+&lt;script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"&gt;&lt;/script&gt;
+&lt;div class="bb-tilemap" id="map" style="height: 22rem"&gt;&lt;/div&gt;
+&lt;script type="module"&gt;
+import { maplibreStyle, followTheme, tileColors } from "./dist/1.2/bluebonnet-tiles.js";
+
+const map = new maplibregl.Map({ container: "map", style: await maplibreStyle(), center: [-97.7404, 30.2747], zoom: 13 });
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+const dots = (c) =&gt; ({ "circle-color": getComputedStyle(document.body).getPropertyValue("--chart-focus"), "circle-stroke-color": c.land });
+map.on("load", () =&gt; {
+  map.addSource("stops", { type: "geojson", data: stops });
+  map.addLayer({ id: "stops", type: "circle", source: "stops", paint: { "circle-radius": 6, "circle-stroke-width": 2, ...dots(tileColors()) } });
+});
+followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) =&gt; map.setPaintProperty("stops", k, v)) });
+
+// Leaflet: leafletTiles(L, map) adds the gray base and labels and swaps them with the theme.
+&lt;/script&gt;</code></pre></div></details>
     <div id="map-tokens"></div>
   </section>
 
@@ -822,6 +868,60 @@ combobox(document.getElementById("spec-combo"), {
   }
   segmented(document.getElementById("spec-map-measure"), { onChange: (v) => { measure = v; draw(); } });
   draw(); pick(null);
+}
+// Tarrant County: school districts by the share inside the county.
+{
+  const { default: tarrant } = await import("./dist/1.2/maps/tarrant.js");
+  const b = bins([], { breaks: [0.5, 0.9, 0.99] });
+  const map = basemap(document.getElementById("spec-tarrant"), tarrant, {
+    labelledby: "spec-tarrant-title",
+    tip: (id) => { const a = tarrant.areas[id]; return `<p class="bb-tip__title">${a.name}</p><p>${fmt.pct(a.share, { digits: 0 })} inside the county</p>`; },
+    onPick: (id) => map.select(id),
+  });
+  map.fill((id) => b.color(tarrant.areas[id].share));
+  rampLegend(document.getElementById("spec-tarrant-legend"), { title: "Share of the district in Tarrant County", bins: b, format: (v) => fmt.pct(v, { digits: 0 }), noData: false });
+}
+// Street map: MapLibre with the token style, loaded when the section comes near.
+{
+  const el = document.getElementById("spec-tiles");
+  const load = (src, tag = "script") => new Promise((ok, fail) => {
+    const n = document.createElement(tag);
+    if (tag === "link") { n.rel = "stylesheet"; n.href = src; } else n.src = src;
+    n.onload = ok; n.onerror = fail; document.head.append(n);
+  });
+  const STOPS = { type: "FeatureCollection", features: [
+    ["Texas Capitol grounds", -97.7404, 30.2747, "62% in bloom"],
+    ["Pease Park", -97.7558, 30.2836, "48% in bloom"],
+    ["Zilker Park", -97.7726, 30.2669, "71% in bloom"],
+  ].map(([name, lon, lat, share]) => ({ type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { name, share } })) };
+  const io = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    try {
+      await Promise.all([load("https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css", "link"), load("https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js")]);
+      const { maplibreStyle, followTheme, tileColors } = await import("./dist/1.2/bluebonnet-tiles.js");
+      const map = new maplibregl.Map({ container: el, style: await maplibreStyle(), center: [-97.757, 30.276], zoom: 13,
+        attributionControl: { compact: true }, cooperativeGestures: matchMedia("(pointer: coarse)").matches });
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+      const dots = (c) => ({ "circle-color": getComputedStyle(document.body).getPropertyValue("--chart-focus").trim(), "circle-stroke-color": c.land });
+      map.on("load", () => {
+        map.addSource("stops", { type: "geojson", data: STOPS });
+        map.addLayer({ id: "stops", type: "circle", source: "stops", paint: { "circle-radius": 7, "circle-stroke-width": 2, ...dots(tileColors()) } });
+        map.on("click", "stops", (ev) => {
+          const p = ev.features[0].properties;
+          new maplibregl.Popup({ offset: 10 }).setLngLat(ev.features[0].geometry.coordinates)
+            .setHTML(`<p class="bb-tip__title">${p.name}</p><p>${p.share}</p>`).addTo(map);
+        });
+        map.on("mouseenter", "stops", () => { map.getCanvas().style.cursor = "pointer"; });
+        map.on("mouseleave", "stops", () => { map.getCanvas().style.cursor = ""; });
+      });
+      window.specTiles = map;
+      followTheme(map, { onChange: (c) => Object.entries(dots(c)).forEach(([k, v]) => map.getLayer("stops") && map.setPaintProperty("stops", k, v)) });
+    } catch (err) {
+      el.innerHTML = '<p style="padding: var(--space-4)">The street map needs a network connection (MapLibre and OpenFreeMap tiles).</p>';
+    }
+  }, { rootMargin: "400px" });
+  io.observe(el);
 }
 // Code under each part: the demo's own markup.
 const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);

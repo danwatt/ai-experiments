@@ -233,3 +233,13 @@ A county map of Texas in plain SVG, for showing where. Use it when place is the 
 - `.bb-mapgrid` holds the map and `.bb-mapgrid__side` (legend, toggles, details). `mapPanel()` on the details: `show()` the statewide summary, `open()` a picked county. On phones that becomes a bottom sheet; its close button and Escape call `onClose`, which should clear the pick.
 - Areas aren't keyboard stops (254 tab stops is no help). Pair the map with a county `combobox` and a table, so every value is reachable without a pointer and without reading color.
 - Marks you add (`pin()`) carry `data-id` to share the tip and pick. Keep them few: a map with a choropleth and more than one kind of mark needs a legend item for each.
+- `maps/tarrant.js` works the same way for Tarrant County's school districts. Shade a district by its own figures, not by the county's: `share` says how much of it lies outside.
+
+## Street maps (1.2, CSS and `bluebonnet-tiles.js`)
+
+MapLibre or Leaflet, for when the reader needs streets: a race course, a parking lot, a school's attendance zone. For counties or districts statewide, the SVG base map is lighter and reads faster.
+
+- Put `.bb-tilemap` on the map's container. Use `maplibreStyle()` for MapLibre (the base takes the `map-*` tokens) and `followTheme(map)` so it repaints with the theme; color your own layers from `tileColors()` or the chart tokens in its `onChange`.
+- Leaflet: `leafletTiles(L, map)`. Place names sit in a pane above your layers so markers never hide them.
+- Popups and tooltips take `.bb-tip__title` for the name; keep them to a few lines, the way `.bb-tip` does.
+- Turn on `cooperativeGestures` on touch screens, so a page scroll doesn't get caught in the map.

@@ -232,9 +232,10 @@ for key, ent in ents.items():
 
 out.sort(key=lambda e: -max(y["rev"] or 0 for y in e["years"]))
 
-# County FIPS codes from counties.js (build_counties.py) so the page can map hospitals.
-_cj = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "counties.js")).read()
-_cn = json.loads(_cj[_cj.index("{"):_cj.rindex("}") + 1])["counties"]
+# County FIPS codes from Bluebonnet's Texas base map (the map the page draws) so the page can map hospitals.
+_cj = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "design", "bluebonnet-design-system",
+                        "dist", "1.2", "maps", "texas.js")).read()
+_cn = json.loads(_cj[_cj.index("export default ") + 15:_cj.rindex("}") + 1])["counties"]
 FIPS = {re.sub(r"[^A-Z]", "", v["name"].upper()): k for k, v in _cn.items()}
 COUNTY_FIX = {"451333": "Martin", "451331": "Dallam"}  # blank county on the cost report
 for h in out:

@@ -14,7 +14,20 @@ docker compose run --rm build sh build.sh --refresh   # download the sources aga
 | Counties and the state outline | US Census Bureau cartographic boundaries, 1:10m, via [us-atlas@3.0.1](https://github.com/topojson/us-atlas) `counties-10m.json` |
 | Interstates and U.S. highways | [Natural Earth](https://www.naturalearthdata.com/) 10m roads, `level` Interstate and Federal, cut to Texas |
 | Cities | Natural Earth 10m populated places: Texas places of 100,000 or more (metro estimate), plus the labeled regional cities below that |
+| Gulf, lakes, rivers | Natural Earth 10m ocean, lakes and rivers with the North America supplements: lakes and perennial reaches of the main rivers that touch Texas or run along its border |
 
 Projection: Albers equal-area, standard parallels 27.5° and 35°, origin 31°N 100°W, scaled so the counties fill 900px across (viewBox 900 × 860). Paths are simplified with Douglas–Peucker at 0.6px (counties), 0.5px (outline) and 0.8px (roads). The constants are in the file as `proj`; a build script that places points on the same map can copy them or read them from there.
 
 City tiers: tier 1 (Houston, San Antonio, Dallas, Austin, El Paso, Lubbock, Amarillo, Corpus Christi) stays labeled on phones; tier 2 (Fort Worth, Midland, Odessa, Laredo, Brownsville, Abilene, Waco, Wichita Falls, Tyler, Beaumont, San Angelo) is labeled on wider maps; tier 3 is a dot. Fort Worth, Odessa and Beaumont are labeled to the left of their dots, clear of Dallas and Midland and inside the map. Natural Earth spells Fort Worth "Ft.  Worth"; the script renames it.
+
+The Gulf is clipped to the map frame; `basemap()` fades it out toward the right and bottom edges.
+
+## Tarrant County (`tarrant.js`)
+
+| Layer | Source |
+| --- | --- |
+| County outline, school districts, cities | US Census Bureau cartographic boundaries, 2023, 1:500,000 (`cb_2023_us_county_500k`, `cb_2023_48_unsd_500k`, `cb_2023_48_place_500k`) |
+| Highways | Census TIGER/Line 2023 roads for Tarrant County: MTFCC S1100 (Interstates, tollways, freeways) as `i`, S1200 (other U.S. and state highways, main arterials) as `us` |
+| Lakes and the Trinity | TIGER/Line 2023 area water over 0.3 km² and the named Trinity River lines |
+
+Areas are the 21 school districts, clipped to the county and keyed by Census GEOID, which is also the NCES district id (LEAID) in TEA and NCES files. Each carries `share`, the part of the district inside the county. Same Albers as Texas, fitted to 900px across (viewBox 900 × 921). City labels: Fort Worth and Arlington (tier 1, at their city halls) stay on phones; 16 other cities are tier 2; the rest are dots. Cities don't carry population. Needs shapely, which the Docker image installs.

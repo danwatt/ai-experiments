@@ -7,7 +7,7 @@ import { categorical, focus, theme } from "../../design/bluebonnet-design-system
 import { endLabels, figureTools } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 import { basemap, bins, mapPanel, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { bars, copyLink, dataTable, downloadCSV, fmt, footnotes, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { bars, combobox, copyLink, dataTable, downloadCSV, fmt, footnotes, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const Q = window.QUEUE;
 const P = Q.projects, S = Q.summary, LL = Q.largeLoads;
@@ -82,18 +82,20 @@ document.getElementById("unlisted").textContent = `${fmt.num(S.requests - P.leng
 document.getElementById("cancel-note").textContent = `${S.cancelledMonth} projects were cancelled in November alone, and the queue has shrunk by ${fmt.num(Math.max(...T.map((t) => t.projects)) - tLast.projects)} requests since its 2025 high even as capacity kept rising.`;
 
 // ---------- Filters ----------
-const COUNTIES = Object.values(BM.counties).map((c) => c.name).sort();
-document.getElementById("counties").innerHTML = COUNTIES.map((c) => `<option value="${c}">`).join("");
+// County search: counties with the most listed capacity first, so focus suggests the big ones.
+const MW_BY_COUNTY = P.reduce((m, p) => ((m[p.county] = (m[p.county] || 0) + p.mw), m), {});
+const COUNTIES = Object.values(BM.counties).map((c) => c.name)
+  .sort((a, b) => (MW_BY_COUNTY[b] || 0) - (MW_BY_COUNTY[a] || 0) || a.localeCompare(b));
 const fipsByName = Object.fromEntries(Object.entries(BM.counties).map(([f, c]) => [c.name.toLowerCase(), f]));
 
 const view = urlState({ type: "all", stage: 0, from: YMIN, to: YMAX, county: "", dc: true });
 const segType = segmented(document.getElementById("type"), { value: view.get().type, onChange: (type) => view.set({ type }) });
 const segStage = segmented(document.getElementById("stage"), { value: String(view.get().stage), onChange: (v) => view.set({ stage: +v }) });
 const range = yearRange(document.getElementById("years"), { min: YMIN, max: YMAX, from: view.get().from, to: view.get().to, label: "Projected online", onChange: ([from, to]) => view.set({ from, to }) });
-const countyInput = document.getElementById("county");
-countyInput.addEventListener("change", () => {
-  const v = countyInput.value.trim().toLowerCase().replace(/ county$/, "");
-  view.set({ county: fipsByName[v] ? BM.counties[fipsByName[v]].name : "" });
+const countyPick = combobox(document.getElementById("county"), {
+  items: COUNTIES, meta: (c) => (MW_BY_COUNTY[c] ? mwFmt(MW_BY_COUNTY[c]) : "none listed"),
+  normalize: (q) => q.replace(/ county$/, ""), clearLabel: "Show all counties",
+  onPick: (county) => view.set({ county }), onClear: () => view.set({ county: "" }),
 });
 document.getElementById("dc-toggle").addEventListener("change", (e) => view.set({ dc: e.target.checked }));
 copyLink(document.getElementById("share"));
@@ -201,7 +203,7 @@ let shown = [], limit = 60;
 const tbody = document.querySelector("#table tbody");
 function render(s) {
   segType.set(s.type); segStage.set(String(s.stage)); range.set([s.from, s.to]);
-  countyInput.value = s.county; document.getElementById("dc-toggle").checked = s.dc;
+  countyPick.set(s.county || null); document.getElementById("dc-toggle").checked = s.dc;
 
   // map: everything but the county filter
   const mapRows = P.filter((p) => matches(p, s, { county: false }));

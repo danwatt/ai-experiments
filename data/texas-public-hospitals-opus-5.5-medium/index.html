@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Texas Public Hospitals</title>
   <meta name="description" content="Ten years of revenue, expenses and net income for Texas' county and hospital-district hospitals, from Medicare cost reports.">
-  <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/bluebonnet.css">
+  <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
   <script>
     (function () {
       var t = 'auto';
@@ -18,15 +18,9 @@
        patient revenue = bluebonnet, expenses = paintbrush, property tax = winecup; --c-n is a neutral
        for "everything else" (other income, districts with no hospital), never a fourth identity hue. */
     :root { --c-1: #3149a3; --c-2: #c93f24; --c-3: #8e2a6b; --c-n: #a3a9c4;
-      /* map ramps: sequential = one hue light to dark; diverging = paintbrush, gray midpoint, bluebonnet */
-      --sq-0: #e3e7fb; --sq-1: #bfc7e9; --sq-2: #9ca8d8; --sq-3: #7888c6; --sq-4: #5569b5; --sq-5: #3149a3;
-      --dv-0: #c93f24; --dv-1: #e08a75; --dv-2: #f2c6ba; --dv-3: #e4e5ec; --dv-4: #bfc7e9; --dv-5: #7888c6; --dv-6: #3149a3; }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c-1: #6d82e0; --c-2: #e0694b; --c-3: #b8569a; --c-n: #555c85;
-      --sq-0: #232a5c; --sq-1: #39427d; --sq-2: #4e5b9d; --sq-3: #6473be; --sq-4: #798cde; --sq-5: #8fa4ff;
-      --dv-0: #e0694b; --dv-1: #a5503d; --dv-2: #5e3632; --dv-3: #30344f; --dv-4: #39427d; --dv-5: #5569b5; --dv-6: #8fa4ff; } }
-    [data-theme="dark"] { --c-1: #6d82e0; --c-2: #e0694b; --c-3: #b8569a; --c-n: #555c85;
-      --sq-0: #232a5c; --sq-1: #39427d; --sq-2: #4e5b9d; --sq-3: #6473be; --sq-4: #798cde; --sq-5: #8fa4ff;
-      --dv-0: #e0694b; --dv-1: #a5503d; --dv-2: #5e3632; --dv-3: #30344f; --dv-4: #39427d; --dv-5: #5569b5; --dv-6: #8fa4ff; }
+ }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --c-1: #6d82e0; --c-2: #e0694b; --c-3: #b8569a; --c-n: #555c85; } }
+    [data-theme="dark"] { --c-1: #6d82e0; --c-2: #e0694b; --c-3: #b8569a; --c-n: #555c85; }
 
     body { background: var(--surface); color: var(--ink); margin: 0; }
     .wrap { max-width: 1180px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-12); }
@@ -75,27 +69,13 @@
     .stack { display: grid; gap: var(--space-4); }
     .note { font-size: 14px; line-height: 22px; color: var(--ink-muted); margin: var(--space-3) 0 0; }
     .flag { margin-bottom: var(--space-4); }
-    .map-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr); gap: var(--space-6); align-items: start; }
-    @media (max-width: 860px) { .map-grid { grid-template-columns: 1fr; } }
-    #txmap { display: block; width: 100%; height: auto; }
-    #txmap path { stroke: var(--surface-raised); stroke-width: 0.6; transition: opacity 120ms; }
-    #txmap path.nodata { fill: var(--surface-raised); stroke: var(--line-strong); stroke-width: 0.4; }
-    #txmap path.has { cursor: pointer; }
-    #txmap path.has:hover, #txmap path.sel { stroke: var(--ink); stroke-width: 1.6; }
-    @media (prefers-reduced-motion: reduce) { #txmap path { transition: none; } }
-    .map-legend { display: flex; flex-wrap: wrap; gap: 2px; margin: var(--space-2) 0 var(--space-4); font-size: 12px; color: var(--ink-muted); }
-    .map-legend .k { display: flex; flex-direction: column; gap: 4px; min-width: 56px; flex: 1 1 0; }
-    .map-legend .k i { height: 12px; border-radius: 2px; display: block; }
-    .map-legend .k.none { flex: 0 0 auto; margin-left: var(--space-3); }
-    .map-legend .k.none i { background: var(--surface-raised); border: 1px solid var(--line-strong); }
-    .map-side h3 { margin: 0 0 var(--space-1); }
+    .map-panel { --bb-mapgrid-side: 19rem; }
+    .map-panel .bb-mapgrid { margin-top: 0; }
     .map-side .meta { margin-bottom: var(--space-3); }
     .map-side ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
     .map-side li { display: flex; justify-content: space-between; gap: var(--space-3); font-size: 14px; line-height: 20px; border-bottom: 1px solid var(--line); padding-bottom: var(--space-2); }
     .map-side li > span:last-child { white-space: nowrap; font-weight: 600; }
     .map-side li .hn { display: block; color: var(--ink-muted); font-size: 13px; }
-    .map-tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-md); box-shadow: var(--shadow-1); padding: var(--space-2) var(--space-3); font-size: 13px; line-height: 18px; max-width: 280px; }
-    .map-tip b { display: block; font-size: 14px; }
     .sankey-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-8); border-top: 1px solid var(--line); padding-top: var(--space-6); }
     .sankey-head h3 { margin: 0; }
     .sankey-year { flex: 0 0 160px; }
@@ -186,15 +166,14 @@
         <select class="bb-field__control" id="mapYear"></select>
       </div>
     </div>
-    <div class="panel map-grid">
-      <div>
-        <div class="map-legend" id="mapLegend"></div>
-        <svg id="txmap" role="img" aria-labelledby="mapTitle"><title id="mapTitle">Texas counties shaded by the selected measure</title></svg>
-      </div>
-      <div class="map-side">
-        <h3 class="text-h3" id="mapSideTitle"></h3>
-        <div class="meta" id="mapSideMeta"></div>
-        <ul id="mapSideList"></ul>
+    <div class="panel map-panel">
+      <p class="bb-sr-only" id="mapTitle">Texas counties shaded by the selected measure</p>
+      <div class="bb-mapgrid">
+        <div id="txmap"></div>
+        <div class="bb-mapgrid__side">
+          <div id="mapLegend"></div>
+          <div class="map-side" id="mapSide"></div>
+        </div>
       </div>
     </div>
     <p class="note" id="mapNote"></p>
@@ -329,7 +308,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="data.js"></script>
-<script src="counties.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

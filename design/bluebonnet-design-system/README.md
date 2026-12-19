@@ -68,7 +68,9 @@ import { theme, focus } from "./dist/1.2/bluebonnet-charts.js";
 | `dist/1.2/bluebonnet-marks.js` | Annotations and recipes for TanStack Charts: `refLine`, `span`, `callout`, `endLabels`, `uncertainty`, `hatch`, `slopeChart`, `dumbbellChart`, `figureTools`, `figurePNG`. |
 | `dist/1.2/bluebonnet-report.js` | No dependencies: `fmt`, `sparkline`, `bars`, `dataTable`, `toCSV`, `downloadCSV`, `urlState`, `copyLink`, `segmented`, `yearRange`, `combobox`, `footnotes`, `printReady`. Types in `bluebonnet-report.d.ts`. |
 | `dist/1.2/bluebonnet-map.js` | Maps, no chart library: `basemap`, `project`, `pin`, `bins`, `continuous`, `rampLegend`, `mapPanel`. Types in `bluebonnet-map.d.ts`. |
-| `dist/1.2/maps/texas.js` | The Texas base map: 254 counties, the state outline, Interstates, U.S. highways and cities, in page pixels. Built by `maps/build_texas.py`. |
+| `dist/1.2/maps/texas.js` | The Texas base map: 254 counties, the state outline, Interstates, U.S. highways, the Gulf, lakes, rivers and cities, in page pixels. Built by `maps/build_texas.py`. |
+| `dist/1.2/maps/tarrant.js` | Tarrant County: 21 school districts (Census GEOID), highways, lakes, the Trinity and cities. Built by `maps/build_tarrant.py`. |
+| `dist/1.2/bluebonnet-tiles.js` | Street maps: `maplibreStyle` and `followTheme` (OpenFreeMap tiles in the `map-*` tokens), `leafletTiles` (gray raster tiles by theme), `tileColors`. Types in `bluebonnet-tiles.d.ts`. |
 | `maps/` | Scripts that build the base maps from US Census and Natural Earth files: `docker compose run --rm build` in that folder. See [maps/README.md](maps/README.md). |
 | `dist/1.2/tailwind.preset.js`, `tokens.figma.json` | Tailwind preset whose values are `var()` references, and the Tokens Studio (Figma) export. |
 | `dist/1.1/`, `dist/*` | Version 1.1, frozen. |
@@ -182,7 +184,7 @@ Annotation text is italic `chart-annotation` (ink-muted). Annotations are TanSta
 
 ### Maps
 
-`bluebonnet-map.js` draws a Texas county map in plain SVG from `maps/texas.js`, with the base layer on the `map-*` tokens: county lines, the state outline, Interstates and U.S. highways with a casing, and city labels with a halo. Lines and labels keep their screen size, so a phone gets the same 13px labels and hairline counties as a desktop, and narrow maps (under 480px drawn) keep only the eight largest cities' names.
+`bluebonnet-map.js` draws a Texas county map in plain SVG from `maps/texas.js`, with the base layer on the `map-*` tokens: county lines, the state outline, Interstates and U.S. highways with a casing, the Gulf, lakes and rivers, and city labels with a halo. Lines and labels keep their screen size, so a phone gets the same 13px labels and hairline counties as a desktop, and narrow maps (under 480px drawn) keep only the eight largest cities' names.
 
 ```html
 <div class="bb-mapgrid">
@@ -212,7 +214,24 @@ rampLegend(document.getElementById("legend"), { title: "Capacity, MW", bins: b, 
 - **Bins.** `bins(values, { breaks })` for cut points that mean something (the same value gets the same color on every map); `{ n: 5 }` for quantiles rounded to two figures; `{ method: "equal", scheme: "diverging" }` for equal steps around `center`. Seven steps at most, one per ramp token. `continuous(domain, { scheme })` when steps would hide the gradient; its colors are `color-mix()` of the ramp tokens, so they follow the theme.
 - **Legend.** `rampLegend()` labels the breaks between steps (not the steps), ticks a continuous bar, and adds a `map-land` no-data swatch. Every choropleth gets one, beside the map in `.bb-mapgrid__side`.
 - **Side panel.** `.bb-mapgrid` puts a 17rem column (`--bb-mapgrid-side`) beside the map and drops it below on screens under 52rem. `mapPanel(el)` runs the detail part: `show()` for the statewide summary, `open()` for a picked county, which on a narrow screen rises as a sheet from the bottom with a close button and Escape. Keep a county search (`combobox`) in the controls: areas aren't keyboard stops, so the search is how a keyboard picks one.
-- **Other places.** `maps/build_texas.py` is the pattern for another base map: Albers equal-area fitted to the area, the constants written as `proj` so build scripts and `project()` agree.
+- **Water.** The Gulf, the larger reservoirs and the main rivers draw in `map-water` (Gulf under the areas, lakes and rivers over the fills). `water: false` leaves them out; `water: { rivers: false }` drops one.
+- **Tarrant County.** `maps/tarrant.js` has the county's school districts as `areas`, keyed by the Census GEOID that is also the NCES district id, so `basemap(el, tarrant, …)` works like Texas. `tarrant.areas[id].share` is the part of a district inside the county.
+- **Other places.** `maps/build_texas.py` (from national files) and `maps/build_tarrant.py` (from Census and TIGER files, with shapely) are the patterns for another base map: Albers equal-area fitted to the area, the constants written as `proj` so build scripts and `project()` agree.
+
+#### Street maps
+
+For streets and neighborhoods, use MapLibre or Leaflet with `bluebonnet-tiles.js` and put `.bb-tilemap` on the map's container, which styles the zoom buttons, popups, tooltips, scale and attribution.
+
+```js
+import { maplibreStyle, followTheme, tileColors } from "./dist/1.2/bluebonnet-tiles.js";
+const map = new maplibregl.Map({ container: "map", style: await maplibreStyle(), center, zoom });
+followTheme(map, { onChange: (c) => map.setPaintProperty("stops", "circle-stroke-color", c.land) });
+
+import { leafletTiles } from "./dist/1.2/bluebonnet-tiles.js";
+leafletTiles(L, map);  // Esri light or dark gray base, labels in a pane above your layers
+```
+
+`maplibreStyle()` fetches OpenFreeMap's Positron and recolors land, water, roads, rail, boundaries and labels with the current theme's `map-*` tokens (MapLibre can't read CSS variables, so `tileColors()` resolves them); `followTheme()` repaints when the theme changes. Raster tiles can't be recolored, so `leafletTiles()` picks the gray canvas closest to the tokens and swaps it with the theme. Credit OpenFreeMap, OpenMapTiles and OpenStreetMap (or Esri) in the sources.
 
 ### With TanStack Charts
 

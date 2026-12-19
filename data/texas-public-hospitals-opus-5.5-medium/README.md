@@ -1,6 +1,6 @@
 # Texas public hospitals: building the data
 
-Everything on the page comes from `data.js` and `counties.js`, which are built from official sources:
+Everything on the page comes from `data.js`, which is built from official sources. The county map is Bluebonnet's shared Texas base map (`design/bluebonnet-design-system/dist/1.2/maps/texas.js`, built by that folder's `maps/` scripts from Census county outlines and Natural Earth roads, cities and water); `build_data.py` takes county FIPS codes from it.
 
 ```sh
 ./build.sh            # download what is missing into .sources/, then rebuild
@@ -11,11 +11,10 @@ Needs `python3` with `pandas`, `openpyxl` and `xlrd`, and `pdftotext` (poppler).
 
 | Step | Script | What it does |
 |---|---|---|
-| 1 | `fetch_sources.py` | Downloads the CMS cost report CSVs and finds each year's data-API id in the [data.cms.gov catalog](https://data.cms.gov/data.json). Downloads the Comptroller's special district levy spreadsheets: current years from [comptroller.texas.gov](https://comptroller.texas.gov/taxes/property-tax/rates/), older years from the Internet Archive. Downloads every audit PDF listed in `audited/*.json` and converts it to text. Downloads the county outlines. Writes `.sources/manifest.json`. |
-| 2 | `build_counties.py` | Builds the Texas county map shapes in `counties.js`. |
-| 3 | `audited/check.py` | Checks that every hand-entered audited year adds up. |
-| 4 | `audited/locate_pages.py` | Finds the PDF page and line for each audited figure and writes `pages` into each `audited/*.json`. |
-| 5 | `build_data.py` | Builds `data.js`. For each figure it records the CMS report id and the levy spreadsheet row and column, which the page uses to link each table cell to its source. |
+| 1 | `fetch_sources.py` | Downloads the CMS cost report CSVs and finds each year's data-API id in the [data.cms.gov catalog](https://data.cms.gov/data.json). Downloads the Comptroller's special district levy spreadsheets: current years from [comptroller.texas.gov](https://comptroller.texas.gov/taxes/property-tax/rates/), older years from the Internet Archive. Downloads every audit PDF listed in `audited/*.json` and converts it to text. Writes `.sources/manifest.json`. |
+| 2 | `audited/check.py` | Checks that every hand-entered audited year adds up. |
+| 3 | `audited/locate_pages.py` | Finds the PDF page and line for each audited figure and writes `pages` into each `audited/*.json`. |
+| 4 | `build_data.py` | Builds `data.js`. For each figure it records the CMS report id and the levy spreadsheet row and column, which the page uses to link each table cell to its source. |
 
 ## What is still manual
 

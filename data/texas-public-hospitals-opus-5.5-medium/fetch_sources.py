@@ -21,7 +21,6 @@ REFRESH = "--refresh" in sys.argv
 UA = {"User-Agent": "texas-public-hospitals-build/1.0 (data download script)"}
 FIRST_TAX_YEAR = 2013
 COMPTROLLER = "https://comptroller.texas.gov/taxes/property-tax/"
-ATLAS = "https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json"
 MAGIC = {".pdf": b"%PDF", ".xlsx": b"PK", ".xls": b"\xd0\xcf\x11\xe0"}
 
 def get(url, tries=3):
@@ -99,10 +98,6 @@ for f in sorted(glob.glob(os.path.join(HERE, "audited", "*.json"))):
         if REFRESH or not os.path.exists(txt):
             subprocess.run(["pdftotext", "-layout", pdf, txt], check=True)
         manifest["audits"][url] = os.path.relpath(txt, OUT)
-
-# ---------- county outlines ----------
-print("County outlines")
-save(ATLAS, os.path.join(OUT, "geo", "counties-10m.json"), check=lambda d: d.startswith(b'{"type":"Topology"'))
 
 with open(os.path.join(OUT, "manifest.json"), "w") as fh:
     json.dump(manifest, fh, indent=1, sort_keys=True)

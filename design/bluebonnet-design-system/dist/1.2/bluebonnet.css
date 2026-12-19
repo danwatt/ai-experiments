@@ -991,6 +991,8 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-map__svg :is(path, circle, rect, line) { vector-effect: non-scaling-stroke; }
 .bb-map__areas path { fill: var(--map-land); stroke: var(--map-boundary); stroke-width: .5px; stroke-opacity: .8; }
 .bb-map__areas--interactive path { cursor: pointer; }
+.bb-map__gulf, .bb-map__lakes { fill: var(--map-water); fill-rule: evenodd; stroke: none; pointer-events: none; }
+.bb-map__rivers { fill: none; stroke: var(--map-water); stroke-width: 1px; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
 .bb-map__outline { fill: none; stroke: var(--ink-muted); stroke-width: 1.2px; pointer-events: none; }
 .bb-map__roads path { fill: none; pointer-events: none; stroke-linecap: round; stroke-linejoin: round; }
 .bb-map__casing { stroke: var(--map-boundary); stroke-width: 2.2px; stroke-opacity: .55; }
@@ -1034,6 +1036,47 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
   .bb-mapgrid__detail.is-sheet .bb-mapgrid__close:hover { background: var(--bluebonnet-soft); color: var(--ink); }
   .bb-mapgrid__detail.is-sheet .bb-mapgrid__close:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
 }
+
+/* ---------- Tile maps ----------
+   MapLibre and Leaflet maps for streets and neighborhoods. Put .bb-tilemap on the map's container;
+   bluebonnet-tiles.js colors the base layer (maplibreStyle, leafletTiles). These rules give the
+   controls, popups, tooltips and attribution the same surfaces, type and corners as the rest. */
+.bb-tilemap { position: relative; min-height: 18rem; background: var(--map-land); border-radius: var(--radius-sm); font: var(--text-caption); font-family: var(--font-ui); color: var(--ink); }
+.bb-tilemap :is(.maplibregl-ctrl-group, .leaflet-bar) {
+  background: var(--surface-raised); border: var(--border-control); border-radius: var(--radius-sm); box-shadow: var(--shadow-1); overflow: hidden;
+}
+.bb-tilemap .leaflet-bar a, .bb-tilemap .maplibregl-ctrl-group button { background: transparent; color: var(--ink); border-color: var(--line); }
+.bb-tilemap .leaflet-bar a:hover, .bb-tilemap .maplibregl-ctrl-group button:not(:disabled):hover { background: var(--bluebonnet-soft); color: var(--ink); }
+.bb-tilemap :is(.leaflet-bar a, .maplibregl-ctrl-group button):focus-visible { outline: var(--focus-ring); outline-offset: calc(-1 * var(--focus-offset)); }
+.bb-tilemap .maplibregl-ctrl-group button + button { border-top: 1px solid var(--line); }
+.bb-tilemap :is(.leaflet-control-attribution, .maplibregl-ctrl-attrib) {
+  background: color-mix(in srgb, var(--surface-raised) 85%, transparent); color: var(--ink-muted); font: var(--text-caption); font-family: var(--font-ui); font-size: 11px;
+}
+.bb-tilemap :is(.leaflet-control-attribution, .maplibregl-ctrl-attrib) a { color: var(--ink-muted); }
+.bb-tilemap .maplibregl-ctrl-attrib.maplibregl-compact { background: var(--surface-raised); }
+.bb-tilemap :is(.leaflet-control-scale-line, .maplibregl-ctrl-scale) {
+  background: color-mix(in srgb, var(--surface-raised) 85%, transparent); color: var(--ink-muted); border-color: var(--ink-muted); font-family: var(--font-ui); font-size: 11px;
+}
+.bb-tilemap :is(.leaflet-popup-content-wrapper, .maplibregl-popup-content) {
+  background: var(--surface-raised); color: var(--ink); border: var(--border-control); border-radius: var(--radius-sm); box-shadow: var(--shadow-1);
+  font: var(--text-caption); font-family: var(--font-ui); padding: var(--space-2) var(--space-3);
+}
+.bb-tilemap .leaflet-popup-content { margin: 0; font: inherit; }
+.bb-tilemap .maplibregl-popup-content:has(.maplibregl-popup-close-button) { padding-right: var(--space-6); }
+.bb-tilemap .leaflet-popup-tip { background: var(--surface-raised); box-shadow: none; border: var(--border-control); }
+.bb-tilemap .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: var(--surface-raised); }
+.bb-tilemap .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: var(--surface-raised); }
+.bb-tilemap .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface-raised); }
+.bb-tilemap .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface-raised); }
+.bb-tilemap :is(.leaflet-popup-close-button, .maplibregl-popup-close-button) { color: var(--ink-muted); }
+.bb-tilemap .leaflet-tooltip { background: var(--surface-raised); color: var(--ink); border: var(--border-control); border-radius: var(--radius-sm); box-shadow: var(--shadow-1); font: var(--text-caption); font-family: var(--font-ui); }
+.bb-tilemap .leaflet-tooltip::before { display: none; }
+.bb-tilemap .bb-tip__title { margin: 0 0 2px; font-weight: 600; }
+.bb-tilemap p { margin: 0; }
+/* MapLibre draws its control icons as dark SVGs; lighten them on the dark theme. */
+[data-theme="dark"] .bb-tilemap .maplibregl-ctrl-icon { filter: invert(1) hue-rotate(180deg); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .bb-tilemap .maplibregl-ctrl-icon { filter: invert(1) hue-rotate(180deg); } }
+@media print { .bb-tilemap :is(.maplibregl-ctrl-top-right, .maplibregl-ctrl-top-left, .leaflet-control-zoom) { display: none; } }
 
 /* ======================================================================
    Report: layout, headline, commentary, sources

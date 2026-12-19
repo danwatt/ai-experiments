@@ -18,14 +18,18 @@ export interface BaseMapData {
   name: string;
   viewBox: string;
   proj: MapProjection;
-  /** The state outline, as SVG path data. */
+  /** The state or county outline, as SVG path data. */
   outline: string;
-  /** Areas by id (county FIPS): name, path data and a label point. */
-  counties: Record<string, { name: string; d: string; x: number; y: number }>;
-  /** Interstates (i) and U.S. highways (us), as SVG path data. */
+  /** texas.js: areas by county FIPS, with name, path data and a label point. */
+  counties?: Record<string, { name: string; d: string; x: number; y: number }>;
+  /** tarrant.js: school districts by Census GEOID (= NCES LEAID); share is the part of the district inside the county. */
+  areas?: Record<string, { name: string; d: string; x: number; y: number; share?: number }>;
+  /** Limited-access highways (i) and other main highways (us), as SVG path data. */
   roads: { i: string; us: string };
-  /** [name, x, y, population, tier, side]: tier 1 is labeled on phones, 2 on wider maps, 3 is a dot; side "w" labels left of the dot. */
-  cities: [string, number, number, number, 1 | 2 | 3, ("w" | undefined)?][];
+  /** Water as SVG path data: gulf and lakes are filled with fill-rule evenodd, rivers are lines. */
+  water?: { gulf?: string; lakes?: string; rivers?: string };
+  /** [name, x, y, population, tier, side]: tier 1 is labeled on phones, 2 on wider maps, 3 is a dot; side "w" labels left of the dot. population is null on tarrant.js. */
+  cities: [string, number, number, number | null, 1 | 2 | 3, ("w" | undefined)?][];
 }
 
 export interface BaseMapOptions {
@@ -43,6 +47,8 @@ export interface BaseMapOptions {
   roads?: boolean;
   /** Label cities up to this tier and draw dots up to that one. Default { label: 2, dots: 3 }; false for none. */
   cities?: false | { label?: 0 | 1 | 2 | 3; dots?: 0 | 1 | 2 | 3 };
+  /** Gulf (under the areas), lakes and rivers (over them) in map-water. Default all true; false for none. */
+  water?: false | { gulf?: boolean; lakes?: boolean; rivers?: boolean };
   /** Draw city labels above the `over` layer too. Default false. */
   citiesOver?: boolean;
 }

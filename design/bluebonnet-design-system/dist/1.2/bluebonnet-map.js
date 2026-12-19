@@ -54,10 +54,30 @@ export function pin(x, y, inner, attrs = "") {
  * Options: interactive (default true when tip or onPick is given) makes areas answer the tip and pick,
  * with a pointer and a hover outline; false leaves them plain while [data-id] marks still answer. roads (true). cities: { label: 2, dots: 3 } labels cities up to that tier (1 = the eight
  * largest, kept on phones; 2 = regional cities) and draws dots up to that tier; false hides them.
- * citiesOver (false) draws city labels above `over` marks too.
+ * citiesOver (false) draws city labels above `over` marks too. water: { gulf, lakes, rivers } (all true) draws
+ * the Gulf under the areas and lakes and rivers over them in map-water; false leaves all three out.
  */
+let mapCount = 0;
+// The Gulf is clipped to the map's frame; fade it out over the last stretch toward the right and bottom
+// edges so it doesn't end in a hard box.
+function gulfLayer(d, viewBox) {
+  const [, , w, h] = String(viewBox).split(/[\s,]+/).map(Number);
+  const id = `bb-map-${++mapCount}`;
+  const grad = (dir) => {
+    const [x1, y1, x2, y2] = dir === "x" ? [w * 0.9, 0, w, 0] : [0, h * 0.9, 0, h];
+    return `<linearGradient id="${id}-${dir}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">` +
+      `<stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>` +
+      `<mask id="${id}-m${dir}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">` +
+      `<rect width="${w}" height="${h}" fill="url(#${id}-${dir})"/></mask>`;
+  };
+  return `<defs>${grad("x")}${grad("y")}</defs><g mask="url(#${id}-my)"><path class="bb-map__gulf" d="${d}" mask="url(#${id}-mx)"/></g>`;
+}
+
 export function basemap(el, data, opts = {}) {
   const { label, labelledby, tip, onPick, roads = true, cities = {}, citiesOver = false } = opts;
+  const w = data.water || {};
+  const waterOpt = opts.water === false ? {} : { gulf: true, lakes: true, rivers: true, ...(typeof opts.water === "object" ? opts.water : {}) };
+  const layer = (on, cls, d) => (on && d ? `<path class="${cls}" d="${d}"/>` : "");
   const interactive = opts.interactive ?? Boolean(tip || onPick);
   const [, , vw] = data.viewBox.split(/\s+/).map(Number);
   const cityOpts = cities === false ? { label: 0, dots: 0 } : { label: 2, dots: 3, ...cities };
@@ -73,7 +93,10 @@ export function basemap(el, data, opts = {}) {
   const aria = labelledby ? `aria-labelledby="${esc(labelledby)}"` : `aria-label="${esc(label || data.name || "Map")}"`;
   el.classList.add("bb-map");
   el.innerHTML = `<svg class="bb-map__svg" viewBox="${data.viewBox}" role="img" ${aria}>
+  ${waterOpt.gulf && w.gulf ? gulfLayer(w.gulf, data.viewBox) : ""}
   <g class="bb-map__areas${interactive ? " bb-map__areas--interactive" : ""}">${areas.map(([id, a]) => `<path data-id="${esc(id)}" d="${a.d}"/>`).join("")}</g>
+  ${layer(waterOpt.rivers, "bb-map__rivers", w.rivers)}
+  ${layer(waterOpt.lakes, "bb-map__lakes", w.lakes)}
   ${data.outline ? `<path class="bb-map__outline" d="${data.outline}"/>` : ""}
   ${roads && data.roads ? `<g class="bb-map__roads"><path class="bb-map__casing" d="${data.roads.us}"/><path class="bb-map__casing bb-map__casing--i" d="${data.roads.i}"/><path class="bb-map__road" d="${data.roads.us}"/><path class="bb-map__road bb-map__road--i" d="${data.roads.i}"/></g>` : ""}
   <g class="bb-map__under"></g>
