@@ -44,8 +44,6 @@
   .detail .county { margin-top: var(--space-3); font: var(--text-caption); color: var(--ink-muted); }
   @media (max-width: 600px) { .stage { height: 58vh; min-height: 360px; } .stage__hint { font-size: 11px; right: var(--space-3); } }
   @media (min-width: 900px) { .summary { grid-template-columns: 1fr 1fr; gap: var(--space-6); } }
-  #table tbody tr { cursor: pointer; }
-  #table tbody tr[aria-selected="true"] td { background: var(--bluebonnet-soft); }
   .bb-table-wrap--scroll { max-height: 28rem; }
   .bb-controls { margin-bottom: var(--space-3); }
   .bb-head__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
@@ -135,7 +133,7 @@
   <h2>All 254 counties</h2>
   <p>Sorted by the current measure. Select a row to fly to the county.</p>
   <div class="bb-table-wrap bb-table-wrap--scroll bb-wide">
-    <table class="bb-table bb-table--sticky bb-table--compact bb-table--unnumbered" id="table">
+    <table class="bb-table bb-table--rows bb-table--sticky bb-table--compact bb-table--unnumbered" id="table">
       <thead><tr id="thead"></tr></thead>
       <tbody></tbody>
     </table>
@@ -809,7 +807,7 @@ function focusCounty(c, { fly = true } = {}) {
   if (hovered && !inFocus(hovered)) { setHover(null); tip.hide(); }
   find.set(c);
   built = null; labelCam = "";
-  document.querySelectorAll("#table tbody tr").forEach((tr) => tr.setAttribute("aria-selected", String(!!c && tr.dataset.fips === c.fips)));
+  document.querySelectorAll("#table tbody tr").forEach((tr) => tr.classList.toggle("is-highlight", !!c && tr.dataset.fips === c.fips));
   statewide();
   writeHash();
   if (!fly) return;

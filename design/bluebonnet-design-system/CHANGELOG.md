@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2 shared parts from the demos · Dec 19, 2026
+From a scan of the CSS that pages using Bluebonnet still carry on their own.
+
+- `.bb-table--rows`: rows that open a detail or move a map get a pointer and a focus ring; `.is-gap` rows in any `.bb-table`. Replaces page rules on eight demos.
+- Dumbbell rows in `.bb-bars--stacked`: `.bb-bars__from`, `.bb-bars__to`, `.bb-bars__link` on `--from`/`--to`, and `.bb-bars__na`, with `.bb-legend__swatch--ring`. From the Tarrant County and Texas schools pages.
+- `.bb-player` (`__stage`, `__start`, `__disc`, `__controls`, `__time`, `__scrub`, `__ticks`, `__caption`, `__kicker`, `__line`, `__chapters`, `__n`): the frame for a narrated canvas explainer. From the topology and ZIP radius explainers.
+- `.bb-btn--icon` (square icon-only button) and `.bb-badge--winecup`.
+- `floatingTip()`: measures the tip before placing it, so near the right edge it keeps its full width, and `showFor()` flips above the element instead of over it. `show()` takes an optional `yAbove`.
+
 ## 1.2 explorer parts · Dec 19, 2026
 
 - `.bb-split--main` (3:2 main and side columns) and `.bb-stack` (a column of panels).

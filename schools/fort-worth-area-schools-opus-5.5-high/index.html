@@ -72,7 +72,6 @@ p { margin: 0 0 10px; }
 .bb-table :is(th, td).txt { text-align: left; }
 .bb-table th { vertical-align: bottom; }
 .bb-table td { white-space: nowrap; }
-.bb-table tbody tr.click { cursor: pointer; }
 .bb-table tr.all td { font-style: italic; }
 .bb-table-wrap--scroll { max-height: 560px; }
 .axis text { font-size: 11px; fill: var(--ink-muted); }
@@ -542,9 +541,9 @@ function drawMeals() {
   const te = rows.reduce((a, r) => a + (r.e || 0), 0);
   const lpAll = rows.reduce((a, r) => a + (r.lp != null ? r.lp * r.e : 0), 0) / (rows.filter(r => r.lp != null).reduce((a, r) => a + r.e, 0) || 1);
   const bpAll = rows.reduce((a, r) => a + (r.bp != null ? r.bp * r.e : 0), 0) / (rows.filter(r => r.bp != null).reduce((a, r) => a + r.e, 0) || 1);
-  $("#mealTable").innerHTML = `<table class="bb-table bb-table--compact bb-table--sticky"><thead><tr>${MCOLS.map(([k, l]) => `<th scope="col"${["n", "d"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.msort ? ` aria-sort="${S.masc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+  $("#mealTable").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${MCOLS.map(([k, l]) => `<th scope="col"${["n", "d"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.msort ? ` aria-sort="${S.masc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
     `<tr class="all"><td>All ${rows.length} schools</td><td></td><td>${te.toLocaleString()}</td><td></td><td></td><td>${P(lpAll, 0)}</td><td>${P(bpAll, 0)}</td><td>${money(ta, { short: true })}</td><td>${money(tb, { short: true })}</td><td class="${tb < ta ? "dn" : "upc"}">${pct(tb / ta - 1)}</td></tr>` +
-    rows.map(r => `<tr class="click${r.s.id === S.sel ? " is-highlight" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "dn" : v > 0.005 ? "upc" : ""}"` : typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
+    rows.map(r => `<tr class="${r.s.id === S.sel ? " is-highlight" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "dn" : v > 0.005 ? "upc" : ""}"` : typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
   $("#mealTable").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.msort === k) S.masc = !S.masc; else { S.msort = k; S.masc = ["n", "d"].includes(k); } drawMeals(); }));
   $("#mealTable").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => selectSchool(tr.dataset.id)));
   $("#mealSub").textContent = `2025-26 school year, ${selLabel()}, with 2024-25 for comparison. Click a column to sort, a row to see that school.`;
@@ -570,8 +569,8 @@ function drawTable() {
   if (q) list = list.filter(s => s.n.toLowerCase().includes(q));
   const col = TCOLS.find(c => c[0] === S.tsort);
   list.sort((a, b) => { const x = col[2](a, i), y = col[2](b, i); if (x == null) return 1; if (y == null) return -1; const c = typeof x === "string" ? x.localeCompare(y) : x - y; return S.tasc ? c : -c; });
-  $("#table").innerHTML = `<table class="bb-table bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col"${["n", "d", "lvl"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
-    list.map(s => `<tr class="click${s.id === S.sel ? " is-highlight" : ""}" data-id="${s.id}">${TCOLS.map(c => { const v = c[2](s, i); return `<td${typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
+  $("#table").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col"${["n", "d", "lvl"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+    list.map(s => `<tr class="${s.id === S.sel ? " is-highlight" : ""}" data-id="${s.id}">${TCOLS.map(c => { const v = c[2](s, i); return `<td${typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
   $("#table").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.tsort === k) S.tasc = !S.tasc; else { S.tsort = k; S.tasc = ["n", "d", "lvl"].includes(k); } drawTable(); }));
   $("#table").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => { selectSchool(tr.dataset.id); $("#mapcard").scrollIntoView({ behavior: "smooth" }); }));
   $("#tableCount").textContent = `${list.length} schools`;

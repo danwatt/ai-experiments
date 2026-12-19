@@ -964,8 +964,8 @@
   audio.addEventListener('ended', () => { t = N.duration; pause(); showReplay(); });
   function showReplay() {
     const st = $('start'); st.hidden = false;
-    st.querySelector('.lbl').textContent = 'Replay';
-    st.querySelector('.sub').textContent = 'From the beginning';
+    st.querySelector('.bb-player__label').textContent = 'Replay';
+    st.querySelector('.bb-player__hint').textContent = 'From the beginning';
   }
 
   const fmtTime = (v) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
@@ -980,7 +980,7 @@
     else for (const x of sc.sentences) if (tt >= x.start - 0.05) ln = x.text;
     if (k !== lastScene) {
       $('kicker').textContent = `Chapter ${k + 1} of ${scenes.length} · ${sc.title}`;
-      document.querySelectorAll('#chapters button').forEach((b, i) => b.classList.toggle('on', i === k));
+      document.querySelectorAll('#chapters button').forEach((b, i) => b.setAttribute('aria-current', String(i === k)));
       lastScene = k;
     }
     if (ln !== lastLine) { $('line').textContent = ln; lastLine = ln; }
@@ -1018,7 +1018,7 @@
   scenes.forEach((x, k) => {
     const li = document.createElement('li'), b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = `<span class="n">${fmtTime(x.start)}</span><span></span>`;
+    b.innerHTML = `<span class="bb-player__n">${fmtTime(x.start)}</span><span></span>`;
     b.lastChild.textContent = x.title;
     b.addEventListener('click', () => { seek(x.start + 0.01); if (!playing) play(); });
     li.appendChild(b); list.appendChild(li);
@@ -1033,7 +1033,7 @@
   });
   $('cc').addEventListener('click', () => {
     const on = $('cc').getAttribute('aria-pressed') !== 'true';
-    $('cc').setAttribute('aria-pressed', String(on)); $('caption').classList.toggle('off', !on);
+    $('cc').setAttribute('aria-pressed', String(on)); $('caption').classList.toggle('is-off', !on);
   });
   $('mute').addEventListener('click', () => {
     audio.muted = !audio.muted;

@@ -16,16 +16,8 @@
   .bb-controls { margin-bottom: var(--space-3); }
   .layers { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: var(--text-caption); }
   .layers label { display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; }
-  .grid2 { display: grid; grid-template-columns: 1fr; gap: var(--space-6); margin-top: var(--space-6); }
-  @media (min-width: 980px) { .grid2 { grid-template-columns: 1.1fr 1fr; } }
   .bb-table { font-variant-numeric: tabular-nums; }
-  .bb-table tbody tr[data-fly] { cursor: pointer; }
   .bb-table td small { color: var(--ink-muted); }
-  .tag { display: inline-block; font: var(--text-label); font-weight: 600; padding: 1px 6px; border-radius: var(--radius-pill); white-space: nowrap; }
-  .tag--free { background: var(--bluebonnet-soft); color: var(--bluebonnet-deep); }
-  .tag--locked { background: var(--paintbrush-soft); color: var(--paintbrush); }
-  .tag--official { background: var(--winecup); color: #fff; }
-  .tag--muted { background: var(--surface-sunken); color: var(--ink-muted); }
   .maplibregl-popup-content { max-width: 270px; }
   .maplibregl-popup-content b { font-weight: 600; }
   .maplibregl-popup-content p { margin: 2px 0 0; }
@@ -37,11 +29,6 @@
   .nav-google { color: #1a73e8; }
   .nav-apple { color: var(--ink); }
   .nav-waze { color: #0a9bd6; }
-  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-3) var(--space-6); margin: var(--space-4) 0 var(--space-6); }
-  .facts div { border-top: 1px solid var(--line); padding-top: var(--space-2); }
-  .facts dt { font: var(--text-label); color: var(--ink-muted); text-transform: uppercase; letter-spacing: .04em; }
-  .facts dd { margin: 2px 0 0; font: var(--text-data); font-weight: 600; }
-  .facts dd small { display: block; font: var(--text-caption); color: var(--ink-muted); }
   h2 { margin-top: 0; }
   .sub { color: var(--ink-muted); font: var(--text-caption); margin: calc(-1 * var(--space-2)) 0 var(--space-3); }
   @media (max-width: 600px) { .stage { height: 62vh; min-height: 380px; } .hide-sm { display: none; } }
@@ -91,31 +78,31 @@
     <p class="bb-chart__note" id="note" style="margin-top: var(--space-2)"></p>
   </div>
 
-  <dl class="facts bb-wide" id="facts"></dl>
+  <dl class="bb-facts bb-wide" id="facts" style="--bb-facts-min: 150px; max-width: var(--measure-text)"></dl>
 
-  <div class="grid2 bb-wide">
+  <div class="bb-split bb-split--main bb-wide" style="--bb-split-main: 1.1fr; --bb-split-side: 1fr; margin-top: var(--space-6)">
     <section aria-labelledby="h-closed">
       <h2 id="h-closed">Streets the course runs on</h2>
       <p class="sub" id="closed-sub"></p>
-      <div class="bb-table-wrap"><table class="bb-table" id="closed"><thead><tr><th>Street</th><th class="bb-num" id="closed-unit">Miles</th><th class="bb-num">Runners on it</th><th class="bb-num hide-sm" id="clear-col">All races clear</th></tr></thead><tbody></tbody></table></div>
+      <div class="bb-table-wrap"><table class="bb-table bb-table--rows" id="closed"><thead><tr><th>Street</th><th class="bb-num" id="closed-unit">Miles</th><th class="bb-num">Runners on it</th><th class="bb-num hide-sm" id="clear-col">All races clear</th></tr></thead><tbody></tbody></table></div>
     </section>
     <section aria-labelledby="h-park">
       <h2 id="h-park">Where to park</h2>
       <p class="sub" id="park-sub"></p>
-      <div class="bb-table-wrap"><table class="bb-table" id="parking"><thead><tr><th>Lot</th><th class="bb-num">Walk to start</th><th class="bb-num">To course</th><th>Drive out mid-race</th></tr></thead><tbody></tbody></table></div>
+      <div class="bb-table-wrap"><table class="bb-table bb-table--rows" id="parking"><thead><tr><th>Lot</th><th class="bb-num">Walk to start</th><th class="bb-num">To course</th><th>Drive out mid-race</th></tr></thead><tbody></tbody></table></div>
     </section>
   </div>
 
-  <div class="grid2 bb-wide">
+  <div class="bb-split bb-split--main bb-wide" style="--bb-split-main: 1.1fr; --bb-split-side: 1fr; margin-top: var(--space-6)">
     <section aria-labelledby="h-cross">
       <h2 id="h-cross">Cross streets blocked</h2>
       <p class="sub">At-grade crossings of the course. Police usually hold these for the whole window, and may wave cars through in gaps between runners.</p>
-      <div class="bb-table-wrap"><table class="bb-table" id="cross"><thead><tr><th>Street</th><th class="bb-num" id="cross-unit">Mile</th><th class="bb-num">Runners pass</th></tr></thead><tbody></tbody></table></div>
+      <div class="bb-table-wrap"><table class="bb-table bb-table--rows" id="cross"><thead><tr><th>Street</th><th class="bb-num" id="cross-unit">Mile</th><th class="bb-num">Runners pass</th></tr></thead><tbody></tbody></table></div>
     </section>
     <section aria-labelledby="h-parks">
       <h2 id="h-parks">Parks on the course</h2>
       <p class="sub">Parks within 200 feet of the course, and when runners go by.</p>
-      <div class="bb-table-wrap"><table class="bb-table" id="parks"><thead><tr><th>Park</th><th class="bb-num" id="parks-unit">Course miles</th><th class="bb-num">Runners pass</th></tr></thead><tbody></tbody></table></div>
+      <div class="bb-table-wrap"><table class="bb-table bb-table--rows" id="parks"><thead><tr><th>Park</th><th class="bb-num" id="parks-unit">Course miles</th><th class="bb-num">Runners pass</th></tr></thead><tbody></tbody></table></div>
       <h3 style="margin-top: var(--space-6)">Without a car</h3>
       <div id="transit"></div>
     </section>

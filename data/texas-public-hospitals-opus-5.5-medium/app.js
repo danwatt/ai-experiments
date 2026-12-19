@@ -1,7 +1,7 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
    and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
 import { basemap, bins, continuous, mapPanel, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
-import { fmt, heatStrip, segmented, themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { floatingTip, fmt, heatStrip, segmented, themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
 import { barX, barY, defineChart, dot, mountChart, stack } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
@@ -136,27 +136,26 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
 
   // Hover or focus a sourced number for a preview of where it comes from; click it (or press Enter) for a dialog
   // with the links. The preview can't hold links: moving the pointer to it crosses the next row's numbers.
-  const pop = document.createElement("div");
-  pop.className = "src-pop"; pop.hidden = true; pop.setAttribute("role", "tooltip"); pop.id = "srcPop";
-  document.body.appendChild(pop);
+  // Bluebonnet's floating tip, under the cell. It is a tooltip for the cell (aria-describedby), not a live region.
+  const tip = floatingTip();
+  tip.el.id = "srcPop"; tip.el.setAttribute("role", "tooltip");
   let popFor = null, skipFocus = false;
+  const srcTip = s => `<p class="bb-tip__title">${esc(s.title)}</p>${s.lines.map(l => `<p class="bb-tip__row">${esc(l)}</p>`).join("")}` +
+    `<p class="bb-tip__note">Click the number (or press Enter) for the source links.</p>`;
   function showSrc(el) {
     const s = SRC[el.dataset.src];
     if (!s) return;
     popFor = el;
-    pop.innerHTML = `<div class="src-pop__title">${esc(s.title)}</div>${s.lines.map(l => `<p>${esc(l)}</p>`).join("")}<p class="src-pop__hint">Click the number for the source links.</p>`;
-    pop.hidden = false;
+    tip.showFor(el, srcTip(s));
     el.setAttribute("aria-describedby", "srcPop");
-    const r = el.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
-    let x = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8), yy = r.bottom + 6;
-    if (yy + ht > innerHeight - 8 && r.top - ht - 6 > 8) yy = r.top - ht - 6;
-    pop.style.left = x + scrollX + "px"; pop.style.top = yy + scrollY + "px";
   }
   function hideSrc() {
-    pop.hidden = true;
+    tip.hide();
     if (popFor) popFor.removeAttribute("aria-describedby");
     popFor = null;
   }
+  // The tip hides itself on scroll; a focused cell keeps it (tabbing to a cell off screen scrolls the page).
+  addEventListener("scroll", () => { if (popFor && popFor === document.activeElement) showSrc(popFor); }, { passive: true });
   const dlg = document.getElementById("srcDialog");
   function openSrc(el) {
     const s = SRC[el.dataset.src];
@@ -576,7 +575,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       return `<tr data-id="${h.id}" tabindex="0"><td><b>${esc(h.name)}</b><span class="bb-subline">${esc(h.audit.entity.split(" d/b/a")[0])}</span></td>${["opInc", "tax", "invest", "chg", "capex"].map(k => cell(a[k], auditSrc(h, D.last, k))).join("")}<td class="bb-num">FY${y[0].slice(2)}–${y[y.length - 1].slice(2)}</td>${["opInc", "tax", "chg"].map(k => cell(sum(h, k), auditSrc(h, y, k))).join("")}</tr>`;
     }).join("");
     const el = document.getElementById("auditSummary");
-    el.innerHTML = `<table class="bb-table bb-table--sticky audit-table"><thead><tr><th></th><th colspan="5" scope="colgroup" class="bb-num">FY${D.last}</th><th colspan="4" scope="colgroup" class="bb-num">All audited years</th></tr>${head}</thead><tbody>${body}</tbody></table>`;
+    el.innerHTML = `<table class="bb-table bb-table--rows bb-table--sticky audit-table"><thead><tr><th></th><th colspan="5" scope="colgroup" class="bb-num">FY${D.last}</th><th colspan="4" scope="colgroup" class="bb-num">All audited years</th></tr>${head}</thead><tbody>${body}</tbody></table>`;
     el.querySelectorAll("tbody tr").forEach(tr => {
       tr.addEventListener("click", () => openDetail(tr.dataset.id, true));
       tr.addEventListener("keydown", e => { if (e.key === "Enter") openDetail(tr.dataset.id, true); });

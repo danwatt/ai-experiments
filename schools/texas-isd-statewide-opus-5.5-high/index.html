@@ -45,19 +45,10 @@ p { margin: 0 0 var(--space-3); }
 .focusline { font-size: 14px; line-height: 22px; color: var(--ink-muted); }
 .focusline b { color: var(--ink); }
 .bb-legend { margin: var(--space-2) 0 var(--space-3); }
-/* swatches for the chart's reference lines: Texas is dotted ink, 2024-25 an open ring */
-.bb-legend__swatch--dots { width: 18px; height: 0; border: 0; border-top: 2px dotted var(--ink); border-radius: 0; background: none !important; }
-.bb-legend__swatch--ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-muted); background: var(--surface-raised) !important; }
 .chart { width: 100%; overflow: hidden; }
 .chart svg { display: block; width: 100%; height: auto; }
 .dn { color: var(--down); } .upc { color: var(--up); }
 
-/* dumbbell rows (.bb-bars--stacked.db): 2024-25 ring, 2025-26 dot and the line between them sit in the track */
-.db .bb-bars__track .seg-line { position: absolute; top: 8px; height: 2px; background: var(--ink-muted); }
-.db .bb-bars__track .dot { position: absolute; top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
-.db .bb-bars__track .dot.a { background: var(--surface-raised); border: 2px solid var(--ink-muted); }
-.db .bb-bars__track .dot.b { background: var(--cn); box-shadow: 0 0 0 2px var(--surface-raised); }
-.db .bb-bars__track .na { color: var(--ink-muted); font-style: italic; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 18px; }
 .tag { display: inline-block; font-size: 10.5px; line-height: 1; padding: 2px 4px; background: var(--surface-sunken); border-radius: var(--radius-sm); color: var(--ink-muted); margin-left: 4px; vertical-align: 1px; font-weight: 400; font-style: normal; }
 
 /* map */
@@ -70,10 +61,7 @@ p { margin: 0 0 var(--space-3); }
 .bb-table :is(th, td):not(:first-child) { text-align: right; }
 .bb-table th { vertical-align: bottom; }
 .bb-table td { white-space: nowrap; }
-.bb-table tbody tr.click { cursor: pointer; }
 .bb-table tr.all td { font-style: italic; }
-.bb-table tr.gap td { color: var(--ink-muted); font-style: italic; font-size: 12px; }
-.bb-table tbody tr.gap:hover td { background: none; }
 .bb-table-wrap + .bb-chart__note, .bb-table-wrap { margin-top: var(--space-1); }
 .bb-table-wrap--scroll { max-height: 560px; }
 .rtab th { white-space: normal; }
@@ -842,16 +830,16 @@ function drawMeals() {
     const cls = r.id === S.focus ? ' class="is-focus"' : "", c = cepShare(r.id, M26);
     const tag = c == null ? "" : c > 0.95 ? '<span class="tag">CEP</span>' : c > 0.15 ? '<span class="tag">part CEP</span>' : "";
     if (r.b == null || r.a == null) {
-      h += `<li${cls} data-id="${r.id}"><button class="bb-bars__label">${NAME[r.id]}</button><span class="bb-bars__track"><span class="na">${meal(r.id) ? "no claims in one of the years" : "no meal claims of its own"}</span></span><span class="bb-bars__value">${P(r.b)}</span></li>`;
+      h += `<li${cls} data-id="${r.id}"><button class="bb-bars__label">${NAME[r.id]}</button><span class="bb-bars__track"><span class="bb-bars__na">${meal(r.id) ? "no claims in one of the years" : "no meal claims of its own"}</span></span><span class="bb-bars__value">${P(r.b)}</span></li>`;
       return;
     }
-    const lo = Math.min(r.a, r.b), hi = Math.max(r.a, r.b), d = r.b - r.a;
-    h += `<li${cls} data-id="${r.id}"><button class="bb-bars__label"><span class="bb-bars__rank">${r.rank}</span>${NAME[r.id]}${tag}</button><span class="bb-bars__track">${gl}` +
-      `<span class="seg-line" style="left:${lo * 100}%;width:${(hi - lo) * 100}%"></span><span class="dot a" style="left:${Math.min(1, r.a) * 100}%"></span><span class="dot b" style="left:${Math.min(1, r.b) * 100}%"></span></span>` +
+    const d = r.b - r.a;
+    h += `<li${cls} data-id="${r.id}"><button class="bb-bars__label"><span class="bb-bars__rank">${r.rank}</span>${NAME[r.id]}${tag}</button><span class="bb-bars__track" style="--from:${r.a}; --to:${r.b}">${gl}` +
+      `<i class="bb-bars__link"></i><i class="bb-bars__from"></i><i class="bb-bars__to"></i></span>` +
       `<span class="bb-bars__value">${P(r.b)}${Math.abs(d) >= 0.02 ? ` <span class="${d < 0 ? "dn" : "upc"}">${d < 0 ? "▼" : "▲"}</span>` : ""}</span></li>`;
   });
   const box = $("#dumbbell");
-  box.innerHTML = `<ol class="bb-bars bb-bars--stacked db" aria-label="${`Share of meals claimed at the free rate, 2024-25 and 2025-26, ${peerLabel()}`.replace(/"/g, "&quot;")}" style="--bb-bars-label: 190px; --bb-bars-value: 76px; --bb-bars-label-sm: 112px; --bb-bars-value-sm: 58px">${h}</ol>`;
+  box.innerHTML = `<ol class="bb-bars bb-bars--stacked" aria-label="${`Share of meals claimed at the free rate, 2024-25 and 2025-26, ${peerLabel()}`.replace(/"/g, "&quot;")}" style="--bb-bars-label: 190px; --bb-bars-value: 76px; --bb-bars-label-sm: 112px; --bb-bars-value-sm: 58px; --bb-swatch: var(--cn)">${h}</ol>`;
   box.querySelectorAll("li[data-id]").forEach(row => {
     const id = row.dataset.id, r = rows.find(x => x.id === id);
     row.querySelector(".bb-bars__label").addEventListener("click", () => setFocus(id));
@@ -871,8 +859,8 @@ function drawMeals() {
   const top = drops.slice(0, 12);
   if (!top.some(r => r.id === S.focus)) { const f = drops.find(r => r.id === S.focus); if (f) top.push(Object.assign({ gapBefore: true }, f)); }
   const rk = id => drops.findIndex(r => r.id === id) + 1;
-  $("#drops").innerHTML = `<table class="bb-table bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>CEP</th></tr></thead><tbody>` +
-    top.map(r => `${r.gapBefore ? `<tr class="gap"><td colspan="5">⋯</td></tr>` : ""}<tr class="click${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td><span class="muted">${rk(r.id)}.</span> ${NAME[r.id]}</td><td>${P(freeShare(r.id, M25))}</td><td>${P(freeShare(r.id, M26))}</td><td class="${r.d < 0 ? "dn" : "upc"}">${pts(r.d)}</td><td>${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}</td></tr>`).join("") + `</tbody></table>`;
+  $("#drops").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>CEP</th></tr></thead><tbody>` +
+    top.map(r => `${r.gapBefore ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` : ""}<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td><span class="muted">${rk(r.id)}.</span> ${NAME[r.id]}</td><td>${P(freeShare(r.id, M25))}</td><td>${P(freeShare(r.id, M26))}</td><td class="${r.d < 0 ? "dn" : "upc"}">${pts(r.d)}</td><td>${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}</td></tr>`).join("") + `</tbody></table>`;
   $("#drops").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => setFocus(tr.dataset.id)));
 
   // reimbursement table for the peer group
@@ -881,9 +869,9 @@ function drawMeals() {
   const tr = (label, a, b, cls = "", id = "") => `<tr class="${cls}" ${id ? `data-id="${id}"` : ""}><td>${label}</td><td>${money(a, { noPupil: true })}</td><td>${money(b, { noPupil: true })}</td>${cell(b - a)}${cell(b / a - 1, true)}</tr>`;
   const ga = rr.reduce((s, r) => s + r.a, 0), gb = rr.reduce((s, r) => s + r.b, 0), tx = mealAgg(OPEN, M26);
   const rwin = windowRows(rr, S.focus, 16, 6, 2);
-  $("#reimb").innerHTML = `<table class="bb-table bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>%</th></tr></thead><tbody>` +
+  $("#reimb").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>%</th></tr></thead><tbody>` +
     tr("Texas", tx.a, tx.b, "all") + (S.peer !== "state" ? tr(cap(peerLabel()), ga, gb, "all") : "") +
-    rwin.map(r => r.gap ? `<tr class="gap"><td colspan="5">⋯ ${r.gap} more, sorted by 2024-25 reimbursement</td></tr>` : tr(NAME[r.id], r.a, r.b, "click" + (r.id === S.focus ? " is-highlight" : ""), r.id)).join("") + `</tbody></table>`;
+    rwin.map(r => r.gap ? `<tr class="is-gap"><td colspan="5">⋯ ${r.gap} more, sorted by 2024-25 reimbursement</td></tr>` : tr(NAME[r.id], r.a, r.b, (r.id === S.focus ? "is-highlight" : ""), r.id)).join("") + `</tbody></table>`;
   $("#reimb").querySelectorAll("tr[data-id]").forEach(t => t.addEventListener("click", () => setFocus(t.dataset.id)));
 
   // callout
@@ -925,9 +913,9 @@ function drawSpend() {
     r.vals.map((v, j) => { const b = !SPEND_COLS[j][1]; return `<td${cls === "all" ? "" : shade(v, cols[j])}>${b ? "<b>" : ""}${money(v)}${b ? "</b>" : ""}</td>`; }).join("") + `</tr>`;
   const g = groupKey();
   const head = (S.peer === "state" ? "" : tr(mk(g), "all", NAME[g])) + tr(mk(TX), "all", "Texas");
-  $("#heat").innerHTML = `<table class="bb-table bb-table--compact heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${head}` +
-    windowRows(sorted, S.focus, 30, 8, 3).map(r => r.gap ? `<tr class="gap"><td colspan="${SPEND_COLS.length + 1}">⋯ ${r.gap} more</td></tr>` : tr(r, "click")).join("") + `</tbody></table>`;
-  $("#heat").querySelectorAll("tr.click").forEach(row => row.addEventListener("click", () => setFocus(row.dataset.id)));
+  $("#heat").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${head}` +
+    windowRows(sorted, S.focus, 30, 8, 3).map(r => r.gap ? `<tr class="is-gap"><td colspan="${SPEND_COLS.length + 1}">⋯ ${r.gap} more</td></tr>` : tr(r, "")).join("") + `</tbody></table>`;
+  $("#heat").querySelectorAll("tr[data-id]").forEach(row => row.addEventListener("click", () => setFocus(row.dataset.id)));
   $("#spendSub").textContent = `${fyLabel(S.year)}, all funds, ${unitNote()}, ${peerLabel()}. Sorted by operating spending, which leaves out debt, construction and recapture. Click a row to follow that district.`;
 }
 
@@ -991,9 +979,9 @@ function drawRecapture() {
   const isFocus = u => county ? u.key === c : u.key === f;
   const table = (box, rows, extraRow) => {
     const fm = v => pupil ? money(v, { pupil: true }) : money(v, { noPupil: true });
-    const tr = (u, rk) => `<tr class="click${isFocus(u) ? " is-highlight" : ""}" data-k="${u.key}"><td><span class="muted">${rk}.</span> ${u.label} <span class="muted small">${u.sub}</span></td><td>${kMoney(wealthOf(u.ids, i))}</td><td>${fm(val(u, "paid"))}</td><td>${fm(val(u, "share"))}</td><td class="${u.net < 0 ? "dn" : "upc"}">${u.net > 0 ? "+" : ""}${fm(val(u, "net"))}</td></tr>`;
-    $(box).innerHTML = `<table class="bb-table bb-table--compact rtab"><thead><tr><th>${county ? "County" : "District"}</th><th title="Taxable property value per student in average daily attendance">Property per student</th><th>Paid</th><th>Est. share</th><th>Net</th></tr></thead><tbody>` +
-      rows.map((u, k) => tr(u, k + 1)).join("") + (extraRow ? `<tr class="gap"><td colspan="5">⋯</td></tr>` + tr(extraRow[0], extraRow[1]) : "") + `</tbody></table>`;
+    const tr = (u, rk) => `<tr class="${isFocus(u) ? " is-highlight" : ""}" data-k="${u.key}"><td><span class="muted">${rk}.</span> ${u.label} <span class="muted small">${u.sub}</span></td><td>${kMoney(wealthOf(u.ids, i))}</td><td>${fm(val(u, "paid"))}</td><td>${fm(val(u, "share"))}</td><td class="${u.net < 0 ? "dn" : "upc"}">${u.net > 0 ? "+" : ""}${fm(val(u, "net"))}</td></tr>`;
+    $(box).innerHTML = `<table class="bb-table bb-table--rows bb-table--compact rtab"><thead><tr><th>${county ? "County" : "District"}</th><th title="Taxable property value per student in average daily attendance">Property per student</th><th>Paid</th><th>Est. share</th><th>Net</th></tr></thead><tbody>` +
+      rows.map((u, k) => tr(u, k + 1)).join("") + (extraRow ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` + tr(extraRow[0], extraRow[1]) : "") + `</tbody></table>`;
     $(box).querySelectorAll("tr[data-k]").forEach(t => t.addEventListener("click", () => {
       const k = t.dataset.k;
       if (county) { const big = byCounty[k].slice().sort((a, b) => (enr(b, LI) || 0) - (enr(a, LI) || 0))[0]; S.peer = "county"; setSeg("peerSeg", "county"); setFocus(big); }
@@ -1088,8 +1076,8 @@ function drawTable() {
   if (q) rows = rows.filter(r => (NAME[r.id] + " " + CNAME[INFO[r.id].county] + " county region " + INFO[r.id].region + " " + REGION[INFO[r.id].region]).toLowerCase().includes(q));
   const col = TCOLS.find(c => c[0] === S.tsort);
   rows.sort((a, b) => { const x = col[2](a), y = col[2](b); if (x == null) return 1; if (y == null) return -1; const c = typeof x === "string" ? x.localeCompare(y) : x - y; return S.tasc ? c : -c; });
-  $("#table").innerHTML = `<table class="bb-table bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col" data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
-    rows.map(r => `<tr class="click${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}">${TCOLS.map(c => { const v = c[2](r); return `<td>${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + `</tbody></table>`;
+  $("#table").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col" data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+    rows.map(r => `<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}">${TCOLS.map(c => { const v = c[2](r); return `<td>${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + `</tbody></table>`;
   $("#table").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const th = b.closest("th"); const k = th.dataset.k; if (S.tsort === k) S.tasc = !S.tasc; else { S.tsort = k; S.tasc = ["name", "county", "region"].includes(k); } drawTable(); }));
   $("#table").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => setFocus(tr.dataset.id)));
   $("#tableCount").textContent = `${rows.length.toLocaleString()} districts`;

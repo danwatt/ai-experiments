@@ -6,7 +6,7 @@ import { theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet
 import { endLabels, figureTools, refLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 import { basemap, continuous, mapPanel, markerLegend, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { combobox, copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const T = window.TEMPS;
 const FIRST = T.first, N = T.years, LAST = FIRST + N - 1;
@@ -58,70 +58,6 @@ function fit(vals, from) {
   return { slope, at: (x) => my + slope * (x - mx), from: pts[0][0], to: pts[n - 1][0] };
 }
 const lastYearOf = (vals) => { for (let i = vals.length - 1; i >= 0; i--) if (vals[i] != null) return FIRST + i; return null; };
-
-// ---------- Combobox ----------
-// A text field with a filtered suggestion list. Replaces <datalist>, whose popup some browsers and
-// embedded webviews never show. ARIA combobox pattern: arrows move, Enter picks, Escape closes.
-function combobox(input, { options, onPick, max = 40, empty = "No matches" }) {
-  const wrap = document.createElement("span");
-  wrap.className = "t-combo";
-  input.replaceWith(wrap);
-  wrap.append(input);
-  input.removeAttribute("list");
-  const list = document.createElement("ul");
-  list.className = "t-combo__list";
-  list.id = input.id + "-list";
-  list.setAttribute("role", "listbox");
-  list.hidden = true;
-  wrap.append(list);
-  Object.entries({ role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": list.id }).forEach(([k, v]) => input.setAttribute(k, v));
-  let items = [], active = -1, before = "";
-
-  const close = () => { list.hidden = true; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); active = -1; };
-  const highlight = (i) => {
-    active = i;
-    [...list.children].forEach((li, k) => li.setAttribute("aria-selected", String(k === i)));
-    const li = list.children[i];
-    if (li && li.id) { input.setAttribute("aria-activedescendant", li.id); li.scrollIntoView({ block: "nearest" }); }
-  };
-  const open = () => {
-    const q = input.value.trim().toLowerCase();
-    const all = options();
-    const starts = [], has = [];
-    for (const o of all) {
-      const hay = (o.label + " " + (o.search || "")).toLowerCase();
-      if (!q || o.label.toLowerCase().startsWith(q)) starts.push(o);
-      else if (hay.includes(q)) has.push(o);
-    }
-    items = [...starts, ...has].slice(0, max);
-    list.innerHTML = items.length
-      ? items.map((o, i) => `<li role="option" id="${list.id}-${i}" aria-selected="false" data-i="${i}">${esc(o.label)}${o.hint ? `<span class="t-combo__hint">${esc(o.hint)}</span>` : ""}</li>`).join("")
-      : `<li class="t-combo__empty" aria-disabled="true">${esc(empty)}</li>`;
-    list.hidden = false;
-    input.setAttribute("aria-expanded", "true");
-    highlight(items.length && q ? 0 : -1);
-  };
-  const pick = (i) => { const o = items[i]; if (!o) return; close(); input.value = o.label; onPick(o.value); };
-
-  input.addEventListener("focus", () => { before = input.value; input.select(); open(); });
-  input.addEventListener("input", open);
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      e.preventDefault();
-      if (list.hidden) return open();
-      const n = items.length;
-      if (n) highlight(e.key === "ArrowDown" ? (active + 1) % n : (active - 1 + n) % n);
-    } else if (e.key === "Enter") {
-      if (!list.hidden && items.length) { e.preventDefault(); pick(active >= 0 ? active : 0); input.blur(); }
-    } else if (e.key === "Escape") {
-      if (!list.hidden) { e.preventDefault(); input.value = before; close(); }
-    }
-  });
-  list.addEventListener("mousedown", (e) => e.preventDefault()); // keep focus in the field while clicking
-  list.addEventListener("click", (e) => { const li = e.target.closest("[data-i]"); if (li) { pick(+li.dataset.i); input.blur(); } });
-  input.addEventListener("blur", () => { if (!list.hidden) { input.value = before; close(); } });
-  return { close };
-}
 
 // ---------- Places ----------
 const fipsByName = Object.fromEntries(Object.entries(T.counties).map(([f, n]) => [n.toLowerCase(), f]));
@@ -224,11 +160,16 @@ const segSeason = segmented(document.getElementById("season"), { value: view.get
 const monthSel = document.getElementById("month");
 monthSel.insertAdjacentHTML("beforeend", MONTH_KEYS.map((k, i) => `<option value="${k}">${MONTH_NAMES[i]}</option>`).join(""));
 monthSel.addEventListener("change", () => view.set({ season: monthSel.value || "year" }));
-const placeInput = document.getElementById("place"), placeClear = document.getElementById("place-clear");
-const PLACE_OPTIONS = [{ value: "", label: "All of Texas", search: "statewide" },
+// Place search: Bluebonnet's combobox. Its × goes back to All of Texas; "statewide" finds All of Texas too.
+const PLACE_OPTIONS = [{ value: "", label: "All of Texas" },
   ...Object.entries(T.counties).sort((p, q) => p[1].localeCompare(q[1])).map(([f, n]) => ({ value: f, label: `${n} County` }))];
-combobox(placeInput, { options: () => PLACE_OPTIONS, onPick: (place) => view.set({ place }), empty: "No Texas county by that name" });
-placeClear.addEventListener("click", () => view.set({ place: "" }));
+const placeByFips = new Map(PLACE_OPTIONS.map((o) => [o.value, o]));
+const placeBox = combobox(document.getElementById("place"), {
+  items: PLACE_OPTIONS, label: (o) => o.label, limit: 40, empty: "No Texas county by that name", clearLabel: "Show all of Texas",
+  normalize: (q) => (q.length >= 4 && "statewide".startsWith(q) ? "all of texas" : q),
+  onPick: (o) => { if (!o.value) placeBox.set(null); view.set({ place: o.value }); },
+  onClear: () => view.set({ place: "" }),
+});
 copyLink(document.getElementById("share"));
 
 const selA = document.getElementById("block-a"), selB = document.getElementById("block-b");
@@ -559,11 +500,15 @@ const cdoLink = (id) => `https://www.ncei.noaa.gov/cdo-web/datasets/GHCND/statio
 markerLegend(document.getElementById("st-legend-len"), { title: "Years with records", r: 4, items: LEN.map(([, label], i) => ({ label, color: LEN_COLOR[i] })) });
 const stYears = yearRange(document.getElementById("st-years"), { min: FIRST, max: LAST, from: view.get().sfrom, to: view.get().sto, label: "Reported in any year", play: true, onChange: ([sfrom, sto]) => view.set({ sfrom, sto }) });
 const segMin = segmented(document.getElementById("st-min"), { value: String(view.get().smin), onChange: (v) => view.set({ smin: +v }) });
-const stSearch = document.getElementById("st-search");
-const ST_OPTIONS = [...ST].sort((p, q) => p.name.localeCompare(q.name))
-  .map((st) => ({ value: st.id, label: st.name, search: st.id, hint: `${st.n} yrs · ${st.first}–${st.last}` }));
-// Suggest only stations that pass the current filters, so a pick always lands on a visible dot.
-combobox(stSearch, { options: () => { const ok = new Set(shownStations.map((st) => st.id)); return ST_OPTIONS.filter((o) => ok.has(o.value)); }, onPick: (sid) => view.set({ sid }), empty: "No station by that name matches the filters" });
+const ST_BY_NAME = [...ST].sort((p, q) => p.name.localeCompare(q.name));
+const stNameById = new Map(ST.map((st) => [st.id.toLowerCase(), st.name.toLowerCase()]));
+// Suggest only stations that pass the current filters, so a pick always lands on a visible dot. A full station id finds its station.
+const stBox = combobox(document.getElementById("st-search"), {
+  items: () => { const ok = new Set(shownStations.map((st) => st.id)); return ST_BY_NAME.filter((st) => ok.has(st.id)); },
+  label: (st) => st.name, meta: (st) => `${st.n} yrs · ${st.first}–${st.last}`, limit: 40,
+  normalize: (q) => stNameById.get(q) ?? q, empty: "No station by that name matches the filters", clearLabel: "Clear station",
+  onPick: (st) => view.set({ sid: st.id }), onClear: () => view.set({ sid: "" }),
+});
 
 const stMap = basemap(document.getElementById("stmap"), BM, {
   labelledby: "stmap-title", interactive: false, cities: { label: 2, dots: 0 }, citiesOver: true,
@@ -618,7 +563,7 @@ function drawStations(s) {
 
   const sel = s.sid && stById.get(s.sid);
   stMap.over.innerHTML = sel ? pin(sel.x, sel.y, `<circle class="t-stsel" r="8"/>`) : "";
-  if (document.activeElement !== stSearch) stSearch.value = sel ? sel.name : "";
+  if (document.activeElement !== stBox.input) stBox.set(sel || null);
   if (!sel) {
     const longest = shownStations.slice(-3).reverse();
     stPanel.show(longest.length ? `<p class="t-muted">Longest records shown: ${longest.map((st) => `<a href="#" data-pick="${st.id}">${esc(st.name)}</a> (${st.n} years)`).join(", ")}. Click a dot for its record.</p>` : "");
@@ -636,7 +581,7 @@ function drawStations(s) {
 
   const rows = [...shownStations].sort((p, q) => q.n - p.n || p.name.localeCompare(q.name));
   document.getElementById("st-caption").textContent = `Stations shown, longest record first`;
-  document.querySelector("#st-table tbody").innerHTML = rows.map((st) => `<tr data-sid="${st.id}"${st.id === s.sid ? ' class="is-selected" aria-selected="true"' : ""}>
+  document.querySelector("#st-table tbody").innerHTML = rows.map((st) => `<tr data-sid="${st.id}"${st.id === s.sid ? ' class="is-highlight"' : ""}>
     <td><span class="t-swatch" style="background:${LEN_COLOR[lenBin(st.n)]}"></span>${esc(st.name)}</td>
     <td><a href="${cdoLink(st.id)}" target="_blank" rel="noopener" class="t-mono">${st.id}</a></td>
     <td class="bb-num">${st.n}</td><td>${st.first}–${st.last}</td><td>${miniTimeline(st)}</td>
@@ -668,8 +613,7 @@ async function render({ force = false } = {}) {
   monthSel.classList.toggle("is-on", isMonth(s.season));
   selA.value = String(s.a); selB.value = String(s.b);
   if (s.place && !T.counties[s.place]) s.place = "";
-  placeInput.value = s.place ? `${T.counties[s.place]} County` : "";
-  placeClear.hidden = !s.place;
+  placeBox.set(s.place ? placeByFips.get(s.place) : null);
   map.select(s.place || null);
   const my = ++token;
   let S, M = null;

@@ -477,6 +477,57 @@
           <p><code>themeToggle(el, { key, onChange })</code> in <code>report.js</code> renders the Auto / Light / Dark <code>.bb-seg</code>, sets <code>data-theme</code> and remembers the choice.</p>
         </div>
       </div>
+
+      <div class="part"><h3>Rows you can click, gap rows</h3>
+        <div class="part__demo">
+          <div class="bb-table-wrap"><table class="bb-table bb-table--rows bb-table--compact">
+            <thead><tr><th scope="col">County</th><th scope="col" class="bb-num">Reports</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              <tr tabindex="0"><td>Llano</td><td class="bb-num">164</td><td><span class="bb-badge bb-badge--bluebonnet">Peak</span></td></tr>
+              <tr tabindex="0" class="is-highlight"><td>Burnet</td><td class="bb-num">141</td><td><span class="bb-badge bb-badge--winecup">Official stop</span></td></tr>
+              <tr class="is-gap"><td colspan="3">⋯ 12 more</td></tr>
+              <tr tabindex="0"><td>Ellis</td><td class="bb-num">38</td><td><span class="bb-badge bb-badge--neutral">Late</span></td></tr>
+            </tbody>
+          </table></div>
+          <p><code>.bb-table--rows</code> gives rows a pointer and a focus ring; <code>.is-highlight</code> marks the row shown in the map or detail, <code>.is-gap</code> rows left out.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide-chart"><h3>Dumbbell rows: two years per row</h3>
+        <div class="part__demo">
+          <div class="bb-legend bb-legend--inline"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--ring"></span>2025</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch: var(--chart-5)"></span>2026</li></ul></div>
+          <ol class="bb-bars bb-bars--stacked" style="--bb-bars-label: 11rem; --bb-bars-value: 4.5rem; --bb-swatch: var(--chart-5)" aria-label="Share of roadside in bloom at peak, 2025 and 2026">
+            <li class="bb-bars__axis" aria-hidden="true"><span></span><span class="bb-bars__ticks"><span style="--at:0">0%</span><span style="--at:.25">25%</span><span style="--at:.5">50%</span><span style="--at:.75">75%</span><span style="--at:1">100%</span></span><span></span></li>
+            <li><button class="bb-bars__label"><span class="bb-bars__rank">1</span>Llano</button><span class="bb-bars__track" style="--from:0.71; --to:0.82"><i class="bb-bars__grid" style="--at:.25"></i><i class="bb-bars__grid" style="--at:.5"></i><i class="bb-bars__grid" style="--at:.75"></i><i class="bb-bars__link"></i><i class="bb-bars__from"></i><i class="bb-bars__to"></i></span><span class="bb-bars__value">82%</span></li>
+            <li class="is-focus"><button class="bb-bars__label"><span class="bb-bars__rank">2</span>Burnet</button><span class="bb-bars__track" style="--from:0.74; --to:0.68"><i class="bb-bars__grid" style="--at:.25"></i><i class="bb-bars__grid" style="--at:.5"></i><i class="bb-bars__grid" style="--at:.75"></i><i class="bb-bars__link"></i><i class="bb-bars__from"></i><i class="bb-bars__to"></i></span><span class="bb-bars__value">68%</span></li>
+            <li><button class="bb-bars__label"><span class="bb-bars__rank">3</span>Washington</button><span class="bb-bars__track" style="--from:0.42; --to:0.61"><i class="bb-bars__grid" style="--at:.25"></i><i class="bb-bars__grid" style="--at:.5"></i><i class="bb-bars__grid" style="--at:.75"></i><i class="bb-bars__link"></i><i class="bb-bars__from"></i><i class="bb-bars__to"></i></span><span class="bb-bars__value">61%</span></li>
+            <li><button class="bb-bars__label"><span class="bb-bars__rank">4</span>Ellis</button><span class="bb-bars__track"><span class="bb-bars__na">no survey in 2025</span></span><span class="bb-bars__value">44%</span></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>Player for a narrated explainer</h3>
+        <div class="part__demo">
+          <div class="bb-player">
+            <div class="bb-player__stage" style="--bb-player-ratio: 16 / 6">
+              <button class="bb-player__start" type="button"><span class="bb-player__disc"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="bb-player__label">Play explainer</span><span class="bb-player__hint">Sound on · 3:36</span></button>
+            </div>
+            <div class="bb-player__controls">
+              <button class="bb-btn bb-btn--secondary bb-btn--icon" type="button" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+              <span class="bb-player__time">0:48 / 3:36</span>
+              <div class="bb-player__scrub"><div class="bb-player__ticks"><i style="left: 22%"></i><i style="left: 47%"></i><i style="left: 76%"></i></div><input class="bb-slider" type="range" min="0" max="216" value="48" aria-label="Seek"></div>
+              <button class="bb-btn bb-btn--secondary bb-btn--icon" type="button" aria-pressed="true" aria-label="Captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg></button>
+            </div>
+            <div class="bb-player__caption" style="--bb-player-caption-h: 0"><p class="bb-player__kicker">Chapter 2 of 4 · Why Llano first</p><p class="bb-player__line">Granite soils warm early, so the Hill Country blooms a week ahead of the coast.</p></div>
+          </div>
+          <ol class="bb-player__chapters">
+            <li><button type="button"><span class="bb-player__n">0:00</span>The first blue</button></li>
+            <li><button type="button" aria-current="true"><span class="bb-player__n">0:48</span>Why Llano first</button></li>
+            <li><button type="button"><span class="bb-player__n">1:42</span>The wave north</button></li>
+            <li><button type="button"><span class="bb-player__n">2:44</span>Counting it</button></li>
+          </ol>
+        </div>
+      </div>
     </div>
   </section>
 

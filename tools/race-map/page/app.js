@@ -299,8 +299,8 @@ function fitPopup() {
 function lotHTML(p, i) {
   const st = byKey[state.course].lot_status[i];
   const acc = { official: esc(p.note || "Race parking."), public: "No access restriction in OpenStreetMap.", customers: "Customers only.", private: "Private." }[p.access];
-  const stTxt = st === "locked" ? `<span class="tag tag--locked">Boxed in</span> Every road out crosses the ${esc(LONG(state.course))} course.`
-    : st === "free" ? `<span class="tag tag--free">Free to leave</span> A road out avoids the course.` : "No road found nearby.";
+  const stTxt = st === "locked" ? `<span class="bb-badge bb-badge--paintbrush">Boxed in</span> Every road out crosses the ${esc(LONG(state.course))} course.`
+    : st === "free" ? `<span class="bb-badge bb-badge--bluebonnet">Free to leave</span> A road out avoids the course.` : "No road found nearby.";
   const w = walkLots()[i];
   return `<b>${esc(lotName(p))}</b>${p.type ? ` · ${esc(p.type.replace("-", " "))}` : ""}<p>${acc}${p.fee === "yes" ? " Fee." : ""}</p><p>${stTxt}</p><p>${walkText(w)} ${esc(lotSpaces(p))}</p>`;
 }
@@ -382,7 +382,7 @@ function renderFacts() {
     official ? ["Race parking", official.name || "See map", official.note || ""] : null,
     ["Boxed-in lots", String(locked), "of the lots on the map, no way out mid-race"],
   ].filter(Boolean);
-  $("#facts").innerHTML = facts.map(([t, v, s]) => `<div><dt>${t}</dt><dd>${esc(v)}<small>${esc(s)}</small></dd></div>`).join("");
+  $("#facts").innerHTML = facts.map(([t, v, s]) => `<div><dt>${t}</dt><dd>${esc(v)}</dd><dd class="bb-facts__note">${esc(s)}</dd></div>`).join("");
 }
 
 function renderClosed() {
@@ -422,9 +422,9 @@ function renderParking() {
   const score = (r) => (r.p.official ? -1e6 : 0) + (r.st === "locked" ? 1e4 : 0) + (r.p.access === "customers" ? 5 : 0) + r.w[1];
   lots.sort((a, b) => score(a) - score(b));
   $("#parking tbody").innerHTML = lots.map(({ p, i, st, w }) => {
-    const tags = [p.official ? `<span class="tag tag--official">Race parking</span>` : "", p.access === "customers" ? `<span class="tag tag--muted">Customers</span>` : ""].join(" ");
+    const tags = [p.official ? `<span class="bb-badge bb-badge--winecup">Race parking</span>` : "", p.access === "customers" ? `<span class="bb-badge bb-badge--neutral">Customers</span>` : ""].join(" ");
     const sub = [p.type?.replace("-", " "), lotSpaces(p), p.fee === "yes" ? "fee" : ""].filter(Boolean).join(" · ");
-    return `<tr data-fly="${p.ll}" data-walk="lot-${i}"><td>${esc(lotName(p))} ${tags}${sub ? `<br><small>${esc(sub)}</small>` : ""}</td><td class="bb-num">${mins(w[1])}</td><td class="bb-num">${mins(w[0])}<br><small>${U.one} ${f1(w[2])}</small></td><td>${st === "locked" ? `<span class="tag tag--locked">Boxed in</span>` : st === "free" ? `<span class="tag tag--free">Free to leave</span>` : "—"}</td></tr>`;
+    return `<tr data-fly="${p.ll}" data-walk="lot-${i}"><td>${esc(lotName(p))} ${tags}${sub ? `<br><small>${esc(sub)}</small>` : ""}</td><td class="bb-num">${mins(w[1])}</td><td class="bb-num">${mins(w[0])}<br><small>${U.one} ${f1(w[2])}</small></td><td>${st === "locked" ? `<span class="bb-badge bb-badge--paintbrush">Boxed in</span>` : st === "free" ? `<span class="bb-badge bb-badge--bluebonnet">Free to leave</span>` : "—"}</td></tr>`;
   }).join("") || `<tr><td colspan="4">No lots within the walk limits.</td></tr>`;
   const startLim = R.walk_max_to_start ? ` and ${R.walk_max_to_start} of the start` : "";
   $("#park-sub").textContent = `Lots within ${R.walk_max_to_course} minutes' walk of some point on the course${startLim}, by the shortest path on mapped streets and footpaths at ${walkSpeed()}.${R.parking.some((p) => p.official) ? " Race parking first," : ""} then lots you can still drive out of while the ${byKey[k].long} is running, then lots boxed in by the course (red on the map), each by walk to the start. Private lots are on the map in gray but not listed. Lots with no access tag in OpenStreetMap may still be signed for tenants.`;

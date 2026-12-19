@@ -91,7 +91,8 @@ export declare function printReady(root?: ParentNode): void;
 /** A floating .bb-tip for hand-drawn SVG charts. */
 export declare function floatingTip(opts?: { offset?: number; margin?: number }): {
   el: HTMLDivElement;
-  show(html: string, x: number, y: number): void;
+  /** yAbove: the y to flip above when there is no room below (defaults to y). */
+  show(html: string, x: number, y: number, yAbove?: number): void;
   showFor(el: Element, html: string): void;
   hide(): void;
 };

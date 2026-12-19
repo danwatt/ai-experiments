@@ -51,10 +51,7 @@
   <div class="bb-controls bb-wide t-controls" role="group" aria-label="What to show" id="chart">
     <div class="bb-control">
       <label class="bb-control__label" for="place">Place</label>
-      <span class="t-place">
-        <input class="bb-field__control bb-search" id="place" placeholder="All of Texas" autocomplete="off">
-        <button class="bb-btn bb-btn--ghost bb-btn--sm" id="place-clear" type="button" hidden>All of Texas</button>
-      </span>
+      <div class="bb-combobox"><input class="bb-field__control bb-search" id="place" placeholder="All of Texas" autocomplete="off"></div>
     </div>
     <div class="bb-control">
       <span class="bb-control__label" id="l-el">Temperature</span>
@@ -176,7 +173,7 @@
     </div>
     <div class="bb-control">
       <label class="bb-control__label" for="st-search">Station</label>
-      <input class="bb-field__control bb-search" id="st-search" placeholder="Find a station" autocomplete="off">
+      <div class="bb-combobox" id="st-search-box"><input class="bb-field__control bb-search" id="st-search" placeholder="Find a station" autocomplete="off"></div>
     </div>
   </div>
 
@@ -195,7 +192,7 @@
       </div>
     </div>
     <div class="bb-table-wrap bb-table-wrap--scroll t-sttable">
-      <table class="bb-table bb-table--sticky bb-table--compact" id="st-table">
+      <table class="bb-table bb-table--rows bb-table--sticky bb-table--compact" id="st-table">
         <caption id="st-caption"></caption>
         <thead><tr>
           <th scope="col">Station</th>

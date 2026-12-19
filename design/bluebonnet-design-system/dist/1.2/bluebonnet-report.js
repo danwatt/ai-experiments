@@ -360,15 +360,17 @@ export function floatingTip({ offset = 14, margin = 8 } = {}) {
   const el = document.createElement("div");
   el.className = "bb-tip"; el.hidden = true; el.setAttribute("role", "status");
   document.body.append(el);
-  const show = (html, x, y) => {
+  // yAbove: where to flip to when there's no room below (showFor passes the element's top, so the tip doesn't cover it)
+  const show = (html, x, y, yAbove = y) => {
     el.innerHTML = html; el.hidden = false;
+    el.style.left = el.style.top = "0px"; // measure at full width, not squeezed against the edge where it last was
     const r = el.getBoundingClientRect();
     let left = x + offset, top = y + offset;
     if (left + r.width > innerWidth - margin) left = x - r.width - offset;
-    if (top + r.height > innerHeight - margin) top = y - r.height - offset;
+    if (top + r.height > innerHeight - margin) top = yAbove - r.height - offset;
     el.style.left = `${Math.max(margin, left)}px`; el.style.top = `${Math.max(margin, top)}px`;
   };
-  const showFor = (target, html) => { const b = target.getBoundingClientRect(); show(html, b.left + b.width / 2, b.bottom); };
+  const showFor = (target, html) => { const b = target.getBoundingClientRect(); show(html, b.left + b.width / 2, b.bottom, b.top); };
   const hide = () => { el.hidden = true; };
   addEventListener("scroll", hide, { passive: true });
   return { el, show, showFor, hide };

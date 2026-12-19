@@ -38,8 +38,6 @@
   .detail .empty { color: var(--ink-muted); font: var(--text-caption); }
   @media (max-width: 600px) { .stage { height: 58vh; min-height: 360px; } .stage__hint { font-size: 11px; right: var(--space-3); } }
   @media (min-width: 900px) { .summary { grid-template-columns: 1fr 1fr; gap: var(--space-6); } }
-  #table tbody tr { cursor: pointer; }
-  #table tbody tr[aria-selected="true"] td { background: var(--bluebonnet-soft); }
   .bb-table-wrap--scroll { max-height: 28rem; }
   .bb-controls { margin-bottom: var(--space-3); }
   .bb-head__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
@@ -117,7 +115,7 @@
   <h2>All 254 counties</h2>
   <p>Sorted by the current tower measure. Select a row to highlight the county on the map.</p>
   <div class="bb-table-wrap bb-table-wrap--scroll bb-wide">
-    <table class="bb-table bb-table--sticky bb-table--compact bb-table--unnumbered" id="table">
+    <table class="bb-table bb-table--rows bb-table--sticky bb-table--compact bb-table--unnumbered" id="table">
       <thead><tr id="thead"></tr></thead>
       <tbody></tbody>
     </table>
@@ -592,7 +590,7 @@ function select(fips, { fly: doFly = false, fromTable = false } = {}) {
   selected = fips ? byFips[fips] : null;
   if (selected) selected.roof.material = selLineMat;
   showDetail(selected ? selected.c : null);
-  document.querySelectorAll("#table tbody tr").forEach((tr) => tr.setAttribute("aria-selected", String(tr.dataset.fips === fips)));
+  document.querySelectorAll("#table tbody tr").forEach((tr) => tr.classList.toggle("is-highlight", tr.dataset.fips === fips));
   const row = selected && !fromTable && document.querySelector(`#table tr[data-fips="${fips}"]`);
   if (row) { const wrap = row.closest(".bb-table-wrap"); wrap.scrollTop = row.offsetTop - wrap.clientHeight / 2; }
   if (selected && doFly) {
@@ -666,7 +664,7 @@ function table() {
     `<th scope="col"${num ? ' class="bb-num"' : ""}>${i === 1 ? (state.view === "votes" ? "Governor votes" : BASE_LABEL[state.base][0].toUpperCase() + BASE_LABEL[state.base].slice(1)) : h}</th>`).join("");
   const key = state.view === "votes" ? (c) => c.dem + c.rep + c.oth : (c) => parts(c).total;
   const rows = [...data.counties].sort((a, b) => key(b) - key(a));
-  document.querySelector("#table tbody").innerHTML = rows.map((c) => `<tr data-fips="${c.fips}" aria-selected="${c.fips === state.sel}">${COLS.map(([, f, num, fm], i) => {
+  document.querySelector("#table tbody").innerHTML = rows.map((c) => `<tr data-fips="${c.fips}" class="${c.fips === state.sel ? "is-highlight" : ""}">${COLS.map(([, f, num, fm], i) => {
     const v = i === 1 && state.view === "votes" ? c.dem + c.rep + c.oth : f(c);
     return `<td${num ? ' class="bb-num"' : ""}>${num ? (fm ? fm(v) : fmt.num(v)) : v}</td>`;
   }).join("")}</tr>`).join("");

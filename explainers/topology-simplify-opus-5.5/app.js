@@ -757,7 +757,7 @@
     const li = document.createElement("li");
     const b = document.createElement("button");
     b.type = "button";
-    b.innerHTML = `<span class="n">${i + 1}</span>${s.title}`;
+    b.innerHTML = `<span class="bb-player__n">${i + 1}</span>${s.title}`;
     b.addEventListener("click", () => seek(s.start + 0.001, true));
     li.appendChild(b); chapters.appendChild(li);
   });
@@ -853,7 +853,7 @@
   const ccBtn = document.getElementById("cc");
   ccBtn.addEventListener("click", () => {
     captions = !captions;
-    caption.hidden = !captions;
+    document.getElementById("captionBox").classList.toggle("is-off", !captions);
     ccBtn.setAttribute("aria-pressed", String(captions));
   });
   document.addEventListener("keydown", (e) => {

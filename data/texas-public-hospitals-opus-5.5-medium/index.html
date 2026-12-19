@@ -35,18 +35,10 @@
     :root { --c-1: var(--chart-1); --c-2: var(--chart-2); --c-3: var(--chart-5); --c-n: var(--chart-other); }
 
     /* Page-local until Bluebonnet has an equivalent. */
-    /* Rows that open the hospital's detail view. */
-    .bb-table tbody tr[data-id] { cursor: pointer; }
     /* Source of a table number: hover or focus the cell for the cost report row or spreadsheet cell, with links. */
     .bb-table td.has-src { cursor: pointer; }
     .bb-table td.has-src:hover, .bb-table td.has-src:focus-visible { text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; }
     .bb-table td.has-src:focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: -2px; }
-    .src-pop { position: absolute; z-index: 50; pointer-events: none; max-width: min(380px, calc(100vw - 16px)); padding: var(--space-3) var(--space-4);
-      background: var(--surface-raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px;
-      box-shadow: 0 6px 24px rgb(0 0 0 / .18); font-size: 13px; line-height: 1.45; }
-    .src-pop__title { font-weight: 700; margin-bottom: 4px; }
-    .src-pop p { margin: 0 0 4px; color: var(--ink-muted); }
-    .src-pop .src-pop__hint { margin: 6px 0 0; color: var(--ink); font-weight: 600; }
     #srcDialog { max-width: min(34rem, calc(100vw - 2rem)); }
     #srcDialogBody a { overflow-wrap: anywhere; }
 
@@ -207,7 +199,7 @@
       </div>
       <label class="bb-choice"><input type="checkbox" id="onlyNow" checked><span class="bb-choice__text">Still filing in FY2024</span></label>
     </div>
-    <div class="bb-table-wrap"><table class="bb-table" id="allTable"></table></div>
+    <div class="bb-table-wrap"><table class="bb-table bb-table--rows" id="allTable"></table></div>
     <p class="bb-chart__note" id="allNote"></p>
   </section>
 
