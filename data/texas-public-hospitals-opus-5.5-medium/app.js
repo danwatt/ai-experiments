@@ -164,7 +164,7 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
   let C = {};
   function readColors() {
     C = { c1: css("--c-1"), c2: css("--c-2"), c3: css("--c-3"), ink: css("--ink"), muted: css("--ink-muted"),
-      line: css("--line"), strong: css("--line-strong"), neutral: css("--c-n"), raised: css("--surface-raised"), font: css("--font-body") };
+      line: css("--line"), strong: css("--line-strong"), neutral: css("--c-n"), raised: css("--surface-raised"), font: css("--font-ui") };
   }
   const themeBtn = document.getElementById("themeBtn");
   const order = ["auto", "light", "dark"];
