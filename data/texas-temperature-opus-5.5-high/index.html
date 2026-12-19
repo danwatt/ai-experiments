@@ -85,7 +85,7 @@
     <div class="bb-chart__plot" id="chart-main"></div>
     <div class="bb-legend t-mainlegend">
       <ul class="bb-legend__items">
-        <li class="bb-legend__item"><span class="t-dotkey"><i style="background:var(--chart-div-6)"></i><i style="background:var(--chart-div-4)"></i><i style="background:var(--chart-div-2)"></i></span>Each year, colored by how far above or below the 1901–2000 average</li>
+        <li class="bb-legend__item"><span class="bb-dots"><i class="bb-dot bb-dot--sm" style="--bb-swatch:var(--chart-div-6)"></i><i class="bb-dot bb-dot--sm" style="--bb-swatch:var(--chart-div-4)"></i><i class="bb-dot bb-dot--sm" style="--bb-swatch:var(--chart-div-2)"></i></span>Each year, colored by how far above or below the 1901–2000 average</li>
         <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--ink)"></span>10-year average, ending that year</li>
         <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--chart-focus)"></span>Straight-line trend since 1970</li>
       </ul>
@@ -173,7 +173,7 @@
     </div>
     <div class="bb-control">
       <label class="bb-control__label" for="st-search">Station</label>
-      <div class="bb-combobox" id="st-search-box"><input class="bb-field__control bb-search" id="st-search" placeholder="Find a station" autocomplete="off"></div>
+      <div class="bb-combobox bb-combobox--wide" id="st-search-box"><input class="bb-field__control bb-search" id="st-search" placeholder="Find a station" autocomplete="off"></div>
     </div>
   </div>
 
@@ -205,7 +205,7 @@
         <tbody></tbody>
       </table>
     </div>
-    <p class="t-tablefoot"><button class="bb-download" type="button" id="st-csv">Download these stations (CSV)</button></p>
+    <div class="bb-tablebar"><button class="bb-download" type="button" id="st-csv">Download these stations (CSV)</button></div>
     <p class="bb-chart__source">Source: nClimDiv station inventories (tmax and tmin)<sup class="bb-fn"><a href="#src-nclimdiv"></a></sup>; names and elevations from the GHCN-Daily station list<sup class="bb-fn"><a href="#src-ghcnd"></a></sup>. Base map: US Census, Natural Earth<sup class="bb-fn"><a href="#src-geo"></a></sup>.</p>
   </figure>
 

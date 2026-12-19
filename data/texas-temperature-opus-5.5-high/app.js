@@ -430,7 +430,7 @@ function drawMap(s, M) {
     const used = T.stations.filter((st) => st[7] & (1 << showBlock));
     stG.innerHTML = used.map((st) => pin(st[2], st[3], `<circle class="t-stpin" r="2.5"><title>${esc(st[1] || st[0])}, used ${st[4]}–${st[5]}</title></circle>`)).join("");
     stLegend.hidden = false;
-    stLegend.innerHTML = `<span class="bb-legend__item"><span class="t-stdot"></span><b>${fmt.num(used.length)}</b>&nbsp;weather stations used in ${blockLabel(showBlock)}</span>`;
+    stLegend.innerHTML = `<span class="bb-legend__item"><i class="bb-dot bb-dot--sm" style="--bb-swatch:var(--ink)"></i><b>${fmt.num(used.length)}</b>&nbsp;weather stations used in ${blockLabel(showBlock)}</span>`;
   }
   mapState = { change, a, b, el, season, M };
 }
@@ -453,10 +453,10 @@ async function drawDetail(S, s) {
     <p class="t-detail__spark" style="color:var(--chart-focus)">${sparkline(roll, { label: `10-year average, ${where}` })}</p>
     <dl class="bb-facts">
       <div><dt>1901–2000 average</dt><dd>${deg(base)}</dd></div>
-      <div><dt>${ra}–${rb}</dt><dd>${deg(meanOver(vals, ra, rb))} <span class="t-muted">(${ddeg(meanOver(vals, ra, rb) - base)})</span></dd></div>
+      <div><dt>${ra}–${rb}</dt><dd>${deg(meanOver(vals, ra, rb))} <span class="bb-muted">(${ddeg(meanOver(vals, ra, rb) - base)})</span></dd></div>
       <div><dt>Trend since ${TREND_FROM}</dt><dd>${fmt.change(tr.slope * 10, { digits: 2 })}°F a decade</dd></div>
     </dl>
-    ${s.place ? `<p><a href="#chart">See ${esc(where)} year by year ↑</a></p>` : `<p class="t-muted">Click a county to chart it.</p>`}`;
+    ${s.place ? `<p><a href="#chart">See ${esc(where)} year by year ↑</a></p>` : `<p class="bb-muted">Click a county to chart it.</p>`}`;
   if (s.place) panel.open(html); else panel.show(html);
 }
 
@@ -567,12 +567,12 @@ function drawStations(s) {
   if (document.activeElement !== stBox.input) stBox.set(sel || null);
   if (!sel) {
     const longest = shownStations.slice(-3).reverse();
-    stPanel.show(longest.length ? `<p class="t-muted">Longest records shown: ${longest.map((st) => `<a href="#" data-pick="${st.id}">${esc(st.name)}</a> (${st.n} years)`).join(", ")}. Click a dot for its record.</p>` : "");
+    stPanel.show(longest.length ? `<p class="bb-muted">Longest records shown: ${longest.map((st) => `<a href="#" data-pick="${st.id}">${esc(st.name)}</a> (${st.n} years)`).join(", ")}. Click a dot for its record.</p>` : "");
   } else {
     stPanel.open(`<h3 class="bb-mapgrid__title">${esc(sel.name)}</h3>
       ${timeline(sel)}
       <dl class="bb-facts">
-        <div><dt>Years with records</dt><dd>${fmt.num(sel.n)} <span class="t-muted">(${sel.first}–${sel.last})</span></dd></div>
+        <div><dt>Years with records</dt><dd>${fmt.num(sel.n)} <span class="bb-muted">(${sel.first}–${sel.last})</span></dd></div>
         <div><dt>Years used</dt><dd>${esc(runText(sel, 6))}</dd></div>
         ${a !== FIRST || b !== LAST ? `<div><dt>${a}–${b}</dt><dd>${fmt.num(yearsIn(sel, a, b))} of ${b - a + 1} years</dd></div>` : ""}
         <div><dt>Location</dt><dd>${sel.lat.toFixed(3)}, ${sel.lon.toFixed(3)}${sel.elev != null ? ` · ${fmt.num(sel.elev)} ft` : ""}</dd></div>
@@ -583,7 +583,7 @@ function drawStations(s) {
   const rows = [...shownStations].sort((p, q) => q.n - p.n || p.name.localeCompare(q.name));
   document.getElementById("st-caption").textContent = `Stations shown, longest record first`;
   document.querySelector("#st-table tbody").innerHTML = rows.map((st) => `<tr data-sid="${st.id}"${st.id === s.sid ? ' class="is-highlight"' : ""}>
-    <td><span class="t-swatch" style="background:${LEN_COLOR[lenBin(st.n)]}"></span>${esc(st.name)}</td>
+    <td><i class="bb-dot" style="--bb-swatch:${LEN_COLOR[lenBin(st.n)]};--bb-dot-size:9px"></i>${esc(st.name)}</td>
     <td><a href="${cdoLink(st.id)}" target="_blank" rel="noopener" class="t-mono">${st.id}</a></td>
     <td class="bb-num">${st.n}</td><td>${st.first}–${st.last}</td><td>${miniTimeline(st)}</td>
     <td class="bb-num">${st.elev == null ? "–" : fmt.num(st.elev)}</td></tr>`).join("");

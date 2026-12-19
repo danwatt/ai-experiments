@@ -527,7 +527,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       return `<tr data-id="${h.id}" tabindex="0"><td><b>${esc(h.name)}</b><span class="bb-subline">${esc(h.audit.entity.split(" d/b/a")[0])}</span></td>${["opInc", "tax", "invest", "chg", "capex"].map(k => cell(a[k], auditSrc(h, D.last, k))).join("")}<td class="bb-num">FY${y[0].slice(2)}–${y[y.length - 1].slice(2)}</td>${["opInc", "tax", "chg"].map(k => cell(sum(h, k), auditSrc(h, y, k))).join("")}</tr>`;
     }).join("");
     const el = document.getElementById("auditSummary");
-    el.innerHTML = `<table class="bb-table bb-table--rows bb-table--sticky audit-table"><thead><tr><th></th><th colspan="5" scope="colgroup" class="bb-num">FY${D.last}</th><th colspan="4" scope="colgroup" class="bb-num">All audited years</th></tr>${head}</thead><tbody>${body}</tbody></table>`;
+    el.innerHTML = `<table class="bb-table bb-table--rows bb-table--sticky bb-table--wraphead audit-table" style="--bb-th-min:5rem"><thead><tr><th></th><th colspan="5" scope="colgroup" class="bb-num">FY${D.last}</th><th colspan="4" scope="colgroup" class="bb-num">All audited years</th></tr>${head}</thead><tbody>${body}</tbody></table>`;
     el.querySelectorAll("tbody tr").forEach(tr => {
       tr.addEventListener("click", () => openDetail(tr.dataset.id, true));
       tr.addEventListener("keydown", e => { if (e.key === "Enter") openDetail(tr.dataset.id, true); });

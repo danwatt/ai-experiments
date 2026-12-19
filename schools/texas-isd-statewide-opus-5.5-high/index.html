@@ -31,41 +31,25 @@ p { margin: 0 0 var(--space-3); }
 .focusline, .chart, div.small { font-family: var(--font-ui); }
 .bb-controls > .focusline { flex: 1 1 100%; min-width: 0; margin: 0; }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
-#searchBox { width: 270px; }
-/* suggestions show the county at the right, so let the list run wider than the field */
-#searchBox .bb-combobox__list { right: auto; min-width: 100%; width: max-content; max-width: min(26rem, calc(100vw - 2rem)); }
-/* there is always a followed district, so nothing to clear */
-#searchBox .bb-combobox__clear { display: none; }
-#tableFilter { width: 320px; }
 .bb-control .bb-select, #metric { width: auto; max-width: 100%; }
 .focusline { font-size: 14px; line-height: 22px; color: var(--ink-muted); }
 .focusline b { color: var(--ink); }
 .bb-legend { margin: var(--space-2) 0 var(--space-3); }
 .chart { width: 100%; overflow: hidden; }
-.chart svg { display: block; width: 100%; height: auto; }
 /* a rise next to a .bb-neg fall */
 
 /* map: keep Texas from filling the whole .bb-mapgrid column */
 .map { max-width: 640px; width: 100%; margin: 0 auto; }
 
-/* number columns: everything after the name */
-.bb-table :is(th, td):not(:first-child) { text-align: right; }
-.bb-table th { vertical-align: bottom; }
-.bb-table td { white-space: nowrap; }
-.bb-table tr.all td { font-style: italic; }
 .bb-table-wrap + .bb-chart__note, .bb-table-wrap { margin-top: var(--space-1); }
-.rtab th { white-space: normal; }
 .rtab td:first-child { white-space: normal; min-width: 150px; }
-.axis text { font-size: 11px; fill: var(--ink-muted); }
 .end-label { font-size: 12px; font-weight: 600; }
 @media (max-width: 640px) {
-  #searchBox, #tableFilter { width: 100%; }
   .bb-controls > .bb-control:first-child { flex: 1 1 100%; }
 }
 </style>
 </head>
 <body>
-<div id="tip" class="bb-tip" role="tooltip" hidden></div>
 <div class="bb-container" style="--bb-container: 1180px">
 <header class="bb-head bb-head--compact">
   <div class="bb-head__tools" id="themeSeg" data-bb-theme-key="tx-isd-theme"></div>
@@ -78,7 +62,7 @@ p { margin: 0 0 var(--space-3); }
 <div class="bb-controls bb-controls--sticky" role="toolbar" aria-label="Chart controls">
   <div class="bb-control">
     <label class="bb-control__label" for="search">District</label>
-    <div class="bb-combobox" id="searchBox"><input type="text" class="bb-field__control bb-search" id="search" placeholder="Search 1,019 districts" autocomplete="off"></div>
+    <div class="bb-combobox bb-combobox--wide" id="searchBox"><input type="text" class="bb-field__control bb-search bb-field__control--inline" id="search" placeholder="Search 1,019 districts" autocomplete="off"></div>
   </div>
   <div class="bb-control">
     <span class="bb-control__label">Compare with</span>
@@ -287,7 +271,7 @@ p { margin: 0 0 var(--space-3); }
   <h2>All districts</h2>
   <div class="bb-panel__dek" id="tableSub"></div>
   <div class="row small" style="margin-bottom:8px">
-    <input type="search" class="bb-field__control bb-search" id="tableFilter" placeholder="Filter by district, county or region">
+    <input type="search" class="bb-field__control bb-search bb-field__control--inline" style="--bb-field-w: 20rem" id="tableFilter" placeholder="Filter by district, county or region">
     <span class="bb-muted" id="tableCount"></span>
   </div>
   <div class="bb-table-wrap bb-table-wrap--scroll" id="table"></div>
@@ -312,6 +296,7 @@ p { margin: 0 0 var(--space-3); }
 (() => {
 const D = window.TX;
 const $ = (s, r = document) => r.querySelector(s);
+const REPORT = import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js");  // floatingTip, combobox, themeToggle, clickableRows
 const NS = "http://www.w3.org/2000/svg";
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const Y = D.years, NY = Y.length, LI = NY - 1, REAL_BASE = 2026;
@@ -426,7 +411,7 @@ const signed = (v, o) => v == null || !isFinite(v) ? "—" : (v > 0 ? "+" : "") 
 
 // ---- svg helpers
 function el(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
-function svgRoot(container, w, h) { container.innerHTML = ""; const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" }); container.appendChild(s); return s; }
+function svgRoot(container, w, h) { container.innerHTML = ""; const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", class: "bb-chart__svg" }); container.appendChild(s); return s; }
 function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; }
 function ticks(max, n = 4, min = 0) {
   const step = niceMax((max - min) / n), lo = Math.floor(min / step + 1e-9) * step;
@@ -434,16 +419,11 @@ function ticks(max, n = 4, min = 0) {
   const out = []; for (let v = lo; v <= top + 1e-9; v += step) out.push(+v.toFixed(10));
   return { min: lo, max: top, ticks: out };
 }
-const tip = $("#tip");
-function showTip(ev, html) {
-  tip.innerHTML = html; tip.hidden = false;
-  const pad = 14, r = tip.getBoundingClientRect();
-  let x = ev.clientX + pad, y = ev.clientY + pad;
-  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - pad;
-  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - pad;
-  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
-}
-const hideTip = () => { tip.hidden = true; };
+// Bluebonnet's floatingTip: beside the pointer, flipped at the window edges, hidden on scroll
+let tip = null;
+REPORT.then(({ floatingTip }) => { tip = floatingTip(); });
+const showTip = (ev, html) => tip?.show(html, ev.clientX, ev.clientY);
+const hideTip = () => tip?.hide();
 const trow = (label, val, color, cls = "") => `<p class="bb-tip__kv${cls === "sep" ? " bb-tip__kv--total" : ""}"><span>${color ? `<i class="bb-tip__swatch" style="--bb-swatch:${color}"></i>` : ""}${label}</span><b>${val}</b></p>`;
 // cls: ln (line), dash (dashed), dot2 (dotted), dot, ring; none is a filled square
 const SWATCH = { ln: "--line", dash: "--dash", dot2: "--dots", dot: "--dot", ring: "--ring" };
@@ -461,8 +441,8 @@ function stackedBars(box, { series, values, height = 260, fmt, axisFmt, sel, onS
   const totals = Y.map((_, i) => series.reduce((a, sr) => a + Math.max(0, values[sr.key][i] || 0), 0));
   const { max, ticks: tk } = ticks(Math.max(...totals) || 1, 4);
   const yS = v => m.t + ih - v / max * ih;
-  const g = el("g", { class: "axis" }, s);
-  tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--line") }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = axisFmt(t); });
+  const g = el("g", { class: "bb-axis" }, s);
+  tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), class: "bb-grid" }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = axisFmt(t); });
   const bw = iw / NY, barW = Math.min(30, bw * 0.7);
   Y.forEach((y, i) => {
     const cx = m.l + bw * i + bw / 2, col = el("g", { style: "cursor:pointer" }, s);
@@ -475,7 +455,7 @@ function stackedBars(box, { series, values, height = 260, fmt, axisFmt, sel, onS
       if (top && h > 4) { const r = 3, yy = y0 - h; el("path", { d: `M${x},${y0}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + barW - r}Q${x + barW},${yy} ${x + barW},${yy + r}V${y0}Z`, fill: d.sr.color }, col); }
       else el("rect", { x, y: y0 - h, width: barW, height: Math.max(h, 0.5), fill: d.sr.color }, col);
     });
-    if (i % (narrow ? 3 : 2) === (NY - 1) % (narrow ? 3 : 2)) el("text", { x: cx, y: H - 7, "text-anchor": "middle", class: "axis", style: `fill:${y === sel ? css("--ink") : css("--ink-muted")};font-weight:${y === sel ? 650 : 400}` }, s).textContent = "’" + String(y).slice(2);
+    if (i % (narrow ? 3 : 2) === (NY - 1) % (narrow ? 3 : 2)) el("text", { x: cx, y: H - 7, "text-anchor": "middle", class: "bb-axis", style: `fill:${y === sel ? css("--ink") : css("--ink-muted")};font-weight:${y === sel ? 650 : 400}` }, s).textContent = "’" + String(y).slice(2);
     const hit = el("rect", { x: m.l + bw * i, y: m.t, width: bw, height: ih + m.b, fill: "transparent" }, col);
     hit.addEventListener("mousemove", ev => showTip(ev, `<div class="bb-tip__title">${fyLabel(y)}</div>${series.slice().reverse().map(sr => trow(sr.label, fmt(values[sr.key][i] || 0), sr.color)).join("")}${trow("Total", fmt(totals[i]), null, "sep")}`));
     hit.addEventListener("mouseleave", hideTip);
@@ -541,9 +521,9 @@ function lineMany(box, { xs, series, refs = [], label = String, yFmt, valFmt, yM
   const clamp = v => Math.max(t.min, Math.min(t.max, v));
   const xS = i => m.l + (xs.length === 1 ? iw / 2 : i / (xs.length - 1) * iw);
   const yS = v => m.t + ih - (clamp(v) - t.min) / (t.max - t.min) * ih;
-  const g = el("g", { class: "axis" }, s);
+  const g = el("g", { class: "bb-axis" }, s);
   if (sel != null && xs.includes(sel)) { const i = xs.indexOf(sel), bw = iw / Math.max(1, xs.length - 1); el("rect", { x: xS(i) - bw / 2, y: m.t, width: bw, height: ih, fill: css("--surface-sunken"), rx: 3 }, g); }
-  t.ticks.forEach(v => { el("line", { x1: m.l, x2: m.l + iw, y1: yS(v), y2: yS(v), stroke: css("--line") }, g); el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = yFmt(v); });
+  t.ticks.forEach(v => { el("line", { x1: m.l, x2: m.l + iw, y1: yS(v), y2: yS(v), class: "bb-grid" }, g); el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = yFmt(v); });
   const every = narrow ? Math.max(xLabelEvery, 2) : xLabelEvery;
   xs.forEach((x, i) => { if ((xs.length - 1 - i) % every === 0) el("text", { x: xS(i), y: H - 8, "text-anchor": "middle" }, g).textContent = label(x); });
   const pathD = sr => { let d = "", pen = false; xs.forEach((x, i) => { const v = sr.values[x]; if (v == null || !isFinite(v)) { pen = false; return; } d += (pen ? "L" : "M") + xS(i).toFixed(1) + "," + yS(v).toFixed(1); pen = true; }); return d; };
@@ -845,7 +825,7 @@ function drawMeals() {
   const top = drops.slice(0, 12);
   if (!top.some(r => r.id === S.focus)) { const f = drops.find(r => r.id === S.focus); if (f) top.push(Object.assign({ gapBefore: true }, f)); }
   const rk = id => drops.findIndex(r => r.id === id) + 1;
-  $("#drops").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>CEP</th></tr></thead><tbody>` +
+  $("#drops").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>CEP</th></tr></thead><tbody>` +
     top.map(r => `${r.gapBefore ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` : ""}<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td><span class="bb-muted">${rk(r.id)}.</span> ${NAME[r.id]}</td><td>${P(freeShare(r.id, M25))}</td><td>${P(freeShare(r.id, M26))}</td><td class="${r.d < 0 ? "bb-neg" : "bb-pos"}">${pts(r.d)}</td><td>${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}</td></tr>`).join("") + `</tbody></table>`;
   $("#drops").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => setFocus(tr.dataset.id)));
 
@@ -855,8 +835,8 @@ function drawMeals() {
   const tr = (label, a, b, cls = "", id = "") => `<tr class="${cls}" ${id ? `data-id="${id}"` : ""}><td>${label}</td><td>${money(a, { noPupil: true })}</td><td>${money(b, { noPupil: true })}</td>${cell(b - a)}${cell(b / a - 1, true)}</tr>`;
   const ga = rr.reduce((s, r) => s + r.a, 0), gb = rr.reduce((s, r) => s + r.b, 0), tx = mealAgg(OPEN, M26);
   const rwin = windowRows(rr, S.focus, 16, 6, 2);
-  $("#reimb").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>%</th></tr></thead><tbody>` +
-    tr("Texas", tx.a, tx.b, "all") + (S.peer !== "state" ? tr(cap(peerLabel()), ga, gb, "all") : "") +
+  $("#reimb").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>%</th></tr></thead><tbody>` +
+    tr("Texas", tx.a, tx.b, "is-total") + (S.peer !== "state" ? tr(cap(peerLabel()), ga, gb, "is-total") : "") +
     rwin.map(r => r.gap ? `<tr class="is-gap"><td colspan="5">⋯ ${r.gap} more, sorted by 2024-25 reimbursement</td></tr>` : tr(NAME[r.id], r.a, r.b, (r.id === S.focus ? "is-highlight" : ""), r.id)).join("") + `</tbody></table>`;
   $("#reimb").querySelectorAll("tr[data-id]").forEach(t => t.addEventListener("click", () => setFocus(t.dataset.id)));
 
@@ -896,12 +876,12 @@ function drawSpend() {
   const cols = SPEND_COLS.map((_, j) => { const v = sorted.map(r => r.vals[j]).sort((a, b) => a - b); return [v[Math.floor(v.length * .05)], v[Math.floor(v.length * .95)]]; });
   const shade = (v, [lo, hi]) => { if (hi <= lo) return ""; const f = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); return `${Math.round(8 + f * 72) > 52 ? ' class="is-inv"' : ""} style="--bb-heat:${f.toFixed(3)}"`; };
   const tr = (r, cls, label) => `<tr class="${cls}${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td>${r.rank ? `<span class="bb-muted">${r.rank}.</span> ` : ""}${label || NAME[r.id]}</td>` +
-    r.vals.map((v, j) => { const b = !SPEND_COLS[j][1]; return `<td${cls === "all" ? "" : shade(v, cols[j])}>${b ? "<b>" : ""}${money(v)}${b ? "</b>" : ""}</td>`; }).join("") + `</tr>`;
+    r.vals.map((v, j) => { const b = !SPEND_COLS[j][1]; return `<td${cls === "is-total" ? "" : shade(v, cols[j])}>${b ? "<b>" : ""}${money(v)}${b ? "</b>" : ""}</td>`; }).join("") + `</tr>`;
   const g = groupKey();
-  const head = (S.peer === "state" ? "" : tr(mk(g), "all", NAME[g])) + tr(mk(TX), "all", "Texas");
-  $("#heat").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${head}` +
+  const head = (S.peer === "state" ? "" : tr(mk(g), "is-total", NAME[g])) + tr(mk(TX), "is-total", "Texas");
+  $("#heat").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${head}` +
     windowRows(sorted, S.focus, 30, 8, 3).map(r => r.gap ? `<tr class="is-gap"><td colspan="${SPEND_COLS.length + 1}">⋯ ${r.gap} more</td></tr>` : tr(r, "")).join("") + `</tbody></table>`;
-  $("#heat").querySelectorAll("tr[data-id]").forEach(row => row.addEventListener("click", () => setFocus(row.dataset.id)));
+  $("#heat").querySelectorAll("tbody tr[data-id]:not(.is-total)").forEach(row => row.addEventListener("click", () => setFocus(row.dataset.id)));
   $("#spendSub").textContent = `${fyLabel(S.year)}, all funds, ${unitNote()}, ${peerLabel()}. Sorted by operating spending, which leaves out debt, construction and recapture. Click a row to follow that district.`;
 }
 
@@ -924,14 +904,14 @@ function drawRecapture() {
     const rv = y => S.dollars === "real" ? RPOOL[y] * D.cpi[REAL_BASE] / (D.cpi[y] || D.cpi[REAL_BASE]) : RPOOL[y];
     const { max, ticks: tk } = ticks(Math.max(...RY.map(rv)), 4);
     const yS = v => m.t + ih - v / max * ih, bw = iw / RY.length, barW = Math.min(26, bw * 0.7);
-    const g = el("g", { class: "axis" }, sv);
-    tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--line") }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = shortMoney(t, false); });
+    const g = el("g", { class: "bb-axis" }, sv);
+    tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), class: "bb-grid" }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = shortMoney(t, false); });
     RY.forEach((y, k) => {
       const cx = m.l + bw * k + bw / 2, v = rv(y), est = y > Y[LI], col = el("g", { style: est ? "" : "cursor:pointer" }, sv);
       if (y === S.year) el("rect", { x: m.l + bw * k + 1, y: m.t, width: bw - 2, height: ih, fill: css("--surface-sunken"), rx: 3 }, col);
       const h = Math.max(0.5, yS(0) - yS(v)), x = cx - barW / 2, yy = yS(v), r = Math.min(3, h);
       el("path", { d: `M${x},${yS(0)}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + barW - r}Q${x + barW},${yy} ${x + barW},${yy + r}V${yS(0)}Z`, fill: est ? `color-mix(in srgb, ${css("--federal")} 45%, ${css("--surface-raised")})` : css("--federal") }, col);
-      if ((RY.length - 1 - k) % (narrow ? 3 : 2) === 0) el("text", { x: cx, y: H - 7, "text-anchor": "middle", class: "axis", style: `fill:${y === S.year ? css("--ink") : css("--ink-muted")};font-weight:${y === S.year ? 650 : 400}` }, sv).textContent = "’" + String(y).slice(2);
+      if ((RY.length - 1 - k) % (narrow ? 3 : 2) === 0) el("text", { x: cx, y: H - 7, "text-anchor": "middle", class: "bb-axis", style: `fill:${y === S.year ? css("--ink") : css("--ink-muted")};font-weight:${y === S.year ? 650 : 400}` }, sv).textContent = "’" + String(y).slice(2);
       const hit = el("rect", { x: m.l + bw * k, y: m.t, width: bw, height: ih + m.b, fill: "transparent" }, col);
       const n = Object.keys(D.rcp).filter(id => rpaid(id, y) > 1e5).length;
       hit.addEventListener("mousemove", ev => showTip(ev, `<div class="bb-tip__title">${fyLabel(y)}${est ? (y === RY[RY.length - 1] ? " (preliminary)" : " (near-final)") : ""}</div>${trow("Recapture paid", money(v, { noPupil: true }), css("--federal"))}${trow("Districts paying > $100K", n)}`));
@@ -966,7 +946,7 @@ function drawRecapture() {
   const table = (box, rows, extraRow) => {
     const fm = v => pupil ? money(v, { pupil: true }) : money(v, { noPupil: true });
     const tr = (u, rk) => `<tr class="${isFocus(u) ? " is-highlight" : ""}" data-k="${u.key}"><td><span class="bb-muted">${rk}.</span> ${u.label} <span class="bb-muted small">${u.sub}</span></td><td>${kMoney(wealthOf(u.ids, i))}</td><td>${fm(val(u, "paid"))}</td><td>${fm(val(u, "share"))}</td><td class="${u.net < 0 ? "bb-neg" : "bb-pos"}">${u.net > 0 ? "+" : ""}${fm(val(u, "net"))}</td></tr>`;
-    $(box).innerHTML = `<table class="bb-table bb-table--rows bb-table--compact rtab"><thead><tr><th>${county ? "County" : "District"}</th><th title="Taxable property value per student in average daily attendance">Property per student</th><th>Paid</th><th>Est. share</th><th>Net</th></tr></thead><tbody>` +
+    $(box).innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--wraphead rtab"><thead><tr><th>${county ? "County" : "District"}</th><th title="Taxable property value per student in average daily attendance">Property per student</th><th>Paid</th><th>Est. share</th><th>Net</th></tr></thead><tbody>` +
       rows.map((u, k) => tr(u, k + 1)).join("") + (extraRow ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` + tr(extraRow[0], extraRow[1]) : "") + `</tbody></table>`;
     $(box).querySelectorAll("tr[data-k]").forEach(t => t.addEventListener("click", () => {
       const k = t.dataset.k;
@@ -995,17 +975,17 @@ function drawRcpScatter(i) {
   const t = { max: niceMax(ymax) };
   t.ticks = [0, 500, 2500, 5000, 10000, 20000, 40000, 60000, 100000, 200000].filter(v => v <= t.max);
   const xS = v => m.l + (Math.log10(v) - x0) / (x1 - x0) * iw, yS = v => m.t + ih - Math.sqrt(Math.min(v, t.max) / t.max) * ih;
-  const g = el("g", { class: "axis" }, sv);
-  t.ticks.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: yS(v), y2: yS(v), stroke: css("--line") }, g); el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = "$" + (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "K" : v); });
+  const g = el("g", { class: "bb-axis" }, sv);
+  t.ticks.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: yS(v), y2: yS(v), class: "bb-grid" }, g); el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = "$" + (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "K" : v); });
   (narrow ? [1e5, 1e6, 1e7] : [5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7]).filter(v => Math.log10(v) >= x0 && Math.log10(v) <= x1).forEach(v => {
-    el("line", { x1: xS(v), x2: xS(v), y1: m.t, y2: m.t + ih, stroke: css("--line") }, g);
+    el("line", { x1: xS(v), x2: xS(v), y1: m.t, y2: m.t + ih, class: "bb-grid" }, g);
     el("text", { x: xS(v), y: H - 16, "text-anchor": "middle" }, g).textContent = kMoney(v);
   });
   el("text", { x: m.l + iw / 2, y: H - 2, "text-anchor": "middle" }, g).textContent = "Taxable property value per student (log scale)";
   el("text", { x: 12, y: m.t + ih / 2, "text-anchor": "middle", transform: `rotate(-90 12 ${m.t + ih / 2})` }, g).textContent = "Recapture per student (√ scale)";
   const med = xs[Math.floor(xs.length / 2)];
   el("line", { x1: xS(med), x2: xS(med), y1: m.t, y2: m.t + ih, stroke: css("--ink-muted"), "stroke-dasharray": "3 3" }, sv);
-  el("text", { x: xS(med) + 4, y: m.t + (narrow ? 24 : 10), class: "axis", style: `fill:${css("--ink-muted")}` }, sv).textContent = (narrow ? "median " : "state median ") + kMoney(med);
+  el("text", { x: xS(med) + 4, y: m.t + (narrow ? 24 : 10), class: "bb-axis", style: `fill:${css("--ink-muted")}` }, sv).textContent = (narrow ? "median " : "state median ") + kMoney(med);
   const layer = el("g", {}, sv);
   pts.sort((a, b) => (a.id === S.focus) - (b.id === S.focus)).forEach(p => {
     const foc = p.id === S.focus, paid = p.y > 0;
@@ -1062,7 +1042,7 @@ function drawTable() {
   if (q) rows = rows.filter(r => (NAME[r.id] + " " + CNAME[INFO[r.id].county] + " county region " + INFO[r.id].region + " " + REGION[INFO[r.id].region]).toLowerCase().includes(q));
   const col = TCOLS.find(c => c[0] === S.tsort);
   rows.sort((a, b) => { const x = col[2](a), y = col[2](b); if (x == null) return 1; if (y == null) return -1; const c = typeof x === "string" ? x.localeCompare(y) : x - y; return S.tasc ? c : -c; });
-  $("#table").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col" data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+  $("#table").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col" data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
     rows.map(r => `<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}">${TCOLS.map(c => { const v = c[2](r); return `<td>${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + `</tbody></table>`;
   $("#table").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const th = b.closest("th"); const k = th.dataset.k; if (S.tsort === k) S.tasc = !S.tasc; else { S.tsort = k; S.tasc = ["name", "county", "region"].includes(k); } drawTable(); }));
   $("#table").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => setFocus(tr.dataset.id)));
@@ -1096,11 +1076,11 @@ function setFocus(id) {
 // Starts-with matches first, then contains; the county sits at the right to tell same-named districts apart.
 let districtBox = null;
 const BY_NAME = OPEN.slice().sort((a, b) => NAME[a].localeCompare(NAME[b]));
-import(BB + "bluebonnet-report.js").then(({ combobox }) => {
+REPORT.then(({ combobox }) => {
   districtBox = combobox($("#search"), {
     items: BY_NAME, label: id => NAME[id], meta: id => `${CNAME[INFO[id].county]} County`, limit: 12,
     defaults: () => OPEN.slice().sort((a, b) => (enr(b, LI) || 0) - (enr(a, LI) || 0)),   // empty field: largest first
-    normalize: q => q.replace(/\s+/g, " "),
+    normalize: q => q.replace(/\s+/g, " "), clearable: false,   // there is always a followed district, so nothing to clear
     onPick: id => setFocus(id), onClear: () => districtBox.set(S.focus),
   });
   districtBox.set(S.focus);
@@ -1115,9 +1095,9 @@ seg("dollarSeg", "dollars");
 ["rcpUnit", "rcpBasis"].forEach(id => $("#" + id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; RS[id === "rcpUnit" ? "unit" : "basis"] = b.dataset.v; setSeg(id, b.dataset.v); drawRecapture(); })); seg("basisSeg", "basis"); seg("revView", "revView"); seg("revSort", "revSort"); seg("scopeSeg", "scope");
 seg("peerSeg", "peer", () => { if (S.peer === "state" && S.scope === "group") { S.scope = "state"; setSeg("scopeSeg", "state"); } });
 // Auto / Light / Dark: Bluebonnet's themeToggle draws the buttons, saves the choice and redraws on a pick or a system flip
-import(BB + "bluebonnet-report.js").then(({ themeToggle }) => themeToggle($("#themeSeg"), { key: "tx-isd-theme", onChange: () => { drawTiles(); renderAll(); } }));
+REPORT.then(({ themeToggle }) => themeToggle($("#themeSeg"), { key: "tx-isd-theme", onChange: () => { drawTiles(); renderAll(); } }));
 // rows of .bb-table--rows tables get a tab stop, and Enter or Space follows that district (re-rendered rows too)
-import(BB + "bluebonnet-report.js").then(({ clickableRows }) => clickableRows(document));
+REPORT.then(({ clickableRows }) => clickableRows(document));
 document.addEventListener("keydown", e => {
   if (e.defaultPrevented || e.target.closest("input, select")) return;
   const i = yi();

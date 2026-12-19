@@ -541,6 +541,40 @@
         </div>
       </div>
 
+      <div class="part"><h3>Table of figures, table bar, colour dots</h3>
+        <div class="part__demo">
+          <div class="bb-controls">
+            <label class="bb-control bb-control--grow"><span class="bb-control__label">Find a district</span><input class="bb-field__control bb-search" type="search" placeholder="Search 1,019 districts"></label>
+            <label class="bb-control"><span class="bb-control__label">Year</span><select class="bb-field__control bb-select"><option>2024</option><option>2023</option></select></label>
+          </div>
+          <div class="bb-tablebar"><p>4 of 1,019 districts</p><input class="bb-field__control bb-search bb-field__control--inline" type="search" placeholder="Filter by name" style="--bb-field-w: 12rem"></div>
+          <div class="bb-table-wrap"><table class="bb-table bb-table--nums bb-table--wraphead bb-table--compact">
+            <thead><tr><th scope="col">District</th><th scope="col" class="bb-txt">Region</th><th scope="col">Spending per student</th><th scope="col">Federal share of revenue</th><th scope="col">Students</th></tr></thead>
+            <tbody>
+              <tr><td><i class="bb-dot bb-dot--square" style="--bb-swatch: var(--chart-1)"></i>Fort Worth</td><td class="bb-txt">11</td><td>$13,420</td><td>14.2%</td><td>70,112</td></tr>
+              <tr><td><i class="bb-dot bb-dot--square" style="--bb-swatch: var(--chart-12)"></i>Eagle Mountain-Saginaw</td><td class="bb-txt">11</td><td>$11,060</td><td>6.8%</td><td>23,840</td></tr>
+              <tr><td><i class="bb-dot bb-dot--square" style="--bb-swatch: var(--chart-11)"></i>Lake Worth</td><td class="bb-txt">11</td><td>$12,910</td><td>11.5%</td><td>3,402</td></tr>
+              <tr><td><i class="bb-dot" style="--bb-swatch: var(--chart-other)"></i>Llano</td><td class="bb-txt">13</td><td>$12,180</td><td>9.1%</td><td>1,712</td></tr>
+            </tbody>
+          </table></div>
+          <p><code>.bb-table--nums</code> right-aligns every column after the first (<code>.bb-txt</code> keeps one left); <code>.bb-table--wraphead</code> lets long heads wrap (<code>--bb-th-min</code>). <code>.bb-tablebar</code> is the line above or below a table. <code>.bb-dot</code> (<code>--square</code>, <code>--sm</code>) colours a label by <code>--bb-swatch</code>. <code>.bb-control--grow</code> takes the rest of a controls row; <code>.bb-field__control--inline</code> is a field that sits beside text (<code>--bb-field-w</code>). A combobox with extra text in its suggestions gets <code>.bb-combobox--wide</code>, and <code>combobox(input, { clearable: false })</code> when something is always picked.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Hand-drawn SVG chart</h3>
+        <div class="part__demo">
+          <svg class="bb-chart__svg" viewBox="0 0 320 150" style="max-width: 30rem" role="img" aria-label="Spending per student, 2015 to 2024, rising from about $9,000 to $13,000">
+            <g class="bb-grid"><line x1="40" x2="310" y1="20" y2="20"/><line x1="40" x2="310" y1="60" y2="60"/><line x1="40" x2="310" y1="100" y2="100"/></g>
+            <g class="bb-axis"><line x1="40" x2="310" y1="130" y2="130"/>
+              <text x="34" y="24" text-anchor="end">$15k</text><text x="34" y="64" text-anchor="end">$12k</text><text x="34" y="104" text-anchor="end">$9k</text>
+              <text x="40" y="145">2015</text><text x="175" y="145" text-anchor="middle">2020</text><text x="310" y="145" text-anchor="end">2024</text></g>
+            <path d="M40 100 L100 92 L160 80 L190 76 L220 60 L260 52 L310 46" fill="none" stroke="var(--chart-1)" stroke-width="2"/>
+            <circle cx="310" cy="46" r="3" fill="var(--chart-1)"/><text class="bb-halo" x="304" y="36" text-anchor="end" style="font: 600 12px var(--font-ui)" fill="var(--chart-1)">$13,420</text>
+          </svg>
+          <p><code>.bb-chart__svg</code> scales an SVG with a <code>viewBox</code> to its box. <code>.bb-axis</code> (a group, or one line or text) draws axis lines and labels, <code>.bb-grid</code> the gridlines, in the chart tokens.</p>
+        </div>
+      </div>
+
       <div class="part part--wide"><h3>Stage for a 3D view or tile map</h3>
         <div class="part__demo">
           <div class="bb-stage" style="--bb-stage-h: 16rem; min-height: 0">

@@ -34,7 +34,6 @@ p { margin: 0 0 var(--space-3); }
 /* the toolbar is Bluebonnet's bb-controls--sticky; the year chips take a full row when they don't fit */
 .bb-controls > .yrs { flex: 0 1 auto; grid-template-columns: minmax(0, 1fr); } /* beside Dollars when it fits; on its own line, scrolling, when not */
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
-#s-tableFilter { width: 270px; }
 .bb-control .bb-select, #s-metric { width: auto; max-width: 100%; }
 .bb-legend { margin: var(--space-2) 0 var(--space-3); }
 .chart { width: 100%; overflow: hidden; }
@@ -43,19 +42,9 @@ p { margin: 0 0 var(--space-3); }
 .fedmap__title { margin: 0 0 var(--space-2); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
 #c-fedMap { --bb-map-selected: var(--chart-focus); }
 @media (max-width: 52rem) { .fedgrid { grid-template-columns: minmax(0, 1fr); } .fedmap { max-width: 26rem; } }
-.chart svg { display: block; width: 100%; height: auto; }
 
-/* number columns: everything after the name */
-.bb-table :is(th, td):not(:first-child) { text-align: right; }
-.bb-table th.txt { text-align: left; }
-.bb-table th { vertical-align: bottom; }
-.bb-table td { white-space: nowrap; }
 .bb-table-wrap + .bb-chart__note, .bb-table-wrap { margin-top: var(--space-1); }
-.axis text { font-size: 11px; fill: var(--ink-muted); }
 .end-label { font-size: 12px; font-weight: 600; }
-@media (max-width: 640px) {
-  #s-tableFilter { width: 100%; }
-}
 
 /* ---- added for the combined page */
 [hidden] { display: none !important; }
@@ -72,9 +61,7 @@ p { margin: 0 0 var(--space-3); }
 .maplegend__color { min-width: 14rem; max-width: 18rem; flex: 1 1 14rem; }
 .maplegend .bb-ramp__nodata-swatch { background: var(--neutral); border: 0; border-radius: 50%; width: 10px; height: 10px; }
 .maplegend__dists { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
-.dist-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
 #view-schools .bb-bars li.is-focus .bb-bars__label::before { content: none; }
-.bb-bars__label .dist-dot { width: 8px; height: 8px; margin-right: 5px; }
 @media (max-width: 900px) { #s-map { height: 460px; } }
 /* .bb-mapgrid stacks the panel under the map here; it grows with its content instead of scrolling (a pick from a tap rises as a sheet) */
 @media (max-width: 52rem) { #s-panel:not(.is-sheet) { max-height: none; } }
@@ -84,7 +71,6 @@ p { margin: 0 0 var(--space-3); }
 </style>
 </head>
 <body>
-<div id="tip" class="bb-tip" role="tooltip" hidden></div>
 <div class="bb-container" style="--bb-container: 1240px">
 <header class="bb-head bb-head--compact">
   <div class="bb-head__tools" id="themeSeg" data-bb-theme-key="tarrant-schools-theme"></div>
@@ -409,7 +395,7 @@ p { margin: 0 0 var(--space-3); }
   <h2>All schools</h2>
   <div class="bb-panel__dek" id="s-tableSub"></div>
   <div class="row small" style="margin-bottom:8px">
-    <input type="search" class="bb-field__control bb-search" id="s-tableFilter" placeholder="Filter by school name">
+    <input type="search" class="bb-field__control bb-search bb-field__control--inline" id="s-tableFilter" placeholder="Filter by school name">
     <span class="bb-muted" id="s-tableCount"></span>
   </div>
   <div class="bb-table-wrap bb-table-wrap--scroll" id="s-table"></div>
@@ -439,6 +425,7 @@ p { margin: 0 0 var(--space-3); }
 (() => {
 "use strict";
 const BBMAP = import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js");  // markerLegend, rampLegend for the map legend
+const REPORT = import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js");  // floatingTip, themeToggle, clickableRows
 const D = window.TC;
 const $ = (s, r = document) => r.querySelector(s);
 const pfx = p => s => document.querySelector(s.replace("#", "#" + p));
@@ -471,7 +458,7 @@ function el(tag, attrs = {}, parent) {
 }
 function svgRoot(container, w, h) {
   container.innerHTML = "";
-  const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img" });
+  const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", class: "bb-chart__svg" });
   container.appendChild(s);
   return s;
 }
@@ -488,16 +475,11 @@ function ticks(max, n = 4, min = 0) {
 }
 
 // ---- tooltip and legend
-const tip = $("#tip");
-function showTip(ev, html) {
-  tip.innerHTML = html; tip.hidden = false;
-  const pad = 14, r = tip.getBoundingClientRect();
-  let x = ev.clientX + pad, y = ev.clientY + pad;
-  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - pad;
-  if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - pad;
-  tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
-}
-const hideTip = () => { tip.hidden = true; };
+// Bluebonnet's floatingTip: beside the pointer, flipped at the window edges, hidden on scroll
+let tip = null;
+REPORT.then(({ floatingTip }) => { tip = floatingTip(); });
+const showTip = (ev, html) => tip?.show(html, ev.clientX, ev.clientY);
+const hideTip = () => tip?.hide();
 const trow = (label, val, color, cls = "") => `<p class="bb-tip__kv${cls === "sep" ? " bb-tip__kv--total" : ""}"><span>${color ? `<i class="bb-tip__swatch" style="--bb-swatch:${color}"></i>` : ""}${label}</span><b>${val}</b></p>`;
 // cls: ln (line), dash (dashed), dot, ring; none is a filled square
 const SWATCH = { ln: "--line", dash: "--dash", dot: "--dot", ring: "--ring" };
@@ -608,9 +590,9 @@ function lineMany(box, { xs, series, ref, label = String, yFmt, valFmt, yMin, yM
   const t = ticks(yMax ?? Math.max(...all), 4, yMin ?? 0);
   const xS = i => m.l + (xs.length === 1 ? iw / 2 : i / (xs.length - 1) * iw);
   const yS = v => m.t + ih - (v - t.min) / (t.max - t.min) * ih;
-  const g = el("g", { class: "axis" }, s);
+  const g = el("g", { class: "bb-axis" }, s);
   t.ticks.forEach(v => {
-    el("line", { x1: m.l, x2: m.l + iw, y1: yS(v), y2: yS(v), stroke: css("--line") }, g);
+    el("line", { x1: m.l, x2: m.l + iw, y1: yS(v), y2: yS(v), class: "bb-grid" }, g);
     el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = yFmt(v);
   });
   const every = narrow ? Math.max(xLabelEvery, 2) : xLabelEvery;
@@ -820,7 +802,7 @@ function drawMeals() {
   const ex = rr.filter(r => r.id !== "220905"), xa = ex.reduce((s, r) => s + r.a, 0), xb = ex.reduce((s, r) => s + r.b, 0);
   const cell = (d, rel) => `<td class="${d < -0.005 ? "bb-neg" : d > 0.005 ? "bb-pos" : ""}">${rel ? pct(d) : (d < 0 ? "−" : "+") + money(Math.abs(d), { noPupil: true })}</td>`;
   const tr = (label, a, b, cls = "") => `<tr class="${cls}"><td>${label}</td><td>${money(a, { noPupil: true })}</td><td>${money(b, { noPupil: true })}</td>${cell(b - a)}${cell(b / a - 1, true)}</tr>`;
-  $("#reimb").innerHTML = `<table class="bb-table bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>%</th></tr></thead><tbody>` +
+  $("#reimb").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>%</th></tr></thead><tbody>` +
     tr("All 15 in the program", ta, tb, "is-total") + tr("All except Fort Worth", xa, xb, "is-total") +
     rr.map(r => tr(NAME[r.id], r.a, r.b, r.id === S.focus ? "is-highlight" : "")).join("") + `</tbody></table>`;
 
@@ -873,7 +855,7 @@ function drawSpend() {
   const fmt = v => money(v);
   const tr = r => `<tr class="${r.id === S.focus ? "is-highlight" : ""}${r.id === "ALL" ? " is-total" : ""}" data-id="${r.id}"><td>${NAME[r.id]}</td>` +
     r.vals.map((v, j) => { const b = !SPEND_COLS[j][1]; return `<td${shade(v, cols[j], r.id === "ALL")}>${b ? "<b>" : ""}${fmt(v)}${b ? "</b>" : ""}</td>`; }).join("") + `</tr>`;
-  $("#heat").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>` +
+  $("#heat").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>` +
     tr(rows.find(r => r.id === "ALL")) + body.map(tr).join("") + `</tbody></table>`;
   $("#heat").querySelectorAll("tbody tr:not(.is-total)").forEach(row => row.addEventListener("click", () => setFocus(row.dataset.id)));
   $("#spendSub").textContent = `${fyLabel(y)}, all funds, ${unitNote()}. Sorted by operating spending, which leaves out debt, construction and recapture. Click a row to follow that district.`;
@@ -901,7 +883,7 @@ function drawTable() {
       `<td>${P((lv.fed + lv.cn) / t)}</td><td>${money(conv(lv.cn, y, id))}</td><td>${money(conv(r.s.fed_covid || 0, y, id))}</td><td>${money(conv(sum(r.u), y, id))}</td>` +
       mm.map(v => `<td>${v == null ? "—" : P(v)}</td>`).join("") + "</tr>";
   };
-  $("#table").innerHTML = `<table class="bb-table bb-table--compact"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${["ALL"].concat(IDS.slice().sort((a, b) => NAME[a].localeCompare(NAME[b]))).map(row).join("")}</tbody></table>`;
+  $("#table").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--compact"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${["ALL"].concat(IDS.slice().sort((a, b) => NAME[a].localeCompare(NAME[b]))).map(row).join("")}</tbody></table>`;
   $("#tableSub").textContent = `${fyLabel(y)}, ${unitNote()}. Free shares are from school-meal claims and don't change with the year.`;
 }
 
@@ -965,9 +947,9 @@ function stackedBars(container, { yrs, series, selected, onSelect, height = 300,
   const totals = yrs.map(y => series.reduce((a, sr) => a + Math.max(0, sr.values[y] || 0), 0));
   const { max, ticks: tk } = ticks(Math.max(...totals) || 1);
   const yS = v => m.t + ih - v / max * ih;
-  const g = el("g", { class: "axis" }, s);
+  const g = el("g", { class: "bb-axis" }, s);
   tk.forEach(t => {
-    el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--line"), "stroke-width": 1 }, g);
+    el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), class: "bb-grid" }, g);
     el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = axisFmt(t);
   });
   const bw = iw / yrs.length, barW = Math.min(44, bw * 0.68);
@@ -986,7 +968,7 @@ function stackedBars(container, { yrs, series, selected, onSelect, height = 300,
         el("path", { d: `M${x},${y0}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + barW - r}Q${x + barW},${yy} ${x + barW},${yy + r}V${y0}Z`, fill: d.sr.color }, col);
       } else el("rect", { x: cx - barW / 2, y: y0 - h, width: barW, height: Math.max(h, 0.5), fill: d.sr.color }, col);
     });
-    el("text", { x: cx, y: H - 8, "text-anchor": "middle", class: "axis", style: `font-size:${W < 600 && yrs.length > 8 ? 9.5 : yrs.length > 12 ? 10 : 11}px;fill:${y === selected ? css("--ink") : css("--ink-muted")};font-weight:${y === selected ? 650 : 400}` }, s).textContent = label(y).replace(/^FY20/, "’").replace(/^20(\d\d)-/, "$1-");
+    el("text", { x: cx, y: H - 8, "text-anchor": "middle", class: "bb-axis", style: `font-size:${W < 600 && yrs.length > 8 ? 9.5 : yrs.length > 12 ? 10 : 11}px;fill:${y === selected ? css("--ink") : css("--ink-muted")};font-weight:${y === selected ? 650 : 400}` }, s).textContent = label(y).replace(/^FY20/, "’").replace(/^20(\d\d)-/, "$1-");
     const hit = el("rect", { x: m.l + bw * i, y: m.t, width: bw, height: ih + m.b, fill: "transparent" }, col);
     hit.addEventListener("mousemove", ev => {
       const rows = series.slice().reverse().map(sr => trow(sr.label, fmt(sr.values[y] || 0), sr.color)).join("");
@@ -1009,9 +991,9 @@ function lineChart(container, { xs, series, height = 240, label = String, yFmt =
   const tk = yMax ? [0, .25, .5, .75, 1].map(f => yMin + (max - yMin) * f) : t.ticks;
   const xS = i => m.l + (xs.length === 1 ? iw / 2 : i / (xs.length - 1) * iw);
   const yS = v => m.t + ih - (v - yMin) / (max - yMin) * ih;
-  const g = el("g", { class: "axis" }, s);
+  const g = el("g", { class: "bb-axis" }, s);
   tk.forEach(v => {
-    el("line", { x1: m.l, x2: W - m.r, y1: yS(v), y2: yS(v), stroke: css("--line") }, g);
+    el("line", { x1: m.l, x2: W - m.r, y1: yS(v), y2: yS(v), class: "bb-grid" }, g);
     el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = yFmt(v);
   });
   xs.forEach((x, i) => { if (i % xLabelEvery === 0 || i === xs.length - 1) el("text", { x: xS(i), y: H - 8, "text-anchor": "middle" }, g).textContent = label(x); });
@@ -1374,7 +1356,7 @@ function drawTable() {
   const n = v => (v || 0).toLocaleString(), mm = v => "$" + ((v || 0) / 1e6).toFixed(2) + "M";
   const mealHead = ["School year", "Sites", "Enrollment (Oct claims)", "Free share", "Breakfasts", "Lunches", "SSO meals", "CACFP meals", "School-year reimbursement", "SSO reimbursement", "CACFP reimbursement"];
   const mealRows = MY.map(y => { const m = M(y); return [syLabel(y), m.sites ?? "—", m.enroll ? m.enroll.toLocaleString() : "—", m.enroll ? P(m.free / m.enroll) : "—", n(m.breakfasts), n(m.lunches), n(m.ssoMeals), n(m.cacfpMeals), mm((m.reimbB || 0) + (m.reimbL || 0) + (m.reimbS || 0)), mm(m.ssoReimb), mm(m.cacfpReimb)]; });
-  const t = (h, rs) => `<table class="bb-table bb-table--compact bb-table--sticky"><thead><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rs.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const t = (h, rs) => `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--compact bb-table--sticky"><thead><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rs.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   $("#table").innerHTML = t(head, rows) + `<h3 style="margin-top:18px">School meals (TDA claims, nominal)</h3>` + t(mealHead, mealRows);
 }
 
@@ -1408,7 +1390,7 @@ const SCH = Object.fromEntries(D.schools.map(s => [s.id, s]));
 Object.assign(S, { small: false, scope: "all", lvl: "all", metric: "sppp", sel: null, rankView: "fund", tsort: "enr", tasc: false, msort: "e", masc: false, tfilter: "" });
 const sdist = () => S.scope === "all" ? "all" : S.focus;
 const yi = () => Y.indexOf(S.year);
-const dot = d => `<i class="dist-dot" style="background:${DCOLOR[d]}"></i>`;
+const dot = (d, sm) => `<i class="bb-dot bb-dot--square${sm ? " bb-dot--sm" : ""}" style="--bb-swatch:${DCOLOR[d]}"></i>`;
 
 // ---- values
 const K = v => v == null ? null : v * 1000;
@@ -1477,8 +1459,8 @@ function stackedBars(box, { series, values, height = 220, width = 560, fmt, axis
   const totals = Y.map((_, i) => series.reduce((a, sr) => a + Math.max(0, values[sr.key][i] || 0), 0));
   const { max, ticks: tk } = ticks(Math.max(...totals) || 1, 4);
   const yS = v => m.t + ih - v / max * ih;
-  const g = el("g", { class: "axis" }, s);
-  tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--line") }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = axisFmt(t); });
+  const g = el("g", { class: "bb-axis" }, s);
+  tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), class: "bb-grid" }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = axisFmt(t); });
   const bw = iw / NY, barW = Math.min(28, bw * 0.7), every = W < 420 ? 3 : 2;
   Y.forEach((y, i) => {
     const cx = m.l + bw * i + bw / 2, col = el("g", { style: onSelect ? "cursor:pointer" : "" }, s);
@@ -1491,7 +1473,7 @@ function stackedBars(box, { series, values, height = 220, width = 560, fmt, axis
       if (j === segs.length - 1 && h > 4) { const r = 3, yy = y0 - h; el("path", { d: `M${x},${y0}V${yy + r}Q${x},${yy} ${x + r},${yy}H${x + barW - r}Q${x + barW},${yy} ${x + barW},${yy + r}V${y0}Z`, fill: d.sr.color }, col); }
       else el("rect", { x, y: y0 - h, width: barW, height: Math.max(h, 0.5), fill: d.sr.color }, col);
     });
-    if ((NY - 1 - i) % every === 0) el("text", { x: cx, y: H - 6, "text-anchor": "middle", class: "axis", style: `fill:${y === sel ? css("--ink") : css("--ink-muted")};font-weight:${y === sel ? 650 : 400}` }, s).textContent = "’" + String(y).slice(2);
+    if ((NY - 1 - i) % every === 0) el("text", { x: cx, y: H - 6, "text-anchor": "middle", class: "bb-axis", style: `fill:${y === sel ? css("--ink") : css("--ink-muted")};font-weight:${y === sel ? 650 : 400}` }, s).textContent = "’" + String(y).slice(2);
     const hit = el("rect", { x: m.l + bw * i, y: m.t, width: bw, height: ih + m.b, fill: "transparent" }, col);
     hit.addEventListener("mousemove", ev => showTip(ev, `<div class="bb-tip__title">${fyLabel(y)}</div>${series.slice().reverse().map(sr => trow(sr.label, fmt(values[sr.key][i] || 0), sr.color)).join("")}${totals[i] ? trow("Total", fmt(totals[i]), null, "sep") : trow("No data", "")}`));
     hit.addEventListener("mouseleave", hideTip);
@@ -1508,7 +1490,7 @@ function sparkline(box, { values, fmt, height = 70, width = 320, color }) {
   let d = "", pen = false; values.forEach((x, i) => { if (x == null) { pen = false; return; } d += (pen ? "L" : "M") + xS(i) + "," + yS(x); pen = true; });
   el("path", { d, fill: "none", stroke: color || css("--bluebonnet"), "stroke-width": 2 }, s);
   const i = yi(); if (values[i] != null) el("circle", { cx: xS(i), cy: yS(values[i]), r: 3.5, fill: color || css("--bluebonnet"), stroke: css("--surface-raised"), "stroke-width": 1.5 }, s);
-  [0, values.length - 1].forEach(k => el("text", { x: xS(k), y: H - 2, "text-anchor": k ? "end" : "start", class: "axis", style: "font-size:10px" }, s).textContent = "’" + String(Y[k]).slice(2));
+  [0, values.length - 1].forEach(k => el("text", { x: xS(k), y: H - 2, "text-anchor": k ? "end" : "start", class: "bb-axis", style: "font-size:10px" }, s).textContent = "’" + String(Y[k]).slice(2));
   const ov = el("rect", { x: 0, y: 0, width: W, height: H, fill: "transparent" }, s);
   ov.addEventListener("mousemove", ev => { const r = s.getBoundingClientRect(), k = Math.max(0, Math.min(values.length - 1, Math.round(((ev.clientX - r.left) / r.width * W - m.l) / iw * (values.length - 1)))); showTip(ev, trow(fyLabel(Y[k]), values[k] == null ? "—" : fmt(values[k]))); });
   ov.addEventListener("mouseleave", hideTip);
@@ -1578,7 +1560,7 @@ function drawMap(refit) {
     const v = M.f(s, i), selected = s.id === S.sel;
     const mk = L.circleMarker([s.lat, s.lon], { radius: rad(enr(s, i) || meal(s, "e", MY.indexOf(Y[i]))), fillColor: sc.fn(v), fillOpacity: 0.9, color: selected ? css("--ink") : css("--ink-muted"), weight: selected ? 3 : 0.8 }).addTo(layerS);
     mk.on("mouseover", e => showTip(e.originalEvent, `<div class="bb-tip__title">${s.n}</div>${trow(DSHORT[s.d], s.lvl + (s.gr ? " · " + s.gr : ""))}${trow(M.label, v == null ? "—" : M.fmt(v))}${trow("Enrollment", enr(s, i) ? enr(s, i).toLocaleString() : "—")}${trow("Spending per student", money(METRICS.sppp.f(s, i)))}<div class="bb-tip__note">Click for details</div>`));
-    mk.on("mousemove", e => showTip(e.originalEvent, tip.innerHTML));
+    mk.on("mousemove", e => tip?.move(e.originalEvent.clientX, e.originalEvent.clientY));
     mk.on("mouseout", hideTip);
     mk.on("click", e => { L.DomEvent.stopPropagation(e); selectSchool(s.id); });
     markers[s.id] = mk;
@@ -1654,7 +1636,7 @@ function drawRank() {
   const row = (r, cls) => {
     const tt = tot(r), segs = series.map(sr => [sr, Math.max(0, r.values[sr.key] || 0)]).filter(([, v]) => v > 0).map(([sr, v]) => `<i style="--v:${v / tt}; --bb-swatch:${sr.color}"></i>`).join("");
     const c = [cls, r.id === S.sel && "is-focus", tt > max && "is-over"].filter(Boolean).join(" ");
-    const lab = r.s ? `<button class="bb-bars__label" title="${r.s.n}">${dot(r.s.d) + r.s.n}</button>` : `<span class="bb-bars__label">${r.label}</span>`;
+    const lab = r.s ? `<button class="bb-bars__label" title="${r.s.n}">${dot(r.s.d, true) + r.s.n}</button>` : `<span class="bb-bars__label">${r.label}</span>`;
     return `<li${c ? ` class="${c}"` : ""} style="--v:${Math.min(1, tt / max)}" data-id="${r.id}">${lab}<span class="bb-bars__track">${gl}<span class="bb-bars__bar">${segs}</span></span><span class="bb-bars__value">${money(tt)}</span></li>`;
   };
   $("#rankBars").innerHTML = `<ol class="bb-bars bb-bars--stacked" style="${BARS_SCHOOLS}" aria-label="Spending per student, school by school: ${selLabel()}">` +
@@ -1710,9 +1692,9 @@ function drawMeals() {
   const te = rows.reduce((a, r) => a + (r.e || 0), 0);
   const lpAll = rows.reduce((a, r) => a + (r.lp != null ? r.lp * r.e : 0), 0) / (rows.filter(r => r.lp != null).reduce((a, r) => a + r.e, 0) || 1);
   const bpAll = rows.reduce((a, r) => a + (r.bp != null ? r.bp * r.e : 0), 0) / (rows.filter(r => r.bp != null).reduce((a, r) => a + r.e, 0) || 1);
-  $("#mealTable").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${MCOLS.map(([k, l]) => `<th scope="col"${["n", "d"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.msort ? ` aria-sort="${S.masc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+  $("#mealTable").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${MCOLS.map(([k, l]) => `<th scope="col"${["n", "d"].includes(k) ? ' class="bb-txt"' : ""} data-k="${k}"${k === S.msort ? ` aria-sort="${S.masc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
     `<tr class="is-total"><td>All ${rows.length} schools</td><td></td><td>${te.toLocaleString()}</td><td></td><td></td><td>${P(lpAll, 0)}</td><td>${P(bpAll, 0)}</td><td>${money(ta, { short: true })}</td><td>${money(tb, { short: true })}</td><td class="${tb < ta ? "bb-neg" : "bb-pos"}">${pct(tb / ta - 1)}</td></tr>` +
-    rows.map(r => `<tr class="${r.s.id === S.sel ? " is-highlight" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "bb-neg" : v > 0.005 ? "bb-pos" : ""}"` : typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
+    rows.map(r => `<tr class="${r.s.id === S.sel ? " is-highlight" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "bb-neg" : v > 0.005 ? "bb-pos" : ""}"` : typeof v === "string" ? ' class="bb-txt"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
   $("#mealTable").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.msort === k) S.masc = !S.masc; else { S.msort = k; S.masc = ["n", "d"].includes(k); } drawMeals(); }));
   $("#mealTable").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => selectSchool(tr.dataset.id)));
   $("#mealSub").textContent = `2025-26 school year, ${selLabel()}, with 2024-25 for comparison. Click a column to sort, a row to see that school.`;
@@ -1738,8 +1720,8 @@ function drawTable() {
   if (q) list = list.filter(s => s.n.toLowerCase().includes(q));
   const col = TCOLS.find(c => c[0] === S.tsort);
   list.sort((a, b) => { const x = col[2](a, i), y = col[2](b, i); if (x == null) return 1; if (y == null) return -1; const c = typeof x === "string" ? x.localeCompare(y) : x - y; return S.tasc ? c : -c; });
-  $("#table").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col"${["n", "d", "lvl"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
-    list.map(s => `<tr class="${s.id === S.sel ? " is-highlight" : ""}" data-id="${s.id}">${TCOLS.map(c => { const v = c[2](s, i); return `<td${typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
+  $("#table").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col"${["n", "d", "lvl"].includes(k) ? ' class="bb-txt"' : ""} data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+    list.map(s => `<tr class="${s.id === S.sel ? " is-highlight" : ""}" data-id="${s.id}">${TCOLS.map(c => { const v = c[2](s, i); return `<td${typeof v === "string" ? ' class="bb-txt"' : ""}>${c[0] === "n" ? dot(s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
   $("#table").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.tsort === k) S.tasc = !S.tasc; else { S.tsort = k; S.tasc = ["n", "d", "lvl"].includes(k); } drawTable(); }));
   $("#table").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => { selectSchool(tr.dataset.id); $("#mapcard").scrollIntoView({ behavior: "smooth" }); }));
   $("#tableCount").textContent = `${list.length} schools`;
@@ -1819,7 +1801,7 @@ for (const [id, key] of [["dollarSeg", "dollars"], ["basisSeg", "basis"]])
   $("#" + id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = b.dataset.v; render(); });
 // Auto / Light / Dark: Bluebonnet's themeToggle keeps the choice and redraws on a pick or a system flip while on Auto.
 // clickableRows makes the clickable table rows keyboard stops (Tab, then Enter or Space picks the district or school).
-import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js").then(({ themeToggle, clickableRows }) => {
+REPORT.then(({ themeToggle, clickableRows }) => {
   themeToggle($("#themeSeg"), { key: "tarrant-schools-theme", onChange: () => render() });
   clickableRows(document);
 });

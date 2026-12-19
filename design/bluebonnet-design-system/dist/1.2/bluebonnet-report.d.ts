@@ -103,6 +103,8 @@ export declare function floatingTip(opts?: { offset?: number; margin?: number })
   /** yAbove: the y to flip above when there is no room below (defaults to y). */
   show(html: string, x: number, y: number, yAbove?: number): void;
   showFor(el: Element, html: string): void;
+  /** Move a showing tip to follow the pointer, keeping what it shows. */
+  move(x: number, y: number, yAbove?: number): void;
   hide(): void;
 };
 
@@ -127,6 +129,8 @@ export interface ComboboxOptions<T> {
   empty?: string;
   /** aria-label and title of the clear button, when combobox() creates it. Default "Clear". */
   clearLabel?: string;
+  /** false when something is always picked, so the × button never shows. Default true. */
+  clearable?: boolean;
 }
 
 export interface Combobox<T> {

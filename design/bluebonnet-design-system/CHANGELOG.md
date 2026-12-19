@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2 tables of figures, dots, SVG charts · Dec 19, 2026
+
+- `.bb-dot` (`--square`, `--sm`, `--bb-dot-size`): a colored dot before a label; `.bb-dots` groups several into one key.
+- `.bb-table--nums` (with `.bb-txt`), `.bb-table--wraphead` (`--bb-th-min`) and `.bb-tablebar`.
+- `.bb-chart__svg`, `.bb-axis`, `.bb-grid` for hand-drawn SVG charts.
+- `.bb-control--grow`, `.bb-field__control--inline` (`--bb-field-w`).
+- `.bb-combobox--wide`; `combobox()` takes `clearable: false`.
+
 ## 1.2 small utilities · Dec 19, 2026
 
 - `.bb-muted` (muted ink) and `.bb-hide-sm` (left out under 600px).

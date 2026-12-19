@@ -45,10 +45,7 @@
     #detail > .bb-chart__head { margin-bottom: var(--space-4); }
     .flag { margin-bottom: var(--space-4); }
     .map-panel .bb-mapgrid { margin-top: 0; }
-    .bb-controls .bb-control:has(select#mapMetric, input#q, select#pick) { flex: 1 1 280px; max-width: 26rem; }
-    .bb-control .bb-field__control { width: 100%; }
-    /* Audit summary: ten columns. Headers wrap; the system column keeps its width and stays put while the figures scroll. */
-    .bb-table.audit-table th.bb-num { white-space: normal; min-width: 5rem; }
+    /* Audit summary: ten columns. The system column keeps its width while the figures scroll. */
     .audit-table :is(td, th):first-child { min-width: 11rem; }
     .audit-strip { margin-top: var(--space-6); }
   </style>
@@ -76,7 +73,7 @@
     <h2 class="text-h2">County by county</h2>
     <p class="bb-section__dek">Each county with a public hospital, shaded by the measure you pick, from the Medicare cost reports. Counties with more than one public hospital are added together. Hover or tap a county for its hospitals; select it to open the largest one below.</p>
     <div class="bb-controls">
-      <div class="bb-control">
+      <div class="bb-control bb-control--grow">
         <label class="bb-control__label" for="mapMetric">Shade by</label>
         <select class="bb-field__control bb-select" id="mapMetric">
           <option value="margin">Margin (net income ÷ revenue)</option>
@@ -127,7 +124,7 @@
     <h2 class="text-h2">One hospital, year by year</h2>
     <p class="bb-section__dek">Pick any of the public hospitals. Patient revenue is what insurers, Medicare, Medicaid and patients actually paid. Property tax is the hospital district's levy from the Texas Comptroller. Other income is the rest of the non-patient money on the cost report: grants, investment income and some state and federal programs.</p>
     <div class="bb-controls">
-      <div class="bb-control">
+      <div class="bb-control bb-control--grow">
         <label class="bb-control__label" for="pick">Hospital</label>
         <select class="bb-field__control bb-select" id="pick"></select>
       </div>
@@ -188,7 +185,7 @@
     <h2 class="text-h2">All public hospitals</h2>
     <p class="bb-section__dek">Every Texas hospital that Medicare lists as owned by a county, city or hospital district. Figures are for the latest year each filed, usually FY2024. Select a row to open it above.</p>
     <div class="bb-controls">
-      <div class="bb-control">
+      <div class="bb-control bb-control--grow">
         <label class="bb-control__label" for="q">Search by name, city or county</label>
         <input class="bb-field__control bb-search" id="q" type="search" placeholder="Lubbock, Uvalde, Hunt…">
       </div>

@@ -391,9 +391,11 @@ export function floatingTip({ offset = 14, margin = 8 } = {}) {
     el.style.left = `${Math.max(margin, left)}px`; el.style.top = `${Math.max(margin, top)}px`;
   };
   const showFor = (target, html) => { const b = target.getBoundingClientRect(); show(html, b.left + b.width / 2, b.bottom, b.top); };
+  // follow the pointer without re-rendering what's in the tip
+  const move = (x, y, yAbove = y) => { if (!el.hidden) show(el.innerHTML, x, y, yAbove); };
   const hide = () => { el.hidden = true; };
   addEventListener("scroll", hide, { passive: true });
-  return { el, show, showFor, hide };
+  return { el, show, showFor, move, hide };
 }
 
 /**
@@ -553,7 +555,7 @@ let comboboxCount = 0;
  * (strip " county", say). meta(item) is plain text shown at the right of each suggestion.
  */
 export function combobox(input, { items = [], label = String, meta, onPick, onClear, limit = 10, defaults, normalize = (q) => q,
-  empty = "No matches", clearLabel = "Clear" } = {}) {
+  empty = "No matches", clearLabel = "Clear", clearable = true } = {}) {
   const all = () => (typeof items === "function" ? items() : items);
   const dflt = () => (typeof defaults === "function" ? defaults() : defaults ?? all()).slice(0, limit);
   const L = (it) => String(label(it));
@@ -568,6 +570,7 @@ export function combobox(input, { items = [], label = String, meta, onPick, onCl
     clearBtn.setAttribute("aria-label", clearLabel); list.before(clearBtn);
   }
   clearBtn.type = "button";
+  if (!clearable) clearBtn.hidden = true; // something is always picked: nothing to clear
   list.id ||= `${id}-list`;
   list.setAttribute("role", "listbox");
   const lab = input.labels?.[0];
@@ -608,7 +611,7 @@ export function combobox(input, { items = [], label = String, meta, onPick, onCl
     input, list,
     get value() { return current; },
     /** Show item (or null) as the choice without calling onPick or onClear. */
-    set(it) { current = it ?? null; restore(); clearBtn.hidden = current == null; },
+    set(it) { current = it ?? null; restore(); clearBtn.hidden = !clearable || current == null; },
     /** Clear the choice and call onClear. */
     clear() { close(); api.set(null); onClear?.(); },
     open, close,
