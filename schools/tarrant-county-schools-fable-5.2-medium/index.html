@@ -200,10 +200,10 @@ input[type=search]::placeholder { color: var(--ink-muted); }
 .mapgrid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 18px; align-items: start; }
 /* Leaflet controls, attribution and the base map's colors come from .bb-tilemap and bluebonnet-tiles.js */
 #s-map { height: 620px; border-radius: var(--radius-md); border: 1px solid var(--line); z-index: 1; }
-.maplegend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); margin-top: 8px; }
-.ramp { display: inline-block; width: 160px; height: 10px; border-radius: var(--radius-sm); vertical-align: middle; margin: 0 6px; }
-.sizekey { display: inline-flex; align-items: center; gap: 6px; }
-.sizekey i { display: inline-block; border-radius: 50%; border: 1.5px solid var(--ink-muted); }
+.maplegend { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-8); margin-top: var(--space-3); }
+.maplegend__color { min-width: 14rem; max-width: 18rem; flex: 1 1 14rem; }
+.maplegend .bb-ramp__nodata-swatch { background: var(--neutral); border: 0; border-radius: 50%; width: 10px; height: 10px; }
+.maplegend__dists { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 .panel { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4); background: var(--surface-raised); max-height: 620px; overflow-y: auto; }
 .panel h3 { font-size: 19px; line-height: 26px; margin: 0 0 2px; }
 .panel .meta { font-size: 13px; line-height: 18px; color: var(--ink-muted); margin-bottom: var(--space-3); }
@@ -595,6 +595,7 @@ tbody tr.click:hover td { background: var(--bluebonnet-soft); }
 <script>
 (() => {
 "use strict";
+const BBMAP = import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js");  // markerLegend, rampLegend for the map legend
 const D = window.TC;
 const $ = (s, r = document) => r.querySelector(s);
 const pfx = p => s => document.querySelector(s.replace("#", "#" + p));
@@ -1705,9 +1706,16 @@ function drawMap(refit) {
   const maxE = Math.max(1, ...D.schools.map(s => enr(s, LI) || 0));
   const k0 = $("#map").clientWidth < 520 ? 0.6 : 1;           // smaller circles on phones
   const rad = e => k0 * (4 + 14 * Math.sqrt((e || 0) / maxE));
-  $("#mapLegend").innerHTML = `<span><b>${M.label}</b>${M.meal ? ` (${syLabel(S.year)} meals)` : `, ${fyLabel(S.year)}`}<span class="ramp" style="background:${M.div ? `linear-gradient(90deg, ${css("--federal")}, ${css("--mid")}, ${css("--local")})` : `linear-gradient(90deg, color-mix(in srgb, ${css("--heat")} 22%, ${css("--heat-0")}), ${css("--heat")})`}"></span>${M.fmt(sc.lo)} – ${M.fmt(sc.hi)}</span>` +
-    `<span class="sizekey">Size = enrollment <i style="width:${2 * rad(300)}px;height:${2 * rad(300)}px"></i>300 <i style="width:${2 * rad(2500)}px;height:${2 * rad(2500)}px"></i>2,500</span>` +
-    D.districts.map(d => `<span>${dot(d.id)}${DSHORT[d.id]}</span>`).join("") + `<span><i class="dist-dot" style="background:${css("--neutral")}"></i>no data</span>`;
+  // Legend: color ramp (rampLegend) and enrollment circles drawn with rad() (markerLegend), then the district outlines.
+  const box = $("#mapLegend");
+  if (!box.querySelector(".maplegend__color")) box.innerHTML = `<div class="maplegend__color"></div><div class="maplegend__size"></div><div class="maplegend__dists"></div>`;
+  const gradient = M.div ? `linear-gradient(90deg, ${css("--federal")}, ${css("--mid")}, ${css("--local")})` : `linear-gradient(90deg, color-mix(in srgb, ${css("--heat")} 22%, ${css("--heat-0")}), ${css("--heat")})`;
+  BBMAP.then(({ rampLegend, markerLegend }) => {
+    rampLegend(box.querySelector(".maplegend__color"), { title: `${M.label}${M.meal ? ` (${syLabel(S.year)} meals)` : `, ${fyLabel(S.year)}`}`,
+      continuous: { domain: [sc.lo, sc.hi], gradient }, ticks: M.div ? [sc.lo, 0, sc.hi] : [sc.lo, sc.hi], format: v => (v === 0 ? M.fmt(0).replace(/^[+−-]/, "") : M.fmt(v)), noData: "No data" });
+    markerLegend(box.querySelector(".maplegend__size"), { title: "Circle size: enrollment", sizes: { values: [300, 1000, 2500], r: rad, format: v => v.toLocaleString("en-US") } });
+  });
+  box.querySelector(".maplegend__dists").innerHTML = D.districts.map(d => `<span>${dot(d.id)}${DSHORT[d.id]}</span>`).join("");
   $("#mapTitle").textContent = `Schools in ${selLabel()}`;
   $("#mapSub").textContent = `${list.length} schools on the map. Circle size is enrollment and color is ${/^(Title|USDA)/.test(M.label) ? M.label : M.label[0].toLowerCase() + M.label.slice(1)}${M.meal ? " for the " + syLabel(S.year) + " school year" : " in " + fyLabel(S.year)}; colors span the 5th to 95th percentile of the schools shown. Click a school for its history; scroll-zoom turns on after you click the map.`;
   if (!map) return;
