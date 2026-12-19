@@ -27,12 +27,11 @@
   --d1: var(--chart-1); --d2: var(--chart-12); --d3: var(--chart-11); --d4: var(--chart-13);
   --down: var(--paintbrush); --up: var(--bluebonnet);
 }
-* { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 /* body, headings, links, focus ring and selection come from Bluebonnet's classless base layer */
 /* Bluebonnet 1.2: serif for reading (intro, subtitles, callouts); the condensed UI sans for anything you
-   operate or compare: controls, figures, legends, bar charts, tables, the school panel and tips. */
-button, select, input, label, .ctl-label, .tile, .legend, .maplegend, .hb, .panel, #tip, .note, .chart, table { font-family: var(--font-ui); line-height: 1.5; }
+   operate or compare. Bluebonnet's controls, stats, legends, tables and tips set it themselves; these are the page's own. */
+.maplegend, .hb, .panel, .note, .chart, #rank .row > label { font-family: var(--font-ui); line-height: 1.5; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px 64px; }
 header { padding: 36px 0 12px; }
 h1 { margin: 0 0 var(--space-3); }
@@ -45,33 +44,19 @@ p { margin: 0 0 10px; }
 .sub { font-size: 15px; line-height: 24px; } /* the 15px size these had before Bluebonnet 1.2's 18px body */
 .card { background: var(--surface-raised); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin: 18px 0; }
 .card > .sub { color: var(--text-2); margin-bottom: 12px; max-width: 920px; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 18px 0 6px; }
-.tile { background: var(--surface-raised); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
-.tile .k { font-size: 12px; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; }
-.tile .v { font-size: 28px; font-weight: 650; line-height: 1.2; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
-.tile .d { font-size: 13px; color: var(--text-2); }
-.controls {
-  position: sticky; top: 0; z-index: 1000; background: color-mix(in srgb, var(--bg) 92%, transparent);
-  backdrop-filter: blur(6px); padding: 10px 0; border-bottom: 1px solid var(--border);
-  display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
-}
-.controls > .row.yrs { min-width: 0; flex: 1 1 100%; flex-wrap: nowrap; }
+.bb-stats { --bb-stat-min: 10.5rem; margin: 18px 0 6px; }
+/* the year strip takes its own line in the sticky bar and scrolls sideways */
+.bb-controls > .yrs { flex: 0 1 auto; grid-template-columns: minmax(0, 1fr); } /* beside Dollars when it fits; on its own line, scrolling, when not */
 .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-raised); flex-wrap: wrap; }
-.seg button { border: 0; background: none; color: var(--text-2); padding: 6px 11px; font: inherit; font-family: var(--font-ui); font-size: 13px; cursor: pointer; white-space: nowrap; }
-.seg button + button { border-left: 1px solid var(--border); }
-.seg button[aria-pressed="true"] { background: var(--text); color: var(--surface-raised); }
-.seg button i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
-select, input[type=search] { font: inherit; font-family: var(--font-ui); font-size: 13.5px; color: var(--text); background: var(--surface-raised); border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; max-width: 100%; }
-.ctl-label { font-size: 12px; color: var(--text-3); margin-right: 2px; text-transform: uppercase; letter-spacing: .04em; }
+/* district color chips inside the district buttons */
+.bb-seg > button > i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; flex: none; }
+#tableFilter { width: 270px; }
+#metric { width: auto; max-width: 100%; }
 .years { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; scrollbar-width: thin; }
 .years button { border: 1px solid var(--border); background: var(--surface-raised); color: var(--text-2); border-radius: 6px; padding: 4px 7px; font: inherit; font-family: var(--font-ui); font-size: 12.5px; cursor: pointer; font-variant-numeric: tabular-nums; min-width: 48px; }
 .years button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-bluebonnet); }
-.years button:focus-visible, .seg button:focus-visible, .hb-l:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); margin: 6px 0 10px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-.legend i.ln { height: 3px; width: 16px; border-radius: 2px; }
+.years button:focus-visible, .hb-l:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.bb-legend { margin: 6px 0 10px; }
 .chart svg { display: block; width: 100%; height: auto; }
 .callout { border-left: 3px solid var(--accent); padding: 8px 14px; background: var(--surface-2); border-radius: 0 8px 8px 0; margin: 14px 0 4px; max-width: 940px; }
 .callout.cn { border-color: var(--cn); }
@@ -123,31 +108,20 @@ select, input[type=search] { font: inherit; font-family: var(--font-ui); font-si
 .hb-axis .ax span:last-child { transform: translateX(-100%); }
 .scrollbox { max-height: 640px; overflow-y: auto; padding-right: 4px; }
 
-#tip { position: fixed; pointer-events: none; z-index: 2000; background: var(--text); color: var(--surface-raised); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.4; max-width: 320px; box-shadow: 0 4px 18px rgba(0,0,0,.18); opacity: 0; transition: opacity .08s; }
-#tip .tt { font-weight: 650; margin-bottom: 2px; }
-#tip .tr { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
-#tip .tr.sep { border-top: 1px solid color-mix(in srgb, var(--surface-raised) 30%, transparent); margin-top: 3px; padding-top: 3px; }
-#tip i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; }
-#tip .hint { opacity: .7; margin-top: 3px; }
-table { border-collapse: collapse; width: 100%; font-size: 13px; font-variant-numeric: tabular-nums; }
-th, td { padding: 5px 7px; border-bottom: 1px solid var(--grid); text-align: right; white-space: nowrap; }
-th:first-child, td:first-child { text-align: left; }
-th.txt { text-align: left; }
-thead th { color: var(--text-2); font-weight: 600; position: sticky; top: 0; background: var(--surface-raised); vertical-align: bottom; z-index: 1; }
-th.sortable { cursor: pointer; user-select: none; }
-th.sortable:hover { color: var(--text); }
-th.sorted::after { content: " ▾"; }
-th.sorted.asc::after { content: " ▴"; }
-tr.focus td { font-weight: 650; }
-tr.focus td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-tr.all td { font-style: italic; border-bottom: 1px solid var(--border); }
-tbody tr.click { cursor: pointer; }
-tbody tr.click:hover td { background: var(--surface-2); }
-.tablewrap { overflow-x: auto; }
-.tablewrap.tall { max-height: 560px; overflow-y: auto; }
+/* number columns: everything after the name, except the text columns marked .txt */
+.bb-table :is(th, td):not(:first-child) { text-align: right; }
+.bb-table :is(th, td).txt { text-align: left; }
+.bb-table th { vertical-align: bottom; }
+.bb-table td { white-space: nowrap; }
+.bb-table tbody tr.click { cursor: pointer; }
+.bb-table tr.all td { font-style: italic; }
+.bb-table-wrap--scroll { max-height: 560px; }
+/* sticky header and first column sit on the card, not the page */
+.card .bb-table { --bb-table-bg: var(--surface-raised); }
 .axis text { font-size: 11px; fill: var(--text-3); }
 .sources li { margin-bottom: 6px; }
 .theme-toggle { float: right; margin: 0 0 8px 12px; }
+.theme-toggle > button { min-height: 32px; }
 .nomap { padding: 40px 20px; color: var(--text-2); text-align: center; }
 @media (max-width: 900px) {
   .mapgrid { grid-template-columns: 1fr; }
@@ -155,36 +129,36 @@ tbody tr.click:hover td { background: var(--surface-2); }
   .panel { max-height: none; }
 }
 @media (max-width: 640px) {
-  .controls { position: static; }
   .card { padding: 14px; }
   .hb { --lw: 128px; --vw: 60px; font-size: 12px; }
   .hb-row, .hb-axis { gap: 0 6px; }
   #map { height: 400px; }
+  #tableFilter { width: 100%; }
 }
 </style>
 </head>
 <body>
-<div id="tip" role="tooltip"></div>
+<div id="tip" class="bb-tip" role="tooltip" hidden></div>
 <div class="wrap">
 <header>
-  <div class="seg theme-toggle" id="themeSeg" aria-label="Color theme">
+  <div class="bb-seg theme-toggle" id="themeSeg" aria-label="Color theme">
     <button data-v="auto" aria-pressed="true">Auto</button>
     <button data-v="light" aria-pressed="false">Light</button>
     <button data-v="dark" aria-pressed="false">Dark</button>
   </div>
   <h1>Fort Worth area schools, one by one</h1>
   <p class="lede">What each school in Fort Worth, Eagle Mountain-Saginaw, Lake Worth and Castleberry ISDs spends, how much of it is federal money, and how its school meals are paid for, fiscal 2011 through 2025. Pick a district or see all four together; click a school on the map for its history. Part of the <a href="../fwisd-budget-opus-5.5-high/">Fort Worth ISD</a>, <a href="../tarrant-isd-compare-opus-5.5-high/">Tarrant County</a> and <a href="../texas-isd-statewide-opus-5.5-high/">Texas</a> explorers.</p>
-  <div class="tiles" id="tiles"></div>
+  <div class="bb-stats" id="tiles"></div>
 </header>
 
-<div class="controls" role="toolbar" aria-label="Chart controls">
-  <div class="row">
-    <span class="ctl-label">District</span>
-    <div class="seg" id="distSeg"></div>
+<div class="bb-controls bb-controls--sticky" role="toolbar" aria-label="Chart controls">
+  <div class="bb-control">
+    <span class="bb-control__label">District</span>
+    <div class="bb-seg" id="distSeg"></div>
   </div>
-  <div class="row">
-    <span class="ctl-label">Schools</span>
-    <div class="seg" id="lvlSeg">
+  <div class="bb-control">
+    <span class="bb-control__label">Schools</span>
+    <div class="bb-seg" id="lvlSeg">
       <button data-v="all" aria-pressed="true">All</button>
       <button data-v="Elementary" aria-pressed="false">Elementary</button>
       <button data-v="Middle" aria-pressed="false">Middle</button>
@@ -192,15 +166,15 @@ tbody tr.click:hover td { background: var(--surface-2); }
       <button data-v="Other" aria-pressed="false">Other</button>
     </div>
   </div>
-  <div class="row">
-    <span class="ctl-label">Dollars</span>
-    <div class="seg" id="dollarSeg">
+  <div class="bb-control">
+    <span class="bb-control__label">Dollars</span>
+    <div class="bb-seg" id="dollarSeg">
       <button data-v="nominal" aria-pressed="true">Nominal</button>
       <button data-v="real" aria-pressed="false" title="Adjusted with CPI-U to fiscal 2026 dollars">2026 $</button>
     </div>
   </div>
-  <div class="row yrs">
-    <span class="ctl-label">Year</span>
+  <div class="bb-control yrs">
+    <span class="bb-control__label">Year</span>
     <div class="years" id="yearBtns"></div>
   </div>
 </div>
@@ -209,8 +183,8 @@ tbody tr.click:hover td { background: var(--surface-2); }
   <h2 id="mapTitle">Map</h2>
   <div class="sub" id="mapSub"></div>
   <div class="row small" style="margin-bottom:8px">
-    <label class="ctl-label" for="metric">Color schools by</label>
-    <select id="metric">
+    <label class="bb-control__label" for="metric">Color schools by</label>
+    <select class="bb-field__control bb-select" id="metric">
       <option value="sppp">Spending per student (school-coded, all funds)</option>
       <option value="fedpp">Federal grant spending per student</option>
       <option value="t1pp">Title I spending per student</option>
@@ -236,13 +210,13 @@ tbody tr.click:hover td { background: var(--surface-2); }
   <h2 id="rankTitle">Spending per student, school by school</h2>
   <div class="sub" id="rankSub"></div>
   <div class="row small" style="margin-bottom:6px">
-    <div class="seg" id="rankView">
+    <div class="bb-seg" id="rankView">
       <button data-v="fund" aria-pressed="true">By funding source</button>
       <button data-v="func" aria-pressed="false">By function</button>
     </div>
     <label><input type="checkbox" id="showSmall"> Include campuses with fewer than 150 students (special-education, alternative and early-childhood centers)</label>
   </div>
-  <div class="legend" id="rankLegend"></div>
+  <div class="bb-legend bb-legend--inline" id="rankLegend"></div>
   <div class="scrollbox" id="rankBars"></div>
   <div class="callout" id="rankCallout"></div>
 </section>
@@ -250,7 +224,7 @@ tbody tr.click:hover td { background: var(--surface-2); }
 <section class="card" id="trend">
   <h2 id="trendTitle">Over time</h2>
   <div class="sub" id="trendSub"></div>
-  <div class="legend" id="trendLegend"></div>
+  <div class="bb-legend bb-legend--inline" id="trendLegend"></div>
   <div class="chart" id="trendChart"></div>
 </section>
 
@@ -258,7 +232,7 @@ tbody tr.click:hover td { background: var(--surface-2); }
   <h2>School meals by school</h2>
   <div class="sub" id="mealSub"></div>
   <div class="callout cn" id="mealCallout"></div>
-  <div class="tablewrap tall" id="mealTable" style="margin-top:12px"></div>
+  <div class="bb-table-wrap bb-table-wrap--scroll" id="mealTable" style="margin-top:12px"></div>
   <p class="note">From Texas Department of Agriculture claims. Enrollment and free share are October counts in the claim. Participation is average daily lunches (or breakfasts) ÷ that enrollment. Reimbursement compares only months the school claimed in both years. Fort Worth claims CEP as one district-wide group, so every Fort Worth school shows the same free share.</p>
 </section>
 
@@ -266,10 +240,10 @@ tbody tr.click:hover td { background: var(--surface-2); }
   <h2>All schools</h2>
   <div class="sub" id="tableSub"></div>
   <div class="row small" style="margin-bottom:8px">
-    <input type="search" id="tableFilter" placeholder="Filter by school name">
+    <input type="search" class="bb-field__control bb-search" id="tableFilter" placeholder="Filter by school name">
     <span class="muted" id="tableCount"></span>
   </div>
-  <div class="tablewrap tall" id="table"></div>
+  <div class="bb-table-wrap bb-table-wrap--scroll" id="table"></div>
 </section>
 
 <section class="card small">
@@ -365,16 +339,18 @@ function niceMax(v) { if (v <= 0) return 1; const p = Math.pow(10, Math.floor(Ma
 function ticks(max, n = 4) { const step = niceMax(max / n), top = step * Math.max(1, Math.ceil(max / step - 1e-9)); const out = []; for (let v = 0; v <= top + 1e-9; v += step) out.push(+v.toFixed(10)); return { max: top, ticks: out }; }
 const tip = $("#tip");
 function showTip(ev, html) {
-  tip.innerHTML = html; tip.style.opacity = 1;
+  tip.innerHTML = html; tip.hidden = false;
   const pad = 14, r = tip.getBoundingClientRect();
   let x = ev.clientX + pad, y = ev.clientY + pad;
   if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - pad;
   if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - pad;
   tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
 }
-const hideTip = () => { tip.style.opacity = 0; };
-const trow = (label, val, color, cls = "") => `<div class="tr ${cls}"><span>${color ? `<i style="background:${color}"></i>` : ""}${label}</span><b>${val}</b></div>`;
-function legend(c, items) { c.innerHTML = items.map(it => `<span><i class="${it.cls || ""}" style="background:${it.color}"></i>${it.label}</span>`).join(""); }
+const hideTip = () => { tip.hidden = true; };
+const trow = (label, val, color, cls = "") => `<p class="bb-tip__kv${cls === "sep" ? " bb-tip__kv--total" : ""}"><span>${color ? `<i class="bb-tip__swatch" style="--bb-swatch:${color}"></i>` : ""}${label}</span><b>${val}</b></p>`;
+function legend(c, items) {
+  c.innerHTML = `<ul class="bb-legend__items">${items.map(it => `<li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:${it.color}; background:${it.color}"></span>${it.label}</li>`).join("")}</ul>`;
+}
 
 const FUND_SERIES = () => [
   { key: "sl", label: "State & local funds", color: css("--local") }, { key: "t1", label: "Title I", color: css("--s4") },
@@ -410,7 +386,7 @@ function stackedBars(box, { series, values, height = 220, width = 560, fmt, axis
     });
     if ((NY - 1 - i) % every === 0) el("text", { x: cx, y: H - 6, "text-anchor": "middle", class: "axis", style: `fill:${y === sel ? css("--text") : css("--text-3")};font-weight:${y === sel ? 650 : 400}` }, s).textContent = "’" + String(y).slice(2);
     const hit = el("rect", { x: m.l + bw * i, y: m.t, width: bw, height: ih + m.b, fill: "transparent" }, col);
-    hit.addEventListener("mousemove", ev => showTip(ev, `<div class="tt">${fyLabel(y)}</div>${series.slice().reverse().map(sr => trow(sr.label, fmt(values[sr.key][i] || 0), sr.color)).join("")}${totals[i] ? trow("Total", fmt(totals[i]), null, "sep") : trow("No data", "")}`));
+    hit.addEventListener("mousemove", ev => showTip(ev, `<div class="bb-tip__title">${fyLabel(y)}</div>${series.slice().reverse().map(sr => trow(sr.label, fmt(values[sr.key][i] || 0), sr.color)).join("")}${totals[i] ? trow("Total", fmt(totals[i]), null, "sep") : trow("No data", "")}`));
     hit.addEventListener("mouseleave", hideTip);
     if (onSelect) hit.addEventListener("click", () => onSelect(y));
   });
@@ -494,7 +470,7 @@ function drawMap(refit) {
   list.slice().sort((a, b2) => (enr(b2, i) || 0) - (enr(a, i) || 0)).forEach((s, k) => {
     const v = M.f(s, i), selected = s.id === S.sel;
     const mk = L.circleMarker([s.lat, s.lon], { radius: rad(enr(s, i) || meal(s, "e", MY.indexOf(Y[i]))), fillColor: sc.fn(v), fillOpacity: 0.9, color: selected ? css("--text") : css("--text-3"), weight: selected ? 3 : 0.8 }).addTo(layerS);
-    mk.on("mouseover", e => showTip(e.originalEvent, `<div class="tt">${s.n}</div>${trow(DSHORT[s.d], s.lvl + (s.gr ? " · " + s.gr : ""))}${trow(M.label, v == null ? "—" : M.fmt(v))}${trow("Enrollment", enr(s, i) ? enr(s, i).toLocaleString() : "—")}${trow("Spending per student", money(METRICS.sppp.f(s, i)))}<div class="hint">Click for details</div>`));
+    mk.on("mouseover", e => showTip(e.originalEvent, `<div class="bb-tip__title">${s.n}</div>${trow(DSHORT[s.d], s.lvl + (s.gr ? " · " + s.gr : ""))}${trow(M.label, v == null ? "—" : M.fmt(v))}${trow("Enrollment", enr(s, i) ? enr(s, i).toLocaleString() : "—")}${trow("Spending per student", money(METRICS.sppp.f(s, i)))}<div class="bb-tip__note">Click for details</div>`));
     mk.on("mousemove", e => showTip(e.originalEvent, tip.innerHTML));
     mk.on("mouseout", hideTip);
     mk.on("click", e => { L.DomEvent.stopPropagation(e); selectSchool(s.id); });
@@ -567,7 +543,7 @@ function drawRank() {
   legend($("#rankLegend"), series);
   $("#rankBars").querySelectorAll(".hb-row").forEach(el2 => {
     const r = el2.dataset.id === "ALL" ? head : rows.find(x => x.id === el2.dataset.id);
-    el2.addEventListener("mousemove", ev => showTip(ev, `<div class="tt">${r.s ? r.s.n : r.label}</div>${series.slice().reverse().map(sr => trow(sr.label, money(r.values[sr.key] || 0), sr.color)).join("")}${trow("Total per student", money(tot(r)), null, "sep")}${r.s ? trow("Enrollment", enr(r.s, i).toLocaleString()) : ""}`));
+    el2.addEventListener("mousemove", ev => showTip(ev, `<div class="bb-tip__title">${r.s ? r.s.n : r.label}</div>${series.slice().reverse().map(sr => trow(sr.label, money(r.values[sr.key] || 0), sr.color)).join("")}${trow("Total per student", money(tot(r)), null, "sep")}${r.s ? trow("Enrollment", enr(r.s, i).toLocaleString()) : ""}`));
     el2.addEventListener("mouseleave", hideTip);
     if (r.s) el2.querySelector(".hb-l").addEventListener("click", () => selectSchool(r.id));
   });
@@ -614,10 +590,10 @@ function drawMeals() {
   const te = rows.reduce((a, r) => a + (r.e || 0), 0);
   const lpAll = rows.reduce((a, r) => a + (r.lp != null ? r.lp * r.e : 0), 0) / (rows.filter(r => r.lp != null).reduce((a, r) => a + r.e, 0) || 1);
   const bpAll = rows.reduce((a, r) => a + (r.bp != null ? r.bp * r.e : 0), 0) / (rows.filter(r => r.bp != null).reduce((a, r) => a + r.e, 0) || 1);
-  $("#mealTable").innerHTML = `<table><thead><tr>${MCOLS.map(([k, l]) => `<th class="sortable${["n", "d"].includes(k) ? " txt" : ""}${k === S.msort ? " sorted" + (S.masc ? " asc" : "") : ""}" data-k="${k}">${l}</th>`).join("")}</tr></thead><tbody>` +
+  $("#mealTable").innerHTML = `<table class="bb-table bb-table--compact bb-table--sticky"><thead><tr>${MCOLS.map(([k, l]) => `<th scope="col"${["n", "d"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.msort ? ` aria-sort="${S.masc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
     `<tr class="all"><td>All ${rows.length} schools</td><td></td><td>${te.toLocaleString()}</td><td></td><td></td><td>${P(lpAll, 0)}</td><td>${P(bpAll, 0)}</td><td>${money(ta, { short: true })}</td><td>${money(tb, { short: true })}</td><td class="${tb < ta ? "dn" : "upc"}">${pct(tb / ta - 1)}</td></tr>` +
-    rows.map(r => `<tr class="click${r.s.id === S.sel ? " focus" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "dn" : v > 0.005 ? "upc" : ""}"` : typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
-  $("#mealTable").querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => { const k = th.dataset.k; if (S.msort === k) S.masc = !S.masc; else { S.msort = k; S.masc = ["n", "d"].includes(k); } drawMeals(); }));
+    rows.map(r => `<tr class="click${r.s.id === S.sel ? " is-highlight" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "dn" : v > 0.005 ? "upc" : ""}"` : typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
+  $("#mealTable").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.msort === k) S.masc = !S.masc; else { S.msort = k; S.masc = ["n", "d"].includes(k); } drawMeals(); }));
   $("#mealTable").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => selectSchool(tr.dataset.id)));
   $("#mealSub").textContent = `2025-26 school year, ${selLabel()}, with 2024-25 for comparison. Click a column to sort, a row to see that school.`;
   const byD = D.districts.map(d => { const rs = rows.filter(r => r.s.d === d.id); const a = rs.reduce((x, r) => x + (r.a || 0), 0), b = rs.reduce((x, r) => x + (r.b || 0), 0); return rs.length ? `${DSHORT[d.id]} ${pct(b / a - 1)}` : null; }).filter(Boolean);
@@ -642,9 +618,9 @@ function drawTable() {
   if (q) list = list.filter(s => s.n.toLowerCase().includes(q));
   const col = TCOLS.find(c => c[0] === S.tsort);
   list.sort((a, b) => { const x = col[2](a, i), y = col[2](b, i); if (x == null) return 1; if (y == null) return -1; const c = typeof x === "string" ? x.localeCompare(y) : x - y; return S.tasc ? c : -c; });
-  $("#table").innerHTML = `<table><thead><tr>${TCOLS.map(([k, l]) => `<th class="sortable${["n", "d", "lvl"].includes(k) ? " txt" : ""}${k === S.tsort ? " sorted" + (S.tasc ? " asc" : "") : ""}" data-k="${k}">${l}</th>`).join("")}</tr></thead><tbody>` +
-    list.map(s => `<tr class="click${s.id === S.sel ? " focus" : ""}" data-id="${s.id}">${TCOLS.map(c => { const v = c[2](s, i); return `<td${typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
-  $("#table").querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => { const k = th.dataset.k; if (S.tsort === k) S.tasc = !S.tasc; else { S.tsort = k; S.tasc = ["n", "d", "lvl"].includes(k); } drawTable(); }));
+  $("#table").innerHTML = `<table class="bb-table bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col"${["n", "d", "lvl"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+    list.map(s => `<tr class="click${s.id === S.sel ? " is-highlight" : ""}" data-id="${s.id}">${TCOLS.map(c => { const v = c[2](s, i); return `<td${typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
+  $("#table").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.tsort === k) S.tasc = !S.tasc; else { S.tsort = k; S.tasc = ["n", "d", "lvl"].includes(k); } drawTable(); }));
   $("#table").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => { selectSchool(tr.dataset.id); $("#mapcard").scrollIntoView({ behavior: "smooth" }); }));
   $("#tableCount").textContent = `${list.length} schools`;
   $("#tableSub").textContent = `${fyLabel(S.year)}, ${selLabel()}, ${S.dollars === "real" ? "fiscal 2026 dollars" : "nominal dollars"}. Click a column to sort, a row to see that school on the map.`;
@@ -663,7 +639,7 @@ function drawTiles() {
     ["School spending / student", per(t.tot), `plus ${money(dwidePer(i))} district-wide`],
     ["Federal grants / student", per(t.fed), `${P(t.tot ? (t.fed + t.cn) / t.tot : null)} federal incl. meals`],
     ["USDA meals, 2025-26", money(b, { short: true }), `${pct(a ? b / a - 1 : null)} vs 2024-25`],
-  ].map(([k, v, d]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+  ].map(([k, v, d]) => `<div class="bb-stat"><p class="bb-stat__label">${k}</p><p class="bb-stat__value">${v}</p><p class="bb-stat__note">${d}</p></div>`).join("");
 }
 
 // ---- controls
