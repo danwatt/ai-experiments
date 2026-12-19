@@ -4,9 +4,9 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 import { endLabels, figureTools, refLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
-import { basemap, continuous, mapPanel, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import { basemap, continuous, mapPanel, markerLegend, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const T = window.TEMPS;
 const FIRST = T.first, N = T.years, LAST = FIRST + N - 1;
@@ -239,17 +239,6 @@ selB.addEventListener("change", () => view.set({ b: +selB.value }));
 const segSt = segmented(document.getElementById("st"), { value: view.get().st, onChange: (st) => view.set({ st }) });
 
 // ---------- Color ----------
-function divColors() {
-  const cs = getComputedStyle(document.documentElement);
-  return [1, 2, 3, 4, 5, 6, 7].map((i) => cs.getPropertyValue(`--chart-div-${i}`).trim()).reverse(); // cold (blue) first
-}
-const hex = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(h); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; };
-function interp(colors, t) {
-  const rgb = colors.map(hex);
-  if (rgb.some((c) => !c)) return colors[Math.round(t * (colors.length - 1))];
-  const x = Math.max(0, Math.min(1, t)) * (rgb.length - 1), i = Math.min(rgb.length - 2, Math.floor(x)), f = x - i;
-  return `rgb(${rgb[i].map((c, k) => Math.round(c + (rgb[i + 1][k] - c) * f)).join(",")})`;
-}
 const BIN_DOMAIN = ["0", "1", "2", "3", "4", "5", "6"];
 const BIN_RANGE = [7, 6, 5, 4, 3, 2, 1].map((i) => `var(--chart-div-${i})`); // bin 0 = coldest = blue
 function binOf(v, step) {
@@ -364,53 +353,35 @@ function drawMain(S, s) {
   </p>`;
 }
 
-// ---------- Year-by-season heatmap ----------
+// ---------- Year-by-season heat strip ----------
 const HEAT_ROWS = [["year", "Whole year"], ["winter", "Winter"], ["spring", "Spring"], ["summer", "Summer"], ["fall", "Fall"]];
-const heatTip = floatingTip();
-let heatState = null;
 
 function drawHeat(S, s, where) {
   // each row against its own 1901–2000 average, so a warm winter and a warm summer read the same way
   const rows = [...HEAT_ROWS, ...(isMonth(s.season) ? [[s.season, SEASON[s.season]]] : [])].map(([key, label]) => {
     const vals = values(S[s.el][key]);
     const base = meanOver(vals, 1901, 2000);
-    return { key, label, vals, base, anom: vals.map((v) => (v == null ? null : v - base)) };
+    return { key, label, values: vals, base, size: key === "year" ? "lg" : undefined, gap: isMonth(key) };
   });
-  const mags = rows.flatMap((r) => r.anom).filter((v) => v != null).map(Math.abs).sort((a, b) => a - b);
+  const mags = rows.flatMap((r) => r.values.map((v) => (v == null ? null : Math.abs(v - r.base)))).filter((v) => v != null).sort((a, b) => a - b);
   const lim = Math.max(1, Math.ceil(mags[Math.floor(mags.length * 0.97)] * 2) / 2);
-  const cols = divColors();
+  const ramp = continuous([-lim, lim], { scheme: "diverging", reverse: true });
   const what = s.el === "avg" ? "average temperature" : EL[s.el];
-  const el = document.getElementById("heat");
-  el.innerHTML = `
-    <div class="t-heat__rows" role="group" aria-label="${esc(SEASON_ADJ.year)} and seasonal ${what} in ${esc(where)}, ${FIRST} to ${LAST}: one cell per year, blue for cooler and red for warmer than the 1901–2000 average">
-      ${rows.map((r) => `<div class="t-heat__row${r.key === "year" ? " t-heat__row--year" : isMonth(r.key) ? " t-heat__row--month" : ""}">
-        <button type="button" class="t-heat__label${r.key === s.season ? " is-on" : ""}" data-season="${r.key}" aria-pressed="${r.key === s.season}">${r.label}</button>
-        <svg class="t-heat__svg" data-row="${r.key}" viewBox="0 0 ${N} 1" preserveAspectRatio="none" aria-hidden="true">${r.anom.map((a, i) => (a == null ? "" : `<rect x="${i}" y="0" width="1.04" height="1" fill="${interp(cols, (a + lim) / (2 * lim))}"/>`)).join("")}${r.key === s.season ? `<rect class="t-heat__sel" x="0" y="0" width="${N}" height="1"/>` : ""}</svg>
-      </div>`).join("")}
-    </div>
-    <div class="t-heat__axis" aria-hidden="true">${[1900, 1920, 1940, 1960, 1980, 2000, 2020].map((y) => `<span style="left:${((y - FIRST + 0.5) / N) * 100}%">${y}</span>`).join("")}</div>
-    <div class="t-heat__legend">
-      <span>Each cell is one year, against that row's 1901–2000 average. Winter is Dec–Feb, labeled by January's year.</span>
-      <span class="t-heat__ramp"><span>${fmt.change(-lim, { digits: lim % 1 ? 1 : 0 })}°F</span><i style="background:linear-gradient(90deg, ${cols.join(", ")})"></i><span>${fmt.change(lim, { digits: lim % 1 ? 1 : 0 })}°F</span></span>
-    </div>`;
-  heatState = Object.fromEntries(rows.map((r) => [r.key, r]));
+  heatStrip(document.getElementById("heat"), {
+    rows, start: FIRST, ticks: [1900, 1920, 1940, 1960, 1980, 2000, 2020],
+    color: (v, r) => ramp.color(v - r.base),
+    tip: (r, i) => {
+      const v = r.values[i];
+      return `<p class="bb-tip__title">${r.key === "year" ? "" : r.label + " "}${FIRST + i}</p>` + (v == null ? `<p class="bb-tip__row">No data${FIRST + i === FIRST && r.key === "winter" ? " (needs Dec 1894)" : " yet"}</p>`
+        : `<p class="bb-tip__value">${deg(v)}</p><p class="bb-tip__row"><b>${ddeg(v - r.base)}</b> vs. the 1901–2000 average, ${deg(r.base)}</p>`);
+    },
+    selected: s.season, onSelect: (season) => view.set({ season }),
+    label: `${SEASON_ADJ.year} and seasonal ${what} in ${where}, ${FIRST} to ${LAST}: one cell per year, blue for cooler and red for warmer than the 1901–2000 average`,
+  });
+  const d = lim % 1 ? 1 : 0;
+  rampLegend(document.getElementById("heat-legend"), { title: "Against the row's 1901–2000 average, °F", continuous: ramp, ticks: [-lim, 0, lim],
+    format: (v) => (v === 0 ? "0" : fmt.change(v, { digits: d })), noData: false });
 }
-const heatEl = document.getElementById("heat");
-heatEl.addEventListener("pointermove", (e) => {
-  const svg = e.target.closest(".t-heat__svg");
-  if (!svg || !heatState) return heatTip.hide();
-  const r = heatState[svg.dataset.row], box = svg.getBoundingClientRect();
-  const i = Math.floor(((e.clientX - box.left) / box.width) * N);
-  if (i < 0 || i >= N) return heatTip.hide();
-  const v = r.vals[i];
-  heatTip.show(`<p class="bb-tip__title">${r.key === "year" ? "" : r.label + " "}${FIRST + i}</p>` + (v == null ? `<p class="bb-tip__row">No data${FIRST + i === FIRST && r.key === "winter" ? " (needs Dec 1894)" : " yet"}</p>`
-    : `<p class="bb-tip__value">${deg(v)}</p><p class="bb-tip__row"><b>${ddeg(r.anom[i])}</b> vs. the 1901–2000 average, ${deg(r.base)}</p>`), e.clientX, e.clientY);
-});
-heatEl.addEventListener("pointerleave", () => heatTip.hide());
-heatEl.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-season]");
-  if (b) view.set({ season: b.dataset.season });
-});
 
 // ---------- Days and nights ----------
 function drawNights(S, s) {
@@ -585,8 +556,8 @@ const runText = (st, max = 3) => {
 };
 const cdoLink = (id) => `https://www.ncei.noaa.gov/cdo-web/datasets/GHCND/stations/GHCND:${id}/detail`;
 
-document.getElementById("st-legend-len").innerHTML = LEN.map(([, label], i) => `<li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:${LEN_COLOR[i]}"></span>${label}</li>`).join("");
-const stYears = yearRange(document.getElementById("st-years"), { min: FIRST, max: LAST, from: view.get().sfrom, to: view.get().sto, label: "Reported in any year", onChange: ([sfrom, sto]) => view.set({ sfrom, sto }) });
+markerLegend(document.getElementById("st-legend-len"), { title: "Years with records", r: 4, items: LEN.map(([, label], i) => ({ label, color: LEN_COLOR[i] })) });
+const stYears = yearRange(document.getElementById("st-years"), { min: FIRST, max: LAST, from: view.get().sfrom, to: view.get().sto, label: "Reported in any year", play: true, onChange: ([sfrom, sto]) => view.set({ sfrom, sto }) });
 const segMin = segmented(document.getElementById("st-min"), { value: String(view.get().smin), onChange: (v) => view.set({ smin: +v }) });
 const stSearch = document.getElementById("st-search");
 const ST_OPTIONS = [...ST].sort((p, q) => p.name.localeCompare(q.name))

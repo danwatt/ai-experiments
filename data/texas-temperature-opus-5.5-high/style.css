@@ -1,24 +1,7 @@
 /* Page-specific additions on top of Bluebonnet 1.2: the year-by-season heatmap, station marks and the station timelines. The maps, legend and side panels come from bluebonnet-map.js. */
 .t-place { display: inline-flex; gap: var(--space-2); align-items: center; }
-.t-heat { margin: var(--space-3) 0 var(--space-5); }
-.t-heat__rows { display: grid; gap: 3px; }
-.t-heat__row { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; }
-.t-heat__row--year { margin-bottom: var(--space-2); }
-.t-heat__row--month { margin-top: var(--space-2); }
 .t-month { width: auto; min-width: 9.5rem; }
 .t-month.is-on { background-color: var(--bluebonnet-soft); border-color: var(--bluebonnet); color: var(--bluebonnet-deep); font-weight: 600; }
-.t-heat__label { all: unset; cursor: pointer; font: 600 12px/1 var(--font-ui); color: var(--ink-muted); padding: 2px 0; }
-.t-heat__label:hover { color: var(--ink); text-decoration: underline; }
-.t-heat__label:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
-.t-heat__label.is-on { color: var(--ink); font-weight: 700; }
-.t-heat__svg { display: block; width: 100%; height: 30px; shape-rendering: crispEdges; cursor: crosshair; }
-.t-heat__row--year .t-heat__svg { height: 38px; }
-.t-heat__sel { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
-.t-heat__axis { position: relative; height: 18px; margin-left: 6rem; font: 11px/1 var(--font-ui); color: var(--ink-muted); }
-.t-heat__axis span { position: absolute; top: 5px; transform: translateX(-50%); }
-.t-heat__legend { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 0 6rem; font: var(--text-caption); color: var(--ink-muted); }
-.t-heat__ramp { display: inline-flex; align-items: center; gap: var(--space-2); font-variant-numeric: tabular-nums; }
-.t-heat__ramp i { display: block; width: 140px; height: 10px; border-radius: 2px; }
 .t-dotkey { display: inline-flex; gap: 2px; }
 .t-dotkey i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .t-mainlegend { margin-top: var(--space-2); }
@@ -37,7 +20,6 @@
 .t-detail__spark .bb-spark { width: 100%; height: 40px; overflow: visible; }
 .t-detail__spark .bb-spark circle { display: none; }
 
-.t-lenlegend { display: grid; gap: var(--space-1); }
 .t-timeline { display: block; width: 100%; max-width: 20rem; height: auto; margin: 0 0 var(--space-3); }
 .t-timeline__track { fill: var(--surface-sunken, var(--map-land)); }
 .t-timeline rect:not(.t-timeline__track) { fill: var(--chart-seq-6); }
@@ -69,8 +51,9 @@
 
 @media (max-width: 40rem) {
   .bb-seg { flex-wrap: wrap; }
-  .t-heat__row { grid-template-columns: 4.25rem minmax(0, 1fr); }
-  .t-heat__axis, .t-heat__legend { margin-left: 4.25rem; }
-  .t-heat__svg { height: 26px; }
-  .t-heat__row--year .t-heat__svg { height: 32px; }
 }
+/* Under the heat strip: the caption and its ramp, side by side, lined up with the cells. */
+.t-heatfoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-5) var(--bb-heatstrip-label, 6rem); font: var(--text-caption); color: var(--ink-muted); }
+.t-heatfoot p { margin: 0; max-width: 34rem; }
+#heat-legend { min-width: 14rem; }
+@media (max-width: 40rem) { .t-heatfoot { margin-left: 4.25rem; } }
