@@ -336,7 +336,7 @@ Explorer parts, for app-like pages that aren't a `.bb-report`:
 - `.bb-kv` lists a label and its number per row (`--ruled`, `--interactive`, with `.bb-kv__title` above); `.bb-empty` is the "No data for this year" line inside a chart or map box.
 - `.bb-bars--stacked` turns `.bb-bars` into a ranking of stacked bars on a shared axis: `.bb-bars__axis` and `.bb-bars__ticks` (`--at` from 0 to 1), `.bb-bars__track` with `.bb-bars__grid` lines, parts as `<i style="--v; --bb-swatch">` inside `.bb-bars__bar`, and rows marked `.is-total`, `.is-focus`, `.is-over` (fades past the axis) or `.is-gap`. Set `--bb-bars-value` so every row's bar gets the same width.
 - A heat strip's label column (`--bb-heatstrip-label`, `--bb-heatstrip-label-sm` on phones) can be set on a parent, so its legend in a `.bb-heatstrip__foot` lines up with the cells.
-- `themeToggle(el, { key, onChange })` in `bluebonnet-report.js` renders the Auto / Light / Dark switch and remembers the choice.
+- `themeToggle(el, { key, onChange })` in `bluebonnet-report.js` renders the Auto / Light / Dark switch and remembers the choice. So the switch and the saved theme are there before the first paint, give the element `data-bb-theme-key` and put the plain script `bluebonnet-theme.js` right after it; `themeToggle` takes the buttons over when the page's modules load.
 
 Printing: reports print in the light palette whatever the screen theme. Controls and tools drop out, figures don't split across pages, folded methods and data tables open (`printReady()`), and source links print their address. A brief (`templates/brief.html`) is laid out to fit one sheet.
 

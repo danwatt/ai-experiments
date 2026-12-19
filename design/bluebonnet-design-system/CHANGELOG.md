@@ -15,7 +15,7 @@
 - `.bb-alert--plain` with `--paintbrush` and `--neutral`: a tinted note without an icon.
 - `.bb-kv` (`--ruled`, `--interactive`, `__title`): label and value rows.
 - `.bb-container`, `.bb-split`, `.bb-empty`.
-- `themeToggle()` in `bluebonnet-report.js`.
+- `themeToggle()` in `bluebonnet-report.js`, and `bluebonnet-theme.js`, a plain script that draws the switch and applies the saved theme before the first paint.
 
 ## 1.2 schools additions · Dec 19, 2026
 
