@@ -490,7 +490,7 @@ def full_name(d, short):
 data = {
     "built": datetime.date.today().isoformat(),
     "cpi": CPI, "years": YEARS, "mealYears": MY, "skeys": SKEYS,
-    "districts": [{"id": d, "short": s, "name": full_name(d, s), "ce": ce, "nslp": d in meals} for d, (s, ce, _) in DISTRICTS.items()],
+    "districts": [{"id": d, "short": s, "name": full_name(d, s), "ce": ce, "lea": lea, "nslp": d in meals} for d, (s, ce, lea) in DISTRICTS.items()],
     "funds": FUNDS, "uses": [[k, n] for k, n, _ in USES], "sources": SOURCES,
     "fin": fin, "meals": meals, "summer": summer,
     # Fort Worth ISD only; FY2026-27 enrollment is what the district's own per-pupil budget figures imply

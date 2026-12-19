@@ -2,7 +2,7 @@
 
 One page for the 16 independent school districts in Tarrant County, Texas, FY2011–FY2025, with school-meal claims through 2025-26. It merges three earlier pages and extends the school-level data from four districts to all 16.
 
-`index.html` holds all the data (about 1.4 MB). It is styled with the [Bluebonnet design system](../../design/bluebonnet-design-system/), linked from `../../design/bluebonnet-design-system/dist/bluebonnet.css`, so serve it from the repo root rather than from this folder. The map loads [Leaflet](https://leafletjs.com/) from cdnjs and base-map tiles from Esri, and the fonts come from Google Fonts. Offline, the map is missing and the text falls back to system fonts; the charts still work.
+`index.html` holds all the data (about 1.4 MB). It is styled with the [Bluebonnet design system](../../design/bluebonnet-design-system/), linked from `../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css`, so serve it from the repo root rather than from this folder. The map loads [Leaflet](https://leafletjs.com/) from cdnjs and base-map tiles from Esri, and the fonts come from Google Fonts. Offline, the map is missing and the text falls back to system fonts; the charts still work.
 
 ## Three views, one state
 
@@ -10,7 +10,7 @@ The district, the year and the dollar units (nominal or fiscal-2026 dollars, tot
 
 - **County** (`#county/220905`): the 16 districts side by side.
   - Revenue by level of government, as dollars or as a share.
-  - Federal share over time and federal money by program.
+  - Federal share over time, with a district map for the selected year (Bluebonnet's Tarrant County base map, `maps/tarrant.js`; click a district to follow it), and federal money by program.
   - School meals: free-rate share in 2024-25 and 2025-26, and USDA reimbursement for the months claimed in both years.
   - Spending by function, enrollment, and a data table.
 - **District** (`#district/220905`): one district.
@@ -53,6 +53,7 @@ The page uses Bluebonnet's tokens, type and base layer. Its own CSS only adds la
 - **Revenue colors:** local is `bluebonnet`, state is `firewheel`, federal grants are `paintbrush` and USDA meals are `winecup`.
 - **Longer series:** charts with more than five series (federal programs, school funding sources) add half-strength tints of bluebonnet, paintbrush and winecup. Bluebonnet defines five series colors, so the tints are this page's addition.
 - **District boundaries:** the 16 outline colors on the map are still generated, because Bluebonnet has no 16-color set.
+- **District map:** the federal-share map uses `basemap()` with `maps/tarrant.js`. Districts are matched by NCES/Census id, which `build_data.py` writes as each district's `lea`. The five districts based outside the county show as land.
 - **Themes:** light and dark follow the system setting, and the Auto / Light / Dark switch sets `data-theme`.
 
 ## Rebuilding
