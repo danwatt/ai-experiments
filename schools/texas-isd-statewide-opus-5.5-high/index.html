@@ -86,8 +86,6 @@ p { margin: 0 0 var(--space-3); }
 .axis text { font-size: 11px; fill: var(--ink-muted); }
 .end-label { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; }
 .sources li { margin-bottom: 6px; }
-.theme-toggle { float: right; margin: 0 0 8px 12px; }
-.theme-toggle > button { min-height: 32px; }
 @media (max-width: 760px) {
   .mapwrap { grid-template-columns: 1fr; }
 }
@@ -102,7 +100,7 @@ p { margin: 0 0 var(--space-3); }
 <div id="tip" class="bb-tip" role="tooltip" hidden></div>
 <div class="bb-container" style="--bb-container: 1180px">
 <header>
-  <div class="bb-seg theme-toggle" id="themeSeg" aria-label="Color theme"></div>
+  <div class="bb-seg bb-head__tools" id="themeSeg" aria-label="Color theme"></div>
   <h1>Every Texas school district: where the money comes from, and how much is federal</h1>
   <p class="lede">Revenue, federal grants, spending and USDA school meals for all 1,019 Texas independent school districts from fiscal 2011 through 2025, plus school-meal claims through 2025-26. Search for a district, then compare it with its county, its education service region, districts of similar size, or the whole state. Follows the <a href="../fwisd-budget-opus-5.5-high/">Fort Worth ISD</a> and <a href="../tarrant-isd-compare-opus-5.5-high/">Tarrant County</a> explorers.</p>
   <div class="bb-stats" id="tiles"></div>
