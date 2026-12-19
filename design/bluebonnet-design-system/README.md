@@ -132,6 +132,10 @@ Eight series colors in a fixed order, plus four more you opt into. Assign them i
 | `chart-10` | blue sky (opt-in) | `#50a9d9` | `#439ccc` |
 | `chart-11` | lantana (opt-in) | `#f28e42` | `#d67523` |
 | `chart-12` | horsemint (opt-in) | `#a864a2` | `#9b5896` |
+| `chart-13` | Comal (area maps) | `#19615b` | `#599d9a` |
+| `chart-14` | Mexican hat (area maps) | `#7e3123` | `#ab594a` |
+| `chart-15` | spiderwort (area maps) | `#564c91` | `#867dc8` |
+| `chart-16` | cenizo (area maps) | `#5e7b5b` | `#7a9977` |
 | `chart-other` | | `#8f95ad` | `#666c8a` |
 
 - Light `chart-1`, `chart-2` and `chart-5` are the UI's `bluebonnet`, `paintbrush` and `winecup`. The other steps were picked so that every series sits in one lightness band and holds its color. That is why the dark steps are deeper than the dark UI flowers.
@@ -141,6 +145,7 @@ Eight series colors in a fixed order, plus four more you opt into. Assign them i
   - Give every chart that uses them a tooltip and a data table.
   - Ask for them on purpose: `categorical(domain, { extended: true })`. Without it, `categorical()` throws past eight, and with it, past twelve.
   - Past twelve, fold the rest into Other (`chart-other`) or use small multiples.
+- **Sixteen for area maps.** `chart-13` to `chart-16` let a map tell up to 16 named areas apart (school districts, councils), as outlines or light fills. They pass the neighbor checks as series 12 to 16, and all four are at least 3:1 on light `surface`. They don't fix the crowding, though: over all sixteen, 30 of 120 pairs look alike in light mode and 54 in dark. What makes them work is the assignment. Give touching areas colors that pass the neighbor checks (ΔE ≥ 15, and ≥ 8 under protanopia and deuteranopia, in both themes), name the area in every tip and table, and keep a key. `schools/tarrant-county-schools-fable-5.2-medium/build/district_colors.py` checks an assignment against a boundary file and searches for one. Not for scatterplots or points: any two of them can meet there.
 - Scatterplots, maps and small multiples put any two colors side by side, not just neighbors. Only the first three slots stay distinct in every pairing, so cap those forms at three series plus Other.
 - `chart-4` firewheel, `chart-8` primrose, `chart-10` blue sky and `chart-11` lantana are under 3:1 on light grounds. A chart that uses them needs direct labels or a data table.
 - Color follows the entity, not its rank. If a filter removes Hill Country, Coastal Bend keeps its color; fix the domain with `categorical()`.
