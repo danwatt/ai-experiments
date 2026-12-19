@@ -306,7 +306,7 @@
       point(j, v, lines, pos) {
         const px = x(HOURS[j]), py = y(v);
         g.append('circle').attr('cx', px).attr('cy', py).attr('r', 4.5)
-          .attr('fill', css('--ink')).attr('stroke', css('--surface-raised')).attr('stroke-width', 2);
+          .attr('fill', css('--ink')).attr('stroke', css('--surface')).attr('stroke-width', 2);
         const gap = 14;
         const ty = pos === 'above' ? py - gap : py + gap + fs;
         g.append('line').attr('x1', px).attr('x2', px).attr('y1', pos === 'above' ? py - 6 : py + 6)
@@ -358,12 +358,12 @@
 
   function renderSteps() {
     document.getElementById('steps').innerHTML = SCENES.map((s, k) =>
-      `<button type="button" class="btn btn-sm ${k === idx ? 'btn-secondary' : 'btn-outline-secondary'}" data-k="${k}" aria-current="${k === idx}">${k + 1}. ${stepLabel(s)}</button>`).join('');
+      `<button type="button" class="bb-btn bb-btn--sm ${k === idx ? 'bb-btn--primary' : 'bb-btn--secondary'}" data-k="${k}" aria-current="${k === idx ? 'step' : 'false'}">${k + 1}. ${stepLabel(s)}</button>`).join('');
   }
 
   function setCaption(scene) {
     const text = scene.text(D);
-    caption.innerHTML = `<div class="kicker">Step ${idx + 1} of ${SCENES.length}</div><h2>${scene.title(D)}</h2><p>${text}</p>`;
+    caption.innerHTML = `<p class="kicker">Step ${idx + 1} of ${SCENES.length}</p><h2>${scene.title(D)}</h2><p>${text}</p>`;
     svg.attr('aria-label', `${scene.title(D)}. ${text.replace(/<[^>]+>/g, '')}`);
   }
 
@@ -544,15 +544,15 @@
   document.querySelectorAll('input[name=season]').forEach(r => r.addEventListener('change', () => load(r.value)));
 
   function legend() {
-    const it = (cls, color, label) => `<span><i class="${cls}" style="${color ? 'background:' + color : ''}"></i>${label}</span>`;
-    document.getElementById('legend').innerHTML = [
+    const it = (cls, color, label) => `<li class="bb-legend__item"><span class="bb-legend__swatch${cls ? ' bb-legend__swatch--' + cls : ''}" style="${color ? `background:${color}; --bb-swatch:${color}` : '--bb-swatch: var(--ink-muted)'}"></span>${label}</li>`;
+    document.getElementById('legend').innerHTML = '<ul class="bb-legend__items">' + [
       it('line', css('--ink-2'), 'Demand'),
       it('', css('--s-wind'), 'Wind'),
       it('', css('--s-solar'), 'Solar'),
       it('', css('--s-batt'), 'Batteries'),
       it('line', css('--ink'), 'Net load'),
       it('dash', '', 'Earlier')
-    ].join('');
+    ].join('') + '</ul>';
   }
 
   // redraw at the current state without replaying anything
@@ -571,7 +571,6 @@
   const mq = window.matchMedia('(prefers-color-scheme: dark)');
   const applyTheme = () => {
     const dark = theme === 'dark' || (theme === 'auto' && mq.matches);
-    document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     if (D) redraw();
   };

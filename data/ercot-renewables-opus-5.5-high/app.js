@@ -5,7 +5,8 @@ import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { tooltip } from '@tanstack/charts/tooltip';
 import { theme as chartTheme } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
-import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
+import { capAbove, endLabels, noteBadges, offScale, span, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
+import { chartNotes } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
 
 (function () {
   'use strict';
@@ -57,7 +58,7 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
   const pct = (v, d = 1) => v.toFixed(d) + '%';
   const twh = (gwh, d = 1) => (gwh / 1000).toFixed(d) + ' TWh';
   const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const isDark = () => document.documentElement.getAttribute('data-bs-theme') === 'dark';
+  const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 
   const state = { from: firstYear, to: lastYear, unit: 'share', focus: N - 1, cmp: 10, heat: 'windsolar', duck: 'net', duckType: 'season', duckSeason: 1, duckMonth: 3,
     priceStat: 'median', priceType: 'season', priceSeason: 2, priceMonth: 7 };
@@ -96,13 +97,11 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
       { k: 'Best wind + solar month', v: pct(share(['wind', 'solar'], best)), d: label(best), t: `${twh(sumKeys(['wind', 'solar'], best))} of ${twh(TOTAL[best])}` }
     ];
     document.getElementById('stats').innerHTML = tiles.map(t => `
-      <div class="col-6 col-lg-3">
-        <div class="card h-100"><div class="card-body">
-          <div class="stat-label mb-1">${t.k}</div>
-          <div class="stat-value">${t.v}</div>
-          <div class="stat-delta mt-1">${t.d}</div>
-          <div class="small text-muted-ink">${t.t}</div>
-        </div></div>
+      <div class="bb-stat">
+        <p class="bb-stat__label">${t.k}</p>
+        <p class="bb-stat__value">${t.v}</p>
+        <p class="bb-stat__compare">${t.d}</p>
+        <p class="bb-stat__note">${t.t}</p>
       </div>`).join('');
 
     const w07 = sumRange(['wind'], 0, 11).share;
@@ -115,9 +114,11 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
 
   // ---------- shared chart bits (TanStack Charts with the Bluebonnet theme) ----------
 
-  function legend(el, items) {
-    document.getElementById(el).innerHTML = items.map(it =>
-      `<span><i class="${it.faded ? 'faded' : ''}" style="background:${it.color}"></i>${it.label}</span>`).join('');
+  // Bluebonnet legend: swatches (or line swatches) that match the marks
+  function legend(el, items, { line = false } = {}) {
+    document.getElementById(el).innerHTML = '<ul class="bb-legend__items">' + items.map(it =>
+      `<li class="bb-legend__item"><span class="bb-legend__swatch${line ? ' bb-legend__swatch--line' : ''}${it.faded ? ' is-faded' : ''}" ` +
+      `style="background:${it.color}; --bb-swatch:${it.color}"></span>${it.label}</li>`).join('') + '</ul>';
   }
 
   // Colors are CSS var() references, so the charts follow the theme without being redrawn.
@@ -172,7 +173,7 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
     mount('mix', defineChart({
       chart: ({ width }) => ({
         marks: [
-          areaY(rows, { id: 'mix', x: 't', y: 'v', z: 's', color: 's', layout: stack({ order: MIX.map(s => s.label) }), fillOpacity: 0.88, stroke: cv('--surface-raised'), strokeWidth: 1 }),
+          areaY(rows, { id: 'mix', x: 't', y: 'v', z: 's', color: 's', layout: stack({ order: MIX.map(s => s.label) }), fillOpacity: 0.88, stroke: cv('--surface'), strokeWidth: 1 }),
           hover(),
           ...focusMarks,
         ],
@@ -432,8 +433,7 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
     const note = missingNote(series);
     document.getElementById('duck-sub').textContent = `${periodLabel()}. ${DUCK[state.duck].sub}${note}`;
     timeChart('duck', series, {});
-    legend('legend-duck', series.map(s => ({ label: String(s.year), color: yrColor(s.year) })));
-    document.querySelectorAll('#legend-duck i').forEach(i => i.classList.add('line'));
+    legend('legend-duck', series.map(s => ({ label: String(s.year), color: yrColor(s.year) })), { line: true });
 
     const batt = duckSeries(METRIC.storage);
     document.getElementById('batt-sub').textContent =
@@ -467,14 +467,14 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
       return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)}–${b}` : `${a} – ${b}`;
     };
     document.getElementById('shape').innerHTML = `
-      <thead><tr><th>Year</th><th>Low</th><th>Peak</th><th>Peak − low</th><th>Steepest 3-hr rise</th>${withBatt ? '<th>Net of batteries</th>' : ''}</tr></thead>
+      <thead><tr><th scope="col">Year</th><th scope="col" class="bb-num">Low</th><th scope="col" class="bb-num">Peak</th><th scope="col" class="bb-num">Peak − low</th><th scope="col" class="bb-num">Steepest 3-hr rise</th>${withBatt ? '<th scope="col" class="bb-num">Net of batteries</th>' : ''}</tr></thead>
       <tbody>${rows.slice().reverse().map(r => `<tr>
-        <td><span class="legend"><span><i style="background:${yrColor(r.year)}"></i>${r.year}</span></span></td>
-        <td>${gw(r.v[r.lo])}${at(r.lo)}</td>
-        <td>${gw(r.v[r.hi])}${at(r.hi)}</td>
-        <td>${gw(r.v[r.hi] - r.v[r.lo])}</td>
-        <td>${gw(r.ramp)}<div class="sub">${span({ at: r.rampAt })}</div></td>
-        ${withBatt ? `<td>${r.nb ? `${gw(r.nb.ramp)}<div class="sub">${span(r.nb)}</div>` : '–'}</td>` : ''}
+        <td><span class="bb-legend__item"><span class="bb-legend__swatch" style="background:${yrColor(r.year)}"></span>${r.year}</span></td>
+        <td class="bb-num">${gw(r.v[r.lo])}${at(r.lo)}</td>
+        <td class="bb-num">${gw(r.v[r.hi])}${at(r.hi)}</td>
+        <td class="bb-num">${gw(r.v[r.hi] - r.v[r.lo])}</td>
+        <td class="bb-num">${gw(r.ramp)}<div class="sub">${span({ at: r.rampAt })}</div></td>
+        ${withBatt ? `<td class="bb-num">${r.nb ? `${gw(r.nb.ramp)}<div class="sub">${span(r.nb)}</div>` : '–'}</td>` : ''}
       </tr>`).join('')}</tbody>`;
   }
 
@@ -527,14 +527,9 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
   const eventAt = m => PRICE_EVENTS.find(e => e.m === m);
 
   function renderPriceNotes(months) {
-    const shown = PRICE_EVENTS.filter(e => months.includes(e.m));
-    const el = document.getElementById('price-notes');
-    el.hidden = !shown.length;
-    el.innerHTML = shown.map(e => `
-      <li><span class="note-n" aria-hidden="true">${e.n}</span><div>
-        <strong>${prLabel(e.from || e.m)}${e.from ? ' – ' + prLabel(e.to) : ''}: ${e.title}.</strong>
-        ${e.text} <a href="${e.url}" rel="noopener">${e.src}</a>
-      </div></li>`).join('');
+    chartNotes(document.getElementById('price-notes'), PRICE_EVENTS.filter(e => months.includes(e.m)).map(e => ({
+      n: e.n, when: prLabel(e.from || e.m) + (e.from ? ' – ' + prLabel(e.to) : ''), title: e.title, text: e.text, source: e.src, href: e.url
+    })), { label: 'Notes on price spikes' });
   }
 
   function renderPrice() {
@@ -551,40 +546,21 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
     const colorOf = s => SER.find(x => x.label === s).color;
     const rows = SER.flatMap(s => idx.map(i => ({ s: s.label, i, m: PR.months[i], t: tOf(PR.months[i]), v: PR[s.key][i] })));
     // one scarcity month (Winter Storm Uri) would flatten everything else, so cap the axis above it
-    const means = idx.map(i => PR.mean[i]).sort((a, b) => b - a);
-    const cap = means.length > 1 && means[0] > 2.5 * means[1] ? Math.ceil(means[1] * 1.15 / 50) * 50 : null;
+    const cap = capAbove(idx.map(i => PR.mean[i]), { round: 50 });
     const top = cap || niceTop(Math.max(...rows.map(r => r.v)));
     const t0 = tOf(ms[0]), t1 = tOf(ms[ms.length - 1]);
-    const frac = t => (t - t0) / Math.max(1e-9, t1 - t0);
-    const over = cap ? rows.filter(r => r.v > cap) : [];
     const bands = PRICE_EVENTS.filter(e => e.from && ms.some(m => m >= e.from && m <= e.to));
-    const shown = PRICE_EVENTS.filter(e => ms.includes(e.m));
+    const notes = PRICE_EVENTS.filter(e => ms.includes(e.m)).map(e => ({ n: e.n, t: tOf(e.m), v: PR.mean[idx[ms.indexOf(e.m)]] }));
     mount('price', defineChart({
       chart: ({ width, height }) => {
-        // numbered badges sit 16px above the average line, kept inside the plot; off-scale months put theirs under the top label
-        const plot = height - GUIDE.top - GUIDE.bottom;
-        const py = v => GUIDE.top + plot * (1 - Math.min(v, top) / top);
-        const fromPx = px => top * (1 - (px - GUIDE.top) / plot);
-        const badges = shown.map(e => {
-          const v = PR.mean[idx[ms.indexOf(e.m)]];
-          const px = cap && v > cap ? GUIDE.top + 36 : Math.max(GUIDE.top + 10, py(v) - 16);
-          return { n: String(e.n), t: tOf(e.m), y: fromPx(px) };
-        });
         const narrow = width < 560;
         return {
           marks: [
             ...bands.flatMap(e => span(tOf(e.from) - 1 / 24, tOf(e.to) + 1 / 24, { y: [0, top] })),
             hover(),
             lineY(rows, { id: 'price', x: 't', y: 'v', z: 's', color: 's', strokeWidth: 2 }),
-            ...(over.length ? [
-              decorative(text(over, { id: 'off-mark', x: 't', y: () => top, text: () => '▲', fill: d => colorOf(d.s), fontSize: 10, dy: 5 })),
-              decorative(text(over, { id: 'off-label', x: 't', y: () => top, text: d => `${prLabel(d.m)}: ${usd(d.v)}` + (narrow ? '' : ' (off scale)'),
-                anchor: d => frac(d.t) > 0.6 ? 'end' : 'start', dx: d => frac(d.t) > 0.6 ? -8 : 8, dy: 6, fontSize: 12, fontWeight: 600, fill: cv('--ink-muted') })),
-            ] : []),
-            ...(badges.length ? [
-              decorative(dot(badges, { id: 'badge', x: 't', y: 'y', r: 9, fill: cv('--ink'), stroke: cv('--surface-raised'), strokeWidth: 2 })),
-              decorative(text(badges, { id: 'badge-n', x: 't', y: 'y', text: 'n', fontSize: 11, fontWeight: 700, fill: cv('--surface-raised') })),
-            ] : []),
+            ...offScale(rows, { x: 't', y: 'v', cap, color: d => colorOf(d.s), format: d => `${prLabel(d.m)}: ${usd(d.v)}` + (narrow ? '' : ' (off scale)') }),
+            ...noteBadges(notes, { x: 't', y: 'v', plot: { height, margin: GUIDE, domain: [0, top] } }),
           ],
           scales: {
             x: { scale: scaleLinear().domain([t0, t1]), axis: { ticks: { values: yearTicks(Math.ceil(t0), Math.floor(t1), width - 80), format: y => String(Math.round(y)) } } },
@@ -614,8 +590,7 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
       },
     }));
     renderPriceNotes(ms);
-    legend('legend-price', SER.map(s => ({ label: s.label, color: s.color })));
-    document.querySelectorAll('#legend-price i').forEach(i => i.classList.add('line'));
+    legend('legend-price', SER.map(s => ({ label: s.label, color: s.color })), { line: true });
     document.getElementById('price-sub').textContent =
       `Day-ahead price at ERCOT's hub average, ${prLabel(ms[0])} – ${prLabel(ms[ms.length - 1])}, in dollars per megawatt-hour. ` +
       'The average includes rare scarcity hours; the median is a typical hour.' +
@@ -642,8 +617,7 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
       fromZero: true,
       title: x => `${clock(x - 0.5)} – ${clock(x + 0.5)}`
     });
-    legend('legend-price-tod', series.map(s => ({ label: String(s.year), color: yrColor(s.year) })));
-    document.querySelectorAll('#legend-price-tod i').forEach(i => i.classList.add('line'));
+    legend('legend-price-tod', series.map(s => ({ label: String(s.year), color: yrColor(s.year) })), { line: true });
   }
 
   // ---------- heatmap ----------
@@ -675,9 +649,9 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
     }
     document.getElementById('heat').innerHTML = html + '</tbody>';
     document.getElementById('heat-scale').innerHTML =
-      `<span class="me-1">${m.label} share: 0%</span>` +
+      `<span>${m.label} share: 0%</span>` +
       ramp.map(c => `<i style="background:${c}"></i>`).join('') +
-      `<span class="ms-1">${top}%</span>`;
+      `<span>${top}%</span>`;
   }
 
   // ---------- table + CSV ----------
@@ -692,11 +666,11 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
   function renderTable() {
     const idx = rangeIdx().reverse();
     const n0 = v => Math.round(v).toLocaleString();
-    let html = '<thead><tr><th scope="col">Month</th>' + COLS.map(c => `<th scope="col">${c[0]}</th>`).join('') +
-      '<th scope="col">Wind + solar %</th></tr></thead><tbody>';
+    let html = '<thead><tr><th scope="col">Month</th>' + COLS.map(c => `<th scope="col" class="bb-num">${c[0]}</th>`).join('') +
+      '<th scope="col" class="bb-num">Wind + solar %</th></tr></thead><tbody>';
     idx.forEach(i => {
-      html += `<tr><td>${label(i)}</td>` + COLS.map(c => `<td>${n0(c[1](i))}</td>`).join('') +
-        `<td>${pct(share(['wind', 'solar'], i))}</td></tr>`;
+      html += `<tr><td>${label(i)}</td>` + COLS.map(c => `<td class="bb-num">${n0(c[1](i))}</td>`).join('') +
+        `<td class="bb-num">${pct(share(['wind', 'solar'], i))}</td></tr>`;
     });
     document.getElementById('table').innerHTML = html + '</tbody>';
   }
@@ -747,7 +721,7 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
     document.querySelectorAll('[data-span]').forEach(b => {
       const span = +b.dataset.span;
       const on = state.to === lastYear && (span ? state.from === lastYear - span + 1 : state.from === firstYear);
-      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
     });
   }
 
@@ -801,10 +775,6 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
     fillCmp();
 
     document.getElementById('csv').addEventListener('click', downloadCsv);
-    const tc = document.getElementById('table-collapse');
-    const tb = document.querySelector('[data-bs-target="#table-collapse"]');
-    tc.addEventListener('shown.bs.collapse', () => { tb.textContent = 'Hide table'; });
-    tc.addEventListener('hidden.bs.collapse', () => { tb.textContent = 'Show table'; });
 
     // theme: auto follows the OS; light/dark override it
     let theme = 'auto';
@@ -812,7 +782,6 @@ import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
     const applyTheme = () => {
       const dark = theme === 'dark' || (theme === 'auto' && mq.matches);
-      document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
       renderAll();
     };
