@@ -46,12 +46,6 @@
 .t-combo__list .t-combo__empty:hover { background: none; }
 .t-combo__hint { color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Bluebonnet anchors margin notes to paragraphs directly in .bb-report; ours sit one level down in #main-text. */
-@media (min-width: 72rem) { #main-text > :has(> .bb-margin) { position: relative; } }
-
-@media (max-width: 40rem) {
-  .bb-seg { flex-wrap: wrap; }
-}
 /* Under the heat strip: the caption and its ramp, side by side, lined up with the cells. */
 .t-heatfoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-5) var(--bb-heatstrip-label, 6rem); font: var(--text-caption); color: var(--ink-muted); }
 .t-heatfoot p { margin: 0; max-width: 34rem; }
