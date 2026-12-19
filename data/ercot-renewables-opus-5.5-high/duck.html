@@ -6,7 +6,7 @@
   <title>Flattening the Duck</title>
   <meta name="description" content="Animated, annotated walk through ERCOT's average daily demand curve: how solar created the duck curve and batteries are flattening it.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/bluebonnet.css">
+  <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
   <link rel="stylesheet" href="bluebonnet-bridge.css">
   <script>
     // apply the saved or OS theme before first paint
@@ -34,7 +34,7 @@
     .lede { max-width: 65ch; color: var(--ink-muted); }
 
     .caption { min-height: 7.5rem; max-width: 72ch; font-size: 16px; line-height: 26px; }
-    .caption .kicker { font: 600 12px/16px var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-muted); }
+    .caption .kicker { font: 600 12px/16px var(--font-ui); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-muted); }
     .caption h2 { font-size: 19px; line-height: 26px; font-weight: 600; margin: var(--space-1) 0 6px; }
     .caption p { margin: 0; color: var(--ink-muted); max-width: none; }
     .caption strong { color: var(--ink); font-weight: 600; }
@@ -42,9 +42,9 @@
 
     .stage { position: relative; height: 480px; }
     @media (max-width: 767.98px) { .stage { height: 380px; } }
-    .stage svg { display: block; width: 100%; height: 100%; overflow: visible; font-family: var(--font-body); }
+    .stage svg { display: block; width: 100%; height: 100%; overflow: visible; font-family: var(--font-ui); font-variant-numeric: tabular-nums; }
 
-    .legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+    .legend { font-family: var(--font-ui); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .legend i { width: 12px; height: 12px; border-radius: var(--radius-sm); display: inline-block; }
     .legend i.line { height: 3px; width: 18px; border-radius: 2px; }

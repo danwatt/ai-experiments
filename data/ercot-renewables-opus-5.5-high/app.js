@@ -1,3 +1,12 @@
+// Texas grid transition: charts are TanStack Charts on Bluebonnet 1.2 (import map in index.html).
+import { areaY, barX, crosshair, defineChart, dot, group, lineY, mountChart, ruleX, stack, text } from '@tanstack/charts';
+import { decorative } from '@tanstack/charts/mark/decorative';
+import { scaleBand } from '@tanstack/charts/scales/band';
+import { scaleLinear } from '@tanstack/charts/scales/linear';
+import { tooltip } from '@tanstack/charts/tooltip';
+import { theme as chartTheme } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
+import { endLabels, span, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
+
 (function () {
   'use strict';
 
@@ -48,18 +57,10 @@
   const pct = (v, d = 1) => v.toFixed(d) + '%';
   const twh = (gwh, d = 1) => (gwh / 1000).toFixed(d) + ' TWh';
   const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const rgb = hex => { const n = parseInt(hex.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
-  const alpha = (hex, a) => `rgba(${rgb(hex).join(', ')}, ${a})`;
-  // opaque mix of a color over the surface, so overlapping area edges never darken
-  const tint = (hex, a) => {
-    const c = rgb(hex), s = rgb(css('--surface-raised'));
-    return `rgb(${c.map((v, k) => Math.round(v * a + s[k] * (1 - a))).join(', ')})`;
-  };
   const isDark = () => document.documentElement.getAttribute('data-bs-theme') === 'dark';
 
   const state = { from: firstYear, to: lastYear, unit: 'share', focus: N - 1, cmp: 10, heat: 'windsolar', duck: 'net', duckType: 'season', duckSeason: 1, duckMonth: 3,
     priceStat: 'median', priceType: 'season', priceSeason: 2, priceMonth: 7 };
-  const charts = {};
 
   function rangeIdx() {
     const out = [];
@@ -112,133 +113,96 @@
     document.getElementById('coverage').textContent = `This page covers ${label(0)} – ${label(N - 1)}; built ${D.built}.`;
   }
 
-  // ---------- shared chart bits ----------
+  // ---------- shared chart bits (TanStack Charts with the Bluebonnet theme) ----------
 
   function legend(el, items) {
     document.getElementById(el).innerHTML = items.map(it =>
       `<span><i class="${it.faded ? 'faded' : ''}" style="background:${it.color}"></i>${it.label}</span>`).join('');
   }
 
-  function baseScales() {
-    return {
-      grid: { color: css('--grid'), drawTicks: false },
-      border: { color: css('--axis') },
-      ticks: { color: css('--muted'), padding: 6, font: { size: 11 } }
-    };
+  // Colors are CSS var() references, so the charts follow the theme without being redrawn.
+  const cv = name => `var(${name})`;
+  // One live chart per box: destroy the old one first, or its listeners and tooltip stay behind.
+  const mounted = new Map();
+  function mount(id, definition, host = {}) {
+    const el = document.getElementById(id);
+    mounted.get(id)?.destroy();
+    mounted.delete(id);
+    el.textContent = '';
+    if (definition) mounted.set(id, mountChart(el, { definition, height: el.clientHeight || 340, ariaLabel: el.dataset.label, idPrefix: id, ...host }));
   }
-
-  const tooltipStyle = () => ({
-    backgroundColor: css('--surface-raised'),
-    titleColor: css('--ink'),
-    bodyColor: css('--ink-2'),
-    footerColor: css('--ink'),
-    borderColor: css('--hairline'),
-    borderWidth: 1,
-    padding: 10,
-    boxPadding: 4,
-    usePointStyle: true,
-    titleFont: { weight: '600' },
-    footerFont: { weight: '600' }
-  });
-
-  // vertical hairline under the hovered month, plus a marker for the focus month
-  const crosshair = {
-    id: 'crosshair',
-    afterDatasetsDraw(chart, _, opts) {
-      const { ctx, chartArea: a } = chart;
-      const x = chart.scales.x;
-      const line = (px, color, w) => {
-        ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = w;
-        ctx.beginPath(); ctx.moveTo(px, a.top); ctx.lineTo(px, a.bottom); ctx.stroke(); ctx.restore();
-      };
-      if (opts.focusIndex != null && opts.focusIndex >= 0) {
-        const px = x.getPixelForValue(opts.focusIndex);
-        line(px, css('--ink'), 1.5);
-        ctx.save();
-        ctx.fillStyle = css('--ink'); ctx.font = '600 11px "Public Sans", system-ui, sans-serif';
-        ctx.textAlign = px > a.right - 60 ? 'right' : 'left';
-        ctx.fillText(opts.focusLabel, px + (ctx.textAlign === 'right' ? -4 : 4), a.top + 12);
-        ctx.restore();
-      }
-      const act = chart.tooltip && chart.tooltip.getActiveElements();
-      if (act && act.length) line(act[0].element.x, css('--ink-2'), 1);
-    }
-  };
+  const tipRow = (label, value, color) => ({ label, value, color });
+  const tipNote = label => ({ label, value: '' });
+  // Top and bottom margins are locked so a data value's pixel height can be worked out for badges and labels.
+  const GUIDE = { top: 16, bottom: 30 };
+  // A round axis maximum with about n steps: 0–100, 0–250, 0–4,000.
+  function niceTop(max, n = 5) {
+    if (!(max > 0)) return 1;
+    const raw = max / n, p = 10 ** Math.floor(Math.log10(raw));
+    const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
+    return Math.ceil(max / step - 1e-9) * step;
+  }
+  // Months sit at fractional years, so every January lands on a whole number.
+  const tOf = m => +m.slice(0, 4) + (+m.slice(5, 7) - 1) / 12;
+  // January ticks, thinned so each year label gets about 40px of plot width.
+  function yearTicks(from, to, plotWidth, every = 40) {
+    const step = Math.max(1, Math.ceil((to - from + 1) * every / Math.max(120, plotWidth)));
+    const out = [];
+    for (let y = from; y <= to; y++) if ((y - from) % step === 0) out.push(y);
+    return out;
+  }
+  const hover = () => crosshair({ x: true, y: false });
 
   // ---------- monthly mix ----------
 
   function renderMix() {
     const idx = rangeIdx();
     const asShare = state.unit === 'share';
-    const surface = css('--surface-raised');
-    const datasets = MIX.map((s, k) => ({
-      label: s.label,
-      key: s.key,
-      data: idx.map(i => asShare ? 100 * V[s.key][i] / TOTAL[i] : V[s.key][i] / 1000),
-      backgroundColor: tint(css(s.css), 0.88),
-      borderColor: surface,
-      borderWidth: 1,
-      pointRadius: 0,
-      pointHoverRadius: 0,
-      pointStyle: 'rectRounded',
-      fill: k === 0 ? 'origin' : '-1',
-      tension: 0
-    }));
-    const years = state.to - state.from + 1;
-    const x = baseScales();
-    const y = baseScales();
-    x.grid = { display: false };
-    x.ticks = Object.assign(x.ticks, {
-      autoSkip: false, maxRotation: 0,
-      // label Januaries, thinning years to ~40px apiece on narrow charts
-      callback: function (v) {
-        const i = idx[v];
-        const step = Math.max(1, Math.ceil(years * 40 / this.width));
-        return monthOf(i) === 0 && (year(i) - state.from) % step === 0 ? year(i) : '';
-      }
-    });
-    Object.assign(y, { stacked: true, beginAtZero: true });
-    if (asShare) { y.max = 100; y.ticks.stepSize = 20; y.ticks.callback = v => v + '%'; } else { y.ticks.callback = v => v + ' TWh'; }
-
-    const fi = idx.indexOf(state.focus);
-    const cfg = {
-      type: 'line',
-      data: { labels: idx.map(label), datasets },
-      options: {
-        responsive: true, maintainAspectRatio: false, animation: false,
-        interaction: { mode: 'index', intersect: false },
-        scales: { x, y },
-        onClick: (ev, els, chart) => {
-          const hit = chart.getElementsAtEventForMode(ev, 'index', { intersect: false }, false);
-          if (hit.length) setFocus(idx[hit[0].index]);
+    const val = (k, i) => asShare ? 100 * V[k][i] / TOTAL[i] : V[k][i] / 1000;
+    const rows = MIX.flatMap(s => idx.map(i => ({ s: s.label, i, t: tOf(D.months[i]), v: val(s.key, i) })));
+    const top = asShare ? 100 : niceTop(Math.max(...idx.map(i => TOTAL[i] / 1000)));
+    const t0 = tOf(D.months[idx[0]]), t1 = tOf(D.months[idx[idx.length - 1]]);
+    const fi = idx.includes(state.focus) ? state.focus : -1;
+    const ft = fi >= 0 ? tOf(D.months[fi]) : null;
+    const nearRight = ft != null && (ft - t0) / Math.max(1e-9, t1 - t0) > 0.85;
+    const focusMarks = ft == null ? [] : [
+      decorative(ruleX([ft], { id: 'focus-rule', stroke: cv('--ink'), strokeOpacity: 1, strokeWidth: 1.5 })),
+      decorative(text([{ x: ft, y: top, label: label(fi) }], { id: 'focus-label', x: 'x', y: 'y', text: 'label', anchor: nearRight ? 'end' : 'start', dx: nearRight ? -4 : 4, dy: 10, fontSize: 12, fontWeight: 600, fill: cv('--ink') })),
+    ];
+    mount('mix', defineChart({
+      chart: ({ width }) => ({
+        marks: [
+          areaY(rows, { id: 'mix', x: 't', y: 'v', z: 's', color: 's', layout: stack({ order: MIX.map(s => s.label) }), fillOpacity: 0.88, stroke: cv('--surface-raised'), strokeWidth: 1 }),
+          hover(),
+          ...focusMarks,
+        ],
+        scales: {
+          x: { scale: scaleLinear().domain([t0, t1]), axis: { ticks: { values: yearTicks(state.from, state.to, width - 80), format: y => String(Math.round(y)) } } },
+          y: { scale: scaleLinear().domain([0, top]), grid: true, axis: { ticks: asShare ? { values: [0, 20, 40, 60, 80, 100], format: y => y + '%' } : { count: 5, format: y => y + ' TWh' } } },
         },
-        plugins: {
-          legend: { display: false },
-          crosshair: { focusIndex: fi, focusLabel: fi >= 0 ? label(state.focus) : '' },
-          tooltip: Object.assign(tooltipStyle(), {
-            itemSort: (a, b) => b.datasetIndex - a.datasetIndex,
-            callbacks: {
-              label: c => {
-                const i = idx[c.dataIndex];
-                const v = V[c.dataset.key][i];
-                let txt = `${c.dataset.label}: ${pct(100 * v / TOTAL[i])} · ${twh(v, 2)}`;
-                if (c.dataset.key === 'gas' && F.gasCC[i] > 0) {
-                  txt = [txt, `   combined cycle ${twh(F.gasCC[i], 2)}, other ${twh(F.gasOther[i], 2)}`];
-                }
-                return txt;
-              },
-              footer: items => {
-                const i = idx[items[0].dataIndex];
-                return [`Total ${twh(TOTAL[i])}`, `Wind + solar ${pct(share(['wind', 'solar'], i))}`];
-              }
-            }
-          })
-        }
+        color: { domain: MIX.map(s => s.label), range: MIX.map(s => cv(s.css)) },
+        theme: chartTheme,
+      }),
+      focus: 'group-x',
+      maxFocusDistance: Infinity,
+      tooltip: {
+        use: tooltip,
+        sticky: false,
+        content: points => {
+          const i = points[0]?.datum.i;
+          if (i == null) return { title: '', rows: [] };
+          const rows = [];
+          MIX.slice().reverse().forEach(s => {
+            const g = V[s.key][i];
+            rows.push(tipRow(s.label, `${pct(100 * g / TOTAL[i])} · ${twh(g, 2)}`, cv(s.css)));
+            if (s.key === 'gas' && F.gasCC[i] > 0) rows.push(tipNote(`Combined cycle ${twh(F.gasCC[i], 2)}, other ${twh(F.gasOther[i], 2)}`));
+          });
+          rows.push(tipNote(`Total ${twh(TOTAL[i])} · wind + solar ${pct(share(['wind', 'solar'], i))}`));
+          return { title: label(i), rows };
+        },
       },
-      plugins: [crosshair]
-    };
-    replace('mix', cfg);
-    legend('legend-mix', MIX.slice().reverse().map(s => ({ label: s.label, color: css(s.css) })));
+    }), { onSelect: p => { if (p && p.datum && p.datum.i != null) setFocus(p.datum.i); } });
+    legend('legend-mix', MIX.slice().reverse().map(s => ({ label: s.label, color: cv(s.css) })));
     document.getElementById('mix-sub').textContent = (asShare
       ? 'Share of each month\'s generation, '
       : 'Generation per month in terawatt-hours, ') + `${state.from}–${state.to}. Click a month to focus it below.`;
@@ -256,71 +220,44 @@
     const c = cmpIndex();
     const asShare = state.unit === 'share';
     const val = (k, i) => asShare ? 100 * V[k][i] / TOTAL[i] : V[k][i] / 1000;
-    const fmt = v => asShare ? pct(v) : v.toFixed(2) + ' TWh';
-    const colors = SOURCES.map(s => css(s.css));
-    const datasets = [];
-    if (c >= 0) {
-      datasets.push({
-        label: label(c), when: c,
-        data: SOURCES.map(s => val(s.key, c)),
-        backgroundColor: colors.map(col => alpha(col, 0.32)),
-        borderRadius: 4, borderSkipped: 'start',
-        barPercentage: 0.9, categoryPercentage: 0.8
-      });
-    }
-    datasets.push({
-      label: label(f), when: f,
-      data: SOURCES.map(s => val(s.key, f)),
-      backgroundColor: colors,
-      borderRadius: 4, borderSkipped: 'start',
-      barPercentage: 0.9, categoryPercentage: 0.8
-    });
-
-    // value label at the end of each focus-month bar
-    const endLabels = {
-      id: 'endLabels',
-      afterDatasetsDraw(chart) {
-        const meta = chart.getDatasetMeta(chart.data.datasets.length - 1);
-        const { ctx } = chart;
-        ctx.save();
-        ctx.fillStyle = css('--ink'); ctx.font = '600 11px "Public Sans", system-ui, sans-serif'; ctx.textBaseline = 'middle';
-        meta.data.forEach((bar, k) => ctx.fillText(fmt(meta._dataset.data[k]), bar.x + 6, bar.y));
-        ctx.restore();
-      }
-    };
-    const x = baseScales();
-    const y = baseScales();
-    x.beginAtZero = true;
-    x.ticks.callback = v => asShare ? v + '%' : v + ' TWh';
-    y.grid = { display: false };
-    y.ticks.color = css('--ink-2');
-    y.ticks.font = { size: 12 };
-    replace('month', {
-      type: 'bar',
-      data: { labels: SOURCES.map(s => s.label), datasets },
-      options: {
-        indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false,
-        layout: { padding: { right: 64 } },
-        interaction: { mode: 'index', intersect: false, axis: 'y' },
-        scales: { x, y },
-        plugins: {
-          legend: { display: false },
-          tooltip: Object.assign(tooltipStyle(), {
-            callbacks: {
-              labelColor: t => ({ backgroundColor: t.dataset.backgroundColor[t.dataIndex], borderColor: 'transparent' }),
-              label: t => {
-                const i = t.dataset.when;
-                const k = SOURCES[t.dataIndex].key;
-                return `${t.dataset.label}: ${pct(100 * V[k][i] / TOTAL[i])} · ${twh(V[k][i], 2)}`;
-              }
-            }
-          })
-        }
+    const fmtV = x => asShare ? pct(x) : x.toFixed(2) + ' TWh';
+    const whens = c >= 0 ? [c, f] : [f];
+    const rows = SOURCES.flatMap(s => whens.map(i => ({ s: s.label, key: s.key, css: s.css, i, when: label(i), focus: i === f, v: val(s.key, i) })));
+    const names = SOURCES.map(s => s.label);
+    const PAD = 0.2, GPAD = 0.1;
+    mount('month', defineChart({
+      chart: ({ height }) => {
+        // the focus bar is the lower one in each band: find its center so the value label lines up
+        const plot = height - GUIDE.top - GUIDE.bottom;
+        const band = plot / (names.length + PAD) * (1 - PAD);
+        const dy = whens.length > 1 ? band / (2 + GPAD) / 2 : 0;
+        return {
+          marks: [
+            barX(rows, { id: 'bars', x: 'v', y: 's', z: 'when', ...(whens.length > 1 ? { layout: group({ padding: GPAD }) } : {}),
+              fill: d => d.focus ? cv(d.css) : `color-mix(in srgb, ${cv(d.css)} 32%, transparent)`, radius: { end: 4 } }),
+            decorative(text(rows.filter(d => d.focus), { id: 'values', x: 'v', y: 's', text: d => fmtV(d.v), anchor: 'start', dx: 6, dy, fontSize: 12, fontWeight: 600, fill: cv('--ink') })),
+          ],
+          scales: {
+            x: { scale: scaleLinear().domain([0, niceTop(Math.max(...rows.map(d => d.v)), 4)]), grid: true, axis: { ticks: { count: 4, format: x => asShare ? x + '%' : x + ' TWh' } } },
+            y: { scale: scaleBand().domain(names).padding(PAD) },
+          },
+          margin: { ...GUIDE, right: 64 },
+          theme: chartTheme,
+        };
       },
-      plugins: [endLabels]
-    });
+      focus: 'group-y',
+      tooltip: {
+        use: tooltip,
+        content: points => {
+          const d = points[0]?.datum;
+          if (!d) return { title: '', rows: [] };
+          return { title: d.s, rows: whens.slice().reverse().map(i => tipRow(label(i), `${pct(100 * V[d.key][i] / TOTAL[i])} · ${twh(V[d.key][i], 2)}`,
+            i === f ? cv(d.css) : `color-mix(in srgb, ${cv(d.css)} 32%, transparent)`)) };
+        },
+      },
+    }));
 
-    const neutral = css('--ink-2');
+    const neutral = cv('--ink-muted');
     const items = [{ label: label(f), color: neutral }];
     if (c >= 0) items.unshift({ label: label(c) + ' (faded)', color: neutral, faded: true });
     legend('legend-focus', items);
@@ -338,78 +275,41 @@
     for (let y = state.from; y <= state.to; y++) years.push(y);
     const months = y => D.months.map((m, i) => i).filter(i => year(i) === y);
     const partial = y => months(y).length < 12;
-    const series = GROUPS.map(g => ({
-      label: g.label,
-      color: css(g.css),
-      data: years.map(y => {
-        const ms = months(y);
-        return 100 * ms.reduce((a, i) => a + sumKeys(g.keys, i), 0) / ms.reduce((a, i) => a + TOTAL[i], 0);
-      })
-    }));
-    const labels = years.map(y => partial(y) ? `${y}*` : String(y));
-
-    // series name + latest value beside each line's last point, nudged apart so they never overlap
-    const endLabels = {
-      id: 'annualLabels',
-      afterDatasetsDraw(chart) {
-        const { ctx } = chart;
-        const pts = chart.data.datasets.map((ds, k) => {
-          const el = chart.getDatasetMeta(k).data[ds.data.length - 1];
-          return { x: el.x, y: el.y, text: `${ds.label} ${pct(ds.data[ds.data.length - 1], 0)}`, color: ds.borderColor };
-        }).sort((a, b) => a.y - b.y);
-        for (let k = 1; k < pts.length; k++) if (pts[k].y - pts[k - 1].y < 14) pts[k].y = pts[k - 1].y + 14;
-        ctx.save();
-        ctx.font = '600 11px "Public Sans", system-ui, sans-serif'; ctx.textBaseline = 'middle';
-        pts.forEach(p => {
-          ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x + 10, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = css('--ink-2'); ctx.fillText(p.text, p.x + 18, p.y);
-        });
-        ctx.restore();
-      }
+    const shareOf = (g, y) => { const ms = months(y); return 100 * ms.reduce((a, i) => a + sumKeys(g.keys, i), 0) / ms.reduce((a, i) => a + TOTAL[i], 0); };
+    const rows = GROUPS.flatMap(g => years.map(y => ({ g: g.label, year: y, v: shareOf(g, y) })));
+    const lo = years[0], hi = years[years.length - 1];
+    const yearTitle = y => {
+      const ms = months(y);
+      return partial(y) ? `${y} (${MON[monthOf(ms[0])]}–${MON[monthOf(ms[ms.length - 1])]})` : String(y);
     };
-    const x = baseScales();
-    const y = baseScales();
-    x.grid = { display: false };
-    x.ticks.maxRotation = 0;
-    x.ticks.autoSkipPadding = 8;
-    y.beginAtZero = true;
-    y.ticks.callback = v => v + '%';
-    replace('annual', {
-      type: 'line',
-      data: {
-        labels,
-        datasets: series.map(s => ({
-          label: s.label, data: s.data,
-          borderColor: s.color, backgroundColor: s.color,
-          borderWidth: 2, pointRadius: years.length > 12 ? 0 : 3, pointHoverRadius: 5,
-          pointBorderColor: css('--surface-raised'), pointBorderWidth: 2, pointStyle: 'circle', tension: 0
-        }))
+    mount('annual', defineChart({
+      chart: ({ width }) => ({
+        marks: [
+          hover(),
+          lineY(rows, { id: 'annual', x: 'year', y: 'v', z: 'g', color: 'g', strokeWidth: 2, points: years.length <= 12 }),
+          ...endLabels(rows, { x: 'year', y: 'v', z: 'g', dx: 8, format: r => `${r.g} ${pct(r.v, 0)}` }),
+        ],
+        scales: {
+          x: { scale: scaleLinear().domain(lo === hi ? [lo - 0.5, hi + 0.5] : [lo, hi]), axis: { ticks: { values: yearTicks(lo, hi, width - 190, 44), format: y => partial(y) ? y + '*' : String(y) } } },
+          y: { scale: scaleLinear().domain([0, niceTop(Math.max(...rows.map(d => d.v)), 4)]), grid: true, axis: { ticks: { count: 4, format: y => y + '%' } } },
+        },
+        color: { domain: GROUPS.map(g => g.label), range: GROUPS.map(g => cv(g.css)) },
+        margin: { right: 128 },
+        theme: chartTheme,
+      }),
+      focus: 'group-x',
+      maxFocusDistance: Infinity,
+      tooltip: {
+        use: tooltip,
+        content: points => {
+          const y = points[0]?.datum.year;
+          if (y == null) return { title: '', rows: [] };
+          const r = rows.filter(d => d.year === y).sort((a, b) => b.v - a.v);
+          return { title: yearTitle(y), rows: r.map(d => tipRow(d.g, pct(d.v), cv(GROUPS.find(g => g.label === d.g).css))) };
+        },
       },
-      options: {
-        responsive: true, maintainAspectRatio: false, animation: false,
-        layout: { padding: { right: 128 } },
-        interaction: { mode: 'index', intersect: false },
-        scales: { x, y },
-        plugins: {
-          legend: { display: false },
-          crosshair: {},
-          tooltip: Object.assign(tooltipStyle(), {
-            itemSort: (a, b) => b.raw - a.raw,
-            callbacks: {
-              title: t => {
-                const y = years[t[0].dataIndex];
-                const ms = months(y);
-                return partial(y) ? `${y} (${MON[monthOf(ms[0])]}–${MON[monthOf(ms[ms.length - 1])]})` : String(y);
-              },
-              label: t => `${t.dataset.label}: ${pct(t.raw)}`
-            }
-          })
-        }
-      },
-      plugins: [crosshair, endLabels]
-    });
-    const items = series.map(s => ({ label: s.label, color: s.color }));
-    legend('legend-annual', items);
+    }));
+    legend('legend-annual', GROUPS.map(g => ({ label: g.label, color: cv(g.css) })));
     if (years.some(partial)) {
       document.getElementById('legend-annual').insertAdjacentHTML('beforeend', '<span>* partial year</span>');
     }
@@ -431,7 +331,9 @@
     resid: { label: 'Net of wind, solar & batteries', sub: 'Demand minus wind, solar and net battery output: what gas, coal and nuclear have to cover. Batteries charge in the belly and discharge into the neck, flattening the curve.' }
   };
   const pYears = [...new Set(P.months.map(m => +m.slice(0, 4)))];
-  const yrColor = y => css('--yr-' + Math.min(4, Math.max(0, 4 - (pYears[pYears.length - 1] - y))));
+  const yrSlot = y => Math.min(4, Math.max(0, 4 - (pYears[pYears.length - 1] - y)));
+  const yrColor = y => css('--yr-' + yrSlot(y));
+  const yrVar = y => cv('--yr-' + yrSlot(y));
   const HOURS = Array.from({ length: 96 }, (_, j) => (j + 1) / 4);  // interval ending, in hours
   const clock = h => {
     const hh = Math.floor(h) % 24, mm = Math.round((h % 1) * 60);
@@ -481,84 +383,49 @@
     return ` ${missing.join(', ')} not shown: data ends ${MON[+last.slice(5, 7) - 1]} ${last.slice(0, 4)}.`;
   }
 
-  // year beside each line's last point, nudged apart so labels never overlap
-  const yearLabels = {
-    id: 'yearLabels',
-    afterDatasetsDraw(chart) {
-      const { ctx } = chart;
-      const pts = chart.data.datasets.map((ds, k) => {
-        const meta = chart.getDatasetMeta(k);
-        if (meta.hidden) return null;
-        const el = meta.data[meta.data.length - 1];
-        return { x: el.x, y: el.y, text: ds.label, color: ds.borderColor };
-      }).filter(Boolean).sort((a, b) => a.y - b.y);
-      for (let k = 1; k < pts.length; k++) if (pts[k].y - pts[k - 1].y < 13) pts[k].y = pts[k - 1].y + 13;
-      ctx.save();
-      ctx.font = '600 11px "Public Sans", system-ui, sans-serif'; ctx.textBaseline = 'middle';
-      pts.forEach(p => {
-        ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x + 8, p.y, 3.5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = css('--ink-2'); ctx.fillText(p.text, p.x + 15, p.y);
-      });
-      ctx.restore();
-    }
-  };
-
-  function timeChart(id, series, opts) {
-    const x = baseScales();
-    const y = baseScales();
-    x.type = 'linear'; x.min = 0; x.max = 24;
-    x.grid = { display: false };
-    x.ticks.stepSize = 3; x.ticks.maxRotation = 0; x.ticks.autoSkip = false;
-    x.ticks.callback = function (v) { return v % (this.chart.width < 560 ? 6 : 3) === 0 ? clock(v) : ''; };
-    y.ticks.callback = opts.yTick || (v => (v / 1000).toLocaleString() + ' GW');
-    Object.assign(y, opts.y || {});
+  // One line per year across the day. The newest year is drawn heavier; years are labeled at the end.
+  function timeChart(id, series, opts = {}) {
     const xs = opts.xs || HOURS;
-    const fmt = opts.fmt || gw;
-    replace(id, {
-      type: 'line',
-      data: {
-        datasets: series.map(s => {
-          const c = yrColor(s.year);
-          return {
-            label: String(s.year), data: s.data.map((v, j) => ({ x: xs[j], y: v })),
-            borderColor: c, backgroundColor: c, borderWidth: s.year === series[series.length - 1].year ? 3 : 2,
-            pointRadius: 0, pointHoverRadius: 4, pointHoverBorderColor: css('--surface-raised'), pointHoverBorderWidth: 2,
-            pointStyle: 'circle', tension: 0.2
-          };
-        })
+    const fmtV = opts.fmt || gw;
+    const yTick = opts.yTick || (v => (v / 1000).toLocaleString() + ' GW');
+    const newest = series.length ? String(series[series.length - 1].year) : null;
+    const rows = series.flatMap(s => s.data.map((v, j) => ({ year: String(s.year), x: xs[j], v })));
+    if (!rows.length) { mount(id, null); return; }
+    const vals = rows.map(r => r.v);
+    const y = opts.fromZero
+      ? { scale: scaleLinear().domain([0, niceTop(Math.max(...vals))]), grid: true, axis: { ticks: { format: yTick } } }
+      : { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: yTick } } };
+    const title = opts.title || (x => `${clock(x - 0.25)} – ${clock(x)}`);
+    mount(id, defineChart({
+      chart: ({ width }) => ({
+        marks: [
+          ...(opts.zero ? zeroLine() : []),
+          hover(),
+          lineY(rows.filter(r => r.year !== newest), { id: 'older', x: 'x', y: 'v', z: 'year', color: 'year', strokeWidth: 2 }),
+          lineY(rows.filter(r => r.year === newest), { id: 'newest', x: 'x', y: 'v', z: 'year', color: 'year', strokeWidth: 3 }),
+          ...endLabels(rows, { x: 'x', y: 'v', z: 'year', dx: 8 }),
+        ],
+        scales: {
+          x: { scale: scaleLinear().domain([0, 24]), axis: { ticks: { values: width < 560 ? [0, 6, 12, 18, 24] : [0, 3, 6, 9, 12, 15, 18, 21, 24], format: clock } } },
+          y,
+        },
+        color: { domain: series.map(s => String(s.year)), range: series.map(s => yrVar(s.year)) },
+        margin: { right: 44 },
+        theme: chartTheme,
+      }),
+      focus: 'group-x',
+      maxFocusDistance: Infinity,
+      tooltip: {
+        use: tooltip,
+        content: points => {
+          const x = points[0]?.datum.x;
+          if (x == null) return { title: '', rows: [] };
+          const at = rows.filter(r => r.x === x).sort((a, b) => +b.year - +a.year);
+          return { title: title(x), rows: at.map(r => tipRow(r.year, fmtV(r.v), yrVar(+r.year))) };
+        },
       },
-      options: {
-        responsive: true, maintainAspectRatio: false, animation: false,
-        layout: { padding: { right: 44 } },
-        interaction: { mode: 'index', intersect: false },
-        scales: { x, y },
-        plugins: {
-          legend: { display: false },
-          crosshair: {},
-          tooltip: Object.assign(tooltipStyle(), {
-            itemSort: (a, b) => +b.dataset.label - +a.dataset.label,
-            callbacks: {
-              title: opts.title || (t => `${clock(t[0].parsed.x - 0.25)} – ${clock(t[0].parsed.x)}`),
-              label: t => `${t.dataset.label}: ${fmt(t.parsed.y)}`
-            }
-          })
-        }
-      },
-      plugins: [crosshair, yearLabels].concat(opts.plugins || [])
-    });
+    }));
   }
-
-  // a solid line at zero, so charging and discharging read against it
-  const zeroLine = {
-    id: 'zeroLine',
-    beforeDatasetsDraw(chart) {
-      const { ctx, chartArea: a } = chart;
-      const py = chart.scales.y.getPixelForValue(0);
-      if (py < a.top || py > a.bottom) return;
-      ctx.save(); ctx.strokeStyle = css('--axis'); ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.moveTo(a.left, py); ctx.lineTo(a.right, py); ctx.stroke(); ctx.restore();
-    }
-  };
 
   function renderDuck() {
     const series = duckSeries(METRIC[state.duck]);
@@ -571,7 +438,7 @@
     const batt = duckSeries(METRIC.storage);
     document.getElementById('batt-sub').textContent =
       `${periodLabel()}. Net battery output: above zero is discharging to the grid, below zero is charging.${missingNote(batt)}`;
-    timeChart('batt', batt, { plugins: [zeroLine] });
+    timeChart('batt', batt, { zero: true });
 
     // peak, low and steepest 3-hour rise of the plotted curve, per year
     const steepest = v => {
@@ -659,49 +526,6 @@
   PRICE_EVENTS.forEach((e, k) => { e.n = k + 1; });
   const eventAt = m => PRICE_EVENTS.find(e => e.m === m);
 
-  // shaded stretches behind the lines, numbered badges above the average line
-  const priceEvents = {
-    id: 'priceEvents',
-    beforeDatasetsDraw(chart, _, opts) {
-      const { ctx, chartArea: a } = chart;
-      const x = chart.scales.x;
-      ctx.save();
-      ctx.fillStyle = alpha(css('--firewheel'), isDark() ? 0.26 : 0.22);
-      opts.events.forEach(e => {
-        if (!e.from) return;
-        const lo = opts.months.findIndex(m => m >= e.from);
-        let hi = -1;
-        opts.months.forEach((m, i) => { if (m <= e.to) hi = i; });
-        if (lo < 0 || hi < lo) return;
-        const half = opts.months.length > 1 ? (x.getPixelForValue(1) - x.getPixelForValue(0)) / 2 : 4;
-        const l = Math.max(a.left, x.getPixelForValue(lo) - half), r = Math.min(a.right, x.getPixelForValue(hi) + half);
-        ctx.fillRect(l, a.top, r - l, a.bottom - a.top);
-      });
-      ctx.restore();
-    },
-    afterDatasetsDraw(chart, _, opts) {
-      const { ctx, chartArea: a } = chart;
-      const pts = chart.getDatasetMeta(0).data;
-      ctx.save();
-      ctx.font = '700 11px "Public Sans", system-ui, sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      opts.events.forEach(e => {
-        const i = opts.months.indexOf(e.m);
-        if (i < 0 || !pts[i]) return;
-        const p = pts[i];
-        const off = opts.cap && chart.data.datasets[0].data[i] > opts.cap;
-        // off-scale months already carry a label at the top edge; sit the badge just under it
-        const by = off ? a.top + 36 : Math.max(a.top + 10, p.y - 16);
-        ctx.fillStyle = css('--ink');
-        ctx.beginPath(); ctx.arc(p.x, by, 9, 0, 2 * Math.PI); ctx.fill();
-        ctx.strokeStyle = css('--surface-raised'); ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = css('--surface-raised');
-        ctx.fillText(String(e.n), p.x, by + 0.5);
-      });
-      ctx.restore();
-    }
-  };
-
   function renderPriceNotes(months) {
     const shown = PRICE_EVENTS.filter(e => months.includes(e.m));
     const el = document.getElementById('price-notes');
@@ -713,102 +537,87 @@
       </div></li>`).join('');
   }
 
-  const offScale = {
-    id: 'offScale',
-    afterDatasetsDraw(chart, _, opts) {
-      if (!opts.cap) return;
-      const { ctx, chartArea: a } = chart;
-      ctx.save();
-      ctx.font = '600 11px "Public Sans", system-ui, sans-serif'; ctx.textBaseline = 'top';
-      chart.data.datasets.forEach((ds, k) => {
-        if (chart.getDatasetMeta(k).hidden) return;
-        ds.data.forEach((v, i) => {
-          if (v <= opts.cap) return;
-          const px = chart.getDatasetMeta(k).data[i].x;
-          ctx.fillStyle = ds.borderColor;
-          ctx.beginPath(); ctx.moveTo(px - 5, a.top + 7); ctx.lineTo(px + 5, a.top + 7); ctx.lineTo(px, a.top); ctx.fill();
-          ctx.fillStyle = css('--ink-2');
-          const text = `${opts.labels[i]}: ${usd(v)}` + (chart.width < 560 ? '' : ' (off scale)');
-          const w = ctx.measureText(text).width;
-          // beside the marker on whichever side has room, else centred and kept inside the plot
-          ctx.textAlign = 'left';
-          const tx = px + 8 + w <= a.right ? px + 8 : px - 8 - w >= a.left ? px - 8 - w : Math.max(a.left, Math.min(px - w / 2, a.right - w));
-          ctx.fillText(text, tx, tx === px + 8 || tx === px - 8 - w ? a.top : a.top + 10);
-        });
-      });
-      ctx.restore();
-    }
-  };
-
   function renderPrice() {
     const idx = PR.months.map((m, i) => i).filter(i => +PR.months[i].slice(0, 4) >= state.from && +PR.months[i].slice(0, 4) <= state.to);
     const empty = !idx.length;
     document.getElementById('price-empty').hidden = !empty;
-    document.getElementById('price').parentElement.hidden = empty;
-    if (empty) { document.getElementById('price-sub').textContent = ''; document.getElementById('price-notes').hidden = true; return; }
-    const labels = idx.map(i => prLabel(PR.months[i]));
-    const series = [
-      { label: 'Average', data: idx.map(i => PR.mean[i]), color: css('--bluebonnet') },
-      { label: 'Median', data: idx.map(i => PR.median[i]), color: css('--ink-2') }
+    document.getElementById('price').hidden = empty;
+    if (empty) { mount('price', null); document.getElementById('price-sub').textContent = ''; document.getElementById('price-notes').hidden = true; return; }
+    const ms = idx.map(i => PR.months[i]);
+    const SER = [
+      { label: 'Average', key: 'mean', color: cv('--bluebonnet') },
+      { label: 'Median', key: 'median', color: cv('--ink-muted') }
     ];
+    const colorOf = s => SER.find(x => x.label === s).color;
+    const rows = SER.flatMap(s => idx.map(i => ({ s: s.label, i, m: PR.months[i], t: tOf(PR.months[i]), v: PR[s.key][i] })));
     // one scarcity month (Winter Storm Uri) would flatten everything else, so cap the axis above it
-    const top = series[0].data.slice().sort((a, b) => b - a);
-    const cap = top.length > 1 && top[0] > 2.5 * top[1] ? Math.ceil(top[1] * 1.15 / 50) * 50 : null;
-    const years = state.to - state.from + 1;
-    const x = baseScales();
-    const y = baseScales();
-    x.grid = { display: false };
-    x.ticks = Object.assign(x.ticks, {
-      autoSkip: false, maxRotation: 0,
-      callback: function (v) {
-        const m = PR.months[idx[v]];
-        const step = Math.max(1, Math.ceil(years * 40 / this.width));
-        return m.endsWith('-01') && (+m.slice(0, 4) - state.from) % step === 0 ? m.slice(0, 4) : '';
-      }
-    });
-    Object.assign(y, { beginAtZero: true, max: cap || undefined });
-    y.ticks.callback = v => usd(v);
-    replace('price', {
-      type: 'line',
-      data: {
-        labels,
-        datasets: series.map(s => ({
-          label: s.label, data: s.data, borderColor: s.color, backgroundColor: s.color,
-          borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, pointHoverBorderColor: css('--surface-raised'),
-          pointHoverBorderWidth: 2, pointStyle: 'circle', tension: 0
-        }))
+    const means = idx.map(i => PR.mean[i]).sort((a, b) => b - a);
+    const cap = means.length > 1 && means[0] > 2.5 * means[1] ? Math.ceil(means[1] * 1.15 / 50) * 50 : null;
+    const top = cap || niceTop(Math.max(...rows.map(r => r.v)));
+    const t0 = tOf(ms[0]), t1 = tOf(ms[ms.length - 1]);
+    const frac = t => (t - t0) / Math.max(1e-9, t1 - t0);
+    const over = cap ? rows.filter(r => r.v > cap) : [];
+    const bands = PRICE_EVENTS.filter(e => e.from && ms.some(m => m >= e.from && m <= e.to));
+    const shown = PRICE_EVENTS.filter(e => ms.includes(e.m));
+    mount('price', defineChart({
+      chart: ({ width, height }) => {
+        // numbered badges sit 16px above the average line, kept inside the plot; off-scale months put theirs under the top label
+        const plot = height - GUIDE.top - GUIDE.bottom;
+        const py = v => GUIDE.top + plot * (1 - Math.min(v, top) / top);
+        const fromPx = px => top * (1 - (px - GUIDE.top) / plot);
+        const badges = shown.map(e => {
+          const v = PR.mean[idx[ms.indexOf(e.m)]];
+          const px = cap && v > cap ? GUIDE.top + 36 : Math.max(GUIDE.top + 10, py(v) - 16);
+          return { n: String(e.n), t: tOf(e.m), y: fromPx(px) };
+        });
+        const narrow = width < 560;
+        return {
+          marks: [
+            ...bands.flatMap(e => span(tOf(e.from) - 1 / 24, tOf(e.to) + 1 / 24, { y: [0, top] })),
+            hover(),
+            lineY(rows, { id: 'price', x: 't', y: 'v', z: 's', color: 's', strokeWidth: 2 }),
+            ...(over.length ? [
+              decorative(text(over, { id: 'off-mark', x: 't', y: () => top, text: () => '▲', fill: d => colorOf(d.s), fontSize: 10, dy: 5 })),
+              decorative(text(over, { id: 'off-label', x: 't', y: () => top, text: d => `${prLabel(d.m)}: ${usd(d.v)}` + (narrow ? '' : ' (off scale)'),
+                anchor: d => frac(d.t) > 0.6 ? 'end' : 'start', dx: d => frac(d.t) > 0.6 ? -8 : 8, dy: 6, fontSize: 12, fontWeight: 600, fill: cv('--ink-muted') })),
+            ] : []),
+            ...(badges.length ? [
+              decorative(dot(badges, { id: 'badge', x: 't', y: 'y', r: 9, fill: cv('--ink'), stroke: cv('--surface-raised'), strokeWidth: 2 })),
+              decorative(text(badges, { id: 'badge-n', x: 't', y: 'y', text: 'n', fontSize: 11, fontWeight: 700, fill: cv('--surface-raised') })),
+            ] : []),
+          ],
+          scales: {
+            x: { scale: scaleLinear().domain([t0, t1]), axis: { ticks: { values: yearTicks(Math.ceil(t0), Math.floor(t1), width - 80), format: y => String(Math.round(y)) } } },
+            y: { scale: scaleLinear().domain([0, top]), grid: true, axis: { ticks: { count: 5, format: v => usd(v) } } },
+          },
+          color: { domain: SER.map(s => s.label), range: SER.map(s => s.color) },
+          margin: { ...GUIDE },
+          clip: true,
+          theme: chartTheme,
+        };
       },
-      options: {
-        responsive: true, maintainAspectRatio: false, animation: false,
-        layout: { padding: { right: 64, top: cap ? 4 : 0 } },
-        interaction: { mode: 'index', intersect: false },
-        scales: { x, y },
-        plugins: {
-          legend: { display: false },
-          crosshair: {},
-          offScale: { cap, labels },
-          priceEvents: { cap, events: PRICE_EVENTS, months: idx.map(i => PR.months[i]) },
-          tooltip: Object.assign(tooltipStyle(), {
-            callbacks: {
-              label: t => `${t.dataset.label}: ${usd(t.parsed.y, 2)}/MWh`,
-              footer: t => {
-                const m = PR.months[idx[t[0].dataIndex]];
-                const ev = eventAt(m);
-                const band = PRICE_EVENTS.find(e => e.from && m >= e.from && m <= e.to);
-                const note = ev || band;
-                return [`Highest hour: ${usd(PR.max[idx[t[0].dataIndex]])}/MWh`].concat(note ? [`Note ${note.n}: ${note.title}`] : []);
-              }
-            }
-          })
-        }
+      focus: 'group-x',
+      maxFocusDistance: Infinity,
+      tooltip: {
+        use: tooltip,
+        content: points => {
+          const i = points[0]?.datum.i;
+          if (i == null) return { title: '', rows: [] };
+          const m = PR.months[i];
+          const note = eventAt(m) || PRICE_EVENTS.find(e => e.from && m >= e.from && m <= e.to);
+          return { title: prLabel(m), rows: [
+            ...SER.map(s => tipRow(s.label, usd(PR[s.key][i], 2) + '/MWh', s.color)),
+            tipNote(`Highest hour ${usd(PR.max[i])}/MWh`),
+            ...(note ? [tipNote(`Note ${note.n}: ${note.title}`)] : []),
+          ] };
+        },
       },
-      plugins: [crosshair, yearLabels, offScale, priceEvents]
-    });
-    renderPriceNotes(idx.map(i => PR.months[i]));
-    legend('legend-price', series.map(s => ({ label: s.label, color: s.color })));
+    }));
+    renderPriceNotes(ms);
+    legend('legend-price', SER.map(s => ({ label: s.label, color: s.color })));
     document.querySelectorAll('#legend-price i').forEach(i => i.classList.add('line'));
     document.getElementById('price-sub').textContent =
-      `Day-ahead price at ERCOT's hub average, ${prLabel(PR.months[idx[0]])} – ${prLabel(PR.months[idx[idx.length - 1]])}, in dollars per megawatt-hour. ` +
+      `Day-ahead price at ERCOT's hub average, ${prLabel(ms[0])} – ${prLabel(ms[ms.length - 1])}, in dollars per megawatt-hour. ` +
       'The average includes rare scarcity hours; the median is a typical hour.' +
       (cap ? ' The scale is capped so one extreme month does not flatten the rest.' : '') +
       ' Numbered markers explain the biggest spikes; the shaded stretch is 2022\'s expensive gas.';
@@ -830,8 +639,8 @@
       xs: Array.from({ length: 24 }, (_, h) => h + 0.5),  // hour ending h+1, drawn mid-hour
       fmt: v => usd(v, 2) + '/MWh',
       yTick: v => usd(v),
-      y: { beginAtZero: true },
-      title: t => `${clock(t[0].parsed.x - 0.5)} – ${clock(t[0].parsed.x + 0.5)}`
+      fromZero: true,
+      title: x => `${clock(x - 0.5)} – ${clock(x + 0.5)}`
     });
     legend('legend-price-tod', series.map(s => ({ label: String(s.year), color: yrColor(s.year) })));
     document.querySelectorAll('#legend-price-tod i').forEach(i => i.classList.add('line'));
@@ -905,14 +714,10 @@
 
   // ---------- controls ----------
 
-  function replace(id, cfg) {
-    if (charts[id]) charts[id].destroy();
-    charts[id] = new Chart(document.getElementById(id), cfg);
-  }
-
   function setFocus(i) {
     state.focus = i;
     document.getElementById('focus').value = String(i);
+    fillCmp();
     renderMix();
     renderFocus();
   }
@@ -926,8 +731,6 @@
   }
 
   function renderAll() {
-    Chart.defaults.font.family = '"Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif';
-    Chart.defaults.color = css('--ink-2');
     renderMix();
     renderFocus();
     renderAnnual();
@@ -1024,8 +827,10 @@
     renderStats();
     syncRange();
     renderAll();
-    // canvas text needs Public Sans loaded; redraw once the web fonts arrive
+    // chart margins are measured from the axis labels; measure again once the web fonts arrive
     if (document.fonts) document.fonts.ready.then(renderAll);
+    // chart heights change at the phone breakpoint (.chart-box in index.html)
+    window.matchMedia('(max-width: 575.98px)').addEventListener('change', renderAll);
   }
 
   init();

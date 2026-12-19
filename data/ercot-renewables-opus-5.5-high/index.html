@@ -6,8 +6,24 @@
   <title>Texas Grid Transition</title>
   <meta name="description" content="Monthly ERCOT generation by fuel, 2007 to today: how wind and solar reshaped the Texas grid.">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/bluebonnet.css">
+  <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
   <link rel="stylesheet" href="bluebonnet-bridge.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+        "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+        "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+        "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+        "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+        "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+        "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+        "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+        "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+        "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+      }
+    }
+  </script>
   <script>
     // apply the saved or OS theme before first paint
     (function () {
@@ -48,9 +64,10 @@
       --seq-4: #798cde; --seq-5: #8fa4ff; --seq-6: #a9b8ff; --seq-7: #c3cdff;
     }
     .lede { max-width: 65ch; color: var(--ink-muted); }
-    .stat-label { font: 600 12px/16px var(--font-body); color: var(--ink-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .stat-label { font: 600 12px/16px var(--font-ui); color: var(--ink-muted); text-transform: uppercase; letter-spacing: .06em; }
     .stat-value { font: 700 28px/34px var(--font-display); letter-spacing: -0.01em; }
-    .stat-delta { font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+    .stat-delta { font-family: var(--font-ui); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+    #stats .small { font-family: var(--font-ui); }
     .stat-delta .up { color: var(--up); font-weight: 600; }
     .chart-box { position: relative; height: 420px; }
     .chart-box.short { height: 340px; }
@@ -60,6 +77,7 @@
       .stat-value { font-size: 24px; line-height: 30px; }
     }
     .filters {
+      font-family: var(--font-ui);
       background: color-mix(in srgb, var(--surface) 92%, transparent);
       backdrop-filter: blur(6px);
       border-bottom: 1px solid var(--line);
@@ -67,27 +85,27 @@
     @media (min-width: 768px) {
       .filters { position: sticky; top: 0; z-index: 10; }
     }
-    .filters .form-label { font: 600 12px/16px var(--font-body); color: var(--ink-muted); text-transform: uppercase; letter-spacing: .06em; }
-    .legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+    .filters .form-label { font: 600 12px/16px var(--font-ui); color: var(--ink-muted); text-transform: uppercase; letter-spacing: .06em; }
+    .legend { font-family: var(--font-ui); display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 14px; line-height: 20px; color: var(--ink-muted); }
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .legend i { width: 12px; height: 12px; border-radius: var(--radius-sm); display: inline-block; }
     .legend i.faded { opacity: .35; }
     .legend i.line { height: 3px; width: 16px; border-radius: 2px; }
-    .heat { width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; border-collapse: separate; border-spacing: 2px; }
+    .heat { font-family: var(--font-ui); width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; border-collapse: separate; border-spacing: 2px; }
     .heat th { font-weight: 600; color: var(--ink-muted); text-align: center; padding: 2px 4px; }
     .heat th.yr { text-align: right; padding-right: var(--space-2); }
     .heat td { text-align: center; padding: var(--space-1) 2px; min-width: 2.6rem; border-radius: var(--radius-sm); cursor: default; }
     .heat td.na { background: transparent; color: var(--ink-muted); }
-    .heat-scale { display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--ink-muted); }
+    .heat-scale { font-family: var(--font-ui); display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--ink-muted); }
     .heat-scale i { width: 22px; height: 10px; display: inline-block; border-radius: 2px; }
-    .data-table { font-size: 13px; }
+    .data-table { font-family: var(--font-ui); font-size: 13px; }
     .data-table th, .data-table td { white-space: nowrap; text-align: right; }
     .data-table th:first-child, .data-table td:first-child { text-align: left; }
     .data-table thead th { position: sticky; top: 0; }
     .table-wrap { max-height: 480px; overflow: auto; border: 1px solid var(--line); border-radius: var(--radius-md); }
     .table-wrap .table { margin: 0; }
     .notes li { margin-bottom: 6px; }
-    .shape-table { font-size: 14px; }
+    .shape-table { font-family: var(--font-ui); font-size: 14px; }
     .shape-table td, .shape-table th { white-space: nowrap; text-align: right; }
     .shape-table th:first-child, .shape-table td:first-child { text-align: left; }
     .shape-table thead th { white-space: normal; vertical-align: bottom; }
@@ -95,7 +113,7 @@
     .price-notes { list-style: none; padding: 0; margin: var(--space-4) 0 0; max-width: none; display: grid; gap: var(--space-2) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); color: var(--ink-muted); }
     .price-notes li { display: grid; grid-template-columns: 18px 1fr; gap: var(--space-2); align-items: start; }
     .price-notes strong { color: var(--ink); font-weight: 600; }
-    .note-n { width: 18px; height: 18px; margin-top: 2px; border-radius: var(--radius-pill); background: var(--ink); color: var(--surface-raised); font: 700 11px/18px var(--font-body); text-align: center; }
+    .note-n { width: 18px; height: 18px; margin-top: 2px; border-radius: var(--radius-pill); background: var(--ink); color: var(--surface-raised); font: 700 11px/18px var(--font-ui); text-align: center; }
     .shape-table .sub { color: var(--ink-muted); font-size: 12px; }
   </style>
 </head>
@@ -161,7 +179,7 @@
         <h2 class="h5 mb-1">Monthly generation by source</h2>
         <p class="small text-ink-2 mb-2" id="mix-sub">Share of each month's generation. Click a month to focus it below.</p>
         <div class="legend mb-2" id="legend-mix"></div>
-        <div class="chart-box"><canvas id="mix" role="img" aria-label="Stacked area chart of monthly generation by fuel source"></canvas></div>
+        <div class="chart-box" id="mix" data-label="Stacked area chart of monthly generation by fuel source"></div>
       </div>
     </div>
 
@@ -172,7 +190,7 @@
             <h2 class="h5 mb-1" id="focus-title">Focus month</h2>
             <p class="small text-ink-2 mb-2" id="focus-sub"></p>
             <div class="legend mb-2" id="legend-focus"></div>
-            <div class="chart-box short"><canvas id="month" role="img" aria-label="Bar chart comparing the focus month with an earlier month"></canvas></div>
+            <div class="chart-box short" id="month" data-label="Bar chart comparing the focus month with an earlier month"></div>
           </div>
         </div>
       </div>
@@ -182,7 +200,7 @@
             <h2 class="h5 mb-1">Annual share by source group</h2>
             <p class="small text-ink-2 mb-2">Renewables = wind, solar, hydro and biomass. Gas = all natural-gas plants.</p>
             <div class="legend mb-2" id="legend-annual"></div>
-            <div class="chart-box short"><canvas id="annual" role="img" aria-label="Line chart of annual generation share by source group"></canvas></div>
+            <div class="chart-box short" id="annual" data-label="Line chart of annual generation share by source group"></div>
           </div>
         </div>
       </div>
@@ -215,7 +233,7 @@
           <select class="form-select form-select-sm w-auto" id="duck-period" aria-label="Season or month"></select>
         </div>
         <div class="legend mb-2" id="legend-duck"></div>
-        <div class="chart-box"><canvas id="duck" role="img" aria-label="Line chart of average power by time of day, one line per year"></canvas></div>
+        <div class="chart-box" id="duck" data-label="Line chart of average power by time of day, one line per year"></div>
       </div>
     </div>
 
@@ -225,7 +243,7 @@
           <div class="card-body">
             <h2 class="h5 mb-1">Batteries by time of day</h2>
             <p class="small text-ink-2 mb-2" id="batt-sub">Net battery output: above zero is discharging to the grid, below zero is charging.</p>
-            <div class="chart-box short"><canvas id="batt" role="img" aria-label="Line chart of average net battery output by time of day, one line per year"></canvas></div>
+            <div class="chart-box short" id="batt" data-label="Line chart of average net battery output by time of day, one line per year"></div>
           </div>
         </div>
       </div>
@@ -248,7 +266,7 @@
         <p class="small text-ink-2 mb-2" id="price-sub"></p>
         <div class="legend mb-2" id="legend-price"></div>
         <p class="small text-muted-ink mb-0" id="price-empty" hidden>ERCOT's day-ahead price history starts in December 2010. Widen the year range to see it.</p>
-        <div class="chart-box short"><canvas id="price" role="img" aria-label="Line chart of monthly average and median wholesale electricity price, with numbered notes on the largest spikes"></canvas></div>
+        <div class="chart-box short" id="price" data-label="Line chart of monthly average and median wholesale electricity price, with numbered notes on the largest spikes"></div>
         <ol class="price-notes small" id="price-notes" aria-label="Notes on price spikes"></ol>
       </div>
     </div>
@@ -275,7 +293,7 @@
           <select class="form-select form-select-sm w-auto" id="price-period" aria-label="Season or month"></select>
         </div>
         <div class="legend mb-2" id="legend-price-tod"></div>
-        <div class="chart-box"><canvas id="price-tod" role="img" aria-label="Line chart of wholesale price by hour of day, one line per year"></canvas></div>
+        <div class="chart-box" id="price-tod" data-label="Line chart of wholesale price by hour of day, one line per year"></div>
       </div>
     </div>
 
@@ -339,10 +357,9 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <script src="data.js"></script>
   <script src="profiles.js"></script>
   <script src="prices.js"></script>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
