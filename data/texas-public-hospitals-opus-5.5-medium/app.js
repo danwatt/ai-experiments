@@ -1,7 +1,7 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
    and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
 import { basemap, bins, continuous, mapPanel, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
-import { fmt, heatStrip, segmented } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, heatStrip, segmented, themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
 import { barX, barY, defineChart, dot, mountChart, stack } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
@@ -53,7 +53,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
   // ---------- sources: every table cell that can be traced gets data-src, and hovering it shows where the number is ----------
   const SRC = [];
   const srcOf = spec => spec ? ` data-src="${SRC.push(spec) - 1}" tabindex="0"` : "";
-  const td = (html, spec, extra) => `<td class="n${spec ? " has-src" : ""}"${extra || ""}${srcOf(spec)}>${html}</td>`;
+  const td = (html, spec, extra) => `<td class="bb-num${spec ? " has-src" : ""}"${extra || ""}${srcOf(spec)}>${html}</td>`;
   const fmtDate = s => new Date(s + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const dollars = v => v == null ? "–" : (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
   const CMS_PAGE = "https://data.cms.gov/provider-compliance/cost-reports/hospital-provider-cost-report";
@@ -166,19 +166,8 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
   }, true);
 
   // ---------- theme ----------
-  // Chart colors are CSS var() references, so charts follow the theme without being redrawn.
-  const themeBtn = document.getElementById("themeBtn");
-  const order = ["auto", "light", "dark"];
-  let theme = "auto";
-  try { theme = localStorage.getItem("txhosp-theme") || "auto"; } catch (e) {}
-  themeBtn.textContent = "Theme: " + theme;
-  themeBtn.addEventListener("click", () => {
-    theme = order[(order.indexOf(theme) + 1) % 3];
-    if (theme === "auto") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", theme);
-    try { localStorage.setItem("txhosp-theme", theme); } catch (e) {}
-    themeBtn.textContent = "Theme: " + theme;
-  });
+  // Bluebonnet's Auto / Light / Dark switch. Chart colors are CSS var() references, so charts follow the theme without being redrawn.
+  themeToggle(document.getElementById("themeSeg"), { key: "txhosp-theme" });
 
   // ---------- chart helpers (TanStack Charts with the Bluebonnet theme) ----------
   const COL = { c1: "var(--c-1)", c2: "var(--c-2)", c3: "var(--c-3)", n: "var(--c-n)", ink: "var(--ink)", raised: "var(--surface-raised)" };
@@ -223,7 +212,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       ["Combined revenue, FY" + D.last, money(rev, 1), "The big six took " + pct(bigRev / rev) + ", up from " + money(first, 1) + " in FY" + D.first + " to " + money(bigRev, 1)],
       ["Property tax, FY" + D.last, money(tax, 2), "Equal to " + pct(tax / rev) + " of their revenue. The big six levied " + money(bigTax, 2) + " of it"],
       ["Uncompensated care, FY" + D.last, money(unc, 1), "Charity care and bad debt, at cost. Net income was " + money(net, 2)],
-    ].map(([l, v, d]) => `<div class="tile"><div class="text-label" style="color:var(--ink-muted)">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+    ].map(([l, v, d]) => `<div class="bb-stat"><p class="bb-stat__label">${l}</p><p class="bb-stat__value">${v}</p><p class="bb-stat__note">${d}</p></div>`).join("");
   }
 
   // ---------- big six ----------
@@ -232,18 +221,18 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     el.innerHTML = BIG6.map(id => {
       const h = byId[id], y = latest(h), y0 = yearOf(h, D.first);
       const grow = y0 ? y.rev / y0.rev - 1 : null;
-      return `<div class="panel">
+      return `<div class="bb-panel bb-panel--compact">
         <h3 class="text-h3">${esc(h.name)}</h3>
-        <div class="meta">${esc(h.owner)}</div>
+        <p class="bb-panel__dek">${esc(h.owner)}</p>
         <div class="mini" id="m${id}" data-label="${esc(h.name)} revenue, expenses and property tax levy, FY${D.first} to FY${D.last}"></div>
-        <div class="mini-stats">
-          <span>FY${y.fy} revenue <b>${money(y.rev)}</b></span>
-          <span>Margin <b>${pct(margin(y))}</b></span>
-          <span>10-yr growth <b>${pct(grow)}</b></span>
-          <span>Tax share <b>${pct(taxShare(y))}</b></span>
-          ${auditYear(h, D.last) ? `<span>Audited operating result <b class="${auditYear(h, D.last).opInc < 0 ? "neg" : ""}">${money(auditYear(h, D.last).opInc)}</b></span>` : ""}
-        </div>
-        <p style="margin:var(--space-3) 0 0"><button class="linkish" data-open="${id}">See year by year</button></p>
+        <dl class="bb-kv bb-kv--ruled">
+          <div><dt>FY${y.fy} revenue</dt><dd>${money(y.rev)}</dd></div>
+          <div><dt>Margin</dt><dd>${pct(margin(y))}</dd></div>
+          <div><dt>10-year growth</dt><dd>${pct(grow)}</dd></div>
+          <div><dt>Tax share</dt><dd>${pct(taxShare(y))}</dd></div>
+          ${auditYear(h, D.last) ? `<div><dt>Audited operating result</dt><dd class="${auditYear(h, D.last).opInc < 0 ? "bb-neg" : ""}">${money(auditYear(h, D.last).opInc)}</dd></div>` : ""}
+        </dl>
+        <button class="bb-btn bb-btn--quiet bb-btn--sm" data-open="${id}">See year by year</button>
       </div>`;
     }).join("");
     el.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openDetail(b.dataset.open, true)));
@@ -375,8 +364,8 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       ["Operating expenses", y => mil(y.opex), c("opex")],
       ["Other expenses", y => mil(y.oexp), c("oexp")],
       ["Total expenses", y => "<b>" + mil(y.exp) + "</b>", c("exp")],
-      ["Net income", y => `<b class="${y.net < 0 ? "neg" : ""}">${mil(y.net)}</b>`, c("net")],
-      ["Margin", y => `<span class="${y.net < 0 ? "neg" : ""}">${pct(margin(y))}</span>`, c("margin")],
+      ["Net income", y => `<b class="${y.net < 0 ? "bb-neg" : ""}">${mil(y.net)}</b>`, c("net")],
+      ["Margin", y => `<span class="${y.net < 0 ? "bb-neg" : ""}">${pct(margin(y))}</span>`, c("margin")],
       ["Gross charges", y => mil(y.gross), c("gross")],
       ["Medicaid net revenue", y => mil(y.medicaid), c("medicaid")],
       ["Uncompensated care (cost)", y => mil(y.uncomp), c("uncomp")],
@@ -388,10 +377,10 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       ["Discharges", y => y.dis != null ? y.dis.toLocaleString() : "–", c("dis")],
     ];
     const ys = YEARS.map(fy => yearOf(h, fy));
-    const head = `<tr><th scope="col">$ millions</th>${YEARS.map((fy, i) => `<th scope="col" class="n">FY${fy}${partial(ys[i]) ? "*" : ""}</th>`).join("")}</tr>`;
+    const head = `<tr><th scope="col">$ millions</th>${YEARS.map((fy, i) => `<th scope="col" class="bb-num">FY${fy}${partial(ys[i]) ? "*" : ""}</th>`).join("")}</tr>`;
     const body = rows.filter(([l]) => !l.startsWith("  ") || ys.some(y => y && y.tax != null)).map(([l, f, sf]) => `<tr><th scope="row" style="white-space:nowrap;${l.startsWith("  ") ? "padding-left:28px;font-weight:400;color:var(--ink-muted)" : ""}">${l.trim()}</th>${ys.map(y => y ? td(f(y), sf(y)) : td("–")).join("")}</tr>`).join("");
     document.getElementById("dTable").innerHTML = `<table class="bb-table"><thead>${head}</thead><tbody>${body}</tbody></table>` +
-      (ys.some(partial) ? `<p class="note">* Short reporting period, see the note above.</p>` : "");
+      (ys.some(partial) ? `<p class="bb-chart__note">* Short reporting period, see the note above.</p>` : "");
     document.querySelectorAll("#dTable tbody tr").forEach(tr => tr.style.cursor = "default");
   }
 
@@ -410,16 +399,16 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       ["Other operating revenue", a => mil(a.oopOther), "oopOther"],
       ["Operating revenue", a => "<b>" + mil(a.opRev) + "</b>", "opRev"],
       ["Operating expenses", a => "<b>" + mil(a.opExp) + "</b>", "opExp"],
-      ["Operating result", a => `<b class="${a.opInc < 0 ? "neg" : ""}">${mil(a.opInc)}</b>`, "opInc"],
+      ["Operating result", a => `<b class="${a.opInc < 0 ? "bb-neg" : ""}">${mil(a.opInc)}</b>`, "opInc"],
       ["Property tax", a => mil(a.tax), "tax"],
       ["Investment return", a => mil(a.invest), "invest"],
       ["Interest expense", a => mil(a.interest), "interest"],
       ["COVID relief", a => mil(a.relief), "relief"],
       ["Other nonoperating, capital gifts, transfers", a => mil((a.otherNonop || 0) + (a.cap || 0) + (a.transfer || 0)), ["otherNonop", "cap", "transfer"]],
-      ["Change in net position", a => `<b class="${a.chg < 0 ? "neg" : ""}">${mil(a.chg)}</b>`, "chg"],
+      ["Change in net position", a => `<b class="${a.chg < 0 ? "bb-neg" : ""}">${mil(a.chg)}</b>`, "chg"],
       ["Capital spending (cash)", a => mil(a.capex), "capex"],
     ];
-    const head = `<tr><th scope="col">$ millions</th>${YEARS.map((fy, i) => `<th scope="col" class="n">FY${fy}${ys[i] && ys[i].months ? "*" : ""}</th>`).join("")}</tr>`;
+    const head = `<tr><th scope="col">$ millions</th>${YEARS.map((fy, i) => `<th scope="col" class="bb-num">FY${fy}${ys[i] && ys[i].months ? "*" : ""}</th>`).join("")}</tr>`;
     const body = rows.map(([l, f, k]) => `<tr><th scope="row" style="white-space:nowrap">${l}</th>${ys.map((a, i) => a ? td(f(a), auditSrc(h, YEARS[i], k)) : td("–")).join("")}</tr>`).join("") +
       `<tr><th scope="row" style="white-space:nowrap;font-weight:400;color:var(--ink-muted)">Cost report net income, for comparison</th>${cr.map(y => y ? td(mil(y.net), cmsSrc(h, y, "net"), ' style="color:var(--ink-muted)"') : td("–")).join("")}</tr>`;
     document.getElementById("auditTable").innerHTML = `<table class="bb-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
@@ -509,7 +498,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       ins.map(f => f[0] + " " + money(f[1])).join(", ") + ". Uses: " + outs.map(f => f[0] + " " + money(f[1])).join(", ") + ".";
     const ribbon = (x0, y0a, y0b, x1, y1a, y1b, fill, op, tip) => {
       const m = (x0 + x1) / 2;
-      const p = el("path", { class: "flow", d: `M${x0},${y0a}C${m},${y0a} ${m},${y1a} ${x1},${y1a}L${x1},${y1b}C${m},${y1b} ${m},${y0b} ${x0},${y0b}Z`, style: `fill:${fill}` });
+      const p = el("path", { class: "bb-sankey__flow", d: `M${x0},${y0a}C${m},${y0a} ${m},${y1a} ${x1},${y1a}L${x1},${y1b}C${m},${y1b} ${m},${y0b} ${x0},${y0b}Z`, style: `fill:${fill}` });
       if (op) p.style.fillOpacity = (0.42 * op).toFixed(2);
       p.appendChild(el("title", {}, tip)); svg.appendChild(p);
     };
@@ -535,14 +524,14 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       const ly = nodes.map(nd => nd.mid);
       nodes.forEach((nd, i) => {
         const [name, v] = nd.f, tx = isIn ? x - 8 : x + nodeW + 8, anchor = isIn ? "end" : "start";
-        svg.appendChild(el("text", { x: tx, y: ly[i] - 2, "text-anchor": anchor, class: "lbl" }, name));
-        svg.appendChild(el("text", { x: tx, y: ly[i] + 13, "text-anchor": anchor, class: "amt" }, `${money(v)} · ${pct(v / total)}`));
+        svg.appendChild(el("text", { x: tx, y: ly[i] - 2, "text-anchor": anchor, class: "bb-sankey__label" }, name));
+        svg.appendChild(el("text", { x: tx, y: ly[i] + 13, "text-anchor": anchor, class: "bb-sankey__value" }, `${money(v)} · ${pct(v / total)}`));
       });
     };
     side(ins, xL, true);
     side(outs, xR, false);
     svg.appendChild(el("rect", { x: xC, y: cy, width: nodeW, height: ch, rx: 2, style: "fill:var(--ink-muted)" }));
-    svg.appendChild(el("text", { x: xC + nodeW / 2, y: 16, "text-anchor": "middle", class: "ctr" }, money(total) + " in · " + money(totalOut) + " out"));
+    svg.appendChild(el("text", { x: xC + nodeW / 2, y: 16, "text-anchor": "middle", class: "bb-sankey__total" }, money(total) + " in · " + money(totalOut) + " out"));
     const sal = a.expSal / a.opExp;
     const lumped = { "450289": +sankeyFy < 2022, "450213": true, "450686": true }[h.id];
     document.getElementById("sankeyNote").textContent =
@@ -558,16 +547,15 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     const sys = BIG6.map(id => byId[id]).filter(h => h.audit);
     const sum = (h, k) => Object.values(h.audit.years).reduce((t, a) => t + (a[k] || 0), 0);
     const yrs = h => Object.keys(h.audit.years).sort();
-    const cell = (v, spec) => td(`<span class="${v < 0 ? "neg" : ""}">${money(v)}</span>`, spec);
-    const head = `<tr><th scope="col">System</th><th scope="col" class="n">Operating result</th><th scope="col" class="n">Property tax</th><th scope="col" class="n">Investment return</th><th scope="col" class="n">Change in net position</th><th scope="col" class="n">Capital spending</th><th scope="col" class="n">Years</th><th scope="col" class="n">Operating result</th><th scope="col" class="n">Property tax</th><th scope="col" class="n">Change in net position</th></tr>`;
+    const cell = (v, spec) => td(`<span class="${v < 0 ? "bb-neg" : ""}">${money(v)}</span>`, spec);
+    const head = `<tr><th scope="col">System</th><th scope="col" class="bb-num">Operating result</th><th scope="col" class="bb-num">Property tax</th><th scope="col" class="bb-num">Investment return</th><th scope="col" class="bb-num">Change in net position</th><th scope="col" class="bb-num">Capital spending</th><th scope="col" class="bb-num">Years</th><th scope="col" class="bb-num">Operating result</th><th scope="col" class="bb-num">Property tax</th><th scope="col" class="bb-num">Change in net position</th></tr>`;
     const body = sys.map(h => {
       const a = auditYear(h, D.last) || {}, y = yrs(h);
-      return `<tr data-id="${h.id}" tabindex="0"><td><b>${esc(h.name)}</b><span class="sub">${esc(h.audit.entity.split(" d/b/a")[0])}</span></td>${["opInc", "tax", "invest", "chg", "capex"].map(k => cell(a[k], auditSrc(h, D.last, k))).join("")}<td class="n">FY${y[0].slice(2)}–${y[y.length - 1].slice(2)}</td>${["opInc", "tax", "chg"].map(k => cell(sum(h, k), auditSrc(h, y, k))).join("")}</tr>`;
+      return `<tr data-id="${h.id}" tabindex="0"><td><b>${esc(h.name)}</b><span class="bb-subline">${esc(h.audit.entity.split(" d/b/a")[0])}</span></td>${["opInc", "tax", "invest", "chg", "capex"].map(k => cell(a[k], auditSrc(h, D.last, k))).join("")}<td class="bb-num">FY${y[0].slice(2)}–${y[y.length - 1].slice(2)}</td>${["opInc", "tax", "chg"].map(k => cell(sum(h, k), auditSrc(h, y, k))).join("")}</tr>`;
     }).join("");
     const el = document.getElementById("auditSummary");
-    el.innerHTML = `<table class="bb-table bb-table--sticky audit-table"><thead><tr><th></th><th colspan="5" scope="colgroup" class="n">FY${D.last}</th><th colspan="4" scope="colgroup" class="n">All audited years</th></tr>${head}</thead><tbody>${body}</tbody></table>`;
+    el.innerHTML = `<table class="bb-table bb-table--sticky audit-table"><thead><tr><th></th><th colspan="5" scope="colgroup" class="bb-num">FY${D.last}</th><th colspan="4" scope="colgroup" class="bb-num">All audited years</th></tr>${head}</thead><tbody>${body}</tbody></table>`;
     el.querySelectorAll("tbody tr").forEach(tr => {
-      tr.style.cursor = "pointer";
       tr.addEventListener("click", () => openDetail(tr.dataset.id, true));
       tr.addEventListener("keydown", e => { if (e.key === "Enter") openDetail(tr.dataset.id, true); });
     });
@@ -618,8 +606,8 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     { k: "beds", l: "Beds", n: 1, s: h => latest(h).beds || 0, f: h => latest(h).beds ?? "–", src: h => cmsSrc(h, latest(h), "beds") },
     { k: "rev", l: "Revenue", n: 1, s: h => latest(h).rev, f: h => money(latest(h).rev), src: h => cmsSrc(h, latest(h), "rev") },
     { k: "exp", l: "Expenses", n: 1, s: h => latest(h).exp, f: h => money(latest(h).exp), src: h => cmsSrc(h, latest(h), "exp") },
-    { k: "net", l: "Net income", n: 1, s: h => latest(h).net, f: h => `<span class="${latest(h).net < 0 ? "neg" : ""}">${money(latest(h).net)}</span>`, src: h => cmsSrc(h, latest(h), "net") },
-    { k: "mar", l: "Margin", n: 1, s: h => margin(latest(h)) ?? -9, f: h => `<span class="${latest(h).net < 0 ? "neg" : ""}">${pct(margin(latest(h)))}</span>`, src: h => cmsSrc(h, latest(h), "margin") },
+    { k: "net", l: "Net income", n: 1, s: h => latest(h).net, f: h => `<span class="${latest(h).net < 0 ? "bb-neg" : ""}">${money(latest(h).net)}</span>`, src: h => cmsSrc(h, latest(h), "net") },
+    { k: "mar", l: "Margin", n: 1, s: h => margin(latest(h)) ?? -9, f: h => `<span class="${latest(h).net < 0 ? "bb-neg" : ""}">${pct(margin(latest(h)))}</span>`, src: h => cmsSrc(h, latest(h), "margin") },
     { k: "tax", l: "Property tax", n: 1, s: h => latest(h).tax ?? -1, f: h => money(latest(h).tax), src: h => levySrc(h, latest(h)) },
     { k: "tsh", l: "Tax share", n: 1, s: h => taxShare(latest(h)) ?? -1, f: h => pct(taxShare(latest(h))), src: h => taxShareSrc(h) },
     { k: "trend", l: "Revenue, FY" + D.first + "–" + D.last, n: 1, s: h => { const a = h.years[0], b = latest(h); return a.rev ? b.rev / a.rev : 0; }, f: h => spark(h) },
@@ -639,7 +627,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     let d = "", pen = false;
     vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? "L" : "M") + xs[i].toFixed(1) + " " + yv(v).toFixed(1); pen = true; });
     const a = h.years[0], b = latest(h), g = a.rev ? b.rev / a.rev - 1 : null;
-    return `<span style="display:inline-flex;align-items:center;gap:8px"><svg class="spark" width="${w}" height="${ht}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--c-1)" stroke-width="2" stroke-linejoin="round"/></svg><span style="min-width:52px">${g == null ? "–" : (g >= 0 ? "+" : "") + pct(g)}</span></span>`;
+    return `<span style="display:inline-flex;align-items:center;gap:8px"><svg class="bb-spark" viewBox="0 0 ${w} ${ht}" preserveAspectRatio="none" style="--bb-spark-w:${w}px;height:${ht}px;color:var(--c-1)" aria-hidden="true"><path d="${d}"/></svg><span style="min-width:52px">${g == null ? "–" : (g >= 0 ? "+" : "") + pct(g)}</span></span>`;
   }
   function table() {
     const q = document.getElementById("q").value.trim().toLowerCase();
@@ -647,11 +635,11 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     let rows = H.filter(h => (!onlyNow || yearOf(h, D.last)) && (!q || (h.name + " " + h.cmsName + " " + h.city + " " + (h.county || "")).toLowerCase().includes(q)));
     const col = COLS.find(c => c.k === sortK);
     rows.sort((a, b) => { const x = col.s(a), y = col.s(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
-    const th = COLS.map(c => `<th scope="col" class="${c.n ? "n" : ""}" aria-sort="${c.k === sortK ? (sortDir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-k="${c.k}">${c.l}</button></th>`).join("");
+    const th = COLS.map(c => `<th scope="col" class="${c.n ? "bb-num" : ""}" aria-sort="${c.k === sortK ? (sortDir > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="bb-sort" data-k="${c.k}">${c.l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("");
     const tb = rows.map(h => {
       const y = latest(h);
       const sub = [h.city, h.county ? h.county + " County" : "", y.fy !== D.last ? "last filed FY" + y.fy : "", nursingFlag(h) ? "nursing home programs" : ""].filter(Boolean).join(" · ");
-      return `<tr data-id="${h.id}" tabindex="0"><td><b>${esc(h.name)}</b><span class="sub">${esc(sub)}</span></td>${COLS.slice(1).map(c => td(c.f(h), c.src && c.src(h))).join("")}</tr>`;
+      return `<tr data-id="${h.id}" tabindex="0"><td><b>${esc(h.name)}</b><span class="bb-subline">${esc(sub)}</span></td>${COLS.slice(1).map(c => td(c.f(h), c.src && c.src(h))).join("")}</tr>`;
     }).join("");
     const t = document.getElementById("allTable");
     t.innerHTML = `<thead><tr>${th}</tr></thead><tbody>${tb}</tbody>`;
@@ -727,26 +715,28 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
   }
   function mapSide() {
     const { m, fy, G } = mapState;
-    const hospBtn = (h, right) => `<li><span><button class="linkish" data-open="${h.id}">${esc(h.name)}</button></span><span>${right}</span></li>`;
+    const hospRow = (h, right) => `<div data-open="${h.id}" tabindex="0" role="button"><dt>${esc(h.name)}</dt><dd>${right}</dd></div>`;
     let html;
     if (mapSel) {
       const g = G[mapSel], v = m.val(g);
       html = `<h3 class="bb-mapgrid__title">${esc(countyName(mapSel))}</h3>` +
-        `<div class="meta">FY${fy} · ${m.label}: ${v == null ? "–" : m.fmt(v)} · revenue ${money(g.rev)} · net ${money(g.net)}</div><ul>` +
-        g.hosp.map(({ h, y }) => hospBtn(h, `<span class="${y.net < 0 ? "neg" : ""}">${pct(margin(y))}</span>`)).join("") +
-        `<li><span style="color:var(--ink-muted)">Select a hospital to open it below.</span><span></span></li>` +
-        `<li><span><button class="linkish" data-clear="1">Back to the county ranking</button></span><span></span></li></ul>`;
+        `<p class="bb-chart__note">FY${fy} · ${m.label}: ${v == null ? "–" : m.fmt(v)} · revenue ${money(g.rev)} · net ${money(g.net)}</p>` +
+        `<p class="bb-kv__title">Margin · select a hospital to open it below</p><dl class="bb-kv bb-kv--ruled bb-kv--interactive">` +
+        g.hosp.map(({ h, y }) => hospRow(h, `<span class="${y.net < 0 ? "bb-neg" : ""}">${pct(margin(y))}</span>`)).join("") + "</dl>" +
+        `<button class="bb-btn bb-btn--quiet bb-btn--sm" data-clear="1">Back to the county ranking</button>`;
     } else {
       const rows = Object.entries(G).map(([f, g]) => [f, g, m.val(g)]).filter(r => r[2] != null).sort((a, b) => m.low ? a[2] - b[2] : b[2] - a[2]).slice(0, 10);
       html = `<h3 class="bb-mapgrid__title">${(m.low ? "Lowest " : "Highest ") + esc(m.label.toLowerCase())}</h3>` +
-        `<div class="meta">FY${fy}, by county. Select a county on the map for its hospitals.</div><ul>` +
-        rows.map(([f, g, v]) => `<li><span><button class="linkish" data-county="${f}">${esc(countyName(f))}</button><span class="hn">${esc(g.hosp[0].h.name)}${g.hosp.length > 1 ? " and " + (g.hosp.length - 1) + " more" : ""}</span></span><span class="${m.kind === "div" && v < 0 ? "neg" : ""}">${m.fmt(v)}</span></li>`).join("") + "</ul>";
+        `<p class="bb-chart__note">FY${fy}, by county. Select a county on the map for its hospitals.</p><dl class="bb-kv bb-kv--ruled bb-kv--interactive">` +
+        rows.map(([f, g, v]) => `<div data-county="${f}" tabindex="0" role="button"><dt>${esc(countyName(f))}<span class="bb-subline">${esc(g.hosp[0].h.name)}${g.hosp.length > 1 ? " and " + (g.hosp.length - 1) + " more" : ""}</span></dt><dd class="${m.kind === "div" && v < 0 ? "bb-neg" : ""}">${m.fmt(v)}</dd></div>`).join("") + "</dl>";
     }
     if (mapSel) panel.open(html); else panel.show(html);
     const L = document.getElementById("mapSide");
-    L.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => { panel.show(); openDetail(b.dataset.open, true); }));
-    L.querySelectorAll("[data-clear]").forEach(b => b.addEventListener("click", () => pickCounty(null)));
-    L.querySelectorAll("[data-county]").forEach(b => b.addEventListener("click", () => pickCounty(b.dataset.county)));
+    // Rows are role=button: Enter and Space act like a click.
+    const act = (el, fn) => { el.addEventListener("click", fn); el.addEventListener("keydown", e => { if (el.tagName !== "BUTTON" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fn(); } }); };
+    L.querySelectorAll("[data-open]").forEach(b => act(b, () => { panel.show(); openDetail(b.dataset.open, true); }));
+    L.querySelectorAll("[data-clear]").forEach(b => act(b, () => pickCounty(null)));
+    L.querySelectorAll("[data-county]").forEach(b => act(b, () => pickCounty(b.dataset.county)));
   }
   mapMetric.addEventListener("change", drawMap);
   mapYear.addEventListener("change", drawMap);
