@@ -319,8 +319,8 @@
       <div class="part part--wide"><h3>Heat strip</h3>
         <div class="part__demo">
           <div id="spec-heat"></div>
-          <div id="spec-heat-legend" style="max-width: 16rem"></div>
-          <p style="margin-top: var(--space-3)"><code>heatStrip()</code> in <code>report.js</code>: one cell per year, a row per measure, a tip on each cell. Row labels pick a row. Color it with <code>continuous()</code> and label it with <code>rampLegend()</code>.</p>
+          <div id="spec-heat-legend" class="bb-heatstrip__foot"></div>
+          <p style="margin-top: var(--space-3)"><code>heatStrip()</code> in <code>report.js</code>: one cell per year, a row per measure, a tip on each cell. Row labels pick a row. Color it with <code>continuous()</code> and label it with <code>rampLegend()</code> in a <code>.bb-heatstrip__foot</code>, which lines up with the cells.</p>
         </div>
       </div>
 
@@ -418,6 +418,44 @@
             <ol class="bb-bars"><li style="--v:1"><span class="bb-bars__label">Llano</span><span class="bb-bars__bar"></span><span class="bb-bars__value">164</span></li><li style="--v:.86"><span class="bb-bars__label">Burnet</span><span class="bb-bars__bar"></span><span class="bb-bars__value">141</span></li></ol>
           </section>
           <p>For dashboards only. A report's chart stays a figure on the page, with no box.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide-chart"><h3>Section, main and side columns, Sankey</h3>
+        <div class="part__demo">
+          <section class="bb-section" style="margin-top: 0">
+            <h2>Where the money goes</h2>
+            <p class="bb-section__dek">A section heads a group of panels. The main column is wide; the side stacks two short panels.</p>
+            <div class="bb-split bb-split--main">
+              <div class="bb-panel bb-panel--compact">
+                <h3 class="text-h3">Revenue to spending, 2024</h3>
+                <div class="bb-sankey" style="--bb-sankey-min: 420px">
+                  <svg viewBox="0 0 460 190" role="img" aria-label="Sankey: $856M patient revenue and $539M property tax into $1.40B of spending">
+                    <path class="bb-sankey__flow" style="fill: var(--chart-1)" d="M118,20C230,20 230,30 342,30L342,116C230,116 230,106 118,106Z"/>
+                    <path class="bb-sankey__flow" style="fill: var(--chart-5)" d="M118,116C230,116 230,126 342,126L342,180C230,180 230,170 118,170Z"/>
+                    <path class="bb-sankey__flow is-dim" style="fill: var(--chart-other)" d="M118,106C230,106 230,116 342,116L342,126C230,126 230,116 118,116Z"/>
+                    <rect x="110" y="20" width="8" height="86" style="fill: var(--chart-1)"/><rect x="110" y="116" width="8" height="54" style="fill: var(--chart-5)"/>
+                    <rect x="342" y="30" width="8" height="150" style="fill: var(--ink-muted)"/>
+                    <text class="bb-sankey__label" x="102" y="60" text-anchor="end">Patient revenue</text><text class="bb-sankey__value" x="102" y="75" text-anchor="end">$856M · 61%</text>
+                    <text class="bb-sankey__label" x="102" y="141" text-anchor="end">Property tax</text><text class="bb-sankey__value" x="102" y="156" text-anchor="end">$539M · 39%</text>
+                    <text class="bb-sankey__label" x="358" y="102">Spending<tspan class="bb-sankey__value" dx="6">$1.40B</tspan></text>
+                    <text class="bb-sankey__total" x="230" y="12" text-anchor="middle">$1.40B in · $1.40B out</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="bb-stack">
+                <div class="bb-panel bb-panel--compact">
+                  <h3 class="text-h3">Net income</h3>
+                  <dl class="bb-kv bb-kv--ruled"><div><dt>2023</dt><dd>$212M</dd></div><div><dt>2024</dt><dd class="bb-neg">−$41M</dd></div></dl>
+                </div>
+                <div class="bb-panel bb-panel--compact">
+                  <h3 class="text-h3">Largest districts</h3>
+                  <dl class="bb-kv bb-kv--ruled"><div><dt>Dallas County<span class="bb-subline">Parkland Health</span></dt><dd>$816M</dd></div><div><dt>Harris County<span class="bb-subline">Harris Health</span></dt><dd>$874M</dd></div></dl>
+                </div>
+              </div>
+            </div>
+          </section>
+          <p>Red marks a negative amount (<code>.bb-neg</code>); the muted line under a name is <code>.bb-subline</code>. <code>.bb-head__tools</code>, first in a page head, floats the theme switch or a share button to its top right.</p>
         </div>
       </div>
 

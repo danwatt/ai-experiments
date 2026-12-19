@@ -326,12 +326,16 @@ Data explorers add `.bb-controls` (segmented control, year range, search; `--gri
 
 Explorer parts, for app-like pages that aren't a `.bb-report`:
 
-- `.bb-container` centres the page with the gutter (`--bb-container`, 1180px by default); `.bb-split` puts panels side by side until they'd be narrower than `--bb-split-min` (24rem).
+- `.bb-container` centres the page with the gutter (`--bb-container`, 1180px by default); `.bb-split` puts panels side by side until they'd be narrower than `--bb-split-min` (24rem). `.bb-split--main` makes it a wide main column beside a narrower one (3:2, one column under 56rem), and `.bb-stack` stacks panels in a column with the same gap.
+- `.bb-section` (`h2` and `.bb-section__dek`) heads a group of panels or charts; `.bb-head__tools` floats the theme switch or a share button at the top right of the page head.
 - `.bb-chips` (`--scroll` for one sideways-scrolling line, `--pill` for rounded) holds separate `.bb-chip` toggle buttons with `aria-pressed`, for a long run of years or filters where a joined `.bb-seg` would be too wide. `.bb-chip__dot` adds a series color.
 - `.bb-alert--plain` is a tinted note with no icon (bluebonnet; `--paintbrush` or `--neutral` for others) for the sentence beside a chart the reader shouldn't miss. Empty ones hide themselves.
 - `.bb-panel` boxes a section of an explorer on the raised surface, with `.bb-panel__dek` under its heading; `--compact` and `--scroll` (`--bb-panel-max`) for a side panel. Tables and stacked bars inside it match its surface on their own.
+- `.bb-subline` is the muted second line under a name in a cell or list row; `.bb-neg` colors a negative amount (keep the minus sign).
+- `.bb-sankey` wraps a Sankey the page draws: filled `.bb-sankey__flow` bands or stroked `.bb-sankey__link`s, `.bb-sankey__label` with a `.bb-sankey__value` tspan, `.bb-sankey__total`, and `.is-dim` for what's out of focus. It scrolls sideways under `--bb-sankey-min`.
 - `.bb-kv` lists a label and its number per row (`--ruled`, `--interactive`, with `.bb-kv__title` above); `.bb-empty` is the "No data for this year" line inside a chart or map box.
 - `.bb-bars--stacked` turns `.bb-bars` into a ranking of stacked bars on a shared axis: `.bb-bars__axis` and `.bb-bars__ticks` (`--at` from 0 to 1), `.bb-bars__track` with `.bb-bars__grid` lines, parts as `<i style="--v; --bb-swatch">` inside `.bb-bars__bar`, and rows marked `.is-total`, `.is-focus`, `.is-over` (fades past the axis) or `.is-gap`. Set `--bb-bars-value` so every row's bar gets the same width.
+- A heat strip's label column (`--bb-heatstrip-label`, `--bb-heatstrip-label-sm` on phones) can be set on a parent, so its legend in a `.bb-heatstrip__foot` lines up with the cells.
 - `themeToggle(el, { key, onChange })` in `bluebonnet-report.js` renders the Auto / Light / Dark switch and remembers the choice.
 
 Printing: reports print in the light palette whatever the screen theme. Controls and tools drop out, figures don't split across pages, folded methods and data tables open (`printReady()`), and source links print their address. A brief (`templates/brief.html`) is laid out to fit one sheet.
