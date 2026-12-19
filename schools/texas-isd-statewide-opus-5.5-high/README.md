@@ -1,13 +1,13 @@
 # Texas school district finances
 
-`index.html` is one page with the data inlined and no external scripts (about 1.9 MB). It is styled with the [Bluebonnet design system](../../design/bluebonnet-design-system/), linked from `../../design/bluebonnet-design-system/dist/bluebonnet.css`, so serve it from the repo root; the fonts come from Google Fonts and fall back to system fonts offline. The Bluebonnet restyle was done later with Fable 5.2 and is recorded in the [Tarrant County page's prompt](../tarrant-county-schools-fable-5.2-medium/prompt.md); chart colors follow the same mapping as that page (local `bluebonnet`, state `firewheel`, federal `paintbrush`, USDA meals `winecup`). Add `#<TEA district number>` to the URL to open on a district, for example `#101912` for Houston ISD.
+`index.html` is one page with the data inlined (about 1.9 MB). It is styled with the [Bluebonnet design system](../../design/bluebonnet-design-system/), linked from `../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css`, and the county map is Bluebonnet's Texas base map (`dist/1.2/bluebonnet-map.js` and `maps/texas.js`: counties, Interstates and U.S. highways, cities, water), so serve it from the repo root; the fonts come from Google Fonts and fall back to system fonts offline. The Bluebonnet restyle was done later with Fable 5.2 and is recorded in the [Tarrant County page's prompt](../tarrant-county-schools-fable-5.2-medium/prompt.md); chart colors follow the same mapping as that page (local `bluebonnet`, state `firewheel`, federal `paintbrush`, USDA meals `winecup`). Add `#<TEA district number>` to the URL to open on a district, for example `#101912` for Houston ISD.
 
 It covers every Texas independent school district on the same measures, and with the same fund and program categories, as the [Fort Worth ISD](../fwisd-budget-opus-5.5-high/) and [Tarrant County](../tarrant-isd-compare-opus-5.5-high/) explorers.
 
 ## What's in it
 
 - **Revenue over time:** revenue by level of government and federal money by program, FY2011–FY2025. You can show it for Texas, for the peer group or for the chosen district.
-- **County map:** ten measures, including property value per student. Also: federal share, revenue per student, USDA meals per student, COVID relief per student, free-rate meal share, the change in free-rate share for 2025-26, enrollment change, recapture paid per student, and the estimated net recapture flow per student.
+- **County map:** on Bluebonnet's Texas base map with roads and cities; ten measures, including property value per student. Also: federal share, revenue per student, USDA meals per student, COVID relief per student, free-rate meal share, the change in free-rate share for 2025-26, enrollment change, recapture paid per student, and the estimated net recapture flow per student.
 - **Peer comparisons:** pick a district and compare it with its county, its education service region, districts of similar size, or all of Texas. The comparisons cover:
   - revenue by level;
   - federal share over time;
@@ -61,7 +61,7 @@ python3 build/build_data.py /tmp/tx-raw index.html
 - about 400 MB of statewide TEA zips (reusing any already in `RAW/zip`);
 - the TEA enrollment summary;
 - TEA's recapture-paid-by-district file and its wealth per ADA and wealth per WADA files;
-- county outlines;
+- county outlines (only the county names are kept now; the map draws Bluebonnet's outlines);
 - TDA meal claims, summarized on data.texas.gov as October site rows plus monthly totals per entity, about 20 MB in all.
 
 `build_data.py` streams the zips in parallel, which takes about 20 seconds.

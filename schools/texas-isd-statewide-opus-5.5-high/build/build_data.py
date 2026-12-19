@@ -174,7 +174,7 @@ def main():
                     pts.append(p); last = p
                 if len(pts) >= 3:
                     d += "M" + "L".join(f"{x:g},{y:g}" for x, y in pts) + "Z"
-        counties[code] = {"n": ft["properties"]["NAME"], "d": d}
+        counties[code] = {"n": ft["properties"]["NAME"]}   # outlines come from Bluebonnet's maps/texas.js
 
     # ---------------------------------------------------------------- TEA actuals (parallel over years)
     paths = sorted(glob.glob(f"{RAW}/zip/a20*.zip"))
