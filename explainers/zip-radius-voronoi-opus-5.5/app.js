@@ -1,7 +1,7 @@
 // Within 10 miles: narrated motion graphic on ZIP code radius search and Voronoi cells.
 // Every frame is drawn from the clock alone (render(t)), so seeking and scrubbing just work.
 // Scene timing comes from narration.js (sentence start/end times measured from the rendered audio).
-import { themeToggle } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+import { themeToggle, player } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
 
 (() => {
   'use strict';
@@ -907,19 +907,19 @@ import { themeToggle } from '../../design/bluebonnet-design-system/dist/1.2/blue
     panel((cw - w) / 2, (ch - hh) / 2, w, rows, ep(s, L[0] - 0.3, L[0] + 0.2), { always: true });
   };
 
-  // ---------------------------------------------------------------- timeline
+  // player() (Bluebonnet) runs the clock, the narration, the scrub, the chapters and the captions; this
+  // draws the scene it asks for. Captions follow the sentence timings, measured from the rendered audio.
   const scenes = N.scenes.map((sc) => ({
-    ...sc, draw: S[sc.id],
+    id: sc.id, title: sc.title, start: sc.start, draw: S[sc.id], dur: sc.end - sc.start,
+    cues: sc.sentences.map((x) => ({ start: x.start - sc.start, text: x.text })),
     L: sc.sentences.map((x) => x.start - sc.start), E: sc.sentences.map((x) => x.end - sc.start),
   }));
-  const sceneAt = (t) => { let k = 0; for (let i = 0; i < scenes.length; i++) if (t >= scenes[i].start) k = i; return k; };
 
-  function render(t) {
+  function render(t, sc) {
     if (!cw) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.globalAlpha = 1;
-    const k = sceneAt(t), sc = scenes[k];
-    sc.draw(t - sc.start, sc.end - sc.start, sc.L, sc.E);
+    sc.draw(t, sc.dur, sc.L, sc.E);
   }
 
   function resize() {
@@ -929,145 +929,39 @@ import { themeToggle } from '../../design/bluebonnet-design-system/dist/1.2/blue
     cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
     sc = Math.min(cw / W, ch / H); ox = (cw - W * sc) / 2; oy = (ch - H * sc) / 2;
     u = Math.max(cw / 1000, 0.62);
-    render(clock());
+    p.draw(); // only called once the player exists
   }
 
   // ---------------------------------------------------------------- playback
-  const audio = $('audio');
-  let audioOK = true, playing = false, started = false, t = 0, rate = 1, last = performance.now();
-  const POSTER = scenes.find((x) => x.id === 'classify').end - 0.6;
-  const clock = () => (started ? t : POSTER);
-  audio.addEventListener('error', () => { audioOK = false; });
-
-  function setPlaying(p) {
-    playing = p;
-    $('ic-play').hidden = p; $('ic-pause').hidden = !p;
-    $('play').setAttribute('aria-label', p ? 'Pause' : 'Play');
-  }
-  function play() {
-    if (!started) { started = true; t = 0; }
-    if (t >= N.duration - 0.05) t = 0;
-    $('start').hidden = true;
-    setPlaying(true);
-    last = performance.now();
-    if (audioOK) {
-      try { audio.currentTime = t; } catch (e) {}
-      audio.playbackRate = rate;
-      audio.play().catch(() => { audioOK = false; });
-    }
-  }
-  function pause() { setPlaying(false); audio.pause(); }
-  function seek(v) {
-    if (!started) { started = true; $('start').hidden = true; }
-    t = Math.max(0, Math.min(N.duration, v));
-    if (audioOK) { try { audio.currentTime = t; } catch (e) {} }
-    last = performance.now();
-  }
-  audio.addEventListener('ended', () => { t = N.duration; pause(); showReplay(); });
-  function showReplay() {
-    const st = $('start'); st.hidden = false;
-    st.querySelector('.bb-player__label').textContent = 'Replay';
-    st.querySelector('.bb-player__hint').textContent = 'From the beginning';
-  }
-
-  const fmtTime = (v) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, '0')}`;
-  let lastScene = -1, lastLine = null;
-  function ui(tt) {
-    const scrub = $('scrub');
-    if (document.activeElement !== scrub || !scrubbing) scrub.value = tt;
-    $('time').textContent = `${fmtTime(tt)} / ${fmtTime(N.duration)}`;
-    const k = sceneAt(tt), sc = scenes[k];
-    let ln = '';
-    if (!started) ln = 'Press play to start.';
-    else for (const x of sc.sentences) if (tt >= x.start - 0.05) ln = x.text;
-    if (k !== lastScene) {
-      $('kicker').textContent = `Chapter ${k + 1} of ${scenes.length} · ${sc.title}`;
-      document.querySelectorAll('#chapters button').forEach((b, i) => b.setAttribute('aria-current', String(i === k)));
-      lastScene = k;
-    }
-    if (ln !== lastLine) { $('line').textContent = ln; lastLine = ln; }
-  }
-
-  function frame(now) {
-    const dt = (now - last) / 1000; last = now;
-    if (playing) {
-      t += dt * rate;
-      if (audioOK && !audio.paused) {
-        const at = audio.currentTime;
-        if (Math.abs(at - t) > 0.12) t = at;
-      }
-      if (t >= N.duration) { t = N.duration; pause(); showReplay(); }
-    }
-    render(clock());
-    ui(started ? t : 0);
-    requestAnimationFrame(frame);
-  }
-
-  // ---------------------------------------------------------------- controls
-  const scrub = $('scrub');
-  scrub.max = N.duration;
-  let scrubbing = false, wasPlaying = false;
-  scrub.addEventListener('pointerdown', () => { scrubbing = true; wasPlaying = playing; if (playing) pause(); });
-  scrub.addEventListener('input', () => seek(parseFloat(scrub.value)));
-  const endScrub = () => { if (scrubbing) { scrubbing = false; if (wasPlaying) play(); } };
-  scrub.addEventListener('pointerup', endScrub);
-  scrub.addEventListener('change', endScrub);
-
-  const ticks = $('ticks');
-  scenes.slice(1).forEach((x) => { const i = document.createElement('i'); i.style.left = `${(x.start / N.duration) * 100}%`; ticks.appendChild(i); });
-
-  const list = $('chapters');
-  scenes.forEach((x, k) => {
-    const li = document.createElement('li'), b = document.createElement('button');
-    b.type = 'button';
-    b.innerHTML = `<span class="bb-player__n">${fmtTime(x.start)}</span><span></span>`;
-    b.lastChild.textContent = x.title;
-    b.addEventListener('click', () => { seek(x.start + 0.01); if (!playing) play(); });
-    li.appendChild(b); list.appendChild(li);
-  });
-
-  $('start').addEventListener('click', () => { if (t >= N.duration - 0.05) t = 0; play(); });
-  $('play').addEventListener('click', () => (playing ? pause() : play()));
-  const RATES = [1, 1.25, 1.5, 0.75];
-  $('rate').addEventListener('click', () => {
-    rate = RATES[(RATES.indexOf(rate) + 1) % RATES.length];
-    audio.playbackRate = rate; $('rate').textContent = `${rate}×`;
-  });
-  $('cc').addEventListener('click', () => {
-    const on = $('cc').getAttribute('aria-pressed') !== 'true';
-    $('cc').setAttribute('aria-pressed', String(on)); $('caption').classList.toggle('is-off', !on);
-  });
-  $('mute').addEventListener('click', () => {
-    audio.muted = !audio.muted;
-    $('mute').setAttribute('aria-pressed', String(!audio.muted));
-    $('ic-vol').hidden = audio.muted; $('ic-mute').hidden = !audio.muted;
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.target.closest && e.target.closest('input, button') && e.key === ' ') return;
-    if (e.target.closest && e.target.closest('.bb-seg')) return; // the theme switch uses the arrow keys
-    if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); }
-    else if (e.key === 'ArrowRight' && e.target !== scrub) { seek(t + 5); }
-    else if (e.key === 'ArrowLeft' && e.target !== scrub) { seek(t - 5); }
+  readColors();
+  const start = $('start'), classify = scenes.find((x) => x.id === 'classify');
+  const p = player(document.querySelector('.bb-player'), {
+    scenes, render, audio: $('audio'), duration: N.duration, drift: 0.12,
+    poster: classify.start + classify.dur - 0.6, // the stage before the first play
+    idle: 'Press play to start.', step: 5,
+    kicker: (x, k, n) => `Chapter ${k + 1} of ${n} · ${x.title}`,
+    onEnd: () => {
+      start.hidden = false;
+      start.querySelector('.bb-player__label').textContent = 'Replay';
+      start.querySelector('.bb-player__hint').textContent = 'From the beginning';
+    },
   });
 
   // theme: Bluebonnet's Auto / Light / Dark switch (drawn before first paint by bluebonnet-theme.js); the canvas
-  // rereads its colors on a pick, or on a system flip while on Auto. render() runs every frame, so that is enough.
-  readColors();
-  themeToggle($('themeSeg'), { key: 'zipvor-theme', onChange: readColors });
+  // rereads its colors and redraws on a pick, or on a system flip while on Auto.
+  themeToggle($('themeSeg'), { key: 'zipvor-theme', onChange: () => { readColors(); p.draw(); } });
 
   $('voice').textContent = N.voice;
   new ResizeObserver(resize).observe($('stage'));
-  if (document.fonts) document.fonts.ready.then(() => render(clock()));
+  if (document.fonts) document.fonts.ready.then(() => p.draw());
   resize();
-  ui(0);
-  requestAnimationFrame(frame);
 
   // deep link: #t=95 opens paused at 1:35; ?frame shows only the stage (for thumbnails)
   const m = /t=([\d.]+)/.exec(location.hash);
-  if (m) seek(parseFloat(m[1]));
+  if (m) p.seek(parseFloat(m[1]));
   if (/[?&]frame/.test(location.search)) document.documentElement.classList.add('frame-only');
 
   // debug hook for screenshots: window.__seek(seconds)
-  window.__seek = (v) => { seek(v); render(t); };
+  window.__seek = (v) => p.seek(v);
   window.__stats = { NS, nCentroidIn, nTouch, nIn, nEdge, nVisited, missed: missed >= 0 ? zips[missed] : null, ringCount };
 })();

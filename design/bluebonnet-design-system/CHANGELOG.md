@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2 player script · Dec 19, 2026
+
+- `player(el, { scenes, render })` in `bluebonnet-report.js` runs a `.bb-player`: the clock, play/pause/replay, prev/next, time, scrub and ticks, chapters, the caption (text, HTML or timed cues), Space/K and arrow keys, speed, mute and captions buttons, and narration clips (one per scene or one for the whole timeline) that drive the clock and fall back to it when the server can't seek. Reduced motion turns off autoplay. Types in `bluebonnet-report.d.ts`. From the topology, ZIP radius and ERCOT duck-curve explainers, which now use it.
+- `.bb-btn > svg[hidden]` hides any button icon swapped with the hidden attribute, not only in icon buttons.
+
 ## 1.2 plot and map heights, player options · Dec 19, 2026
 
 - `--bb-plot-h` / `--bb-plot-h-sm` on `.bb-chart__plot`.

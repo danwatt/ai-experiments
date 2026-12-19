@@ -1,3 +1,5 @@
+import { player } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+
 (function () {
   'use strict';
 
@@ -348,183 +350,69 @@
 
   // ---------- playback ----------
 
-  // One clock runs the whole walk-through. Each scene moves the chart into its frame (anim), then holds with
-  // its annotations. Silent, the hold is long enough to read the caption; with voiceover on, the scene's
+  // player() runs one clock for the whole walk-through. Each scene moves the chart into its frame (settle), then
+  // holds with its annotations. Silent, the hold is long enough to read the caption; with voiceover on, the scene's
   // narration clip sets its length. Every position is drawn from the clock, so the scrub and chapters just seek.
-  const $ = id => document.getElementById(id);
-  const playBtn = $('play'), scrub = $('scrub');
-  let TL = [], total = 0;                     // per scene: { start, anim, len }; total in ms
-  let t = 0, idx = -1, settled = false, playing = !reduced, raf = 0, last = 0;
-  let until = 0;                              // see settle()
-  let from = null;                            // a jump animates from wherever the chart was: { k, f }
+  const VO = window.DUCK_VOICEOVER;
+  const voBtn = document.getElementById('vo');
+  let voiceOn = false, p = null;
+  let settled = false;
+  let from = null;  // a step or chapter jump animates from wherever the chart was: { k, f }
 
   const stepLabel = s => s.step.replace('{y0}', D.y0).replace('{y1}', D.y1);
-  const mmss = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
-  const clipFor = k => voiceOn && VO && VO[D.season.name] && VO[D.season.name][k];
 
-  function retime() {
-    let at = 0;
-    TL = SCENES.map((s, k) => {
-      const anim = reduced ? 0 : k === 0 ? 2200 : s.dur || 1400;
-      const clip = clipFor(k);
-      const len = clip ? Math.max(anim, clip.duration * 1000) + 900 : anim + Math.max(6000, words(s.text(D)) * 300 + 1500);
-      const e = { start: at, anim, len };
-      at += len;
-      return e;
+  function scenes() {
+    return SCENES.map((s, k) => {
+      const anim = reduced ? 0 : k === 0 ? 2.2 : (s.dur || 1400) / 1000;
+      const clip = voiceOn && VO && VO[D.season.name] && VO[D.season.name][k];
+      const html = s.text(D);
+      const length = clip ? Math.max(anim, clip.duration) + 0.9 : anim + Math.max(6, words(html) * 0.3 + 1.5);
+      return { title: s.title(D), chapter: stepLabel(s), html, length, settle: anim, audio: clip ? clip.file : undefined };
     });
-    total = at;
-    scrub.max = (total / 1000).toFixed(1);
-    $('ticks').innerHTML = TL.slice(1).map(e => `<i style="left: ${(100 * e.start / total).toFixed(2)}%"></i>`).join('');
-    $('chapters').innerHTML = SCENES.map((s, k) =>
-      `<li><button type="button" data-k="${k}" aria-current="${k === idx}"><span class="bb-player__n">${mmss(TL[k].start)}</span>${stepLabel(s)}</button></li>`).join('');
   }
 
-  const sceneAt = ms => { let k = 0; while (k < TL.length - 1 && TL[k + 1].start <= ms) k++; return k; };
-
-  function enter(k) {
-    idx = k;
-    settled = false;
-    gNotes.selectAll('*').remove();
-    const scene = SCENES[k];
-    ghost = scene.ghost ? scene.ghost(D) : null;
-    const text = scene.text(D);
-    $('kicker').textContent = `Step ${k + 1} of ${SCENES.length}`;
-    $('title').textContent = scene.title(D);
-    $('line').innerHTML = text;
-    svg.attr('aria-label', `${scene.title(D)}. ${text.replace(/<[^>]+>/g, '')}`);
-    document.querySelectorAll('#chapters button').forEach((b, i) => b.setAttribute('aria-current', String(i === k)));
-    $('prev').disabled = k === 0;
-    $('next').disabled = k === SCENES.length - 1;
-  }
-
-  // draw the walk-through at ms on the clock
-  function seek(ms) {
-    t = Math.max(0, Math.min(total, ms));
-    const k = sceneAt(t);
-    if (k !== idx) { enter(k); if (from && from.k !== k) from = null; }
-    const e = TL[k], o = t - e.start;
+  // draw the walk-through at o seconds into scene k
+  function drawAt(o, sc, info) {
+    const k = info.index;
+    if (info.cause === 'jump') from = { k, f: Object.assign({}, frame) };
+    else if (info.cause === 'seek' || (from && from.k !== k)) from = null;
     const a = from && from.k === k ? from.f
       : k === 0 ? Object.assign(SCENES[0].frame(D), { draw: 0 })
       : Object.assign(SCENES[k - 1].frame(D), { draw: 1 });
     const b = Object.assign(SCENES[k].frame(D), { draw: 1 });
-    const p = e.anim ? d3.easeCubicInOut(Math.min(1, o / e.anim)) : 1;
-    Object.keys(b).forEach(key => { frame[key] = a[key] + (b[key] - a[key]) * p; });
+    const e = sc.settle ? d3.easeCubicInOut(Math.min(1, o / sc.settle)) : 1;
+    Object.keys(b).forEach(key => { frame[key] = a[key] + (b[key] - a[key]) * e; });
     render();
-    if (o >= e.anim && !settled) { settled = true; notesFor(SCENES[k], true); }
-    else if (o < e.anim && settled) { settled = false; gNotes.selectAll('*').remove(); }
-    $('time').textContent = `${mmss(t)} / ${mmss(total)}`;
-    if (!scrubbing) scrub.value = (t / 1000).toFixed(1);
-    scrub.setAttribute('aria-valuetext', `${mmss(t)} of ${mmss(total)}, step ${k + 1} of ${SCENES.length}`);
+    if (o >= sc.settle && !settled) { settled = true; notesFor(SCENES[k], true); }
+    else if (o < sc.settle && settled) { settled = false; gNotes.selectAll('*').remove(); }
   }
 
-  // a seek the reader asked for: the chart, then the narration, follow it
-  function seekTo(ms) { from = null; until = 0; seek(ms); voiceAt(); }
-  function jump(k) {
-    from = { k, f: Object.assign({}, frame) };
-    idx = -1;  // re-enter even if it is the current step
-    seek(TL[k].start);
-    voiceAt();
-    if (!playing) settle();
+  function enter(sc, k) {
+    settled = false;
+    gNotes.selectAll('*').remove();
+    ghost = SCENES[k].ghost ? SCENES[k].ghost(D) : null;
+    svg.attr('aria-label', `${sc.title}. ${sc.html.replace(/<[^>]+>/g, '')}`);
   }
 
-  // paused, the clock still runs to the end of the step's move, so stepping or pausing mid-move lands on the
-  // finished chart with its annotations
-  function settle() {
-    until = TL[idx].start + TL[idx].anim;
-    if (t < until && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
-  }
+  function voiceOff() { voiceOn = false; voBtn.setAttribute('aria-pressed', 'false'); }
 
-  function tick(now) {
-    raf = 0;
-    if (!playing && t >= until) return;
-    let nt = t + Math.min(1000, now - last);  // real time, even at a throttled frame rate; a long gap (hidden tab) counts as 1 s
-    last = now;
-    if (!playing) nt = Math.min(nt, until);
-    const e = TL[idx], clip = clipFor(idx);
-    if (clip && voiceSync && !voice.paused && !voice.ended) {
-      const vt = e.start + voice.currentTime * 1000;
-      if (Math.abs(vt - nt) > 250) nt = vt;                    // follow the narration if it drifts or stalls
-      nt = Math.min(nt, e.start + e.len - 1);                  // and don't leave the step while it is still talking
-    }
-    if (nt >= total) { seek(total); finish(); return; }
-    const k = idx;
-    seek(nt);
-    if (idx !== k) voiceAt();
-    raf = requestAnimationFrame(tick);
+  function load(season) {
+    D = build(season);
+    layout();
+    if (p) { p.setScenes(scenes(), { keep: false }); return; }
+    p = player(document.querySelector('.bb-player'), {
+      scenes: scenes(), render: drawAt, onScene: enter,
+      chapters: document.getElementById('chapters'), chapterPlays: false, autoplay: true,
+      kicker: (s, k, n) => `Step ${k + 1} of ${n}`,
+      onAudioError: () => {
+        voBtn.disabled = true;
+        voBtn.lastChild.textContent = ' Voiceover unavailable';
+        if (voiceOn) { voiceOff(); p.setScenes(scenes()); }
+      }
+    });
   }
-
-  function setPlayButton(state) {
-    playBtn.setAttribute('aria-label', state);
-    ['Play', 'Pause', 'Replay'].forEach(s => $('ic-' + s.toLowerCase()).toggleAttribute('hidden', s !== state));  // SVG has no .hidden
-  }
-
-  function play() {
-    if (t >= total) { from = null; idx = -1; seek(0); }
-    playing = true;
-    setPlayButton('Pause');
-    voiceAt();
-    last = performance.now();
-    if (!raf) raf = requestAnimationFrame(tick);
-  }
-
-  function pause(state = 'Play', finishMove = true) {
-    playing = false;
-    cancelAnimationFrame(raf); raf = 0;
-    voice.pause();
-    setPlayButton(state);
-    if (finishMove) settle();
-  }
-
-  const finish = () => pause('Replay');
 
   // ---------- voiceover (optional) ----------
-
-  const VO = window.DUCK_VOICEOVER;
-  const voBtn = $('vo');
-  const voice = new Audio();
-  voice.preload = 'auto';
-  let voiceOn = false, voiceFile = '', voiceSync = false;
-
-  // one narration clip per scene, starting with the scene; put it where the clock is
-  function voiceAt() {
-    const clip = idx >= 0 && clipFor(idx);
-    if (!clip) { voice.pause(); return; }
-    const s = Math.min((t - TL[idx].start) / 1000, clip.duration);
-    const here = voiceFile === clip.file && Math.abs(voice.currentTime - s) < 0.3;  // resuming: leave it be
-    if (voiceFile !== clip.file) { voice.src = voiceFile = clip.file; }
-    if (!here) try { voice.currentTime = s; } catch (e) {}
-    // the clock follows the narration only where the clip could be put at the clock's place (a server
-    // without range requests can't seek, and the clip restarts)
-    const r = voice.seekable;
-    voiceSync = here || s < 0.3 || Array.from({ length: r.length }, (_, i) => r.start(i) <= s && s <= r.end(i)).some(Boolean);
-    if (playing && s < clip.duration) voice.play().catch(playFailed);
-    else voice.pause();
-  }
-
-  function playFailed(e) {
-    if (e && e.name === 'AbortError') return;                                  // a newer src or seek took over
-    if (e && e.name === 'NotAllowedError') { if (playing) pause(); return; }  // browser blocked autoplay
-    voiceUnavailable();
-  }
-
-  // keep the reader's place in the step when the timeline changes length
-  function rescale(fn) {
-    const k = Math.max(0, idx), o = t - (TL[k] ? TL[k].start : 0);
-    fn();
-    retime();
-    from = null; idx = -1;
-    seek(TL[k].start + Math.min(o, TL[k].len - 1));
-    if (!playing) settle();
-  }
-
-  function voiceUnavailable() {
-    voBtn.disabled = true;
-    voBtn.lastChild.textContent = ' Voiceover unavailable';
-    if (voiceOn) rescale(() => { voiceOn = false; voBtn.setAttribute('aria-pressed', 'false'); });
-    voice.pause();
-  }
-
-  voice.addEventListener('error', () => { if (voiceOn) voiceUnavailable(); });
 
   voBtn.hidden = !VO;
   voBtn.addEventListener('click', () => {
@@ -532,47 +420,16 @@
       // turning narration on also starts playback, from the top of this step's clip
       voiceOn = true;
       voBtn.setAttribute('aria-pressed', 'true');
-      const k = Math.max(0, idx);
-      retime();
-      jump(k);
-      play();
+      const k = Math.max(0, p.index);
+      p.setScenes(scenes());
+      p.go(k);
+      p.play();
     } else {
-      rescale(() => { voiceOn = false; voBtn.setAttribute('aria-pressed', 'false'); });
-      voice.pause();
+      voiceOff();
+      p.setScenes(scenes());  // keeps the reader's place in the step
     }
   });
 
-  function load(season) {
-    D = build(season);
-    layout();
-    retime();
-    from = null; idx = -1;
-    seek(0);
-    if (playing) play(); else { setPlayButton('Play'); settle(); }
-  }
-
-  playBtn.addEventListener('click', () => (playing ? pause() : play()));
-  $('prev').addEventListener('click', () => { if (idx > 0) jump(idx - 1); });
-  $('next').addEventListener('click', () => { if (idx < SCENES.length - 1) jump(idx + 1); });
-  $('chapters').addEventListener('click', e => {
-    const b = e.target.closest('[data-k]');
-    if (b) jump(+b.dataset.k);
-  });
-
-  // dragging the scrub pauses, then picks up again where it was let go
-  let scrubbing = false, wasPlaying = false;
-  scrub.addEventListener('pointerdown', () => { scrubbing = true; wasPlaying = playing; until = 0; if (playing) pause('Play', false); });
-  scrub.addEventListener('input', () => seekTo(scrub.value * 1000));
-  const endScrub = () => { if (!scrubbing) return; scrubbing = false; if (wasPlaying) play(); };
-  scrub.addEventListener('pointerup', endScrub);
-  scrub.addEventListener('change', endScrub);
-
-  document.addEventListener('keydown', e => {
-    if (e.target.closest('input, select, textarea')) return;
-    if (e.key === 'ArrowRight' && idx < SCENES.length - 1) jump(idx + 1);
-    else if (e.key === 'ArrowLeft' && idx > 0) jump(idx - 1);
-    else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); playBtn.click(); }
-  });
   document.querySelectorAll('input[name=season]').forEach(r => r.addEventListener('change', () => load(r.value)));
 
   function legend() {
@@ -590,8 +447,8 @@
   // redraw at the current state without replaying anything
   function redraw() {
     layout();
-    render();
-    if (settled) notesFor(SCENES[idx], false);
+    if (p) p.draw();
+    if (settled) notesFor(SCENES[p.index], false);
     legend();
   }
 

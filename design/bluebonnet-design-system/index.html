@@ -590,24 +590,23 @@
 
       <div class="part part--wide"><h3>Player for a narrated explainer</h3>
         <div class="part__demo">
-          <div class="bb-player">
+          <div class="bb-player" id="spec-player">
             <div class="bb-player__stage" style="--bb-player-ratio: 16 / 6">
-              <button class="bb-player__start" type="button"><span class="bb-player__disc"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="bb-player__label">Play explainer</span><span class="bb-player__hint">Sound on · 3:36</span></button>
+              <svg id="spec-player-svg" viewBox="0 0 800 300" role="img" aria-label="Survey sites across Central Texas, turning blue as the bloom moves north"></svg>
+              <button class="bb-player__start" type="button"><span class="bb-player__disc"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="bb-player__label">Play explainer</span><span class="bb-player__hint">No sound · 0:40</span></button>
             </div>
             <div class="bb-player__controls">
-              <button class="bb-btn bb-btn--secondary bb-btn--icon" type="button" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
-              <span class="bb-player__time">0:48 / 3:36</span>
-              <div class="bb-player__scrub"><div class="bb-player__ticks"><i style="left: 22%"></i><i style="left: 47%"></i><i style="left: 76%"></i></div><input class="bb-slider" type="range" min="0" max="216" value="48" aria-label="Seek"></div>
-              <button class="bb-btn bb-btn--secondary bb-btn--icon" type="button" aria-pressed="true" aria-label="Captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg></button>
+              <button class="bb-btn bb-btn--quiet bb-btn--icon" type="button" data-bb-player="prev" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="2.5" height="14" rx="1"/><path d="M19 5.9v12.2a.9.9 0 0 1-1.4.75L9 12.75a.9.9 0 0 1 0-1.5l8.6-6.1a.9.9 0 0 1 1.4.75z"/></svg></button>
+              <button class="bb-btn bb-btn--secondary bb-btn--icon" type="button" data-bb-player="play" aria-label="Play"><svg data-bb-icon="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg data-bb-icon="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg data-bb-icon="replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg></button>
+              <button class="bb-btn bb-btn--quiet bb-btn--icon" type="button" data-bb-player="next" aria-label="Next chapter"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="16.5" y="5" width="2.5" height="14" rx="1"/><path d="M5 5.9v12.2a.9.9 0 0 0 1.4.75l8.6-6.1a.9.9 0 0 0 0-1.5L6.4 5.15A.9.9 0 0 0 5 5.9z"/></svg></button>
+              <span class="bb-player__time">0:00 / 0:00</span>
+              <div class="bb-player__scrub"><div class="bb-player__ticks"></div><input class="bb-slider" type="range" aria-label="Seek"></div>
+              <button class="bb-btn bb-btn--secondary bb-btn--icon" type="button" data-bb-player="captions" aria-pressed="true" aria-label="Captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg></button>
             </div>
-            <div class="bb-player__caption" style="--bb-player-caption-h: 0"><p class="bb-player__kicker">Chapter 2 of 4 · Why Llano first</p><p class="bb-player__line">Granite soils warm early, so the Hill Country blooms a week ahead of the coast.</p></div>
+            <div class="bb-player__caption" style="--bb-player-caption-h: 0" aria-live="polite"><p class="bb-player__kicker">&nbsp;</p><p class="bb-player__line">&nbsp;</p></div>
           </div>
-          <ol class="bb-player__chapters">
-            <li><button type="button"><span class="bb-player__n">0:00</span>The first blue</button></li>
-            <li><button type="button" aria-current="true"><span class="bb-player__n">0:48</span>Why Llano first</button></li>
-            <li><button type="button"><span class="bb-player__n">1:42</span>The wave north</button></li>
-            <li><button type="button"><span class="bb-player__n">2:44</span>Counting it</button></li>
-          </ol>
+          <ol class="bb-player__chapters"></ol>
+          <p><code>player(el, { scenes, render })</code> from <code>report.js</code> runs it: the clock, play/pause/replay, prev/next, time, scrub ticks, chapters, the caption (text, HTML or timed <code>cues</code>), Space and the arrow keys (here only while focus is in the player: <code>keys: "player"</code>), and a narration clip per scene (or one for the whole timeline) that drives the clock. Mark buttons <code>data-bb-player="play"</code> (<code>prev</code>, <code>next</code>, <code>mute</code>, <code>captions</code>, <code>rate</code>) and their icons <code>data-bb-icon</code>.</p>
         </div>
       </div>
     </div>
@@ -1062,7 +1061,7 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
 })();
 </script>
 <script type="module">
-import { sparkline, segmented, yearRange, footnotes, combobox, fmt, heatStrip, sourceCells } from "./dist/1.2/bluebonnet-report.js";
+import { sparkline, segmented, yearRange, footnotes, combobox, fmt, heatStrip, sourceCells, player } from "./dist/1.2/bluebonnet-report.js";
 import { basemap, bins, continuous, rampLegend, mapPanel, markerLegend } from "./dist/1.2/bluebonnet-map.js";
 import texas from "./dist/1.2/maps/texas.js";
 import { COUNTIES } from "./templates/sample-data.js";
@@ -1097,6 +1096,36 @@ yearRange(document.getElementById("spec-range"), { min: 2000, max: 2026, from: 2
   markerLegend(document.getElementById("spec-sizes"), { title: "Reports at the site", sizes: { values: [10, 50, 200], r: (v) => 2 + Math.sqrt(v) * 1.4, format: fmt.num, color: "var(--chart-1)" } });
 }
 footnotes(document.querySelector(".spec-report"));
+{
+  // Player: survey sites turn blue as the bloom moves north from Llano. render() draws any moment from the clock.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("spec-player-svg");
+  const el = (tag, attrs, parent = svg) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.append(n); return n; };
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const sites = Array.from({ length: 64 }, () => { const x = 40 + rnd() * 720, y = 30 + rnd() * 230; return { x, y, when: Math.min(1, Math.max(0, (270 - y) / 240 + Math.hypot(x - 330, y - 255) / 2400 + (rnd() - 0.5) * 0.12)) }; });
+  const ring = el("circle", { cx: 330, cy: 250, r: 44, fill: "none", "stroke-width": 1.5, "stroke-dasharray": "4 4" });
+  const llano = el("text", { x: 382, y: 262, "font-size": 13 }); llano.textContent = "Llano";
+  const dots = sites.map((d) => el("circle", { cx: d.x.toFixed(1), cy: d.y.toFixed(1) }));
+  const count = el("text", { x: 24, y: 36, "font-size": 18, "font-weight": 600 });
+  ring.style.stroke = "var(--ink-muted)"; llano.style.fill = "var(--ink-muted)"; count.style.fill = "var(--ink)";
+  const scenes = [
+    { title: "The first blue", length: 8, caption: "The first bluebonnets open on the granite soils around Llano in early March." },
+    { title: "Why Llano first", length: 10, caption: "Granite soils warm early, so the Hill Country blooms a week ahead of the coast." },
+    { title: "The wave north", length: 12, cues: [
+      { start: 0, text: "From there the bloom moves north, about 20 miles a week." },
+      { start: 6, text: "By early April it reaches the Blackland Prairie." } ] },
+    { title: "Counting it", length: 10, caption: "Volunteers log each site the day its first flowers open." },
+  ];
+  player(document.getElementById("spec-player"), {
+    scenes, keys: "player",
+    render(t, scene, { index: k }) {
+      const f = Math.min(1, t / scene.length);
+      const p = k === 0 ? 0.1 * f : k === 1 ? 0.1 : k === 2 ? 0.1 + 0.9 * f : 1;
+      dots.forEach((d, i) => { const on = p >= sites[i].when; d.setAttribute("r", on ? 6 : 3); d.style.fill = on ? "var(--bluebonnet)" : "var(--line-strong)"; });
+      ring.style.opacity = llano.style.opacity = k === 1 ? 1 : 0;
+      count.textContent = k === 3 ? `${Math.round(sites.length * Math.min(1, f * 1.5))} sites in bloom` : "";
+    },
+  });
+}
 const comboOut = document.getElementById("spec-combo-out");
 combobox(document.getElementById("spec-combo"), {
   items: [...COUNTIES].sort((a, b) => b.r2026 - a.r2026), label: (c) => c.county, meta: (c) => `${c.r2026} reports`, limit: 6,

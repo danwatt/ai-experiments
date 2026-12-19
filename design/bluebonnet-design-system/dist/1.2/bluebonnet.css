@@ -468,7 +468,7 @@
 .bb-btn--icon { width: var(--control-h); padding: 0; justify-content: center; flex: none; }
 .bb-btn--icon.bb-btn--sm { width: var(--control-h-sm); }
 .bb-btn--icon > svg { width: 20px; height: 20px; flex: none; }
-.bb-btn--icon > svg[hidden] { display: none; }
+.bb-btn > svg[hidden] { display: none; }
 .bb-btn--primary, .bb-btn--primary:visited { background: var(--bluebonnet); color: var(--on-bluebonnet); }
 .bb-btn--primary:is(:hover, .is-hover):not(:disabled) { background: var(--bluebonnet-deep); color: var(--on-bluebonnet); }
 .bb-btn--accent, .bb-btn--accent:visited { background: var(--paintbrush); color: var(--on-paintbrush); }
@@ -1076,9 +1076,10 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
    <ol class="bb-player__chapters"><li><button type="button" aria-current="true"><span class="bb-player__n">0:00</span>Title</button></li></ol>
    The stage is 16:9 (--bb-player-ratio), at least --bb-player-min-h tall (so a wide chart stays readable on a phone), on
    --bb-player-stage-bg (surface-sunken; set it to var(--surface) when the drawing has sunken fills of its own). A caption can
-   start with a <h2 class="bb-player__title">. The page's script runs the playback: hide the start button once playing, swap
-   play/pause icons with the hidden attribute (SVG elements have no .hidden property), add .is-off to the caption when
-   captions are off, so the bar keeps its height. */
+   start with a <h2 class="bb-player__title">. player() in bluebonnet-report.js runs the playback: mark buttons
+   data-bb-player="play | prev | next | mute | captions | rate" and their icons data-bb-icon="play | pause | replay |
+   sound | muted" (swapped with the hidden attribute); it hides the start button once playing and adds .is-off to the
+   caption when captions are off, so the bar keeps its height. */
 .bb-player { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-raised); overflow: hidden; }
 .bb-player__stage { --bb-halo: var(--bb-player-stage-bg, var(--surface-sunken)); position: relative; width: 100%; aspect-ratio: var(--bb-player-ratio, 16 / 9); min-height: var(--bb-player-min-h, 0); background: var(--bb-player-stage-bg, var(--surface-sunken)); }
 .bb-player__stage > :is(canvas, svg) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }

@@ -1,4 +1,4 @@
-import { themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { themeToggle, player } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 (function () {
   "use strict";
@@ -729,88 +729,11 @@ import { themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/blue
   });
 
   // ---------- timeline ----------
+  // player() (Bluebonnet) runs the clock, the narration, the scrub, the chapters and the captions;
+  // each scene lasts its narration plus TAIL, and draw() paints whatever it was last told to.
   const N = window.NARRATION;
-  const DATA = N ? N.scenes : [];
-  const TIMES = DATA.map((s) => ({
-    id: s.id, title: s.title, cues: s.cues,
-    dur: s.duration + TAIL,
-    audio: (() => { const a = new Audio(s.audio); a.preload = "auto"; return a; })(),
-  }));
-  let total = 0; TIMES.forEach((s) => { s.start = total; total += s.dur; });
-
-  let cur = 0, tIn = 0, playing = false, started = false, last = 0, muted = false, captions = true;
-  const caption = document.getElementById("caption");
-  const scrub = document.getElementById("scrub");
-  const timeEl = document.getElementById("time");
-  const chapters = document.getElementById("chapters");
-  const playLabel = document.getElementById("playLabel"), playIcon = document.getElementById("playIcon");
-
-  TIMES.forEach((s, i) => {
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    b.type = "button";
-    b.innerHTML = `<span class="bb-player__n">${i + 1}</span>${s.title}`;
-    b.addEventListener("click", () => seek(s.start + 0.001, true));
-    li.appendChild(b); chapters.appendChild(li);
-  });
-
-  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-
-  function stopAudio() { TIMES.forEach((s) => { s.audio.pause(); }); }
-  function syncAudio() {
-    const s = TIMES[cur];
-    TIMES.forEach((o, i) => { if (i !== cur) o.audio.pause(); });
-    if (!playing) { s.audio.pause(); return; }
-    s.audio.muted = muted;
-    if (tIn < s.audio.duration - 0.05 || isNaN(s.audio.duration)) {
-      if (Math.abs(s.audio.currentTime - tIn) > 0.25) { try { s.audio.currentTime = tIn; } catch (e) {} }
-      if (s.audio.paused) s.audio.play().catch(() => {});
-    }
-  }
-  function seek(gt, keepPlaying) {
-    gt = clamp(gt, 0, total - 0.001);
-    let i = TIMES.findIndex((s) => gt >= s.start && gt < s.start + s.dur);
-    if (i < 0) i = TIMES.length - 1;
-    cur = i; tIn = gt - TIMES[i].start;
-    if (!started) { started = true; document.getElementById("start").hidden = true; }
-    if (keepPlaying && !playing) setPlaying(true);
-    syncAudio(); draw(); ui();
-  }
-  function setPlaying(p) {
-    playing = p;
-    if (p && !started) { started = true; document.getElementById("start").hidden = true; }
-    if (p && cur === TIMES.length - 1 && tIn >= TIMES[cur].dur - 0.05) { cur = 0; tIn = 0; }
-    playLabel.textContent = p ? "Pause" : "Play";
-    playIcon.innerHTML = p ? '<path d="M8 5v14M16 5v14"/>' : '<path d="M7 5v14l12-7z"/>';
-    last = performance.now();
-    syncAudio(); ui();
-    if (p) requestAnimationFrame(tick);
-  }
-  function tick(now) {
-    if (!playing) return;
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    const s = TIMES[cur];
-    // the audio is the clock while it plays; the picture runs on after it ends
-    if (!s.audio.paused && !s.audio.ended && s.audio.currentTime > 0) tIn = s.audio.currentTime;
-    else tIn += dt;
-    if (tIn >= s.dur) {
-      if (cur < TIMES.length - 1) { cur++; tIn = 0; syncAudio(); }
-      else { tIn = s.dur; setPlaying(false); }
-    }
-    draw(); ui();
-    requestAnimationFrame(tick);
-  }
-  let lastCue = "";
-  function ui() {
-    const s = TIMES[cur]; if (!s) return;
-    const gt = s.start + tIn;
-    scrub.value = Math.round((gt / total) * 1000);
-    timeEl.textContent = `${mmss(gt)} / ${mmss(total)}`;
-    [...chapters.querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-current", i === cur ? "true" : "false"));
-    let cue = "";
-    if (started) for (const c of s.cues) if (tIn >= c.start - 0.05) cue = c.text;
-    if (cue !== lastCue) { caption.textContent = cue || " "; lastCue = cue; }
-  }
+  const SCENES = (N ? N.scenes : []).map((s) => ({ id: s.id, title: s.title, cues: s.cues, audio: s.audio, length: s.duration + TAIL }));
+  let view = { t: 3.0, k: 0, started: false }; // t seconds into scene k; before the first play, the poster
 
   function draw() {
     if (!C.ink) readColors();
@@ -818,41 +741,21 @@ import { themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/blue
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.fillStyle = C.sunken; ctx.fillRect(0, 0, W, H);
-    const s = TIMES[cur];
+    const s = SCENES[view.k];
     if (!s) return;
-    const q = (i) => (s.cues[i] ? s.cues[i].start : s.dur);
-    eyebrow(ctx, cur + 1, s.title);
+    const q = (i) => (s.cues[i] ? s.cues[i].start : s.length);
+    eyebrow(ctx, view.k + 1, s.title);
     ctx.save();
-    scenes[cur](started ? tIn : 3.0, q, s.dur);
+    scenes[view.k](view.t, q, s.length);
     ctx.restore();
     // progress through this scene
     ctx.fillStyle = rgba(C.blue, 0.8);
-    ctx.fillRect(0, H - 4, W * (started ? tIn / s.dur : 0), 4);
+    ctx.fillRect(0, H - 4, W * (view.started ? view.t / s.length : 0), 4);
   }
 
-  // ---------- controls ----------
-  document.getElementById("start").addEventListener("click", () => { seek(0); setPlaying(true); });
-  document.getElementById("play").addEventListener("click", () => setPlaying(!playing));
-  scrub.addEventListener("input", () => seek((scrub.value / 1000) * total, false));
-  const muteBtn = document.getElementById("mute");
-  muteBtn.addEventListener("click", () => {
-    muted = !muted;
-    TIMES.forEach((s) => (s.audio.muted = muted));
-    muteBtn.setAttribute("aria-pressed", String(muted));
-    document.getElementById("muteLabel").textContent = muted ? "Unmute" : "Mute";
-    document.getElementById("waves").style.display = muted ? "none" : "";
-  });
-  const ccBtn = document.getElementById("cc");
-  ccBtn.addEventListener("click", () => {
-    captions = !captions;
-    document.getElementById("captionBox").classList.toggle("is-off", !captions);
-    ccBtn.setAttribute("aria-pressed", String(captions));
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.target.closest && e.target.closest("input, textarea, .bb-seg")) return; // the theme switch uses the arrow keys
-    if (e.key === " " || e.key === "k") { e.preventDefault(); setPlaying(!playing); }
-    else if (e.key === "ArrowRight") { e.preventDefault(); seek(TIMES[Math.min(cur + 1, TIMES.length - 1)].start + 0.001, playing); }
-    else if (e.key === "ArrowLeft") { e.preventDefault(); seek(tIn > 1.5 ? TIMES[cur].start : TIMES[Math.max(cur - 1, 0)].start, playing); }
+  const p = player(document.querySelector(".bb-player"), {
+    scenes: SCENES, poster: 3.0, numbers: "index", kicker: null, restartAfter: 1.5,
+    render: (t, s, info) => { view = { t, k: info.index, started: info.started }; draw(); },
   });
 
   // dev hook: ?t=seconds jumps there paused
@@ -860,9 +763,8 @@ import { themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/blue
   readColors();
   (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
     resize();
-    if (qs.has("t")) seek(parseFloat(qs.get("t")), false);
-    ui();
+    if (qs.has("t")) p.seek(parseFloat(qs.get("t")));
   });
   resize();
-  window.__topo = { seek, scenes: TIMES.map((s) => [s.id, s.start]) };
+  window.__topo = { seek: p.seek, scenes: p.scenes.map((e) => [e.scene.id, e.start]) };
 })();

@@ -187,3 +187,116 @@ export declare function chartNotes(
   notes: { n: number | string; title: string; when?: string; text?: string; source?: string; href?: string }[],
   opts?: { label?: string },
 ): HTMLElement;
+
+/** One scene of a narrated explainer. Give length, or start (seconds on the timeline). */
+export interface PlayerScene {
+  /** Caption title (.bb-player__title) and, without chapter, the chapter label. */
+  title?: string;
+  /** Label in the chapter list. Default: title. */
+  chapter?: string;
+  /** Seconds. */
+  length?: number;
+  /** Seconds on the timeline. Default: where the scene before ends. */
+  start?: number;
+  /** Caption line as text. */
+  caption?: string;
+  /** Caption line as HTML. */
+  html?: string;
+  /** Caption lines timed to the narration, in seconds into the scene. */
+  cues?: { start: number; text: string; end?: number }[];
+  /** URL of a narration clip that starts with the scene. */
+  audio?: string;
+  /** Seconds into the scene where its move ends: paused or stepped to, the clock still runs there. */
+  settle?: number;
+  [extra: string]: unknown;
+}
+
+export interface PlayerInfo {
+  /** Index of the scene drawn. */
+  index: number;
+  /** Its start and length, in seconds. */
+  start: number;
+  length: number;
+  /** Seconds on the timeline, and its length. */
+  time: number;
+  total: number;
+  playing: boolean;
+  /** False while a start button shows the poster. */
+  started: boolean;
+  /** prefers-reduced-motion: reduce. */
+  reduced: boolean;
+  /** Why this frame is drawn: the clock ran, the reader sought (scrub, setScenes), stepped or picked a chapter, or draw(). */
+  cause: "tick" | "seek" | "jump" | "draw";
+}
+
+export interface PlayerOptions<S extends PlayerScene = PlayerScene> {
+  scenes: S[];
+  /** Draw the explainer at t seconds into scene. */
+  render: (t: number, scene: S, info: PlayerInfo) => void;
+  /** One narration clip for the whole timeline: a URL or an <audio>. */
+  audio?: string | HTMLMediaElement | null;
+  /** Timeline length when the last scene gives a start and no length. */
+  duration?: number;
+  /** The chapter list. Default: a .bb-player__chapters right after the player, or inside it. */
+  chapters?: HTMLElement | null;
+  /** Caption kicker. Default "Chapter 2 of 8"; null leaves it alone. */
+  kicker?: ((scene: S, index: number, count: number) => string) | null;
+  /** Chapter numbers: start times (default) or 1, 2, 3. */
+  numbers?: "time" | "index";
+  /** Caption line before the first play, when there is a start button. */
+  idle?: string;
+  /** Seconds on the timeline drawn under the start button before the first play. */
+  poster?: number;
+  /** Start playing at once (not under reduced motion). */
+  autoplay?: boolean;
+  /** What prev/next and the arrow keys do: step a scene, or seek this many seconds. */
+  step?: "scene" | number;
+  /** Prev goes back to the start of the current scene when further in than this (seconds). */
+  restartAfter?: number | null;
+  /** A chapter click also starts playback. Default true. */
+  chapterPlays?: boolean;
+  /** Where Space, K and the arrow keys are heard. Default "document". */
+  keys?: "document" | "player" | false;
+  /** Speeds the rate button cycles through. */
+  rates?: number[];
+  /** Seconds the clock may drift from the narration before it is re-synced. Default 0.25. */
+  drift?: number;
+  onScene?: (scene: S, index: number) => void;
+  onEnd?: () => void;
+  /** A clip failed to load or play; narration is now off. */
+  onAudioError?: (error: unknown) => void;
+}
+
+export interface Player<S extends PlayerScene = PlayerScene> {
+  play(): void;
+  pause(): void;
+  toggle(): void;
+  /** Seconds on the timeline. */
+  seek(t: number): void;
+  /** Jump to the start of scene i. */
+  go(i: number): void;
+  prev(): void;
+  next(): void;
+  setRate(rate: number): void;
+  setMuted(muted: boolean): void;
+  /** Redraw at the current time (resize, theme change). */
+  draw(): void;
+  /** New scenes; keep: true (default) stays at the same point in the current scene. */
+  setScenes(scenes: S[], opts?: { keep?: boolean }): void;
+  /** Narration on or off. */
+  audio: boolean;
+  readonly time: number;
+  readonly total: number;
+  readonly index: number;
+  readonly playing: boolean;
+  readonly started: boolean;
+  readonly scenes: { scene: S; start: number; length: number }[];
+  destroy(): void;
+}
+
+/**
+ * Playback for a .bb-player: a clock, play/pause/replay, prev/next, time, scrub and ticks, chapters, caption,
+ * Space/K and arrow keys, and narration clips that drive the clock. Buttons: data-bb-player="play | prev | next
+ * | mute | captions | rate"; icons: data-bb-icon="play | pause | replay | sound | muted"; data-bb-label for a visible label.
+ */
+export declare function player<S extends PlayerScene = PlayerScene>(root: HTMLElement, opts: PlayerOptions<S>): Player<S>;

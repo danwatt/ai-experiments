@@ -2,11 +2,12 @@
 //
 //   import { fmt, sparkline, bars, dataTable, downloadCSV, urlState, segmented, yearRange,
 //            copyLink, footnotes, printReady, floatingTip, combobox, chartNotes, clickableRows, sourceCells,
-//            themeToggle, onThemeChange } from "./bluebonnet-report.js";
+//            themeToggle, onThemeChange, player } from "./bluebonnet-report.js";
 //
 // Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
-// wiring for the segmented control and year range, footnote numbering, print preparation and a
-// floating tip for hand-drawn charts and a combobox (search field with suggestions).
+// wiring for the segmented control and year range, footnote numbering, print preparation, a
+// floating tip for hand-drawn charts, a combobox (search field with suggestions) and the playback
+// for a narrated explainer (.bb-player).
 // Everything here works on GitHub Pages with no build step.
 
 const MINUS = "−";
@@ -646,4 +647,321 @@ export function combobox(input, { items = [], label = String, meta, onPick, onCl
   clearBtn.addEventListener("click", () => api.clear());
   api.set(null);
   return api;
+}
+
+const PLAYER_SKIP = "input, select, textarea, [contenteditable], .bb-seg, [role=radiogroup], [role=slider], [role=listbox], [role=combobox], [role=menu], [role=tablist]";
+const mmss = (s) => { s = Math.max(0, Math.floor(s + 1e-6)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+/**
+ * Playback for a .bb-player: one clock (seconds) runs the whole explainer, and every frame is drawn from it by
+ * render(t, scene, info), so seeking, scrubbing and chapters just move the clock. The player fills in the time,
+ * the scrub and its ticks, the chapter list (aria-current), the caption (kicker, title, line or timed cues) and
+ * wires play/pause/replay, prev/next, mute, captions and speed buttons, Space (or K) and the arrow keys.
+ *   const p = player(document.querySelector(".bb-player"), {
+ *     scenes: [{ title: "The first blue", length: 48, caption: "…", audio: "audio/1.mp3" }, …],
+ *     render: (t, scene, info) => draw(t, scene),   // t: seconds into the scene
+ *   });
+ * A scene has a title, a length (seconds) or a start (seconds on the timeline), and a caption: caption (text),
+ * html, or cues [{ start, text }] (seconds into the scene) for a line that follows the narration. Optional:
+ * chapter (its label in the chapter list, default title), audio (a clip that starts with the scene) and settle
+ * (seconds into the scene where its move ends: paused or stepped to, the clock still runs there).
+ * Narration: a clip per scene, or one clip for the whole timeline (options.audio, a URL or an <audio>). While a
+ * clip plays it drives the clock (re-synced when they drift apart), and holds a scene until it has finished
+ * talking; past its end the clock runs alone. Where the clip can't be put at the clock's place (a server
+ * without range requests), it stays quiet until the next clip and the clock runs alone. A clip that fails to
+ * load turns narration off and calls onAudioError.
+ * Buttons are found by data-bb-player="play | prev | next | mute | captions | rate" inside the player. In the
+ * play and mute buttons, [data-bb-icon="play | pause | replay"] and [data-bb-icon="sound | muted"] icons are
+ * swapped with the hidden attribute, and a [data-bb-label] child gets the state ("Pause", "Unmute"); without
+ * one, aria-label does. With a .bb-player__start button, the stage shows the poster time until the first play.
+ * Reduced motion: no autoplay, and a settle move jumps to its end; info.reduced tells render.
+ */
+export function player(root, {
+  scenes = [], render = () => {}, audio = null, duration,
+  chapters = root.nextElementSibling?.matches(".bb-player__chapters") ? root.nextElementSibling : root.querySelector(".bb-player__chapters"),
+  kicker = (scene, k, n) => `Chapter ${k + 1} of ${n}`, numbers = "time", idle = "", poster = 0,
+  autoplay = false, step = "scene", restartAfter = null, chapterPlays = true, keys = "document",
+  rates = [1, 1.25, 1.5, 0.75], drift = 0.25, onScene, onEnd, onAudioError,
+} = {}) {
+  const q = (s) => root.querySelector(s), btn = (n) => q(`[data-bb-player="${n}"]`);
+  const startBtn = q(".bb-player__start"), timeEl = q(".bb-player__time"), scrub = q(".bb-player__scrub input"), ticksEl = q(".bb-player__ticks");
+  const captionEl = q(".bb-player__caption"), kickerEl = q(".bb-player__kicker"), titleEl = q(".bb-player__title"), lineEl = q(".bb-player__line");
+  const playBtn = btn("play"), prevBtn = btn("prev"), nextBtn = btn("next"), muteBtn = btn("mute"), ccBtn = btn("captions"), rateBtn = btn("rate");
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const main = typeof audio === "string" ? Object.assign(new Audio(audio), { preload: "auto" }) : audio;
+  const clips = new Map(); // src → <audio>, one per scene clip, made when needed (and one scene ahead)
+  let TL = [], total = 0, time = 0, k = -1, playing = false, started = !startBtn, raf = 0, last = 0, until = -1;
+  let rate = rates[0] ?? 1, muted = false, voice = true, cur = null, synced = false, scrubbing = false, wasPlaying = false, lineKey = null;
+
+  const icons = (b, on) => b?.querySelectorAll("[data-bb-icon]").forEach((i) => i.toggleAttribute("hidden", i.dataset.bbIcon !== on));
+  const label = (b, text) => { if (!b) return; const l = b.querySelector("[data-bb-label]"); if (l) l.textContent = text; else b.setAttribute("aria-label", text); };
+  function playState(s) {
+    label(playBtn, s);
+    icons(playBtn, s === "Replay" && !playBtn?.querySelector('[data-bb-icon="replay"]') ? "play" : s.toLowerCase());
+  }
+
+  function build(list) {
+    let at = 0;
+    TL = list.map((scene) => { const start = scene.start ?? at; at = start + (scene.length ?? 0); return { scene, start }; });
+    TL.forEach((e, i) => { const end = TL[i + 1]?.start ?? (e.scene.length != null ? e.start + e.scene.length : duration ?? e.start); e.length = end - e.start; });
+    const lastE = TL[TL.length - 1];
+    total = Math.max(duration ?? 0, lastE ? lastE.start + lastE.length : 0);
+    if (lastE) lastE.length = total - lastE.start;
+    if (scrub) { scrub.min = 0; scrub.max = total.toFixed(2); scrub.step = "0.01"; }
+    if (ticksEl) ticksEl.innerHTML = TL.slice(1).map((e) => `<i style="left: ${((100 * e.start) / (total || 1)).toFixed(2)}%"></i>`).join("");
+    if (chapters) {
+      chapters.innerHTML = TL.map((e, i) => `<li><button type="button" data-k="${i}" aria-current="false"><span class="bb-player__n">${numbers === "index" ? i + 1 : mmss(e.start)}</span>${esc(e.scene.chapter ?? e.scene.title)}</button></li>`).join("");
+    }
+  }
+  const sceneAt = (t) => { let i = 0; while (i < TL.length - 1 && TL[i + 1].start <= t + 1e-6) i++; return i; };
+
+  function enter(i) {
+    k = i; lineKey = null;
+    const s = TL[i].scene;
+    if (kickerEl && kicker) kickerEl.textContent = kicker(s, i, TL.length);
+    if (titleEl) titleEl.textContent = s.title ?? "";
+    chapters?.querySelectorAll("button[data-k]").forEach((b) => b.setAttribute("aria-current", String(+b.dataset.k === i)));
+    if (step === "scene") {
+      if (prevBtn) prevBtn.disabled = i === 0 && restartAfter == null;
+      if (nextBtn) nextBtn.disabled = i === TL.length - 1;
+    }
+    clipAt(i); clipAt(i + 1); // start loading this scene's clip and the next
+    onScene?.(s, i);
+  }
+
+  function caption(local) {
+    const s = TL[k].scene;
+    let text = "", html = null;
+    if (!started) text = idle;
+    else if (s.cues) { for (const c of s.cues) if (local >= c.start - 0.05) text = c.text; }
+    else if (s.html != null) html = s.html;
+    else text = s.caption ?? "";
+    const key = html != null ? "h" + html : "t" + text;
+    if (key === lineKey || !lineEl) return;
+    lineKey = key;
+    if (html != null) lineEl.innerHTML = html; else lineEl.textContent = text || "\u00a0";
+  }
+
+  // draw the explainer at t on the clock
+  function show(t, cause) {
+    if (!TL.length) return;
+    time = Math.max(0, Math.min(total, t));
+    const i = sceneAt(time);
+    if (i !== k || cause === "jump") enter(i);
+    const e = TL[k], local = time - e.start;
+    const pt = started ? time : Math.max(0, Math.min(total, poster)), pi = started ? k : sceneAt(pt), pe = TL[pi];
+    render(pt - pe.start, pe.scene, { index: pi, start: pe.start, length: pe.length, time: pt, total, playing, started, reduced: motion.matches, cause });
+    caption(local);
+    if (timeEl) timeEl.textContent = `${mmss(time)} / ${mmss(total)}`;
+    if (scrub) {
+      if (!scrubbing) scrub.value = time.toFixed(2);
+      scrub.setAttribute("aria-valuetext", `${mmss(time)} of ${mmss(total)}, ${e.scene.chapter ?? e.scene.title ?? ""}`);
+    }
+  }
+  function begin() {
+    if (startBtn) startBtn.hidden = true; // also after a replay shows it again (onEnd)
+    if (started) return;
+    started = true;
+    lineKey = null;
+  }
+
+  // ---------- narration ----------
+  function clip(src) {
+    if (typeof src !== "string") return src;
+    let el = clips.get(src);
+    if (!el) {
+      el = Object.assign(new Audio(), { preload: "auto", src });
+      el.addEventListener("error", () => failed(el.error));
+      clips.set(src, el);
+    }
+    return el;
+  }
+  function clipAt(i) {
+    if (!voice || !TL[i]) return null;
+    if (main) return { el: main, at: 0, scene: false };
+    const src = TL[i].scene.audio;
+    return src ? { el: clip(src), at: TL[i].start, scene: true } : null;
+  }
+  const canSeek = (el, s) => { const r = el.seekable; for (let i = 0; i < r.length; i++) if (r.start(i) <= s && s <= r.end(i)) return true; return false; };
+  // put the narration where the clock is
+  function sync() {
+    const c = k >= 0 ? clipAt(k) : null;
+    for (const el of clips.values()) if (el !== c?.el) el.pause();
+    cur = c; synced = false;
+    if (!c) return;
+    const el = c.el, s = time - c.at;
+    if (!playing || (el.duration && s >= el.duration - 0.05)) { el.pause(); return; } // past its end the clock runs alone
+    if (Math.abs(el.currentTime - s) >= 0.3) {
+      if (s < 0.3) { try { el.currentTime = s; } catch (e) {} }
+      else if (el.readyState < 1) { el.pause(); el.addEventListener("loadedmetadata", () => { if (cur?.el === el) sync(); }, { once: true }); return; }
+      else if (canSeek(el, s)) { try { el.currentTime = s; } catch (e) {} }
+      else { el.pause(); return; } // the server can't seek inside the clip: the clock runs alone
+    }
+    synced = true;
+    el.muted = muted; el.playbackRate = rate;
+    if (el.paused) el.play().catch((e) => {
+      if (e?.name === "AbortError") return;                                // a newer seek or clip took over
+      if (e?.name === "NotAllowedError") { if (playing) pause(); return; } // the browser blocked sound before a click
+      failed(e);
+    });
+  }
+  function hush() { for (const el of clips.values()) el.pause(); main?.pause(); cur = null; synced = false; }
+  function failed(err) {
+    if (!voice) return;
+    voice = false; hush();
+    onAudioError?.(err);
+  }
+  main?.addEventListener("error", () => failed(main.error));
+
+  // ---------- clock ----------
+  function tick(now) {
+    raf = 0;
+    if (!playing && time >= until) return;
+    let nt = time + (Math.min(1000, Math.max(0, now - last)) / 1000) * (playing ? rate : 1); // a long gap (hidden tab) counts as 1 s
+    last = now;
+    if (!playing) nt = Math.min(nt, until);
+    else if (cur && synced && !cur.el.paused && !cur.el.ended) {
+      const vt = cur.at + cur.el.currentTime;
+      if (Math.abs(vt - nt) > drift) nt = vt;                                   // follow the narration if it drifts or stalls
+      if (cur.scene) nt = Math.min(nt, TL[k].start + TL[k].length - 0.001);    // and don't leave the scene while it is still talking
+    }
+    if (playing && nt >= total) { show(total, "tick"); pause("Replay", false); onEnd?.(); return; }
+    const was = k;
+    show(nt, "tick");
+    if (k !== was) sync();
+    raf = requestAnimationFrame(tick);
+  }
+  function run() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  // paused, the clock still runs to the end of the scene's move (its settle time)
+  function settle() {
+    const e = TL[k], s = e?.scene.settle;
+    if (s == null) return;
+    until = e.start + Math.min(s + 1e-6, e.length); // a hair past, so render sees t >= settle
+    if (time >= until) return;
+    if (motion.matches) show(until, "tick"); else run();
+  }
+
+  function play() {
+    if (!TL.length) return;
+    const fresh = !started;
+    begin();
+    if (time >= total - 0.05) { k = -1; show(0, "seek"); } else if (fresh) show(time, "tick");
+    playing = true; until = -1;
+    playState("Pause");
+    sync();
+    run();
+  }
+  function pause(state = "Play", finish = true) {
+    playing = false;
+    cancelAnimationFrame(raf); raf = 0;
+    hush();
+    playState(state);
+    if (finish) settle();
+  }
+  // a seek the reader asked for: the picture, then the narration, follow it
+  function seek(t) { begin(); until = -1; show(t, "seek"); sync(); }
+  function go(i) {
+    if (!TL.length) return;
+    begin();
+    show(TL[Math.max(0, Math.min(TL.length - 1, i))].start, "jump");
+    sync();
+    if (!playing) settle();
+  }
+  function prev() {
+    if (step !== "scene") return seek(time - step);
+    const back = restartAfter != null && time - TL[k].start > restartAfter;
+    if (back || k > 0) go(back ? k : k - 1);
+    else if (restartAfter != null) go(0);
+  }
+  function next() {
+    if (step !== "scene") return seek(time + step);
+    if (k < TL.length - 1) go(k + 1);
+  }
+  const toggle = () => (playing ? pause() : play());
+
+  // ---------- controls ----------
+  startBtn?.addEventListener("click", play);
+  playBtn?.addEventListener("click", toggle);
+  prevBtn?.addEventListener("click", prev);
+  nextBtn?.addEventListener("click", next);
+  chapters?.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-k]");
+    if (!b) return;
+    go(+b.dataset.k);
+    if (chapterPlays && !playing) play();
+  });
+  if (scrub) {
+    // dragging the scrub pauses, then picks up again where it was let go
+    scrub.addEventListener("pointerdown", () => { scrubbing = true; wasPlaying = playing; until = -1; if (playing) pause("Play", false); });
+    scrub.addEventListener("input", () => seek(+scrub.value));
+    const end = () => { if (!scrubbing) return; scrubbing = false; if (wasPlaying) play(); };
+    scrub.addEventListener("pointerup", end);
+    scrub.addEventListener("change", end);
+  }
+  function setMuted(m) {
+    muted = !!m;
+    for (const el of clips.values()) el.muted = muted;
+    if (main) main.muted = muted;
+    if (muteBtn) { muteBtn.setAttribute("aria-pressed", String(muted)); icons(muteBtn, muted ? "muted" : "sound"); label(muteBtn, muted ? "Unmute" : "Mute"); }
+  }
+  muteBtn?.addEventListener("click", () => setMuted(!muted));
+  ccBtn?.addEventListener("click", () => {
+    const on = ccBtn.getAttribute("aria-pressed") === "false";
+    ccBtn.setAttribute("aria-pressed", String(on));
+    captionEl?.classList.toggle("is-off", !on);
+  });
+  function setRate(r) {
+    rate = r;
+    if (cur) cur.el.playbackRate = r;
+    if (rateBtn) rateBtn.textContent = `${r}×`;
+  }
+  rateBtn?.addEventListener("click", () => setRate(rates[(rates.indexOf(rate) + 1) % rates.length]));
+
+  const onKey = (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || !TL.length) return;
+    const t = e.target;
+    if (t.closest?.(PLAYER_SKIP)) return; // fields, sliders and segmented controls keep their keys
+    if (e.key === " " || e.key === "k") {
+      if (e.key === " " && t.closest?.("button, a, summary")) return; // Space presses the focused button
+      e.preventDefault(); toggle();
+    } else if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+  };
+  const keyTarget = keys === "document" ? document : keys === "player" ? root : null;
+  keyTarget?.addEventListener("keydown", onKey);
+
+  build(scenes);
+  playState("Play");
+  if (muteBtn) setMuted(muteBtn.getAttribute("aria-pressed") === "true");
+  if (ccBtn) captionEl?.classList.toggle("is-off", ccBtn.getAttribute("aria-pressed") === "false");
+  show(0, "seek");
+  if (autoplay && !motion.matches) play(); else if (started) settle(); // under a start button the clock waits for it
+
+  return {
+    play, pause: () => pause(), toggle, seek, go, prev, next, setRate, setMuted,
+    /** Redraw at the current time, after a resize or a theme change. */
+    draw: () => show(time, "draw"),
+    /**
+     * Swap in new scenes (another season, narration on or off). keep: true stays at the same point in the
+     * current scene; false starts over.
+     */
+    setScenes(list, { keep = true } = {}) {
+      const i = Math.max(0, k), o = TL[i] ? time - TL[i].start : 0;
+      build(list);
+      k = -1;
+      const j = Math.min(i, TL.length - 1);
+      show(keep && TL[j] ? TL[j].start + Math.min(o, Math.max(0, TL[j].length - 0.001)) : 0, "seek");
+      sync();
+      if (!playing) settle();
+    },
+    /** Narration on or off; off, the clock runs alone. */
+    set audio(on) { voice = !!on; if (voice) sync(); else hush(); },
+    get audio() { return voice; },
+    get time() { return time; },
+    get total() { return total; },
+    get index() { return k; },
+    get playing() { return playing; },
+    get started() { return started; },
+    get scenes() { return TL.map((e) => ({ ...e })); },
+    destroy() { pause("Play", false); keyTarget?.removeEventListener("keydown", onKey); },
+  };
 }
