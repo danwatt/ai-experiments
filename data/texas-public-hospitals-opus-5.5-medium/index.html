@@ -6,6 +6,22 @@
   <title>Texas Public Hospitals</title>
   <meta name="description" content="Ten years of revenue, expenses and net income for Texas' county and hospital-district hospitals, from Medicare cost reports.">
   <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+      "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+      "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+      "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+      "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+      "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+      "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+      "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+      "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+      "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+    }
+  }
+  </script>
   <script>
     (function () {
       var t = 'auto';
@@ -236,18 +252,18 @@
           <span><i class="sw" style="background:var(--c-n)"></i>Other income</span>
           <span><i class="sw line" style="background:var(--c-2)"></i>Total expenses</span>
         </div>
-        <div class="chart"><canvas id="cMain" role="img" aria-label="Revenue by source and total expenses by year"></canvas></div>
+        <div class="chart" id="cMain" data-label="Revenue by source and total expenses by year"></div>
       </div>
       <div class="stack">
         <div class="panel">
           <h3 class="text-h3">Net income</h3>
           <div class="meta">Revenue minus expenses. Bars below zero are losses.</div>
-          <div class="chart short"><canvas id="cNet" role="img" aria-label="Net income by year"></canvas></div>
+          <div class="chart short" id="cNet" data-label="Net income by year"></div>
         </div>
         <div class="panel">
           <h3 class="text-h3">Cost of uncompensated care</h3>
           <div class="meta">Charity care plus bad debt, at cost.</div>
-          <div class="chart short"><canvas id="cUnc" role="img" aria-label="Cost of uncompensated care by year"></canvas></div>
+          <div class="chart short" id="cUnc" data-label="Cost of uncompensated care by year"></div>
         </div>
       </div>
     </div>
@@ -261,7 +277,7 @@
         <span><i class="sw" style="background:var(--c-n)"></i>Everything else</span>
         <span><i class="sw line" style="background:var(--ink)"></i>Change in net position</span>
       </div>
-      <div class="chart"><canvas id="cAudit" role="img" aria-label="Audited operating result, property tax, investment return and change in net position by year"></canvas></div>
+      <div class="chart" id="cAudit" data-label="Audited operating result, property tax, investment return and change in net position by year"></div>
       <div class="sankey-head">
         <h3 class="text-h3">Where the money came from and where it went</h3>
         <div class="bb-field sankey-year">
@@ -303,7 +319,7 @@
         <span><i class="sw" style="background:var(--c-1)"></i>Runs a hospital in this list</span>
         <span><i class="sw" style="background:var(--c-n)"></i>No hospital of its own in the cost reports</span>
       </div>
-      <div class="chart" style="height:460px"><canvas id="cDist" role="img" aria-label="Largest hospital district property tax levies"></canvas></div>
+      <div class="chart" style="height:460px" id="cDist" data-label="Largest hospital district property tax levies"></div>
       <p class="note" id="distNote"></p>
     </div>
   </section>
@@ -328,7 +344,6 @@
   <footer>Sources: CMS Hospital Provider Cost Report, 2011–2024 releases (data.cms.gov); Texas Comptroller, Special District Rates and Levies, tax years 2013–2025. Built with <code>build_data.py</code>. Styled with the Bluebonnet design system.</footer>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="data.js"></script>
 <script type="module" src="app.js"></script>
 </body>

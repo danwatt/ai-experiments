@@ -3,6 +3,12 @@
 import { basemap, bins, continuous, mapPanel, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import { heatStrip, segmented } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
+import { barX, barY, defineChart, dot, lineY, mountChart, ruleY, stack } from "@tanstack/charts";
+import { decorative } from "@tanstack/charts/mark/decorative";
+import { scaleBand } from "@tanstack/charts/scales/band";
+import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { tooltip } from "@tanstack/charts/tooltip";
+import { theme as chartTheme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 
 (function () {
   const D = window.HOSP;
@@ -160,12 +166,7 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
   }, true);
 
   // ---------- theme ----------
-  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-  let C = {};
-  function readColors() {
-    C = { c1: css("--c-1"), c2: css("--c-2"), c3: css("--c-3"), ink: css("--ink"), muted: css("--ink-muted"),
-      line: css("--line"), strong: css("--line-strong"), neutral: css("--c-n"), raised: css("--surface-raised"), font: css("--font-ui") };
-  }
+  // Chart colors are CSS var() references, so charts follow the theme without being redrawn.
   const themeBtn = document.getElementById("themeBtn");
   const order = ["auto", "light", "dark"];
   let theme = "auto";
@@ -177,42 +178,41 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
     else document.documentElement.setAttribute("data-theme", theme);
     try { localStorage.setItem("txhosp-theme", theme); } catch (e) {}
     themeBtn.textContent = "Theme: " + theme;
-    renderAllCharts();
   });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (theme === "auto") renderAllCharts(); });
 
-  // ---------- chart helpers ----------
-  const charts = {};
-  function mk(id, cfg) { if (charts[id]) charts[id].destroy(); charts[id] = new Chart(document.getElementById(id), cfg); return charts[id]; }
-  function baseOpts(extra) {
-    return Object.assign({
-      responsive: true, maintainAspectRatio: false, animation: false,
-      interaction: { mode: "index", intersect: false },
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: C.raised, titleColor: C.ink, bodyColor: C.ink, borderColor: C.strong, borderWidth: 1,
-          padding: 10, boxPadding: 4, usePointStyle: true, filter: item => item.parsed.y != null, titleFont: { family: C.font, weight: "600" }, bodyFont: { family: C.font },
-        },
-      },
-      scales: {
-        x: { grid: { display: false }, border: { color: C.strong }, ticks: { color: C.muted, font: { family: C.font, size: 12 }, maxRotation: 0, autoSkip: true } },
-        y: { grid: { color: C.line }, border: { display: false }, ticks: { color: C.muted, font: { family: C.font, size: 12 }, callback: v => money(v), maxTicksLimit: 6 }, beginAtZero: true },
-      },
-    }, extra || {});
+  // ---------- chart helpers (TanStack Charts with the Bluebonnet theme) ----------
+  const COL = { c1: "var(--c-1)", c2: "var(--c-2)", c3: "var(--c-3)", n: "var(--c-n)", ink: "var(--ink)", raised: "var(--surface-raised)" };
+  // One live chart per box: destroy the old one first, or its listeners and tooltip stay behind.
+  const mounted = new Map();
+  function mount(id, definition) {
+    const el = document.getElementById(id);
+    mounted.get(id)?.destroy();
+    mounted.delete(id);
+    el.textContent = "";
+    if (definition) mounted.set(id, mountChart(el, { definition, height: el.clientHeight || 300, ariaLabel: el.dataset.label, idPrefix: id }));
   }
-  const fyLabels = YEARS.map(y => "FY" + y);
-  const shortLabels = YEARS.map(y => "'" + String(y).slice(2));
-  const series = (h, f) => YEARS.map(fy => { const y = yearOf(h, fy); return y ? f(y) : null; });
-  function titleCb(h) {
-    return items => {
-      const fy = YEARS[items[0].dataIndex], y = yearOf(h, fy);
-      if (!y) return "FY" + fy;
-      const s = new Date(y.start + "T12:00"), e = new Date(y.end + "T12:00");
-      const f = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
-      return "FY" + fy + " (" + f(s) + "–" + f(e) + (partial(y) ? ", " + y.months + " months" : "") + ")";
-    };
+  const tick = v => money(v).replace(/(\.\d*?)0+([BMK])$/, "$1$2").replace(/\.([BMK])$/, "$1");
+  const yMoney = (opts = {}) => ({ scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: tick, count: opts.count || 5 } } });
+  const fyLabel = fy => "FY" + fy, shortLabel = fy => "'" + String(fy).slice(2);
+  // A scale instance keeps its domain (a factory would infer it from the data), so a missing year keeps its slot.
+  const xBand = (label, padding = 0.25) => ({ scale: scaleBand().domain(YEARS.map(label)).padding(padding) });
+  // Consecutive years share a run id, so a line breaks where a year is missing.
+  function withRuns(rows) {
+    let run = 0, prev = null;
+    return rows.map(r => { if (prev != null && r.year - prev > 1) run++; prev = r.year; return { ...r, run: (r.s || "") + run }; });
   }
+  const yearOfPoints = points => points.length ? points[0].datum.year : null;
+  function fyTitle(h, fy) {
+    const y = yearOf(h, fy);
+    if (!y) return "FY" + fy;
+    const s = new Date(y.start + "T12:00"), e = new Date(y.end + "T12:00");
+    const f = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
+    return "FY" + fy + " (" + f(s) + "–" + f(e) + (partial(y) ? ", " + y.months + " months" : "") + ")";
+  }
+  // A solid baseline at zero, drawn as decoration so it never takes the tooltip.
+  const zero = () => decorative(ruleY([0], { stroke: "var(--line-strong)", strokeWidth: 1 }));
+  const row = (label, v, color) => ({ label, value: money(v), color });
+  const note = text => ({ label: text, value: "" });
 
   // ---------- tiles ----------
   function tiles() {
@@ -242,7 +242,7 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
       return `<div class="panel">
         <h3 class="text-h3">${esc(h.name)}</h3>
         <div class="meta">${esc(h.owner)}</div>
-        <div class="mini"><canvas id="m${id}" role="img" aria-label="${esc(h.name)} revenue and expenses, FY${D.first} to FY${D.last}"></canvas></div>
+        <div class="mini" id="m${id}" data-label="${esc(h.name)} revenue, expenses and property tax levy, FY${D.first} to FY${D.last}"></div>
         <div class="mini-stats">
           <span>FY${y.fy} revenue <b>${money(y.rev)}</b></span>
           <span>Margin <b>${pct(margin(y))}</b></span>
@@ -255,32 +255,38 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
     }).join("");
     el.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openDetail(b.dataset.open, true)));
   }
+  const MINI = [["Total revenue", y => y.rev, COL.c1], ["Total expenses", y => y.exp, COL.c2], ["Property tax levy", y => y.tax, COL.c3]];
   function drawGrid6() {
     BIG6.forEach(id => {
       const h = byId[id];
-      const o = baseOpts();
-      o.plugins.tooltip.callbacks = { title: titleCb(h), label: c => " " + c.dataset.label + ": " + money(c.parsed.y) };
-      o.scales.y.beginAtZero = true;
-      o.scales.y.ticks.maxTicksLimit = 4;
-      o.scales.x.ticks.autoSkip = false;
       // Short (transition) years would read as a collapse; leave them out and dash across the gap.
-      const line = (label, f, color) => ({
-        label, data: series(h, y => partial(y) ? null : f(y)), borderColor: color, backgroundColor: color, borderWidth: 2,
-        pointRadius: 0, pointHoverRadius: 5, pointBorderColor: C.raised, pointBorderWidth: 2, tension: 0, spanGaps: true,
-        segment: { borderDash: ctx => ctx.p1DataIndex - ctx.p0DataIndex > 1 ? [4, 4] : undefined },
+      const lines = [], gaps = [];
+      let top = 0;
+      MINI.forEach(([s, f]) => {
+        const pts = YEARS.map(fy => { const y = yearOf(h, fy), v = y && !partial(y) ? f(y) : null; return v == null ? null : { s, year: fy, v }; }).filter(Boolean);
+        lines.push(...withRuns(pts));
+        pts.forEach((p, i) => { top = Math.max(top, p.v); if (i && p.year - pts[i - 1].year > 1) gaps.push({ ...pts[i - 1], g: s + i }, { ...p, g: s + i }); });
       });
-      mk("m" + id, {
-        type: "line",
-        data: {
-          labels: shortLabels,
-          datasets: [
-            line("Total revenue", y => y.rev, C.c1),
-            line("Total expenses", y => y.exp, C.c2),
-            line("Property tax levy", y => y.tax, C.c3),
-          ],
+      mount("m" + id, defineChart({
+        marks: [
+          lineY(gaps, { id: "gap", x: "year", y: "v", z: "g", color: "s", strokeWidth: 2, strokeDasharray: "4 4" }),
+          lineY(lines, { id: "line", x: "year", y: "v", z: "run", color: "s", strokeWidth: 2 }),
+        ],
+        scales: {
+          x: { scale: scaleLinear().domain([D.first - 0.4, D.last + 0.4]), axis: { ticks: { values: YEARS, format: shortLabel } } },
+          y: { scale: scaleLinear().domain([0, top * 1.04]).nice(4), grid: true, axis: { ticks: { format: tick, count: 4 } } },
         },
-        options: o,
-      });
+        color: { domain: MINI.map(m => m[0]), range: MINI.map(m => m[2]) },
+        focus: "group-x",
+        theme: chartTheme,
+        tooltip: {
+          use: tooltip,
+          content: points => {
+            const fy = yearOfPoints(points), y = yearOf(h, fy);
+            return { title: fyTitle(h, fy), rows: MINI.map(([s, f, c]) => row(s, y ? f(y) : null, c)) };
+          },
+        },
+      }));
     });
   }
 
@@ -323,72 +329,55 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
     drawAudit();
     drawSankey();
   }
+  const MAIN = [["Patient revenue", COL.c1], ["Property tax levy", COL.c3], ["Other income", COL.n]];
   function drawDetail() {
     const h = byId[current];
-    const tt = { title: titleCb(h), label: c => " " + c.dataset.label + ": " + money(c.parsed.y) };
-    let o = baseOpts();
-    o.plugins.tooltip.callbacks = Object.assign({}, tt, {
-      footer: items => {
-        const y = yearOf(h, YEARS[items[0].dataIndex]);
-        if (!y) return "";
-        const lines = ["Net income " + money(y.net) + " · margin " + pct(margin(y))];
-        if (y.tax != null) lines.push("Tax year " + (y.tax != null ? taxYearOf(h, y) : "") + " levy, " + pct(taxShare(y)) + " of revenue");
-        if (y.tax != null && otherEx(y) < 0) lines.push("Levy exceeds reported other income; part of the tax is booked elsewhere");
-        return lines;
-      },
-    });
-    o.plugins.tooltip.footerColor = C.muted;
-    o.plugins.tooltip.footerFont = { family: C.font, weight: "400" };
-    o.scales.x.stacked = true; o.scales.y.stacked = false;
-    o.scales.y.stacked = true;
-    const bar = (label, f, color) => ({
-      type: "bar", label, data: series(h, f), backgroundColor: color, borderColor: C.raised, borderWidth: { top: 2 },
-      borderRadius: 0, borderSkipped: false, stack: "rev", maxBarThickness: 44, order: 2,
-    });
-    const npr = bar("Patient revenue", y => Math.max(y.npr || 0, 0), C.c1);
+    const ys = YEARS.map(fy => yearOf(h, fy)).filter(Boolean);
     // Split other income into the district's tax levy and the rest. When the levy is larger than the
     // reported other income, the hospital books tax somewhere else: show the levy and no "rest".
-    const tax = bar("Property tax levy", y => y.tax, C.c3);
-    const oth = bar("Other income", y => y.tax == null ? (y.oinc || 0) : Math.max(otherEx(y), 0), C.neutral);
-    oth.borderRadius = { topLeft: 4, topRight: 4 };
-    mk("cMain", {
-      data: {
-        labels: fyLabels,
-        datasets: [npr, tax, oth, {
-          type: "line", label: "Total expenses", data: series(h, y => y.exp), borderColor: C.c2, backgroundColor: C.c2,
-          borderWidth: 2, pointRadius: YEARS.map(fy => partial(yearOf(h, fy)) ? 5 : 3), pointHoverRadius: 5,
-          pointBackgroundColor: C.c2, pointBorderColor: C.raised, pointBorderWidth: 2, stack: "exp", order: 1, tension: 0,
-        }],
-      },
-      options: o,
-    });
-    // Separate expense line from bar stack: a line in its own stack is still drawn on the shared (stacked) y axis.
-    charts.cMain.options.scales.y.stacked = true;
-
-    o = baseOpts();
-    o.plugins.tooltip.callbacks = { title: titleCb(h), label: c => " Net income: " + money(c.parsed.y) + " (" + pct(margin(yearOf(h, YEARS[c.dataIndex]))) + ")" };
-    o.scales.y.beginAtZero = true;
-    o.scales.y.grid.color = ctx => ctx.tick.value === 0 ? C.strong : C.line;
-    const net = series(h, y => y.net);
-    mk("cNet", {
-      type: "bar",
-      data: { labels: shortLabels, datasets: [{ label: "Net income", data: net, backgroundColor: net.map(v => v < 0 ? C.c2 : C.c1), borderRadius: 4, borderSkipped: "start", maxBarThickness: 32 }] },
-      options: o,
-    });
-
-    o = baseOpts();
-    o.plugins.tooltip.callbacks = {
-      title: titleCb(h),
-      label: c => {
-        const y = yearOf(h, YEARS[c.dataIndex]);
-        return [" Uncompensated care: " + money(c.parsed.y), y && y.exp ? " " + pct(y.uncomp / y.exp) + " of expenses" : ""];
-      },
+    const val = {
+      "Patient revenue": y => Math.max(y.npr || 0, 0),
+      "Property tax levy": y => y.tax,
+      "Other income": y => y.tax == null ? (y.oinc || 0) : Math.max(otherEx(y), 0),
     };
-    mk("cUnc", {
-      type: "bar",
-      data: { labels: shortLabels, datasets: [{ label: "Uncompensated care", data: series(h, y => y.uncomp), backgroundColor: C.c1, borderRadius: 4, borderSkipped: "start", maxBarThickness: 32 }] },
-      options: o,
-    });
+    const bars = ys.flatMap(y => MAIN.map(([s]) => ({ s, year: y.fy, fx: fyLabel(y.fy), v: val[s](y) })).filter(b => b.v != null));
+    const exp = withRuns(ys.filter(y => y.exp != null).map(y => ({ year: y.fy, fx: fyLabel(y.fy), v: y.exp, short: partial(y) })));
+    mount("cMain", defineChart({
+      marks: [
+        barY(bars, { x: "fx", y: "v", color: "s", layout: stack({ order: MAIN.map(m => m[0]) }), stroke: COL.raised, strokeWidth: 1, radius: { end: 3 } }),
+        lineY(exp, { id: "exp", x: "fx", y: "v", z: "run", stroke: COL.c2, strokeWidth: 2 }),
+        dot(exp, { id: "expdot", x: "fx", y: "v", r: d => d.short ? 5 : 3.5, fill: COL.c2, stroke: COL.raised, strokeWidth: 2 }),
+      ],
+      scales: { x: xBand(fyLabel), y: yMoney() },
+      color: { domain: MAIN.map(m => m[0]), range: MAIN.map(m => m[1]) },
+      focus: "group-x",
+      theme: chartTheme,
+      tooltip: {
+        use: tooltip,
+        content: points => {
+          const fy = yearOfPoints(points), y = yearOf(h, fy);
+          if (!y) return { title: "FY" + fy, rows: [note("No cost report")] };
+          const rows = MAIN.filter(([s]) => val[s](y) != null).map(([s, c]) => row(s, val[s](y), c));
+          rows.push(row("Total expenses", y.exp, COL.c2), note("Net income " + money(y.net) + " · margin " + pct(margin(y))));
+          if (y.tax != null) rows.push(note("Tax year " + taxYearOf(h, y) + " levy, " + pct(taxShare(y)) + " of revenue"));
+          if (y.tax != null && otherEx(y) < 0) rows.push(note("Levy exceeds reported other income; part of the tax is booked elsewhere"));
+          return { title: fyTitle(h, fy), rows };
+        },
+      },
+    }));
+
+    const small = (id, rows, fill, rowsFor) => mount(id, defineChart({
+      marks: [zero(), barY(rows, { x: "fx", y: "v", fill, radius: { end: 3 } })],
+      scales: { x: xBand(shortLabel, 0.3), y: yMoney({ count: 4 }) },
+      focus: "nearest-x",
+      theme: chartTheme,
+      tooltip: { use: tooltip, content: points => { const fy = yearOfPoints(points); return { title: fyTitle(h, fy), rows: rowsFor(yearOf(h, fy)) }; } },
+    }));
+    const per = f => ys.filter(y => f(y) != null).map(y => ({ year: y.fy, fx: shortLabel(y.fy), v: f(y) }));
+    small("cNet", per(y => y.net), d => d.v < 0 ? COL.c2 : COL.c1,
+      y => [{ label: "Net income", value: money(y.net) + " (" + pct(margin(y)) + ")", color: y.net < 0 ? COL.c2 : COL.c1 }]);
+    small("cUnc", per(y => y.uncomp), COL.c1,
+      y => [row("Uncompensated care", y.uncomp, COL.c1), ...(y.exp ? [note(pct(y.uncomp / y.exp) + " of expenses")] : [])]);
   }
   function detailTable(h) {
     const c = k => y => cmsSrc(h, y, k);
@@ -452,35 +441,36 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
     const src = Object.entries(A.sources).map(([k, u]) => `<a href="${esc(u)}">${esc(k)}</a>`).join(", ");
     document.getElementById("auditNote").innerHTML = esc(A.notes) + (ys.some(a => a && a.months) ? " * Short period." : "") + " Audited statements: " + src + ".";
   }
+  const AUD = [["Operating result", a => a.opInc, COL.c2], ["Property tax", a => a.tax, COL.c3], ["Investment return", a => a.invest, COL.c1], ["Everything else", auditOther, COL.n]];
   function drawAudit() {
     const h = byId[current];
-    if (!h.audit) { if (charts.cAudit) { charts.cAudit.destroy(); delete charts.cAudit; } return; }
-    const o = baseOpts();
-    o.scales.x.stacked = true; o.scales.y.stacked = true;
-    o.scales.y.beginAtZero = true;
-    o.scales.y.grid.color = ctx => ctx.tick.value === 0 ? C.strong : C.line;
-    o.plugins.tooltip.callbacks = {
-      title: items => { const fy = YEARS[items[0].dataIndex], a = auditYear(h, fy); return "FY" + fy + (a && a.months ? " (" + a.months + " months)" : "") + ", audited"; },
-      label: c => " " + c.dataset.label + ": " + money(c.parsed.y),
-      footer: items => { const a = auditYear(h, YEARS[items[0].dataIndex]); return a && a.capex != null ? "Capital spending " + money(a.capex) : ""; },
-    };
-    o.plugins.tooltip.footerColor = C.muted;
-    const ser = f => YEARS.map(fy => { const a = auditYear(h, fy); return a ? f(a) : null; });
-    const bar = (label, f, color) => ({ type: "bar", label, data: ser(f), backgroundColor: color, borderColor: C.raised, borderWidth: 1, stack: "a", maxBarThickness: 44, order: 2 });
-    mk("cAudit", {
-      data: {
-        labels: fyLabels,
-        datasets: [
-          bar("Operating result", a => a.opInc, C.c2),
-          bar("Property tax", a => a.tax, C.c3),
-          bar("Investment return", a => a.invest, C.c1),
-          bar("Everything else", auditOther, C.neutral),
-          { type: "line", label: "Change in net position", data: ser(a => a.chg), borderColor: C.ink, backgroundColor: C.ink, borderWidth: 2,
-            pointRadius: 4, pointHoverRadius: 6, pointBorderColor: C.raised, pointBorderWidth: 2, stack: "chg", order: 1, tension: 0, spanGaps: false },
-        ],
+    if (!h.audit) { mount("cAudit", null); return; }
+    const as = YEARS.map(fy => ({ fy, a: auditYear(h, fy) })).filter(r => r.a);
+    const bars = as.flatMap(({ fy, a }) => AUD.map(([s, f]) => ({ s, year: fy, fx: fyLabel(fy), v: f(a) })).filter(b => b.v != null));
+    const chg = withRuns(as.filter(r => r.a.chg != null).map(({ fy, a }) => ({ year: fy, fx: fyLabel(fy), v: a.chg })));
+    mount("cAudit", defineChart({
+      marks: [
+        zero(),
+        barY(bars, { x: "fx", y: "v", color: "s", layout: stack({ order: AUD.map(m => m[0]), offset: "diverging" }), stroke: COL.raised, strokeWidth: 1 }),
+        lineY(chg, { id: "chg", x: "fx", y: "v", z: "run", stroke: COL.ink, strokeWidth: 2 }),
+        dot(chg, { id: "chgdot", x: "fx", y: "v", r: 4, fill: COL.ink, stroke: COL.raised, strokeWidth: 2 }),
+      ],
+      scales: { x: xBand(fyLabel), y: yMoney() },
+      color: { domain: AUD.map(m => m[0]), range: AUD.map(m => m[2]) },
+      focus: "group-x",
+      theme: chartTheme,
+      tooltip: {
+        use: tooltip,
+        content: points => {
+          const fy = yearOfPoints(points), a = auditYear(h, fy);
+          if (!a) return { title: "FY" + fy, rows: [note("No audited statement")] };
+          const rows = AUD.filter(([, f]) => f(a) != null).map(([s, f, c]) => row(s, f(a), c));
+          rows.push(row("Change in net position", a.chg, COL.ink));
+          if (a.capex != null) rows.push(note("Capital spending " + money(a.capex)));
+          return { title: "FY" + fy + (a.months ? " (" + a.months + " months)" : "") + ", audited", rows };
+        },
       },
-      options: o,
-    });
+    }));
   }
   // ---------- Sankey: one audited year, sources -> system -> uses ----------
   const SVGNS = "http://www.w3.org/2000/svg";
@@ -780,24 +770,29 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
   const TY = String(D.last - 1), TY0 = String(D.first - 1);
   function drawDistricts() {
     const top = D.districts.filter(d => d.levy[TY]).sort((a, b) => b.levy[TY] - a.levy[TY]).slice(0, 15);
-    const o = baseOpts({ indexAxis: "y" });
-    o.interaction = { mode: "nearest", axis: "y", intersect: false };
-    o.scales.x = Object.assign({}, o.scales.y, { grid: { color: C.line }, border: { display: false } });
-    o.scales.y = { grid: { display: false }, border: { color: C.strong }, ticks: { color: C.ink, font: { family: C.font, size: 12 }, autoSkip: false } };
-    o.plugins.tooltip.callbacks = {
-      title: items => top[items[0].dataIndex].name,
-      label: c => {
-        const d = top[c.dataIndex], r = d.rate[TY], old = d.levy[TY0];
-        return [" Tax year " + TY + " levy: " + money(d.levy[TY]), r ? " Rate: " + (r * 100).toFixed(2) + "¢ per $100" : "", old ? " Tax year " + TY0 + ": " + money(old) : "",
-          d.hospital ? " Runs a hospital in this list" : " Runs no hospital of its own"].filter(Boolean);
+    const short = n => n.replace(/ Hospital District$| HD$/, "").replace("R. E. Thomason General", "El Paso County (Thomason)").replace("University Health System", "Bexar County (University Health)").replace("Travis County Healthcare District", "Travis County (Central Health)");
+    const rows = top.map(d => ({ d, name: short(d.name), v: d.levy[TY] }));
+    mount("cDist", defineChart({
+      marks: [barX(rows, { x: "v", y: "name", fill: r => r.d.hospital ? COL.c1 : COL.n, radius: { end: 3 } })],
+      scales: {
+        x: { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: tick, count: 5 } } },
+        y: { scale: () => scaleBand().domain(rows.map(r => r.name)).padding(0.25) },
       },
-    };
-    mk("cDist", {
-      type: "bar",
-      data: { labels: top.map(d => d.name.replace(/ Hospital District$| HD$/, "").replace("R. E. Thomason General", "El Paso County (Thomason)").replace("University Health System", "Bexar County (University Health)").replace("Travis County Healthcare District", "Travis County (Central Health)")),
-        datasets: [{ label: "Levy", data: top.map(d => d.levy[TY]), backgroundColor: top.map(d => d.hospital ? C.c1 : C.neutral), borderRadius: 4, borderSkipped: "start", barPercentage: 0.75, maxBarThickness: 22 }] },
-      options: o,
-    });
+      focus: "nearest-y",
+      theme: chartTheme,
+      tooltip: {
+        use: tooltip,
+        content: points => {
+          const { d } = points[0].datum, r = d.rate[TY], old = d.levy[TY0];
+          return { title: d.name, rows: [
+            row("Tax year " + TY + " levy", d.levy[TY], d.hospital ? COL.c1 : COL.n),
+            ...(r ? [{ label: "Rate", value: (r * 100).toFixed(2) + "¢ per $100" }] : []),
+            ...(old ? [{ label: "Tax year " + TY0, value: money(old) }] : []),
+            note(d.hospital ? "Runs a hospital in this list" : "Runs no hospital of its own"),
+          ] };
+        },
+      },
+    }));
     const all = D.districts.reduce((t, d) => t + (d.levy[TY] || 0), 0);
     const noHosp = D.districts.filter(d => !d.hospital && d.levy[TY]);
     const nh = noHosp.reduce((t, d) => t + d.levy[TY], 0);
@@ -805,10 +800,7 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
       " in tax year " + TY + ". " + noHosp.length + " of them, levying " + money(nh) + ", don't show up as a hospital owner in the cost reports. Some fund care at private or nonprofit hospitals, like Central Health in Travis County and Nueces County's district. Others own a hospital that a private operator runs or that files its cost report under another owner type.";
   }
 
-  function renderAllCharts() { readColors(); drawGrid6(); drawDetail(); drawAudit(); drawDistricts(); }
-
   // ---------- go ----------
-  readColors();
   tiles();
   grid6();
   fillPicker();
