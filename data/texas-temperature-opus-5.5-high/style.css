@@ -46,8 +46,7 @@
 .t-combo__list .t-combo__empty:hover { background: none; }
 .t-combo__hint { color: var(--ink-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-/* Under the heat strip: the caption and its ramp, side by side, lined up with the cells. */
-.t-heatfoot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-2) var(--space-6); margin: 0 0 var(--space-5) var(--bb-heatstrip-label, 6rem); font: var(--text-caption); color: var(--ink-muted); }
+/* Under the heat strip: the caption and its ramp side by side, in Bluebonnet's foot that lines up with the cells. */
+.t-heatfoot { --bb-heatstrip-foot: none; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-2) var(--space-6); margin-bottom: var(--space-5); font: var(--text-caption); color: var(--ink-muted); }
 .t-heatfoot p { margin: 0; max-width: 34rem; }
 #heat-legend { min-width: 14rem; }
-@media (max-width: 40rem) { .t-heatfoot { margin-left: 4.25rem; } }
