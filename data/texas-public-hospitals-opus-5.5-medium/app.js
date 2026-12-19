@@ -1,6 +1,7 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
    and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
-import { basemap, bins, mapPanel, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import { basemap, bins, continuous, mapPanel, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import { heatStrip, segmented } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
 
 (function () {
@@ -596,7 +597,45 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
       tr.addEventListener("keydown", e => { if (e.key === "Enter") openDetail(tr.dataset.id, true); });
     });
     document.querySelectorAll(".auditLast").forEach(e => e.textContent = D.last);
+    auditStrip();
   }
+
+  // ---------- audited years as a heat strip: one row per system, a cell per fiscal year ----------
+  const STRIP = {
+    margin: { title: "Operating result as a share of operating revenue", f: a => a.opInc / a.opRev,
+      row: a => `Operating result ${money(a.opInc)} on ${money(a.opRev)} operating revenue` },
+    chg: { title: "Change in net position as a share of operating revenue, after property tax, investment and other income", f: a => a.chg / a.opRev,
+      row: a => `Change in net position ${money(a.chg)} (property tax ${money(a.tax)}) on ${money(a.opRev)} operating revenue` },
+  };
+  const SHORT = { "University Medical Center of El Paso": "UMC El Paso", "UMC Health System": "UMC Lubbock" };
+  const signedPct = v => (v > 0 ? "+" : "") + pct(v);
+  let stripKey = "margin";
+  function auditStrip() {
+    const sys = BIG6.map(id => byId[id]).filter(h => h.audit), M = STRIP[stripKey];
+    const first = Math.min(...sys.flatMap(h => Object.keys(h.audit.years).map(Number)));
+    const fys = []; for (let fy = first; fy <= D.last; fy++) fys.push(fy);
+    const rows = sys.map(h => ({ key: h.id, label: SHORT[h.name] || h.name, h,
+      values: fys.map(fy => { const a = h.audit.years[fy]; return a && a.opRev ? M.f(a) : null; }) }));
+    const mags = rows.flatMap(r => r.values).filter(v => v != null).map(Math.abs).sort((a, b) => a - b);
+    const lim = Math.max(0.1, Math.ceil(mags[Math.floor(mags.length * 0.95)] * 10) / 10);
+    const ramp = continuous([-lim, lim], { scheme: "diverging" });  // losses red, gains blue
+    document.getElementById("auditStripTitle").textContent = `${M.title}, FY${first}–FY${D.last}`;
+    heatStrip(document.getElementById("auditStrip"), {
+      rows, start: first, ticks: fys.filter(fy => fy % 3 === first % 3),
+      color: v => ramp.color(v),
+      tip: (r, i) => {
+        const fy = fys[i], a = r.h.audit.years[fy];
+        if (!a) return `<p class="bb-tip__title">${esc(r.label)}, FY${fy}</p><p class="bb-tip__row">No audit in this data</p>`;
+        return `<p class="bb-tip__title">${esc(r.label)}, FY${fy}${a.months ? ` (${a.months} months)` : ""}</p><p class="bb-tip__value">${signedPct(M.f(a))}</p><p class="bb-tip__row">${M.row(a)}</p>` +
+          (a.months ? `<p class="bb-tip__note">A transition period: property tax is booked in the year it is levied for, so little lands here.</p>` : "");
+      },
+      onSelect: id => openDetail(id, true),
+      label: `${M.title}, one row per hospital system, FY${first} to FY${D.last}. Red is a loss, blue a gain. Pick a system to see its detail.`,
+    });
+    rampLegend(document.getElementById("auditStripLegend"), { title: "Share of operating revenue", continuous: ramp, ticks: [-lim, 0, lim],
+      format: v => (v === 0 ? "0%" : signedPct(v).replace(".0%", "%")), noData: false });
+  }
+  segmented(document.getElementById("auditStripSeg"), { value: stripKey, onChange: v => { stripKey = v; auditStrip(); } });
 
   // ---------- all hospitals table ----------
   const COLS = [

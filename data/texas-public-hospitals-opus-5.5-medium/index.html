@@ -73,6 +73,13 @@
     .audit-table { --bb-table-bg: var(--surface-raised); }
     .bb-table.audit-table th.n { white-space: normal; min-width: 5rem; }
     .audit-table :is(td, th):first-child { min-width: 11rem; }
+    /* Audited years as a heat strip under the table. */
+    .audit-strip { margin-top: var(--space-6); }
+    .audit-strip__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-4); }
+    .audit-strip__title { margin: 0; font: var(--text-ui); font-weight: 600; max-width: 40rem; }
+    #auditStrip { --bb-heatstrip-label: 8rem; }
+    #auditStripLegend { max-width: 18rem; margin-left: var(--bb-heatstrip-label, 8rem); }
+    @media (max-width: 40rem) { #auditStrip { --bb-heatstrip-label: 6.5rem; } #auditStripLegend { margin-left: 0; } }
     .map-panel { --bb-mapgrid-side: 19rem; }
     .map-panel .bb-mapgrid { margin-top: 0; }
     .map-side .meta { margin-bottom: var(--space-3); }
@@ -189,6 +196,14 @@
     <div class="panel">
       <div class="bb-table-wrap" id="auditSummary" style="border:0"></div>
       <p class="note">FY<span class="auditLast"></span> figures, plus totals over every audited year we have (FY2015–FY<span class="auditLast"></span>; UMC Lubbock from FY2019). A change in net position is the audited equivalent of net income. Capital spending is cash spent on buildings and equipment; only depreciation shows up as an expense, so a district saving up for or paying for construction shows a surplus.</p>
+      <div class="audit-strip">
+        <div class="audit-strip__head">
+          <p class="audit-strip__title" id="auditStripTitle"></p>
+          <div class="bb-seg" id="auditStripSeg" role="group" aria-label="Measure"><button type="button" data-value="margin" aria-pressed="true">Operating margin</button><button type="button" data-value="chg" aria-pressed="false">After property tax</button></div>
+        </div>
+        <div id="auditStrip"></div>
+        <div id="auditStripLegend"></div>
+      </div>
     </div>
   </section>
 
