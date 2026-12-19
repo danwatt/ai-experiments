@@ -134,16 +134,17 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     return { title: "Audited financial statements", lines, links };
   }
 
+  // Hover or focus a sourced number for a preview of where it comes from; click it (or press Enter) for a dialog
+  // with the links. The preview can't hold links: moving the pointer to it crosses the next row's numbers.
   const pop = document.createElement("div");
   pop.className = "src-pop"; pop.hidden = true; pop.setAttribute("role", "tooltip"); pop.id = "srcPop";
   document.body.appendChild(pop);
-  let popFor = null, hideT = null;
+  let popFor = null, skipFocus = false;
   function showSrc(el) {
     const s = SRC[el.dataset.src];
     if (!s) return;
-    clearTimeout(hideT);
     popFor = el;
-    pop.innerHTML = `<div class="src-pop__title">${esc(s.title)}</div>${s.lines.map(l => `<p>${esc(l)}</p>`).join("")}<ul>${s.links.map(l => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>`;
+    pop.innerHTML = `<div class="src-pop__title">${esc(s.title)}</div>${s.lines.map(l => `<p>${esc(l)}</p>`).join("")}<p class="src-pop__hint">Click the number for the source links.</p>`;
     pop.hidden = false;
     el.setAttribute("aria-describedby", "srcPop");
     const r = el.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
@@ -151,18 +152,39 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     if (yy + ht > innerHeight - 8 && r.top - ht - 6 > 8) yy = r.top - ht - 6;
     pop.style.left = x + scrollX + "px"; pop.style.top = yy + scrollY + "px";
   }
-  function hideSrc(now) {
-    clearTimeout(hideT);
-    hideT = setTimeout(() => { pop.hidden = true; if (popFor) popFor.removeAttribute("aria-describedby"); popFor = null; }, now ? 0 : 250);
+  function hideSrc() {
+    pop.hidden = true;
+    if (popFor) popFor.removeAttribute("aria-describedby");
+    popFor = null;
   }
-  document.addEventListener("mouseover", e => { const el = e.target.closest("[data-src]"); if (el) showSrc(el); else if (pop.contains(e.target)) clearTimeout(hideT); });
-  document.addEventListener("mouseout", e => { if (e.target.closest("[data-src]") || pop.contains(e.target)) hideSrc(); });
-  document.addEventListener("focusin", e => { const el = e.target.closest("[data-src]"); if (el) showSrc(el); else if (!pop.contains(e.target)) hideSrc(true); });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") hideSrc(true);
-    // Enter on a sourced cell opens its first link, and does not open the row's detail view
+  const dlg = document.getElementById("srcDialog");
+  function openSrc(el) {
+    const s = SRC[el.dataset.src];
+    if (!s) return;
+    hideSrc();
+    document.getElementById("srcDialogTitle").textContent = s.title;
+    document.getElementById("srcDialogBody").innerHTML = s.lines.map(l => `<p>${esc(l)}</p>`).join("") +
+      `<ul>${s.links.map(l => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>`;
+    dlg.showModal();
+  }
+  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); }); // a click on the backdrop closes it
+  dlg.addEventListener("close", () => { skipFocus = true; }); // focus returns to the cell: don't pop the preview over it again
+  document.addEventListener("mouseover", e => { const el = e.target.closest("[data-src]"); if (el) showSrc(el); });
+  document.addEventListener("mouseout", e => { if (e.target.closest("[data-src]")) hideSrc(); });
+  document.addEventListener("focusin", e => {
+    const el = e.target.closest("[data-src]");
+    if (el && !skipFocus) showSrc(el); else hideSrc();
+    skipFocus = false;
+  });
+  // Capture phase, so a sourced cell opens its sources rather than the row's detail view.
+  document.addEventListener("click", e => {
     const el = e.target.closest && e.target.closest("[data-src]");
-    if (e.key === "Enter" && el) { e.stopPropagation(); window.open(SRC[el.dataset.src].links[0].href, "_blank", "noopener"); }
+    if (el) { e.stopPropagation(); openSrc(el); }
+  }, true);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") hideSrc();
+    const el = e.target.closest && e.target.closest("[data-src]");
+    if (e.key === "Enter" && el) { e.stopPropagation(); e.preventDefault(); openSrc(el); }
   }, true);
 
   // ---------- theme ----------
@@ -651,7 +673,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
       tr.addEventListener("click", () => openDetail(tr.dataset.id, true));
       tr.addEventListener("keydown", e => { if (e.key === "Enter") openDetail(tr.dataset.id, true); });
     });
-    document.getElementById("allNote").textContent = rows.length + " hospitals shown. Hover a number to see the cost report row or levy spreadsheet cell it comes from. Property tax is the district's levy for the tax year due during that fiscal year. A dash means no hospital district levies a tax for it: county- and city-owned hospitals are funded from the county or city budget instead.";
+    document.getElementById("allNote").textContent = rows.length + " hospitals shown. Hover a number to see the cost report row or levy spreadsheet cell it comes from; click it for the links. Property tax is the district's levy for the tax year due during that fiscal year. A dash means no hospital district levies a tax for it: county- and city-owned hospitals are funded from the county or city budget instead.";
   }
   document.getElementById("q").addEventListener("input", table);
   document.getElementById("onlyNow").addEventListener("change", table);

@@ -38,17 +38,17 @@
     /* Rows that open the hospital's detail view. */
     .bb-table tbody tr[data-id] { cursor: pointer; }
     /* Source of a table number: hover or focus the cell for the cost report row or spreadsheet cell, with links. */
-    .bb-table td.has-src { cursor: help; }
+    .bb-table td.has-src { cursor: pointer; }
     .bb-table td.has-src:hover, .bb-table td.has-src:focus-visible { text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; }
     .bb-table td.has-src:focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: -2px; }
-    .src-pop { position: absolute; z-index: 50; max-width: min(380px, calc(100vw - 16px)); padding: var(--space-3) var(--space-4);
+    .src-pop { position: absolute; z-index: 50; pointer-events: none; max-width: min(380px, calc(100vw - 16px)); padding: var(--space-3) var(--space-4);
       background: var(--surface-raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: 8px;
       box-shadow: 0 6px 24px rgb(0 0 0 / .18); font-size: 13px; line-height: 1.45; }
     .src-pop__title { font-weight: 700; margin-bottom: 4px; }
     .src-pop p { margin: 0 0 4px; color: var(--ink-muted); }
-    .src-pop ul { margin: 6px 0 0; padding-left: 18px; }
-    .src-pop li { margin-bottom: 2px; }
-    .src-pop a { color: var(--bluebonnet); overflow-wrap: anywhere; }
+    .src-pop .src-pop__hint { margin: 6px 0 0; color: var(--ink); font-weight: 600; }
+    #srcDialog { max-width: min(34rem, calc(100vw - 2rem)); }
+    #srcDialogBody a { overflow-wrap: anywhere; }
 
     /* This page's own sizes and offsets. */
     .chart { position: relative; height: 340px; }
@@ -120,7 +120,7 @@
 
   <section class="bb-section" id="audited">
     <h2 class="text-h2">What the audits say</h2>
-    <p class="bb-section__dek">The Medicare cost reports above cover the hospital. Each district's audited financial statements cover the whole district and split the year into two parts: running the hospitals (operating result) and everything else, mostly property tax and investment income. Five of the big six lose money running their hospitals every year. At Parkland, Harris Health, University Health and JPS, property tax more than covers that loss, and investment income adds to the surplus. UMC El Paso's tax roughly covers it. UMC Lubbock is different: its hospitals mostly break even or make money, and it levies very little tax. Select a row to see that system year by year. Hover a number to see the page of the audit it comes from, with a link.</p>
+    <p class="bb-section__dek">The Medicare cost reports above cover the hospital. Each district's audited financial statements cover the whole district and split the year into two parts: running the hospitals (operating result) and everything else, mostly property tax and investment income. Five of the big six lose money running their hospitals every year. At Parkland, Harris Health, University Health and JPS, property tax more than covers that loss, and investment income adds to the surplus. UMC El Paso's tax roughly covers it. UMC Lubbock is different: its hospitals mostly break even or make money, and it levies very little tax. Select a row to see that system year by year. Hover a number to see the page of the audit it comes from; click it for the link.</p>
     <div class="bb-panel bb-panel--compact">
       <div class="bb-table-wrap" id="auditSummary"></div>
       <p class="bb-chart__note">FY<span class="auditLast"></span> figures, plus totals over every audited year we have (FY2015–FY<span class="auditLast"></span>; UMC Lubbock from FY2019). A change in net position is the audited equivalent of net income. Capital spending is cash spent on buildings and equipment; only depreciation shows up as an expense, so a district saving up for or paying for construction shows a surplus.</p>
@@ -191,7 +191,7 @@
     </div>
     <div class="bb-panel bb-panel--compact">
       <h3 class="text-h3">The numbers, from the Medicare cost report</h3>
-      <p class="bb-panel__dek">Dollars in millions, hospital only. Wages and benefits are reported on separate lines; the audited "salaries and benefits" in the Sankey above also covers the district's own physician group and clinics where it has them, so it runs higher. FTE is employees on payroll. Hover a number for the CMS report row (or Comptroller spreadsheet cell) it comes from.</p>
+      <p class="bb-panel__dek">Dollars in millions, hospital only. Wages and benefits are reported on separate lines; the audited "salaries and benefits" in the Sankey above also covers the district's own physician group and clinics where it has them, so it runs higher. FTE is employees on payroll. Hover a number for the CMS report row (or Comptroller spreadsheet cell) it comes from; click it for the links.</p>
       <div class="bb-table-wrap" id="dTable"></div>
     </div>
   </section>
@@ -245,6 +245,12 @@
     <p class="bb-chart__source">Built with <code>build_data.py</code>. Styled with the Bluebonnet design system.</p>
   </footer>
 </div>
+
+<dialog class="bb-dialog" id="srcDialog" aria-labelledby="srcDialogTitle">
+  <div class="bb-dialog__head"><h2 class="bb-dialog__title" id="srcDialogTitle"></h2></div>
+  <div class="bb-dialog__body" id="srcDialogBody"></div>
+  <form method="dialog" class="bb-dialog__foot"><button class="bb-btn bb-btn--secondary">Close</button></form>
+</dialog>
 
 <script src="data.js"></script>
 <script type="module" src="app.js"></script>
