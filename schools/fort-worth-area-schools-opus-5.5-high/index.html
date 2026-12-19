@@ -29,6 +29,9 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 /* body, headings, links, focus ring and selection come from Bluebonnet's classless base layer */
+/* Bluebonnet 1.2: serif for reading (intro, subtitles, callouts); the condensed UI sans for anything you
+   operate or compare: controls, figures, legends, bar charts, tables, the school panel and tips. */
+button, select, input, label, .ctl-label, .tile, .legend, .maplegend, .hb, .panel, #tip, .note, .chart, table { font-family: var(--font-ui); }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 16px 64px; }
 header { padding: 36px 0 12px; }
 h1 { margin: 0 0 var(--space-3); }
@@ -53,14 +56,14 @@ p { margin: 0 0 10px; }
 .controls > .row.yrs { min-width: 0; flex: 1 1 100%; flex-wrap: nowrap; }
 .row { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--surface-raised); flex-wrap: wrap; }
-.seg button { border: 0; background: none; color: var(--text-2); padding: 6px 11px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.seg button { border: 0; background: none; color: var(--text-2); padding: 6px 11px; font: inherit; font-family: var(--font-ui); font-size: 13px; cursor: pointer; white-space: nowrap; }
 .seg button + button { border-left: 1px solid var(--border); }
 .seg button[aria-pressed="true"] { background: var(--text); color: var(--surface-raised); }
 .seg button i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
-select, input[type=search] { font: inherit; font-size: 13.5px; color: var(--text); background: var(--surface-raised); border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; max-width: 100%; }
+select, input[type=search] { font: inherit; font-family: var(--font-ui); font-size: 13.5px; color: var(--text); background: var(--surface-raised); border: 1px solid var(--border); border-radius: 8px; padding: 5px 9px; max-width: 100%; }
 .ctl-label { font-size: 12px; color: var(--text-3); margin-right: 2px; text-transform: uppercase; letter-spacing: .04em; }
 .years { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; scrollbar-width: thin; }
-.years button { border: 1px solid var(--border); background: var(--surface-raised); color: var(--text-2); border-radius: 6px; padding: 4px 7px; font: inherit; font-size: 12.5px; cursor: pointer; font-variant-numeric: tabular-nums; min-width: 48px; }
+.years button { border: 1px solid var(--border); background: var(--surface-raised); color: var(--text-2); border-radius: 6px; padding: 4px 7px; font: inherit; font-family: var(--font-ui); font-size: 12.5px; cursor: pointer; font-variant-numeric: tabular-nums; min-width: 48px; }
 .years button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-bluebonnet); }
 .years button:focus-visible, .seg button:focus-visible, .hb-l:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); margin: 6px 0 10px; }
