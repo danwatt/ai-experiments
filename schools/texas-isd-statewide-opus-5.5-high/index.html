@@ -46,8 +46,6 @@ p { margin: 0 0 var(--space-3); }
 .chart svg { display: block; width: 100%; height: auto; }
 /* a rise next to a .bb-neg fall */
 
-.tag { display: inline-block; font-size: 10.5px; line-height: 1; padding: 2px 4px; background: var(--surface-sunken); border-radius: var(--radius-sm); color: var(--ink-muted); margin-left: 4px; vertical-align: 1px; font-weight: 400; font-style: normal; }
-
 /* map: keep Texas from filling the whole .bb-mapgrid column */
 .map { max-width: 640px; width: 100%; margin: 0 auto; }
 
@@ -59,13 +57,10 @@ p { margin: 0 0 var(--space-3); }
 .bb-table-wrap + .bb-chart__note, .bb-table-wrap { margin-top: var(--space-1); }
 .rtab th { white-space: normal; }
 .rtab td:first-child { white-space: normal; min-width: 150px; }
-.heat { font-size: 13px; }
-.heat th { white-space: normal; min-width: 58px; font-size: 11px; line-height: 14px; letter-spacing: .02em; }
-.heat td.h.inv { color: var(--on-bluebonnet); }
 .axis text { font-size: 11px; fill: var(--ink-muted); }
-.end-label { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; }
+.end-label { font-size: 12px; font-weight: 600; }
 @media (max-width: 640px) {
-  .tag { display: none; }
+  .bb-badge--sm { display: none; } /* CEP badges */
   #searchBox, #tableFilter { width: 100%; }
   .bb-controls > .bb-control:first-child { flex: 1 1 100%; }
 }
@@ -573,7 +568,7 @@ function lineMany(box, { xs, series, refs = [], label = String, yFmt, valFmt, yM
   labels.sort((a, b) => a.y - b.y);
   for (let k = 1; k < labels.length; k++) if (labels[k].y - labels[k - 1].y < 14) labels[k].y = labels[k - 1].y + 14;
   const maxc = Math.floor((m.r - 10) / 7);
-  labels.forEach(l => { const t = l.text.replace(/ (C?ISD|CSD|MSD)$/, ""); el("text", { x: m.l + iw + 8, y: l.y + 4, class: "end-label", fill: l.color }, s).textContent = t.length > maxc ? t.slice(0, maxc - 1) + "…" : t; });
+  labels.forEach(l => { const t = l.text.replace(/ (C?ISD|CSD|MSD)$/, ""); el("text", { x: m.l + iw + 8, y: l.y + 4, class: "end-label bb-halo", fill: l.color }, s).textContent = t.length > maxc ? t.slice(0, maxc - 1) + "…" : t; });
   const hl = el("path", { fill: "none", stroke: css("--ink"), "stroke-width": 2, opacity: 0, "pointer-events": "none" }, s);
   const cross = el("line", { y1: m.t, y2: m.t + ih, stroke: css("--ink-muted"), "stroke-width": 1, opacity: 0 }, s);
   const ov = el("rect", { x: m.l - 10, y: m.t, width: iw + 20, height: ih, fill: "transparent", style: "cursor:pointer" }, s);
@@ -821,7 +816,7 @@ function drawMeals() {
   win.forEach(r => {
     if (r.gap) { h += `<li class="is-gap"><span class="bb-bars__label">⋯ ${r.gap} more</span></li>`; return; }
     const cls = r.id === S.focus ? ' class="is-focus"' : "", c = cepShare(r.id, M26);
-    const tag = c == null ? "" : c > 0.95 ? '<span class="tag">CEP</span>' : c > 0.15 ? '<span class="tag">part CEP</span>' : "";
+    const tag = c == null ? "" : c > 0.95 ? '<span class="bb-badge bb-badge--sm bb-badge--neutral">CEP</span>' : c > 0.15 ? '<span class="bb-badge bb-badge--sm bb-badge--neutral">part CEP</span>' : "";
     if (r.b == null || r.a == null) {
       h += `<li${cls} data-id="${r.id}"><button class="bb-bars__label">${NAME[r.id]}</button><span class="bb-bars__track"><span class="bb-bars__na">${meal(r.id) ? "no claims in one of the years" : "no meal claims of its own"}</span></span><span class="bb-bars__value">${P(r.b)}</span></li>`;
       return;
@@ -901,12 +896,12 @@ function drawSpend() {
   };
   const sorted = peerIds().filter(id => enr(id, i)).map(mk).sort((a, b) => b.op - a.op);
   const cols = SPEND_COLS.map((_, j) => { const v = sorted.map(r => r.vals[j]).sort((a, b) => a - b); return [v[Math.floor(v.length * .05)], v[Math.floor(v.length * .95)]]; });
-  const shade = (v, [lo, hi]) => { if (hi <= lo) return ""; const f = Math.max(0, Math.min(1, (v - lo) / (hi - lo))), mix = Math.round(6 + f * 72); return ` class="h${mix > 52 ? " inv" : ""}" style="background:color-mix(in srgb, var(--heat) ${mix}%, var(--surface-raised))"`; };
+  const shade = (v, [lo, hi]) => { if (hi <= lo) return ""; const f = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); return `${Math.round(8 + f * 72) > 52 ? ' class="is-inv"' : ""} style="--bb-heat:${f.toFixed(3)}"`; };
   const tr = (r, cls, label) => `<tr class="${cls}${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td>${r.rank ? `<span class="muted">${r.rank}.</span> ` : ""}${label || NAME[r.id]}</td>` +
     r.vals.map((v, j) => { const b = !SPEND_COLS[j][1]; return `<td${cls === "all" ? "" : shade(v, cols[j])}>${b ? "<b>" : ""}${money(v)}${b ? "</b>" : ""}</td>`; }).join("") + `</tr>`;
   const g = groupKey();
   const head = (S.peer === "state" ? "" : tr(mk(g), "all", NAME[g])) + tr(mk(TX), "all", "Texas");
-  $("#heat").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${head}` +
+  $("#heat").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${head}` +
     windowRows(sorted, S.focus, 30, 8, 3).map(r => r.gap ? `<tr class="is-gap"><td colspan="${SPEND_COLS.length + 1}">⋯ ${r.gap} more</td></tr>` : tr(r, "")).join("") + `</tbody></table>`;
   $("#heat").querySelectorAll("tr[data-id]").forEach(row => row.addEventListener("click", () => setFocus(row.dataset.id)));
   $("#spendSub").textContent = `${fyLabel(S.year)}, all funds, ${unitNote()}, ${peerLabel()}. Sorted by operating spending, which leaves out debt, construction and recapture. Click a row to follow that district.`;
@@ -1019,7 +1014,7 @@ function drawRcpScatter(i) {
     el("circle", { cx: xS(p.x), cy: yS(p.y), r: foc ? 6 : 3, fill: foc ? css("--bluebonnet") : paid ? css("--federal") : css("--neutral"), "fill-opacity": foc ? 1 : paid ? 0.8 : 0.6, stroke: foc ? css("--surface-raised") : "none", "stroke-width": 2 }, layer);
   });
   const fp = pts.find(p => p.id === S.focus);
-  if (fp) el("text", { x: xS(fp.x) + 9, y: yS(fp.y) - 6, class: "end-label", fill: css("--bluebonnet") }, sv).textContent = NAME[S.focus].replace(/ (C?ISD|CSD|MSD)$/, "");
+  if (fp) el("text", { x: xS(fp.x) + 9, y: yS(fp.y) - 6, class: "end-label bb-halo", fill: css("--bluebonnet") }, sv).textContent = NAME[S.focus].replace(/ (C?ISD|CSD|MSD)$/, "");
   const ov = el("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent", style: "cursor:pointer" }, sv);
   let near = null;
   ov.addEventListener("mousemove", ev => {

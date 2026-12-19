@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2 heat tables, sources, stage · Dec 19, 2026
+
+- `.bb-table--heat`: cells shaded by `--bb-heat` (0–1) in `--bb-heat-color`, `.is-inv` for light text.
+- `sourceCells(lookup)` and `.bb-src`: numbers that show their source on hover or focus and open a dialog with the links on click or Enter (from the Texas public hospitals page).
+- `.bb-stage` with `__tools`, `__hint`, `__loading`, `__fill`, `__label` and `--grab`: a ruled box for a 3D view or tile map.
+- `.bb-sharebar` (`__labels`, `--thin`): one bar split into its parts.
+- `.bb-bars-scroll`: a wrapper that scrolls a long bar list under its sticky axis, keeping its place across redraws.
+- `.bb-badge--sm`: a small tag inside a table cell or bar label.
+- `.bb-halo`: a halo around SVG text; `.bb-panel` sets `--bb-halo` to the raised surface.
+
 ## 1.2 small parts from the punch list · Dec 19, 2026
 
 - `.is-total` rows in a `.bb-table`: a bold total kept in the body; in `.bb-table--rows` it has no pointer and `clickableRows()` skips it.

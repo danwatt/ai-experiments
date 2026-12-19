@@ -507,6 +507,53 @@
         </div>
       </div>
 
+      <div class="part"><h3>Heat table, small badges, numbers with sources</h3>
+        <div class="part__demo">
+          <div class="bb-table-wrap"><table class="bb-table bb-table--heat bb-table--rows bb-table--compact">
+            <thead><tr><th scope="col">County</th><th scope="col" class="bb-num">Reports per site</th><th scope="col" class="bb-num">Volunteers</th><th scope="col" class="bb-num">Peak share</th></tr></thead>
+            <tbody>
+              <tr class="is-total"><td>All 15 counties</td><td class="bb-num">6.9</td><td class="bb-num">1,212</td><td class="bb-num">58%</td></tr>
+              <tr tabindex="0"><td>Llano <span class="bb-badge bb-badge--sm bb-badge--neutral">est.</span></td><td class="bb-num is-inv" style="--bb-heat:.92" data-src="llano">11.2</td><td class="bb-num" style="--bb-heat:.35">164</td><td class="bb-num is-inv" style="--bb-heat:.81">82%</td></tr>
+              <tr tabindex="0"><td>Burnet</td><td class="bb-num" style="--bb-heat:.58" data-src="burnet">8.4</td><td class="bb-num" style="--bb-heat:.22">141</td><td class="bb-num is-inv" style="--bb-heat:.74">68%</td></tr>
+              <tr tabindex="0"><td>Ellis <span class="bb-badge bb-badge--sm bb-badge--neutral">part</span></td><td class="bb-num" style="--bb-heat:.08">2.1</td><td class="bb-num" style="--bb-heat:.05">38</td><td class="bb-num" style="--bb-heat:.12">31%</td></tr>
+            </tbody>
+          </table></div>
+          <p><code>.bb-table--heat</code> shades a cell by <code>--bb-heat</code> (0 to 1 within its column; <code>.is-inv</code> for light text on the darker ones, <code>--bb-heat-color</code> for another hue). <code>.bb-badge--sm</code> is a tag inside a cell. Hover or focus the dotted numbers: <code>sourceCells(lookup)</code> in <code>report.js</code> shows where a <code>[data-src]</code> number comes from and opens its links on click or Enter.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Share bar, halo, scrolling bar list</h3>
+        <div class="part__demo">
+          <div class="bb-sharebar"><span style="--v:.528; --bb-swatch: var(--chart-1)"></span><span style="--v:.456; --bb-swatch: var(--chart-2)"></span><span style="--v:.016; --bb-swatch: var(--chart-4)"></span></div>
+          <div class="bb-sharebar__labels"><span>Bluebonnet <b>52.8%</b></span><span>Paintbrush <b>45.6%</b></span><span>Other <b>1.6%</b></span></div>
+          <div class="bb-sharebar bb-sharebar--thin"><span style="--v:.31; --bb-swatch: var(--chart-1)"></span><span style="--v:.27; --bb-swatch: var(--chart-2)"></span></div>
+          <svg viewBox="0 0 320 60" width="100%" height="60" role="img" aria-label="A line with a labelled end point" style="margin-top: var(--space-4)"><path d="M0 30 H320" stroke="var(--line-strong)" stroke-dasharray="3 3"/><path d="M0 50 L80 44 L160 36 L240 22 L300 14" fill="none" stroke="var(--chart-1)" stroke-width="2"/><circle cx="300" cy="14" r="3" fill="var(--chart-1)"/><text class="bb-halo" x="296" y="34" text-anchor="end" style="font: 600 12px var(--font-ui)" fill="var(--chart-1)">Peak, Mar 27</text></svg>
+          <div class="bb-bars-scroll" style="--bb-bars-max-h: 9rem"><ol class="bb-bars bb-bars--stacked" style="--bb-bars-label: 7rem; --bb-bars-value: 3rem" aria-label="Reports by county">
+            <li class="bb-bars__axis" aria-hidden="true"><span></span><span class="bb-bars__ticks"><span style="--at:0">0</span><span style="--at:.5">100</span><span style="--at:1">200</span></span><span></span></li>
+            <li style="--v:.82"><span class="bb-bars__label">Llano</span><span class="bb-bars__track"><span class="bb-bars__bar"><i style="--v:1; --bb-swatch: var(--chart-1)"></i></span></span><span class="bb-bars__value">164</span></li>
+            <li style="--v:.71"><span class="bb-bars__label">Burnet</span><span class="bb-bars__track"><span class="bb-bars__bar"><i style="--v:1; --bb-swatch: var(--chart-1)"></i></span></span><span class="bb-bars__value">141</span></li>
+            <li style="--v:.61"><span class="bb-bars__label">Washington</span><span class="bb-bars__track"><span class="bb-bars__bar"><i style="--v:1; --bb-swatch: var(--chart-1)"></i></span></span><span class="bb-bars__value">122</span></li>
+            <li style="--v:.49"><span class="bb-bars__label">Travis</span><span class="bb-bars__track"><span class="bb-bars__bar"><i style="--v:1; --bb-swatch: var(--chart-1)"></i></span></span><span class="bb-bars__value">98</span></li>
+            <li style="--v:.19"><span class="bb-bars__label">Ellis</span><span class="bb-bars__track"><span class="bb-bars__bar"><i style="--v:1; --bb-swatch: var(--chart-1)"></i></span></span><span class="bb-bars__value">38</span></li>
+            <li style="--v:.12"><span class="bb-bars__label">Brazos</span><span class="bb-bars__track"><span class="bb-bars__bar"><i style="--v:1; --bb-swatch: var(--chart-1)"></i></span></span><span class="bb-bars__value">24</span></li>
+          </ol></div>
+          <p><code>.bb-sharebar</code> splits one bar by <code>--v</code> (<code>--thin</code> for a second one); <code>.bb-halo</code> keeps SVG text readable over lines; <code>.bb-bars-scroll</code> around a list scrolls it under its axis (<code>--bb-bars-max-h</code>).</p>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>Stage for a 3D view or tile map</h3>
+        <div class="part__demo">
+          <div class="bb-stage" style="--bb-stage-h: 16rem; min-height: 0">
+            <svg class="bb-stage__fill" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 C120 120 200 160 300 110 S480 60 600 90 V200 H0Z" fill="var(--surface-sunken)"/></svg>
+            <div class="bb-stage__tools"><button class="bb-btn bb-btn--secondary bb-btn--sm" type="button">Tilted</button><button class="bb-btn bb-btn--secondary bb-btn--sm" type="button">Top</button></div>
+            <span class="bb-stage__label" style="left: 32%; top: 46%">Dallas</span>
+            <span class="bb-stage__label" style="left: 62%; top: 30%">Austin</span>
+            <p class="bb-stage__hint">Drag to turn · scroll or pinch to zoom · tap a county</p>
+          </div>
+          <p><code>.bb-stage</code> is a ruled full-width box; <code>__tools</code> sit top right, <code>__hint</code> bottom left, <code>__loading</code> in the middle and <code>__label</code>s (placed by script) carry a halo and a dot. <code>--bb-stage-h</code> sets the height.</p>
+        </div>
+      </div>
+
       <div class="part part--wide"><h3>Player for a narrated explainer</h3>
         <div class="part__demo">
           <div class="bb-player">
@@ -981,7 +1028,7 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
 })();
 </script>
 <script type="module">
-import { sparkline, segmented, yearRange, footnotes, combobox, fmt, heatStrip } from "./dist/1.2/bluebonnet-report.js";
+import { sparkline, segmented, yearRange, footnotes, combobox, fmt, heatStrip, sourceCells } from "./dist/1.2/bluebonnet-report.js";
 import { basemap, bins, continuous, rampLegend, mapPanel, markerLegend } from "./dist/1.2/bluebonnet-map.js";
 import texas from "./dist/1.2/maps/texas.js";
 import { COUNTIES } from "./templates/sample-data.js";
@@ -989,6 +1036,10 @@ import { COUNTIES } from "./templates/sample-data.js";
 const SOURCE = new Map([...document.querySelectorAll(".part__demo")].map((d) => [d, d.innerHTML]));
 document.querySelectorAll(".spark-cell, .spark-inline").forEach((el) => { el.innerHTML = sparkline(el.dataset.values.split(",").map(Number), { label: "Trend, 2022 to 2026" }); });
 segmented(document.getElementById("spec-seg"));
+sourceCells((el) => ({
+  llano: { title: "Bloom survey, Llano County", lines: ["Spring 2026 field reports.", "Table 3, row “Reports per site”."], links: [{ href: "#", label: "Survey report, page 12" }] },
+  burnet: { title: "Bloom survey, Burnet County", lines: ["Spring 2026 field reports.", "Table 3, row “Reports per site”."], links: [{ href: "#", label: "Survey report, page 14" }] },
+})[el.dataset.src]);
 yearRange(document.getElementById("spec-range"), { min: 2000, max: 2026, from: 2010, to: 2026, play: true });
 {
   // Heat strip: peak bloom against the 1991–2020 average, made-up but steady (a seeded random walk on a trend).

@@ -25,7 +25,6 @@
   --d1: var(--chart-1); --d2: var(--chart-12); --d3: var(--chart-11); --d4: var(--chart-13);
   --bb-table-max-h: 560px;
 }
-html { -webkit-text-size-adjust: 100%; }
 /* body, headings, links, focus ring and selection come from Bluebonnet's classless base layer */
 /* Bluebonnet 1.2: serif for reading (intro, subtitles, callouts); the condensed UI sans for anything you
    operate or compare. Bluebonnet's controls, stats, legends, tables and tips set it themselves; these are the page's own. */
@@ -53,10 +52,8 @@ p { margin: 0 0 10px; }
 .maplegend__dists { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 .dist-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
 
-/* ranking bars (.bb-bars--stacked): smaller district dot in the label; the axis stays on top while the list scrolls */
+/* ranking bars (.bb-bars--stacked in .bb-bars-scroll): smaller district dot in the label */
 .bb-bars__label .dist-dot { width: 8px; height: 8px; margin-right: 5px; }
-#rankBars .bb-bars__axis { position: sticky; top: 0; z-index: 1; background: var(--surface-raised); }
-.scrollbox { max-height: 640px; overflow-y: auto; padding-right: 4px; }
 
 /* number columns: everything after the name, except the text columns marked .txt */
 .bb-table :is(th, td):not(:first-child) { text-align: right; }
@@ -149,7 +146,7 @@ p { margin: 0 0 10px; }
     <label><input type="checkbox" id="showSmall"> Include campuses with fewer than 150 students (special-education, alternative and early-childhood centers)</label>
   </div>
   <div class="bb-legend bb-legend--inline" id="rankLegend"></div>
-  <div class="scrollbox" id="rankBars"></div>
+  <div class="bb-bars-scroll" id="rankBars"></div>
   <div class="bb-alert bb-alert--plain" id="rankCallout"></div>
 </section>
 

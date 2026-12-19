@@ -296,7 +296,7 @@
     const anchorFor = px => px < M.l + 70 ? 'start' : px > W - M.r - 70 ? 'end' : 'middle';
     const textLines = (px, py, lines, anchor, dir) => {
       if (narrow) lines = lines.slice(0, 1);  // phones get the headline only; the caption has the rest
-      const t = g.append('text').attr('text-anchor', anchor).attr('font-size', fs);
+      const t = g.append('text').attr('class', 'bb-halo').attr('text-anchor', anchor).attr('font-size', fs);
       lines.forEach((s, k) => t.append('tspan').attr('x', px)
         .attr('y', dir === 'above' ? py - (lines.length - 1 - k) * (fs + 3) : py + k * (fs + 3))
         .attr('class', k === 0 ? 'strong' : null).text(s));

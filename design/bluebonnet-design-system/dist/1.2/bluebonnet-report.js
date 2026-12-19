@@ -1,7 +1,7 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
 //   import { fmt, sparkline, bars, dataTable, downloadCSV, urlState, segmented, yearRange,
-//            copyLink, footnotes, printReady, floatingTip, combobox, chartNotes, clickableRows } from "./bluebonnet-report.js";
+//            copyLink, footnotes, printReady, floatingTip, combobox, chartNotes, clickableRows, sourceCells } from "./bluebonnet-report.js";
 //
 // Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
 // wiring for the segmented control and year range, footnote numbering, print preparation and a
@@ -374,6 +374,73 @@ export function floatingTip({ offset = 14, margin = 8 } = {}) {
   const hide = () => { el.hidden = true; };
   addEventListener("scroll", hide, { passive: true });
   return { el, show, showFor, hide };
+}
+
+/**
+ * Numbers that open their source. Every element matching selector (default [data-src]) under root, now and
+ * whenever the page renders more, gets .bb-src and a tab stop. Hover or focus shows a preview in a floating tip;
+ * click or Enter opens a dialog with the links. lookup(el) returns the source for an element, or null:
+ *   { title: "Audited financial statements", lines: ["Parkland Health.", "PDF page 41, line “Property tax”."],
+ *     links: [{ href: "https://…", label: "Audited statements FY2024, page 41" }] }
+ *   sourceCells((el) => SOURCES[el.dataset.src]);
+ * Clicks are caught before the page's own handlers, so a sourced cell in a .bb-table--rows row opens its source
+ * rather than the row. Returns { open(el), hide() }.
+ */
+export function sourceCells(lookup, { root = document, selector = "[data-src]", note = "Click the number (or press Enter) for the source links.", closeLabel = "Close" } = {}) {
+  const tip = floatingTip();
+  const tipId = `bb-src-tip-${Math.random().toString(36).slice(2, 8)}`;
+  tip.el.id = tipId; tip.el.setAttribute("role", "tooltip");
+  const dlg = document.createElement("dialog");
+  dlg.className = "bb-dialog bb-src-dialog";
+  dlg.setAttribute("aria-labelledby", tipId + "-title");
+  dlg.innerHTML = `<div class="bb-dialog__head"><h2 class="bb-dialog__title" id="${tipId}-title"></h2></div><div class="bb-dialog__body"></div>` +
+    `<form method="dialog" class="bb-dialog__foot"><button class="bb-btn bb-btn--secondary">${esc(closeLabel)}</button></form>`;
+  document.body.append(dlg);
+  const mark = () => root.querySelectorAll(selector).forEach((el) => {
+    if (!el.classList.contains("bb-src")) el.classList.add("bb-src");
+    if (!el.hasAttribute("tabindex")) el.tabIndex = 0;
+  });
+  mark();
+  new MutationObserver(mark).observe(root === document ? document.documentElement : root, { childList: true, subtree: true });
+  const find = (t) => t?.closest?.(selector);
+  let popFor = null, skipFocus = false;
+  const show = (el) => {
+    const s = lookup(el);
+    if (!s) return;
+    popFor = el;
+    tip.showFor(el, `<p class="bb-tip__title">${esc(s.title)}</p>${(s.lines || []).map((l) => `<p class="bb-tip__row">${esc(l)}</p>`).join("")}` +
+      (note ? `<p class="bb-tip__note">${esc(note)}</p>` : ""));
+    el.setAttribute("aria-describedby", tipId);
+  };
+  const hide = () => { tip.hide(); popFor?.removeAttribute("aria-describedby"); popFor = null; };
+  const open = (el) => {
+    const s = lookup(el);
+    if (!s) return;
+    hide();
+    dlg.querySelector(".bb-dialog__title").textContent = s.title;
+    dlg.querySelector(".bb-dialog__body").innerHTML = (s.lines || []).map((l) => `<p>${esc(l)}</p>`).join("") +
+      ((s.links || []).length ? `<ul>${s.links.map((l) => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>` : "");
+    skipFocus = true; // focus comes back to the cell when the dialog closes: don't pop the preview over it again
+    dlg.showModal();
+  };
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // a click on the backdrop
+  // The tip hides itself on scroll; a focused cell keeps it (tabbing to a cell off screen scrolls the page).
+  addEventListener("scroll", () => { if (popFor && popFor === document.activeElement) show(popFor); }, { passive: true });
+  root.addEventListener("mouseover", (e) => { const el = find(e.target); if (el) show(el); });
+  root.addEventListener("mouseout", (e) => { if (find(e.target)) hide(); });
+  root.addEventListener("focusin", (e) => {
+    if (dlg.open) return; // focus moving inside the dialog
+    const el = find(e.target);
+    if (el && !skipFocus) show(el); else hide();
+    skipFocus = false;
+  });
+  root.addEventListener("click", (e) => { const el = find(e.target); if (el) { e.stopPropagation(); open(el); } }, true);
+  root.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") hide();
+    const el = find(e.target);
+    if ((e.key === "Enter" || e.key === " ") && el && e.target === el) { e.stopPropagation(); e.preventDefault(); open(el); }
+  }, true);
+  return { open, hide };
 }
 
 /**

@@ -9,9 +9,6 @@
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
 <style>
-  .stage { position: relative; height: min(74vh, 780px); min-height: 420px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-  #map { position: absolute; inset: 0; border-radius: 0; }
-  .stage__loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font: var(--text-caption); color: var(--ink-muted); }
   .bb-controls { margin-bottom: var(--space-3); }
   .layers { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font: var(--text-caption); }
   .layers label { display: inline-flex; align-items: center; gap: var(--space-1); cursor: pointer; }
@@ -30,7 +27,7 @@
   .nav-waze { color: #0a9bd6; }
   h2 { margin-top: 0; }
   .sub { color: var(--ink-muted); font: var(--text-caption); margin: calc(-1 * var(--space-2)) 0 var(--space-3); }
-  @media (max-width: 600px) { .stage { height: 62vh; min-height: 380px; } .hide-sm { display: none; } }
+  @media (max-width: 600px) { .hide-sm { display: none; } }
 </style>
 </head>
 <body>
@@ -70,9 +67,9 @@
 
   <div class="bb-wide">
     <div class="bb-legend bb-legend--inline" id="legend" aria-label="Legend"></div>
-    <div class="stage">
-      <p class="stage__loading" id="loading">Loading map…</p>
-      <div id="map" class="bb-tilemap" aria-label="Map of the course"></div>
+    <div class="bb-stage" style="--bb-stage-h: min(74vh, 780px); --bb-stage-h-sm: 62vh">
+      <p class="bb-stage__loading" id="loading">Loading map…</p>
+      <div id="map" class="bb-stage__fill bb-tilemap" aria-label="Map of the course"></div>
     </div>
     <p class="bb-chart__note" id="note" style="margin-top: var(--space-2)"></p>
   </div>
@@ -615,7 +612,7 @@ function wirePopups() {
 }
 
 // ---------- panels ----------
-function fly(ll, z = 16, offset = [0, 0]) { map.flyTo({ center: ll, zoom: z, duration: 900, offset }); $(".stage").scrollIntoView({ behavior: "smooth", block: "center" }); }
+function fly(ll, z = 16, offset = [0, 0]) { map.flyTo({ center: ll, zoom: z, duration: 900, offset }); $(".bb-stage").scrollIntoView({ behavior: "smooth", block: "center" }); }
 document.addEventListener("click", (e) => {
   const tr = e.target.closest("tr[data-fly]");
   if (!tr) return;

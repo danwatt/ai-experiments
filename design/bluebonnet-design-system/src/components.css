@@ -134,6 +134,9 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-badge--danger { background: var(--danger-soft); color: var(--danger); }
 /* Preliminary, estimated or projected: a dashed edge, the same mark charts use for uncertain values. */
 .bb-badge--prelim { background: transparent; color: var(--ink-muted); outline: 1px dashed var(--line-strong); outline-offset: -1px; }
+/* A small tag inside a table cell or bar label ("CEP", "est."): <span class="bb-badge bb-badge--sm bb-badge--neutral">CEP</span> */
+.bb-badge--sm { padding: 2px var(--space-1); font-size: 10.5px; line-height: 1; font-weight: 400; letter-spacing: .02em; vertical-align: 1px; }
+:is(td, th, .bb-bars__label) > .bb-badge--sm { margin-left: var(--space-1); }
 .bb-badge__dot { width: 6px; height: 6px; border-radius: var(--radius-pill); background: currentColor; }
 
 /* ---------- Alert ---------- */
@@ -203,6 +206,19 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 /* Cells that should not wrap (dates, money, short codes): <table class="bb-table bb-table--nowrap">.
    Column heads still wrap, so a long label doesn't widen its column. */
 .bb-table--nowrap :is(td, tbody th) { white-space: nowrap; }
+/* Heat table: each cell shaded by its value. Set --bb-heat (0 to 1, where the cell sits between the column's
+   low and high) on the td, and .is-inv on the darker cells (--bb-heat above about .6) for light text.
+   --bb-heat-color picks the hue (bluebonnet by default). Leave a cell (or a total row) unshaded by leaving --bb-heat off.
+   <table class="bb-table bb-table--heat"><tr><td>Llano</td><td style="--bb-heat:.82" class="is-inv">$9,410</td>… */
+.bb-table--heat { font-size: 13px; }
+.bb-table--heat thead th { white-space: normal; min-width: 3.6rem; font-size: 11px; line-height: 14px; vertical-align: bottom; }
+.bb-table--heat thead th:first-child { min-width: 0; }
+.bb-table.bb-table--heat :is(td, th) { padding: 5px var(--space-1); }
+.bb-table.bb-table--heat :is(td, th):first-child { padding-left: 0; }
+.bb-table.bb-table--heat tbody td[style*="--bb-heat"] { background: color-mix(in srgb, var(--bb-heat-color, var(--bluebonnet)) calc(8% + var(--bb-heat) * 72%), var(--bb-table-bg, var(--surface))); color: var(--ink); }
+.bb-table.bb-table--heat tbody td[style*="--bb-heat"].is-inv { color: var(--on-bluebonnet); }
+/* Shaded cells keep their shade on a hovered or highlighted row; a ring marks the row instead. */
+.bb-table.bb-table--heat tbody tr:is(:hover, .is-hover, .is-highlight) td[style*="--bb-heat"] { box-shadow: inset 0 0 0 2px var(--bluebonnet-soft); }
 .bb-table tbody th[scope="row"] { font: var(--text-data); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); border-bottom: var(--rule-hair); }
 .bb-table tfoot td, .bb-table tfoot th { border-top: var(--rule-thin); border-bottom: 0; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: inherit; }
 .bb-table .bb-num { text-align: right; }
@@ -389,6 +405,24 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-bars li.is-gap { padding-block: 0; font: var(--text-caption); font-style: italic; color: var(--ink-muted); }
 .bb-bars li.is-gap .bb-bars__label { font: inherit; }
 .bb-bars__axis { font: var(--text-label); font-weight: 400; color: var(--ink-muted); }
+/* A long bar list that scrolls in its own box under a sticky axis: wrap it, so the box (and where it is
+   scrolled to) stays when the page redraws the list inside.
+   <div class="bb-bars-scroll"><ol class="bb-bars bb-bars--stacked"><li class="bb-bars__axis">…</li>…</ol></div>
+   --bb-bars-max-h sets the box's height. */
+.bb-bars-scroll { max-height: var(--bb-bars-max-h, 40rem); overflow-y: auto; overscroll-behavior: contain; padding-right: var(--space-1); margin-top: var(--space-4); }
+.bb-bars-scroll > .bb-bars { margin-top: 0; }
+.bb-bars-scroll > .bb-bars > .bb-bars__axis { position: sticky; top: 0; z-index: 1; background: var(--bb-bars-surface, var(--surface)); }
+@media print { .bb-bars-scroll { max-height: none; overflow: visible; } }
+
+/* Share bar: one bar split into its parts (votes for each candidate, no vote), with labels under it.
+   <div class="bb-sharebar"><span style="--v:.52; --bb-swatch: var(--chart-1)"></span><span style="--v:.46; --bb-swatch: var(--chart-2)"></span></div>
+   <div class="bb-sharebar__labels"><span>Hinojosa <b>52.8%</b></span><span>Abbott <b>45.6%</b></span></div>
+   --v is each part's share of the whole; whatever is left shows as the sunken track. .bb-sharebar--thin for a second, smaller bar. */
+.bb-sharebar { display: flex; width: 100%; height: 22px; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-sunken); }
+.bb-sharebar--thin { height: 10px; margin-top: var(--space-1); }
+.bb-sharebar > span { display: block; flex: none; height: 100%; min-width: 0; width: calc(var(--v, 0) * 100%); background: var(--bb-swatch, var(--chart-1)); }
+.bb-sharebar__labels { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); font: var(--text-caption); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.bb-sharebar__labels b { color: var(--ink); font-weight: 600; }
 .bb-bars__ticks { position: relative; height: 16px; }
 .bb-bars__ticks > span { position: absolute; left: calc(var(--at, 0) * 100%); transform: translateX(-50%); white-space: nowrap; }
 .bb-bars__ticks > span:first-child { transform: none; }
@@ -471,7 +505,7 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
    <section class="bb-panel"><h2>Revenue over time</h2><p class="bb-panel__dek">All funds, per student.</p>…</section>
    --compact for a side panel (less padding), --scroll to cap its height (--bb-panel-max) and scroll inside. */
 .bb-panel {
-  --bb-bars-surface: var(--surface-raised); --bb-table-bg: var(--surface-raised); --bb-sankey-bg: var(--surface-raised);
+  --bb-bars-surface: var(--surface-raised); --bb-table-bg: var(--surface-raised); --bb-sankey-bg: var(--surface-raised); --bb-halo: var(--surface-raised);
   margin: var(--space-4) 0; padding: var(--space-6); min-width: 0;
   background: var(--surface-raised); border: var(--rule-hair); border-radius: var(--radius-md);
 }
@@ -497,6 +531,9 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-sankey { overflow-x: auto; margin-top: var(--space-4); font-family: var(--font-ui); }
 .bb-sankey > svg { display: block; width: 100%; min-width: var(--bb-sankey-min, 680px); height: auto; overflow: visible; }
 .bb-sankey__label { fill: var(--ink); font: 600 13px var(--font-ui); paint-order: stroke; stroke: var(--bb-sankey-bg, var(--surface)); stroke-width: 3px; stroke-linejoin: round; }
+/* A halo around SVG text drawn over lines or marks (an end label on a line chart): class="bb-halo".
+   On a raised surface set --bb-halo: var(--surface-raised) (a .bb-panel does). */
+.bb-halo { paint-order: stroke; stroke: var(--bb-halo, var(--surface)); stroke-width: 3px; stroke-linejoin: round; }
 .bb-sankey__value { fill: var(--ink-muted); font: 400 12px var(--font-ui); }
 .bb-sankey__total { fill: var(--ink); font: 600 15px var(--font-ui); }
 .bb-sankey__flow { fill-opacity: .42; transition: fill-opacity .12s; }
@@ -935,6 +972,38 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
   .bb-heatstrip__row--lg .bb-heatstrip__cells { height: 32px; }
 }
 
+/* ---------- Stage ----------
+   A full-width box for a 3D view or a tile map, ruled above and below, with overlays: loading text, a hint
+   in the bottom-left corner, tool buttons in the top-right, and HTML labels placed by script.
+   <div class="bb-stage bb-wide bb-stage--grab">
+     <canvas></canvas>                                  (or <div class="bb-stage__fill" id="map"></div>)
+     <p class="bb-stage__loading">Loading…</p>
+     <div class="bb-stage__tools"><button class="bb-btn bb-btn--secondary bb-btn--sm">Tilted</button></div>
+     <p class="bb-stage__hint">Drag to turn · scroll to zoom</p>
+     <span class="bb-stage__label" style="transform: translate(412px, 230px) translate(-50%, -100%)">Dallas</span>
+   </div>
+   --bb-stage-h and --bb-stage-h-sm (under 600px) set the height. */
+.bb-stage { position: relative; height: var(--bb-stage-h, min(72vh, 760px)); min-height: 420px; border-block: var(--rule-hair); overflow: hidden; }
+.bb-stage > canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.bb-stage--grab > canvas { cursor: grab; }
+.bb-stage--grab > canvas:active { cursor: grabbing; }
+.bb-stage > .bb-stage__fill { position: absolute; inset: 0; border-radius: 0; }  /* beats .bb-tilemap on the same div */
+.bb-stage__loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; max-width: none; pointer-events: none; font: var(--text-caption); color: var(--ink-muted); }
+.bb-stage__hint { position: absolute; left: var(--space-3); bottom: var(--space-2); margin: 0; max-width: none; font: var(--text-caption); color: var(--ink-muted); pointer-events: none; }
+.bb-stage__tools { position: absolute; z-index: 2; right: var(--space-3); top: var(--space-3); display: flex; gap: var(--space-1); }
+.bb-stage__tools .bb-btn { background: var(--surface-raised); }
+.bb-stage__label {
+  position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap;
+  font: var(--text-caption); font-family: var(--font-ui); font-weight: 600; color: var(--ink);
+  text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 2px var(--surface); transform: translate(-50%, -100%);
+}
+.bb-stage__label::after { content: ""; display: block; width: 5px; height: 5px; margin: 2px auto 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--surface); }
+.bb-stage__label[hidden] { display: none; }
+@media (max-width: 600px) {
+  .bb-stage { height: var(--bb-stage-h-sm, 60vh); min-height: 360px; }
+  .bb-stage__hint { right: var(--space-3); font-size: 11px; }
+}
+
 /* ---------- Maps ----------
    basemap() in bluebonnet-map.js draws areas, outline, roads, marks and city labels into .bb-map.
    Lines don't scale (non-scaling-stroke). Marks and labels sit in .bb-map__mark, which basemap()
@@ -1180,6 +1249,13 @@ td.bb-est, th.bb-est { text-decoration: none; color: var(--ink-muted); }
 /* A number that links to its source: <a class="bb-cite" href="…">$3.76B</a> */
 .bb-cite, .bb-cite:visited { color: inherit; text-decoration: underline dotted var(--bluebonnet); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .bb-cite:hover { color: var(--bluebonnet); text-decoration-style: solid; }
+/* A number whose source opens on click: sourceCells() in bluebonnet-report.js shows a preview on hover or
+   focus and a dialog with the links on click or Enter. <td class="bb-num bb-src" data-src="12">$3.76B</td> */
+.bb-src { cursor: pointer; }
+.bb-src:is(:hover, :focus-visible) { text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; }
+.bb-src:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+.bb-src-dialog { max-width: min(34rem, calc(100vw - 2rem)); }
+.bb-src-dialog a { overflow-wrap: anywhere; }
 /* The list of sources at the end. */
 .bb-sources { margin: var(--space-4) 0 0; padding: var(--space-3) 0 0 var(--space-6); border-top: var(--rule-thin); font: var(--text-small); color: var(--ink); }
 .bb-sources li { padding-left: var(--space-1); margin: 0 0 var(--space-2); overflow-wrap: anywhere; }

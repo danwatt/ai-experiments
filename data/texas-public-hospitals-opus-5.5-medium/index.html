@@ -36,11 +36,6 @@
 
     /* Page-local until Bluebonnet has an equivalent. */
     /* Source of a table number: hover or focus the cell for the cost report row or spreadsheet cell, with links. */
-    .bb-table td.has-src { cursor: pointer; }
-    .bb-table td.has-src:hover, .bb-table td.has-src:focus-visible { text-decoration: underline dotted var(--line-strong); text-underline-offset: 3px; }
-    .bb-table td.has-src:focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: -2px; }
-    #srcDialog { max-width: min(34rem, calc(100vw - 2rem)); }
-    #srcDialogBody a { overflow-wrap: anywhere; }
 
     /* This page's own sizes and offsets. */
     .chart { position: relative; height: 340px; }
@@ -238,12 +233,6 @@
     <p class="bb-chart__source">Built with <code>build_data.py</code>. Styled with the Bluebonnet design system.</p>
   </footer>
 </div>
-
-<dialog class="bb-dialog" id="srcDialog" aria-labelledby="srcDialogTitle">
-  <div class="bb-dialog__head"><h2 class="bb-dialog__title" id="srcDialogTitle"></h2></div>
-  <div class="bb-dialog__body" id="srcDialogBody"></div>
-  <form method="dialog" class="bb-dialog__foot"><button class="bb-btn bb-btn--secondary">Close</button></form>
-</dialog>
 
 <script src="data.js"></script>
 <script type="module" src="app.js"></script>

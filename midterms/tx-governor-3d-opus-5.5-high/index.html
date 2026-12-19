@@ -14,21 +14,6 @@
 }
 </script>
 <style>
-  .stage { position: relative; height: min(72vh, 760px); min-height: 420px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); overflow: hidden; touch-action: none; }
-  .stage canvas { display: block; width: 100%; height: 100%; cursor: grab; }
-  .stage canvas:active { cursor: grabbing; }
-  .stage__hint { position: absolute; left: var(--space-3); bottom: var(--space-2); margin: 0; font: var(--text-caption); color: var(--ink-muted); pointer-events: none; }
-  .stage__cam { position: absolute; right: var(--space-3); top: var(--space-3); display: flex; gap: var(--space-1); }
-  .stage__cam button { background: var(--surface-raised); }
-  .city { position: absolute; left: 0; top: 0; pointer-events: none; font: var(--text-caption); font-family: var(--font-ui); font-weight: 600; color: var(--ink); white-space: nowrap;
-          text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 2px var(--surface); transform: translate(-50%, -100%); }
-  .city::after { content: ""; display: block; width: 5px; height: 5px; margin: 2px auto 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--surface); }
-  .city[hidden] { display: none; }
-  .stack { display: flex; height: 22px; width: 100%; border-radius: var(--radius-sm); overflow: hidden; background: var(--surface-sunken); }
-  .stack > span { display: block; height: 100%; min-width: 0; }
-  .stack-labels { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); font: var(--text-caption); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
-  .stack-labels b { color: var(--ink); font-weight: 600; }
-  @media (max-width: 600px) { .stage { height: 58vh; min-height: 360px; } .stage__hint { font-size: 11px; right: var(--space-3); } }
   .bb-controls { margin-bottom: var(--space-3); }
 </style>
 </head>
@@ -69,13 +54,13 @@
 
   <div class="bb-wide">
     <div class="bb-legend bb-legend--inline" id="legend" aria-label="Legend"></div>
-    <div class="stage" id="stage">
-      <div class="stage__cam">
+    <div class="bb-stage bb-stage--grab" id="stage" style="--bb-stage-h-sm: 58vh">
+      <div class="bb-stage__tools">
         <button class="bb-btn bb-btn--secondary bb-btn--sm" data-cam="tilt" type="button">Tilted</button>
         <button class="bb-btn bb-btn--secondary bb-btn--sm" data-cam="low" type="button">Skyline</button>
         <button class="bb-btn bb-btn--secondary bb-btn--sm" data-cam="top" type="button">Top</button>
       </div>
-      <p class="stage__hint" id="hint">Drag to turn · right-drag or two fingers to pan · scroll or pinch to zoom · tap a county</p>
+      <p class="bb-stage__hint" id="hint">Drag to turn · right-drag or two fingers to pan · scroll or pinch to zoom · tap a county</p>
     </div>
     <p class="bb-chart__note" id="note" style="margin-top: var(--space-2)"></p>
   </div>
@@ -83,8 +68,8 @@
   <section class="bb-split bb-wide" aria-label="Totals" style="--bb-split-min: 26rem; margin-block: var(--space-4)">
     <div>
       <h2 class="bb-chart__title" id="state-title">Statewide</h2>
-      <div class="stack" id="state-stack"></div>
-      <div class="stack-labels" id="state-labels"></div>
+      <div class="bb-sharebar" id="state-stack"></div>
+      <div class="bb-sharebar__labels" id="state-labels"></div>
     </div>
     <div class="detail" id="detail" aria-live="polite">
       <h2 class="bb-chart__title">Selected county</h2>
@@ -138,6 +123,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { fmt, segmented, floatingTip, clickableRows } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-tiles.js";
 
 const data = await (await fetch("data/governor.json")).json();
 const SEGS = ["dem", "rep", "oth", "none"];
@@ -321,7 +307,7 @@ const cities = data.cities.map((ct) => {
   const x = ct.x - CX, y = ct.y - CY;
   const home = counties.find((k) => k.c.polys.some((p) => insideRing(x, y, p[0])));
   const el = document.createElement("div");
-  el.className = "city"; el.textContent = ct.name;
+  el.className = "bb-stage__label"; el.textContent = ct.name;
   stage.append(el);
   return { ...ct, pos: new THREE.Vector3(x, y, 0), home, el, big: ct.pop > 600000 };
 });
@@ -590,7 +576,7 @@ function select(fips, { fly: doFly = false, fromTable = false } = {}) {
 }
 
 function stackHTML(p) {
-  return order(p).map((s) => `<span style="width:${(p[s] / p.total) * 100}%;background:${pal[s]}${s === "none" ? ";opacity:.55" : ""}" title="${LABEL[s]}"></span>`).join("");
+  return order(p).map((s) => `<span style="--v:${p[s] / p.total};--bb-swatch:${pal[s]}${s === "none" ? ";opacity:.55" : ""}" title="${LABEL[s]}"></span>`).join("");
 }
 function showDetail(c) {
   const el = document.getElementById("detail");
@@ -601,8 +587,8 @@ function showDetail(c) {
     return `<tr><td>${candName[id]} <span style="color:var(--ink-muted)">${partyName[cand.party] || cand.party}</span></td><td class="bb-num">${fmt.num(v)}</td><td class="bb-num">${pct(v / p.voted)}</td></tr>`;
   }).join("");
   el.innerHTML = `<h2 class="bb-chart__title">${c.name} County${state.sel ? ` <button class="bb-btn bb-btn--quiet bb-btn--sm" id="clear" type="button">Clear</button>` : ""}</h2>
-    <div class="stack">${stackHTML(p)}</div>
-    <div class="stack-labels"><span>Voted for governor: <b>${pct(p.voted / p.total)}</b> of ${fmt.num(p.total)} ${BASE_LABEL[state.base]}</span>
+    <div class="bb-sharebar">${stackHTML(p)}</div>
+    <div class="bb-sharebar__labels"><span>Voted for governor: <b>${pct(p.voted / p.total)}</b> of ${fmt.num(p.total)} ${BASE_LABEL[state.base]}</span>
       <span>${fmt.num(c.ballots)} ballots cast · ${fmt.num(c.registered)} registered</span></div>
     <table class="bb-table bb-table--compact bb-table--unnumbered" style="margin-top: var(--space-2)"><tbody>${rows}</tbody></table>
     ${p.over ? `<p class="bb-chart__note">More governor votes than the Census estimate of ${BASE_LABEL[state.base]}; grey share shown as zero.</p>` : ""}`;
@@ -682,8 +668,8 @@ segmented(document.getElementById("view"), { value: state.view, onChange: (v) =>
 segmented(document.getElementById("base"), { value: state.base, onChange: (v) => { state.base = v; refresh(); } }).set(state.base);
 segmented(document.getElementById("scale"), { value: state.scale, onChange: (v) => { state.scale = v; refresh(); } }).set(state.scale);
 
-// theme changes recolor the materials
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+// theme changes (the system setting or data-theme on <html>) recolor the materials
+onThemeChange(() => {
   pal = palette();
   for (const k of SEGS) mats[k].color.set(pal[k]);
   groundMat.color.set(pal.ground); roofLineMat.color.set(pal.ink); selLineMat.color.set(pal.focus);

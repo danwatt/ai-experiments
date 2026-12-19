@@ -46,25 +46,17 @@ p { margin: 0 0 var(--space-3); }
 @media (max-width: 52rem) { .fedgrid { grid-template-columns: minmax(0, 1fr); } .fedmap { max-width: 26rem; } }
 .chart svg { display: block; width: 100%; height: auto; }
 
-.tag { display: inline-block; font-size: 10.5px; line-height: 1; padding: 2px 4px; background: var(--surface-sunken); border-radius: var(--radius-sm); color: var(--ink-muted); margin-left: 4px; vertical-align: 1px; font-weight: 400; font-style: normal; }
-
 /* number columns: everything after the name */
 .bb-table :is(th, td):not(:first-child) { text-align: right; }
 .bb-table th.txt { text-align: left; }
 .bb-table th { vertical-align: bottom; }
 .bb-table td { white-space: nowrap; }
 .bb-table-wrap + .bb-chart__note, .bb-table-wrap { margin-top: var(--space-1); }
-.heat td.h { color: var(--ink); }
-.heat td.h.inv { color: var(--on-bluebonnet); }
-.heat { font-size: 13px; }
-.heat th { white-space: normal; min-width: 58px; font-size: 11px; line-height: 14px; letter-spacing: .02em; }
-.bb-table.heat :is(td, th) { padding: 5px 4px; }
-.heat th:first-child { min-width: 0; }
 .axis text { font-size: 11px; fill: var(--ink-muted); }
-.end-label { font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; }
+.end-label { font-size: 12px; font-weight: 600; }
 @media (max-width: 640px) {
   #s-tableFilter { width: 100%; }
-  .tag { display: none; }
+  .bb-badge--sm { display: none; } /* CEP badges */
 }
 
 /* ---- added for the combined page */
@@ -85,8 +77,6 @@ p { margin: 0 0 var(--space-3); }
 .dist-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
 #view-schools .bb-bars li.is-focus .bb-bars__label::before { content: none; }
 .bb-bars__label .dist-dot { width: 8px; height: 8px; margin-right: 5px; }
-.scrollbox { max-height: 640px; overflow-y: auto; padding-right: 4px; }
-.scrollbox .bb-bars__axis { position: sticky; top: 0; background: var(--surface-raised); z-index: 1; }
 @media (max-width: 900px) { #s-map { height: 460px; } }
 /* .bb-mapgrid stacks the panel under the map here; it grows with its content instead of scrolling (a pick from a tap rises as a sheet) */
 @media (max-width: 52rem) { #s-panel:not(.is-sheet) { max-height: none; } }
@@ -398,7 +388,7 @@ p { margin: 0 0 var(--space-3); }
     <label><input type="checkbox" id="s-showSmall"> Include campuses with fewer than 150 students (special-education, alternative and early-childhood centers)</label>
   </div>
   <div class="bb-legend bb-legend--inline" id="s-rankLegend"></div>
-  <div class="scrollbox" id="s-rankBars"></div>
+  <div class="bb-bars-scroll" id="s-rankBars"></div>
   <div class="bb-alert bb-alert--plain" id="s-rankCallout"></div>
 </section>
 
@@ -653,7 +643,7 @@ function lineMany(box, { xs, series, ref, label = String, yFmt, valFmt, yMin, yM
     a.y = mid - 7; b.y = mid + 7;
   }
   labels.forEach(l => {
-    const tx = el("text", { x: m.l + iw + 8, y: l.y + 4, class: "end-label", fill: l.color }, s);
+    const tx = el("text", { x: m.l + iw + 8, y: l.y + 4, class: "end-label bb-halo", fill: l.color }, s);
     tx.textContent = l.text.length > 14 && narrow ? l.text.slice(0, 12) + "…" : l.text;
   });
   const hl = el("path", { fill: "none", stroke: css("--ink"), "stroke-width": 2, opacity: 0, "pointer-events": "none" }, s);
@@ -786,7 +776,7 @@ function mealsAll(y) {
 function cepTag(id, y) {
   const m = meal(id, y); if (!m || !m.enroll) return "";
   const c = m.cepEnroll / m.enroll;
-  return c > 0.95 ? '<span class="tag">CEP</span>' : c > 0.15 ? '<span class="tag">part CEP</span>' : "";
+  return c > 0.95 ? '<span class="bb-badge bb-badge--sm bb-badge--neutral">CEP</span>' : c > 0.15 ? '<span class="bb-badge bb-badge--sm bb-badge--neutral">part CEP</span>' : "";
 }
 function matched(id) {
   const a = (meal(id, 2025) || {}).monthly || {}, b = (meal(id, 2026) || {}).monthly || {};
@@ -879,13 +869,13 @@ function drawSpend() {
   const cols = SPEND_COLS.map((_, j) => { const v = body.map(r => r.vals[j]); return [Math.min(...v), Math.max(...v)]; });
   const shade = (v, [lo, hi], isAll) => {
     if (isAll || hi <= lo) return "";
-    const f = (v - lo) / (hi - lo), mix = Math.round(8 + f * 72);
-    return ` class="h${mix > 52 ? " inv" : ""}" style="background:color-mix(in srgb, var(--heat) ${mix}%, var(--surface-raised))"`;
+    const f = (v - lo) / (hi - lo);
+    return `${Math.round(8 + f * 72) > 52 ? ' class="is-inv"' : ""} style="--bb-heat:${f.toFixed(3)}"`;
   };
   const fmt = v => money(v);
   const tr = r => `<tr class="${r.id === S.focus ? "is-highlight" : ""}${r.id === "ALL" ? " is-total" : ""}" data-id="${r.id}"><td>${NAME[r.id]}</td>` +
     r.vals.map((v, j) => { const b = !SPEND_COLS[j][1]; return `<td${shade(v, cols[j], r.id === "ALL")}>${b ? "<b>" : ""}${fmt(v)}${b ? "</b>" : ""}</td>`; }).join("") + `</tr>`;
-  $("#heat").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>` +
+  $("#heat").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>` +
     tr(rows.find(r => r.id === "ALL")) + body.map(tr).join("") + `</tbody></table>`;
   $("#heat").querySelectorAll("tbody tr:not(.is-total)").forEach(row => row.addEventListener("click", () => setFocus(row.dataset.id)));
   $("#spendSub").textContent = `${fyLabel(y)}, all funds, ${unitNote()}. Sorted by operating spending, which leaves out debt, construction and recapture. Click a row to follow that district.`;

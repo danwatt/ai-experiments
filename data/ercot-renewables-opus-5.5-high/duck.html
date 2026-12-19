@@ -50,7 +50,7 @@
     /* chart annotations fade in once a scene settles */
     .note { opacity: 0; transition: opacity .45s ease; }
     .note.on { opacity: 1; }
-    .note text { font-size: 12px; fill: var(--ink-muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+    .note text { font-size: 12px; fill: var(--ink-muted); }  /* halo from Bluebonnet .bb-halo */
     .note .strong { fill: var(--ink); font-weight: 600; }
     .note line, .note path { stroke: var(--ink-muted); fill: none; stroke-width: 1.25; }
     .ghost { transition: opacity .45s ease; }
@@ -70,7 +70,7 @@
   </nav>
 
   <main class="bb-report">
-    <header class="bb-head bb-wide">
+    <header class="bb-head bb-head--compact bb-wide">
       <h1 class="bb-head__title">How Texas grew a duck, and how batteries are flattening it</h1>
       <p class="bb-head__dek">A step-by-step walk through the average day on the ERCOT grid, built from ERCOT's 15-minute fuel mix data. Let it play, or step through at your own pace.</p>
     </header>

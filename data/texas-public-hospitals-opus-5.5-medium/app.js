@@ -1,7 +1,7 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
    and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
 import { basemap, bins, continuous, mapPanel, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
-import { floatingTip, fmt, heatStrip, segmented, themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, heatStrip, segmented, sourceCells, themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
 import { barX, barY, defineChart, dot, mountChart, stack } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
@@ -52,8 +52,8 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
 
   // ---------- sources: every table cell that can be traced gets data-src, and hovering it shows where the number is ----------
   const SRC = [];
-  const srcOf = spec => spec ? ` data-src="${SRC.push(spec) - 1}" tabindex="0"` : "";
-  const td = (html, spec, extra) => `<td class="bb-num${spec ? " has-src" : ""}"${extra || ""}${srcOf(spec)}>${html}</td>`;
+  const srcOf = spec => spec ? ` data-src="${SRC.push(spec) - 1}"` : "";
+  const td = (html, spec, extra) => `<td class="bb-num"${extra || ""}${srcOf(spec)}>${html}</td>`;
   const fmtDate = s => new Date(s + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
   const dollars = v => v == null ? "–" : (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
   const CMS_PAGE = "https://data.cms.gov/provider-compliance/cost-reports/hospital-provider-cost-report";
@@ -135,57 +135,8 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
   }
 
   // Hover or focus a sourced number for a preview of where it comes from; click it (or press Enter) for a dialog
-  // with the links. The preview can't hold links: moving the pointer to it crosses the next row's numbers.
-  // Bluebonnet's floating tip, under the cell. It is a tooltip for the cell (aria-describedby), not a live region.
-  const tip = floatingTip();
-  tip.el.id = "srcPop"; tip.el.setAttribute("role", "tooltip");
-  let popFor = null, skipFocus = false;
-  const srcTip = s => `<p class="bb-tip__title">${esc(s.title)}</p>${s.lines.map(l => `<p class="bb-tip__row">${esc(l)}</p>`).join("")}` +
-    `<p class="bb-tip__note">Click the number (or press Enter) for the source links.</p>`;
-  function showSrc(el) {
-    const s = SRC[el.dataset.src];
-    if (!s) return;
-    popFor = el;
-    tip.showFor(el, srcTip(s));
-    el.setAttribute("aria-describedby", "srcPop");
-  }
-  function hideSrc() {
-    tip.hide();
-    if (popFor) popFor.removeAttribute("aria-describedby");
-    popFor = null;
-  }
-  // The tip hides itself on scroll; a focused cell keeps it (tabbing to a cell off screen scrolls the page).
-  addEventListener("scroll", () => { if (popFor && popFor === document.activeElement) showSrc(popFor); }, { passive: true });
-  const dlg = document.getElementById("srcDialog");
-  function openSrc(el) {
-    const s = SRC[el.dataset.src];
-    if (!s) return;
-    hideSrc();
-    document.getElementById("srcDialogTitle").textContent = s.title;
-    document.getElementById("srcDialogBody").innerHTML = s.lines.map(l => `<p>${esc(l)}</p>`).join("") +
-      `<ul>${s.links.map(l => `<li><a href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a></li>`).join("")}</ul>`;
-    skipFocus = true; // when the dialog closes, focus returns to this cell: don't pop the preview over it again
-    dlg.showModal();
-  }
-  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); }); // a click on the backdrop closes it
-  document.addEventListener("mouseover", e => { const el = e.target.closest("[data-src]"); if (el) showSrc(el); });
-  document.addEventListener("mouseout", e => { if (e.target.closest("[data-src]")) hideSrc(); });
-  document.addEventListener("focusin", e => {
-    if (dlg.open) return; // focus moving inside the dialog
-    const el = e.target.closest("[data-src]");
-    if (el && !skipFocus) showSrc(el); else hideSrc();
-    skipFocus = false;
-  });
-  // Capture phase, so a sourced cell opens its sources rather than the row's detail view.
-  document.addEventListener("click", e => {
-    const el = e.target.closest && e.target.closest("[data-src]");
-    if (el) { e.stopPropagation(); openSrc(el); }
-  }, true);
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") hideSrc();
-    const el = e.target.closest && e.target.closest("[data-src]");
-    if (e.key === "Enter" && el) { e.stopPropagation(); e.preventDefault(); openSrc(el); }
-  }, true);
+  // with the links. Bluebonnet's sourceCells() runs both; SRC holds what each data-src points to.
+  sourceCells(el => SRC[el.dataset.src]);
 
   // ---------- theme ----------
   // Bluebonnet's Auto / Light / Dark switch. Chart colors are CSS var() references, so charts follow the theme without being redrawn.

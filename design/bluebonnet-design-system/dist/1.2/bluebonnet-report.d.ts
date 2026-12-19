@@ -88,6 +88,9 @@ export declare function footnotes(root?: ParentNode): void;
 /** Open every <details> before printing and close them again after. */
 export declare function printReady(root?: ParentNode): void;
 
+export interface SourceSpec { title: string; lines?: string[]; links?: { href: string; label: string }[] }
+/** Numbers that open their source: hover/focus preview, click/Enter dialog with links. Cells get .bb-src and a tab stop. */
+export declare function sourceCells(lookup: (el: Element) => SourceSpec | null | undefined, opts?: { root?: Document | Element; selector?: string; note?: string; closeLabel?: string }): { open(el: Element): void; hide(): void };
 /** Tab stops and Enter/Space for the rows of every .bb-table--rows under root, including rows rendered later.
  *  Skips .is-gap and .is-total rows; if a pick re-renders the table, focus returns to the row with the same first data-* value. */
 export declare function clickableRows(root?: Document | Element): void;

@@ -356,7 +356,7 @@ function wirePopups() {
 }
 
 // ---------- panels ----------
-function fly(ll, z = 16, offset = [0, 0]) { map.flyTo({ center: ll, zoom: z, duration: 900, offset }); $(".stage").scrollIntoView({ behavior: "smooth", block: "center" }); }
+function fly(ll, z = 16, offset = [0, 0]) { map.flyTo({ center: ll, zoom: z, duration: 900, offset }); $(".bb-stage").scrollIntoView({ behavior: "smooth", block: "center" }); }
 document.addEventListener("click", (e) => {
   const tr = e.target.closest("tr[data-fly]");
   if (!tr) return;
