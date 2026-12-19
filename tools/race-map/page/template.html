@@ -27,7 +27,6 @@
   .nav-waze { color: #0a9bd6; }
   h2 { margin-top: 0; }
   .sub { color: var(--ink-muted); font: var(--text-caption); margin: calc(-1 * var(--space-2)) 0 var(--space-3); }
-  @media (max-width: 600px) { .hide-sm { display: none; } }
 </style>
 </head>
 <body>
@@ -80,7 +79,7 @@
     <section aria-labelledby="h-closed">
       <h2 id="h-closed">Streets the course runs on</h2>
       <p class="sub" id="closed-sub"></p>
-      <div class="bb-table-wrap"><table class="bb-table bb-table--rows" id="closed"><thead><tr><th>Street</th><th class="bb-num" id="closed-unit">Miles</th><th class="bb-num">Runners on it</th><th class="bb-num hide-sm" id="clear-col">All races clear</th></tr></thead><tbody></tbody></table></div>
+      <div class="bb-table-wrap"><table class="bb-table bb-table--rows" id="closed"><thead><tr><th>Street</th><th class="bb-num" id="closed-unit">Miles</th><th class="bb-num">Runners on it</th><th class="bb-num bb-hide-sm" id="clear-col">All races clear</th></tr></thead><tbody></tbody></table></div>
     </section>
     <section aria-labelledby="h-park">
       <h2 id="h-park">Where to park</h2>

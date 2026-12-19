@@ -27,7 +27,6 @@
   .nav-waze { color: #0a9bd6; }
   h2 { margin-top: 0; }
   .sub { color: var(--ink-muted); font: var(--text-caption); margin: calc(-1 * var(--space-2)) 0 var(--space-3); }
-  @media (max-width: 600px) { .hide-sm { display: none; } }
 </style>
 </head>
 <body>
@@ -80,7 +79,7 @@
     <section aria-labelledby="h-closed">
       <h2 id="h-closed">Streets the course runs on</h2>
       <p class="sub" id="closed-sub"></p>
-      <div class="bb-table-wrap"><table class="bb-table bb-table--rows" id="closed"><thead><tr><th>Street</th><th class="bb-num" id="closed-unit">Miles</th><th class="bb-num">Runners on it</th><th class="bb-num hide-sm" id="clear-col">All races clear</th></tr></thead><tbody></tbody></table></div>
+      <div class="bb-table-wrap"><table class="bb-table bb-table--rows" id="closed"><thead><tr><th>Street</th><th class="bb-num" id="closed-unit">Miles</th><th class="bb-num">Runners on it</th><th class="bb-num bb-hide-sm" id="clear-col">All races clear</th></tr></thead><tbody></tbody></table></div>
     </section>
     <section aria-labelledby="h-park">
       <h2 id="h-park">Where to park</h2>
@@ -218,7 +217,9 @@ async function maplibreStyle({ url = OPENFREEMAP, el = document.documentElement 
   return recolor(style, tileColors(el));
 }
 
-/** Call `fn` whenever the page's theme changes: the OS setting or a data-theme attribute on <html>. */
+/** Call `fn` whenever the page's theme changes: the OS setting or a data-theme attribute on <html>.
+ *  The same as onThemeChange() in bluebonnet-report.js (use that one elsewhere): this file keeps its own copy
+ *  so it has no imports, and tools like race-map can inline it. */
 function onThemeChange(fn) {
   const mq = matchMedia("(prefers-color-scheme: dark)");
   let last = document.documentElement.getAttribute("data-theme") + mq.matches;
@@ -658,7 +659,7 @@ function renderClosed() {
     if (!clear && hasTimes(k)) clear = clearAt(k, lastU);
     const seg = c.segments.find((s) => s.name === r.name && Math.abs(s.from - first) < 0.05) || c.segments.find((s) => s.name === r.name);
     const ll = seg.coords[Math.floor(seg.coords.length / 2)];
-    return { first, html: `<tr tabindex="0" data-fly="${ll}"><td>${esc(streetName(r.name, r.highway, first))}</td><td class="bb-num">${spansText(passes)}</td><td class="bb-num">${span(k, first, lastU)}</td>${R.courses.length > 1 ? `<td class="bb-num hide-sm">${clear ? clock(clear, true) : "—"}</td>` : ""}</tr>` };
+    return { first, html: `<tr tabindex="0" data-fly="${ll}"><td>${esc(streetName(r.name, r.highway, first))}</td><td class="bb-num">${spansText(passes)}</td><td class="bb-num">${span(k, first, lastU)}</td>${R.courses.length > 1 ? `<td class="bb-num bb-hide-sm">${clear ? clock(clear, true) : "—"}</td>` : ""}</tr>` };
   }).sort((a, b) => a.first - b.first);
   $("#closed tbody").innerHTML = rows.map((r) => r.html).join("") || `<tr><td colspan="4">The course doesn't follow any drivable street.</td></tr>`;
   const trailU = c.segments.filter((s) => s.kind === "trail").reduce((t, s) => t + s.to - s.from, 0);

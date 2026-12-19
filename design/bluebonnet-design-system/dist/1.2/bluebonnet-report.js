@@ -1,7 +1,8 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
 //   import { fmt, sparkline, bars, dataTable, downloadCSV, urlState, segmented, yearRange,
-//            copyLink, footnotes, printReady, floatingTip, combobox, chartNotes, clickableRows, sourceCells } from "./bluebonnet-report.js";
+//            copyLink, footnotes, printReady, floatingTip, combobox, chartNotes, clickableRows, sourceCells,
+//            themeToggle, onThemeChange } from "./bluebonnet-report.js";
 //
 // Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
 // wiring for the segmented control and year range, footnote numbering, print preparation and a
@@ -218,6 +219,25 @@ export function copyLink(button, { url = () => location.href, done = "Link copie
  * Wire a .bb-seg of buttons: one pressed at a time, arrow keys move between them.
  * Returns { value, set(value) }. Each button needs data-value.
  */
+/**
+ * Call fn whenever the page's colors change: the OS light/dark setting, or data-theme (or a class) on <html>,
+ * which is what themeToggle() and anything else sets. For charts, canvases and 3D scenes that read colors once
+ * and need repainting. Returns a function that stops listening.
+ *   onThemeChange(() => { readColors(); draw(); });
+ */
+export function onThemeChange(fn) {
+  const mq = matchMedia("(prefers-color-scheme: dark)");
+  let last = document.documentElement.getAttribute("data-theme") + mq.matches;
+  const check = () => {
+    const now = document.documentElement.getAttribute("data-theme") + mq.matches;
+    if (now !== last) { last = now; fn(); }
+  };
+  mq.addEventListener("change", check);
+  const mo = new MutationObserver(check);
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+  return () => { mq.removeEventListener("change", check); mo.disconnect(); };
+}
+
 /**
  * Auto / Light / Dark switch: renders a .bb-seg into el, sets data-theme on <html> (removed for Auto), remembers the
  * choice in localStorage under key, and calls onChange(theme) after a pick and when the system theme flips while on

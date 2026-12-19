@@ -122,8 +122,7 @@
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { fmt, segmented, floatingTip, clickableRows } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
-import { onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-tiles.js";
+import { fmt, segmented, floatingTip, clickableRows, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const data = await (await fetch("data/governor.json")).json();
 const SEGS = ["dem", "rep", "oth", "none"];
@@ -333,7 +332,7 @@ function placeLabels() {
     ct.w ??= ct.el.offsetWidth || ct.name.length * 7;
     const box = [x - ct.w / 2 - 3, y - 22, x + ct.w / 2 + 3, y + 2];
     if (recheck) ct.hiddenBehind = occluded(ct);
-    const vis = v3.z < 1 && x > 0 && x < w && y > 20 && y < h && !ct.hiddenBehind &&
+    const vis = v3.z < 1 && box[0] > 0 && box[2] < w && y > 20 && y < h && !ct.hiddenBehind && // the whole label on screen, not just its centre
       !boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
     ct.el.hidden = !vis;
     if (vis) { boxes.push(box); ct.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; }

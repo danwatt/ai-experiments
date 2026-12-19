@@ -25,7 +25,6 @@
 h2 { margin: 0 0 var(--space-1); }
 h3 { font-size: 16px; line-height: 22px; margin: 0 0 var(--space-2); }
 p { margin: 0 0 var(--space-3); }
-.muted { color: var(--ink-muted); }
 .small { font-size: 14px; line-height: 22px; }
 .bb-stats { --bb-stat-min: 10.5rem; margin: var(--space-4) 0 var(--space-2); }
 /* Bluebonnet 1.2 sets body text in the serif; controls, figures, legends and charts stay in the UI face */
@@ -60,7 +59,6 @@ p { margin: 0 0 var(--space-3); }
 .axis text { font-size: 11px; fill: var(--ink-muted); }
 .end-label { font-size: 12px; font-weight: 600; }
 @media (max-width: 640px) {
-  .bb-badge--sm { display: none; } /* CEP badges */
   #searchBox, #tableFilter { width: 100%; }
   .bb-controls > .bb-control:first-child { flex: 1 1 100%; }
 }
@@ -290,7 +288,7 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-panel__dek" id="tableSub"></div>
   <div class="row small" style="margin-bottom:8px">
     <input type="search" class="bb-field__control bb-search" id="tableFilter" placeholder="Filter by district, county or region">
-    <span class="muted" id="tableCount"></span>
+    <span class="bb-muted" id="tableCount"></span>
   </div>
   <div class="bb-table-wrap bb-table-wrap--scroll" id="table"></div>
 </section>
@@ -816,7 +814,7 @@ function drawMeals() {
   win.forEach(r => {
     if (r.gap) { h += `<li class="is-gap"><span class="bb-bars__label">⋯ ${r.gap} more</span></li>`; return; }
     const cls = r.id === S.focus ? ' class="is-focus"' : "", c = cepShare(r.id, M26);
-    const tag = c == null ? "" : c > 0.95 ? '<span class="bb-badge bb-badge--sm bb-badge--neutral">CEP</span>' : c > 0.15 ? '<span class="bb-badge bb-badge--sm bb-badge--neutral">part CEP</span>' : "";
+    const tag = c == null ? "" : c > 0.95 ? '<span class="bb-badge bb-badge--sm bb-badge--neutral bb-hide-sm">CEP</span>' : c > 0.15 ? '<span class="bb-badge bb-badge--sm bb-badge--neutral bb-hide-sm">part CEP</span>' : "";
     if (r.b == null || r.a == null) {
       h += `<li${cls} data-id="${r.id}"><button class="bb-bars__label">${NAME[r.id]}</button><span class="bb-bars__track"><span class="bb-bars__na">${meal(r.id) ? "no claims in one of the years" : "no meal claims of its own"}</span></span><span class="bb-bars__value">${P(r.b)}</span></li>`;
       return;
@@ -848,7 +846,7 @@ function drawMeals() {
   if (!top.some(r => r.id === S.focus)) { const f = drops.find(r => r.id === S.focus); if (f) top.push(Object.assign({ gapBefore: true }, f)); }
   const rk = id => drops.findIndex(r => r.id === id) + 1;
   $("#drops").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>CEP</th></tr></thead><tbody>` +
-    top.map(r => `${r.gapBefore ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` : ""}<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td><span class="muted">${rk(r.id)}.</span> ${NAME[r.id]}</td><td>${P(freeShare(r.id, M25))}</td><td>${P(freeShare(r.id, M26))}</td><td class="${r.d < 0 ? "bb-neg" : "bb-pos"}">${pts(r.d)}</td><td>${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}</td></tr>`).join("") + `</tbody></table>`;
+    top.map(r => `${r.gapBefore ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` : ""}<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td><span class="bb-muted">${rk(r.id)}.</span> ${NAME[r.id]}</td><td>${P(freeShare(r.id, M25))}</td><td>${P(freeShare(r.id, M26))}</td><td class="${r.d < 0 ? "bb-neg" : "bb-pos"}">${pts(r.d)}</td><td>${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}</td></tr>`).join("") + `</tbody></table>`;
   $("#drops").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => setFocus(tr.dataset.id)));
 
   // reimbursement table for the peer group
@@ -897,7 +895,7 @@ function drawSpend() {
   const sorted = peerIds().filter(id => enr(id, i)).map(mk).sort((a, b) => b.op - a.op);
   const cols = SPEND_COLS.map((_, j) => { const v = sorted.map(r => r.vals[j]).sort((a, b) => a - b); return [v[Math.floor(v.length * .05)], v[Math.floor(v.length * .95)]]; });
   const shade = (v, [lo, hi]) => { if (hi <= lo) return ""; const f = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); return `${Math.round(8 + f * 72) > 52 ? ' class="is-inv"' : ""} style="--bb-heat:${f.toFixed(3)}"`; };
-  const tr = (r, cls, label) => `<tr class="${cls}${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td>${r.rank ? `<span class="muted">${r.rank}.</span> ` : ""}${label || NAME[r.id]}</td>` +
+  const tr = (r, cls, label) => `<tr class="${cls}${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td>${r.rank ? `<span class="bb-muted">${r.rank}.</span> ` : ""}${label || NAME[r.id]}</td>` +
     r.vals.map((v, j) => { const b = !SPEND_COLS[j][1]; return `<td${cls === "all" ? "" : shade(v, cols[j])}>${b ? "<b>" : ""}${money(v)}${b ? "</b>" : ""}</td>`; }).join("") + `</tr>`;
   const g = groupKey();
   const head = (S.peer === "state" ? "" : tr(mk(g), "all", NAME[g])) + tr(mk(TX), "all", "Texas");
@@ -967,7 +965,7 @@ function drawRecapture() {
   const isFocus = u => county ? u.key === c : u.key === f;
   const table = (box, rows, extraRow) => {
     const fm = v => pupil ? money(v, { pupil: true }) : money(v, { noPupil: true });
-    const tr = (u, rk) => `<tr class="${isFocus(u) ? " is-highlight" : ""}" data-k="${u.key}"><td><span class="muted">${rk}.</span> ${u.label} <span class="muted small">${u.sub}</span></td><td>${kMoney(wealthOf(u.ids, i))}</td><td>${fm(val(u, "paid"))}</td><td>${fm(val(u, "share"))}</td><td class="${u.net < 0 ? "bb-neg" : "bb-pos"}">${u.net > 0 ? "+" : ""}${fm(val(u, "net"))}</td></tr>`;
+    const tr = (u, rk) => `<tr class="${isFocus(u) ? " is-highlight" : ""}" data-k="${u.key}"><td><span class="bb-muted">${rk}.</span> ${u.label} <span class="bb-muted small">${u.sub}</span></td><td>${kMoney(wealthOf(u.ids, i))}</td><td>${fm(val(u, "paid"))}</td><td>${fm(val(u, "share"))}</td><td class="${u.net < 0 ? "bb-neg" : "bb-pos"}">${u.net > 0 ? "+" : ""}${fm(val(u, "net"))}</td></tr>`;
     $(box).innerHTML = `<table class="bb-table bb-table--rows bb-table--compact rtab"><thead><tr><th>${county ? "County" : "District"}</th><th title="Taxable property value per student in average daily attendance">Property per student</th><th>Paid</th><th>Est. share</th><th>Net</th></tr></thead><tbody>` +
       rows.map((u, k) => tr(u, k + 1)).join("") + (extraRow ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` + tr(extraRow[0], extraRow[1]) : "") + `</tbody></table>`;
     $(box).querySelectorAll("tr[data-k]").forEach(t => t.addEventListener("click", () => {

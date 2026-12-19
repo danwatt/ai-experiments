@@ -1381,6 +1381,7 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
      <canvas></canvas>                                  (or <div class="bb-stage__fill" id="map"></div>)
      <p class="bb-stage__loading">Loading…</p>
      <div class="bb-stage__tools"><button class="bb-btn bb-btn--secondary bb-btn--sm">Tilted</button></div>
+     <div class="bb-stage__tools bb-stage__tools--start"><div class="bb-seg">…Turn / Move…</div></div>
      <p class="bb-stage__hint">Drag to turn · scroll to zoom</p>
      <span class="bb-stage__label" style="transform: translate(412px, 230px) translate(-50%, -100%)">Dallas</span>
    </div>
@@ -1394,6 +1395,9 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-stage__hint { position: absolute; left: var(--space-3); bottom: var(--space-2); margin: 0; max-width: none; font: var(--text-caption); color: var(--ink-muted); pointer-events: none; }
 .bb-stage__tools { position: absolute; z-index: 2; right: var(--space-3); top: var(--space-3); display: flex; gap: var(--space-1); }
 .bb-stage__tools .bb-btn { background: var(--surface-raised); }
+/* A second set of tools in the top-left corner (a Turn / Move .bb-seg, a layer switch). */
+.bb-stage__tools--start { right: auto; left: var(--space-3); }
+.bb-stage__tools[hidden] { display: none; }
 .bb-stage__label {
   position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap;
   font: var(--text-caption); font-family: var(--font-ui); font-weight: 600; color: var(--ink);
@@ -1678,6 +1682,12 @@ td.bb-est, th.bb-est { text-decoration: none; color: var(--ink-muted); }
 .bb-download, .bb-download:visited { display: inline-flex; align-items: center; gap: var(--space-1); font: var(--text-control); font-weight: 600; color: var(--bluebonnet); text-decoration: none; cursor: pointer; background: none; border: 0; padding: 0; }
 .bb-download::before { content: ""; width: 12px; height: 12px; flex: none; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M5.25 0h1.5v6.4l2.2-2.2 1.06 1.06L6 9.27 1.99 5.26 3.05 4.2l2.2 2.2zM0 10.5h12V12H0z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M5.25 0h1.5v6.4l2.2-2.2 1.06 1.06L6 9.27 1.99 5.26 3.05 4.2l2.2 2.2zM0 10.5h12V12H0z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .bb-download:hover { text-decoration: underline; }
+
+/* ---------- Small utilities ---------- */
+/* Secondary text in the muted ink: a unit, a count, a rank number. */
+.bb-muted { color: var(--ink-muted); }
+/* Leave something out on phones (under 600px): a tag, a long column, a "(est.)". */
+@media (max-width: 600px) { .bb-hide-sm { display: none !important; } }
 
 /* ---------- Rules ---------- */
 .bb-rule { border: 0; border-top: var(--rule-thin); margin: var(--space-10) 0; }

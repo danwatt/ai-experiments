@@ -14,10 +14,6 @@
 }
 </script>
 <style>
-  .stage__drag { position: absolute; left: var(--space-3); top: var(--space-3); }
-  .stage__drag[hidden] { display: none; }
-  .stage__drag button { background: var(--surface-raised); }
-  .stage__drag button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
   .detail .county { margin: var(--space-3) 0 0; font: var(--text-caption); color: var(--ink-muted); }
   .bb-controls { margin-bottom: var(--space-3); }
 </style>
@@ -72,8 +68,8 @@
     <div class="bb-legend bb-legend--inline" id="legend" aria-label="Legend"></div>
     <div class="bb-stage bb-stage--grab" id="stage" style="--bb-stage-h-sm: 58vh">
       <p class="bb-stage__loading" id="loading">Loading 9,712 precincts…</p>
-      <div class="bb-seg stage__drag" id="drag" role="group" aria-label="Drag to">
-        <button data-value="turn" aria-pressed="true">Turn</button><button data-value="move">Move</button>
+      <div class="bb-stage__tools bb-stage__tools--start" id="dragTools">
+        <div class="bb-seg" id="drag" role="group" aria-label="Drag to"><button data-value="turn" aria-pressed="true">Turn</button><button data-value="move">Move</button></div>
       </div>
       <div class="bb-stage__tools">
         <button class="bb-btn bb-btn--secondary bb-btn--sm" data-cam="tilt" type="button">Tilted</button>
@@ -141,8 +137,7 @@
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { fmt, segmented, floatingTip, clickableRows, combobox } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
-import { onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-tiles.js";
+import { fmt, segmented, floatingTip, clickableRows, combobox, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const data = await (await fetch("data/president.json")).json();
 const SEGS = ["dem", "rep", "oth", "none"];
@@ -693,7 +688,7 @@ function setMode() {
   mode3d = !dots;
   dotPts.visible = dots;
   controls.enableRotate = !dots;
-  document.getElementById("drag").hidden = dots;
+  document.getElementById("dragTools").hidden = dots;
   setDrag();
   controls.minDistance = dots ? 2 : 12;
   camera.near = dots ? 0.2 : 1;

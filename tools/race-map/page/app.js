@@ -402,7 +402,7 @@ function renderClosed() {
     if (!clear && hasTimes(k)) clear = clearAt(k, lastU);
     const seg = c.segments.find((s) => s.name === r.name && Math.abs(s.from - first) < 0.05) || c.segments.find((s) => s.name === r.name);
     const ll = seg.coords[Math.floor(seg.coords.length / 2)];
-    return { first, html: `<tr tabindex="0" data-fly="${ll}"><td>${esc(streetName(r.name, r.highway, first))}</td><td class="bb-num">${spansText(passes)}</td><td class="bb-num">${span(k, first, lastU)}</td>${R.courses.length > 1 ? `<td class="bb-num hide-sm">${clear ? clock(clear, true) : "—"}</td>` : ""}</tr>` };
+    return { first, html: `<tr tabindex="0" data-fly="${ll}"><td>${esc(streetName(r.name, r.highway, first))}</td><td class="bb-num">${spansText(passes)}</td><td class="bb-num">${span(k, first, lastU)}</td>${R.courses.length > 1 ? `<td class="bb-num bb-hide-sm">${clear ? clock(clear, true) : "—"}</td>` : ""}</tr>` };
   }).sort((a, b) => a.first - b.first);
   $("#closed tbody").innerHTML = rows.map((r) => r.html).join("") || `<tr><td colspan="4">The course doesn't follow any drivable street.</td></tr>`;
   const trailU = c.segments.filter((s) => s.kind === "trail").reduce((t, s) => t + s.to - s.from, 0);

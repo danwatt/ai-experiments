@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2 small utilities · Dec 19, 2026
+
+- `.bb-muted` (muted ink) and `.bb-hide-sm` (left out under 600px).
+- `.bb-stage__tools--start`: a second set of stage tools in the top-left corner; `.bb-stage__tools[hidden]` hides.
+- `onThemeChange(fn)` is now in `bluebonnet-report.js` too (`bluebonnet-tiles.js` keeps its own copy so it can be inlined).
+
 ## 1.2 heat tables, sources, stage · Dec 19, 2026
 
 - `.bb-table--heat`: cells shaded by `--bb-heat` (0–1) in `--bb-heat-color`, `.is-inv` for light text.

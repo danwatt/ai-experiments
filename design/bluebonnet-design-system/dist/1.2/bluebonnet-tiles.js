@@ -92,7 +92,9 @@ export async function maplibreStyle({ url = OPENFREEMAP, el = document.documentE
   return recolor(style, tileColors(el));
 }
 
-/** Call `fn` whenever the page's theme changes: the OS setting or a data-theme attribute on <html>. */
+/** Call `fn` whenever the page's theme changes: the OS setting or a data-theme attribute on <html>.
+ *  The same as onThemeChange() in bluebonnet-report.js (use that one elsewhere): this file keeps its own copy
+ *  so it has no imports, and tools like race-map can inline it. */
 export function onThemeChange(fn) {
   const mq = matchMedia("(prefers-color-scheme: dark)");
   let last = document.documentElement.getAttribute("data-theme") + mq.matches;

@@ -88,6 +88,8 @@ export declare function footnotes(root?: ParentNode): void;
 /** Open every <details> before printing and close them again after. */
 export declare function printReady(root?: ParentNode): void;
 
+/** Call fn when the OS light/dark setting or data-theme on <html> changes. Returns a function that stops listening. */
+export declare function onThemeChange(fn: () => void): () => void;
 export interface SourceSpec { title: string; lines?: string[]; links?: { href: string; label: string }[] }
 /** Numbers that open their source: hover/focus preview, click/Enter dialog with links. Cells get .bb-src and a tab stop. */
 export declare function sourceCells(lookup: (el: Element) => SourceSpec | null | undefined, opts?: { root?: Document | Element; selector?: string; note?: string; closeLabel?: string }): { open(el: Element): void; hide(): void };

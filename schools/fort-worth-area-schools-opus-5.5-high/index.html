@@ -30,7 +30,6 @@
    operate or compare. Bluebonnet's controls, stats, legends, tables and tips set it themselves; these are the page's own. */
 .maplegend, #panel, .chart, #rank .row > label { font-family: var(--font-ui); line-height: 1.5; }
 p { margin: 0 0 10px; }
-.muted { color: var(--ink-muted); }
 .small { font-size: 13px; }
 .bb-stats { --bb-stat-min: 10.5rem; margin: var(--space-4) 0 var(--space-2); }
 /* the year strip takes its own line in the sticky bar and scrolls sideways */
@@ -170,7 +169,7 @@ p { margin: 0 0 10px; }
   <div class="bb-panel__dek" id="tableSub"></div>
   <div class="row small" style="margin-bottom:8px">
     <input type="search" class="bb-field__control bb-search" id="tableFilter" placeholder="Filter by school name">
-    <span class="muted" id="tableCount"></span>
+    <span class="bb-muted" id="tableCount"></span>
   </div>
   <div class="bb-table-wrap bb-table-wrap--scroll" id="table"></div>
 </section>
@@ -323,7 +322,7 @@ function stackedBars(box, { series, values, height = 220, width = 560, fmt, axis
 function sparkline(box, { values, fmt, height = 70, width = 320, color }) {
   const W = width, H = height, m = { l: 4, r: 4, t: 8, b: 14 };
   const s = svgRoot(box, W, H), iw = W - m.l - m.r, ih = H - m.t - m.b;
-  const v = values.filter(x => x != null); if (!v.length) { box.innerHTML = '<span class="muted small">no data</span>'; return; }
+  const v = values.filter(x => x != null); if (!v.length) { box.innerHTML = '<span class="bb-muted small">no data</span>'; return; }
   const mx = Math.max(...v), mn = Math.min(0, ...v);
   const xS = i => m.l + i / (values.length - 1) * iw, yS = x => m.t + ih - (x - mn) / (mx - mn || 1) * ih;
   el("line", { x1: m.l, x2: W - m.r, y1: yS(0), y2: yS(0), stroke: css("--line") }, s);
@@ -430,7 +429,7 @@ function drawPanel() {
       <dl class="bb-kv"><div><dt>Schools with spending and enrollment</dt><dd>${t.n}</dd></div><div><dt>Students</dt><dd>${t.enr.toLocaleString()}</dd></div>
       <div><dt>School-coded spending per student</dt><dd>${per(t.tot)}</dd></div><div><dt>…state &amp; local funds</dt><dd>${per(t.sl)}</dd></div><div><dt>…federal grants</dt><dd>${per(t.fed)}</dd></div><div><dt>…of which Title I</dt><dd>${per(t.t1)}</dd></div><div><dt>…child nutrition</dt><dd>${per(t.cn)}</dd></div>
       <div><dt>District-wide spending per student, not assigned to schools</dt><dd>${money(dw)}</dd></div></dl>
-      <p class="small muted">Click a school on the map, in the ranking or in a table to see its numbers and history here.</p>`);
+      <p class="small bb-muted">Click a school on the map, in the ranking or in a table to see its numbers and history here.</p>`);
     return;
   }
   const s = SCH[S.sel], M = METRICS;
