@@ -7,10 +7,9 @@
 <meta name="description" content="Revenue, federal funding, spending and USDA school meals for every Texas independent school district, FY2011–FY2025, with county maps and peer comparisons. Built from TEA PEIMS actuals and Texas Department of Agriculture meal claims.">
 <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
 <style>
-/* Page-level aliases onto Bluebonnet tokens (../../design/bluebonnet-design-system). Chart series follow the
+/* The page's own series colors, on Bluebonnet tokens (../../design/bluebonnet-design-system). Chart series follow the
    system order: bluebonnet, paintbrush, winecup, firewheel, ink-muted; charts with more series add half tints. */
 :root {
-  --grid: var(--line);
   --local: var(--bluebonnet); --state: var(--firewheel); --federal: var(--paintbrush); --cn: var(--winecup);
   --neutral: color-mix(in srgb, var(--line-strong) 55%, var(--surface-raised));
   --heat: var(--bluebonnet); --map-0: var(--bluebonnet-soft); --map-mid: var(--surface-sunken); --map-na: var(--line);
@@ -51,7 +50,6 @@ p { margin: 0 0 var(--space-3); }
 .bb-legend__swatch--ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-muted); background: var(--surface-raised) !important; }
 .chart { width: 100%; overflow: hidden; }
 .chart svg { display: block; width: 100%; height: auto; }
-.note { font-size: 14px; line-height: 22px; color: var(--ink-muted); margin-top: var(--space-2); }
 .dn { color: var(--down); } .upc { color: var(--up); }
 
 /* dumbbell rows (.bb-bars--stacked.db): 2024-25 ring, 2025-26 dot and the line between them sit in the track */
@@ -76,7 +74,7 @@ p { margin: 0 0 var(--space-3); }
 .bb-table tr.all td { font-style: italic; }
 .bb-table tr.gap td { color: var(--ink-muted); font-style: italic; font-size: 12px; }
 .bb-table tbody tr.gap:hover td { background: none; }
-.bb-table-wrap + .note, .bb-table-wrap { margin-top: var(--space-1); }
+.bb-table-wrap + .bb-chart__note, .bb-table-wrap { margin-top: var(--space-1); }
 .bb-table-wrap--scroll { max-height: 560px; }
 .rtab th { white-space: normal; }
 .rtab td:first-child { white-space: normal; min-width: 150px; }
@@ -100,7 +98,8 @@ p { margin: 0 0 var(--space-3); }
 <div id="tip" class="bb-tip" role="tooltip" hidden></div>
 <div class="bb-container" style="--bb-container: 1180px">
 <header>
-  <div class="bb-seg bb-head__tools" id="themeSeg" aria-label="Color theme"></div>
+  <div class="bb-head__tools" id="themeSeg" data-bb-theme-key="tx-isd-theme"></div>
+  <script src="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
   <h1>Every Texas school district: where the money comes from, and how much is federal</h1>
   <p class="lede">Revenue, federal grants, spending and USDA school meals for all 1,019 Texas independent school districts from fiscal 2011 through 2025, plus school-meal claims through 2025-26. Search for a district, then compare it with its county, its education service region, districts of similar size, or the whole state. Follows the <a href="../fwisd-budget-opus-5.5-high/">Fort Worth ISD</a> and <a href="../tarrant-isd-compare-opus-5.5-high/">Tarrant County</a> explorers.</p>
   <div class="bb-stats" id="tiles"></div>
@@ -190,7 +189,7 @@ p { margin: 0 0 var(--space-3); }
       <div id="mapRanks"></div>
     </div>
   </div>
-  <p class="note">Each district counts toward its home county; some districts cross county lines. Click a county to follow its largest district and compare it with the rest of the county. Gray counties have no data for the measure.</p>
+  <p class="bb-chart__note">Each district counts toward its home county; some districts cross county lines. Click a county to follow its largest district and compare it with the rest of the county. Gray counties have no data for the measure.</p>
 </section>
 
 <section class="bb-panel" id="rev">
@@ -234,25 +233,25 @@ p { margin: 0 0 var(--space-3); }
       <h3 id="dbTitle">Share claimed at the free rate: 2024-25 → 2025-26</h3>
       <div class="bb-legend bb-legend--inline"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--ring"></span>2024-25</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--cn)"></span>2025-26</li></ul></div>
       <div id="dumbbell"></div>
-      <p class="note">October claims: students counted free ÷ enrollment in claiming schools. "CEP" marks districts where every school is on CEP; "part CEP" where some are.</p>
+      <p class="bb-chart__note">October claims: students counted free ÷ enrollment in claiming schools. "CEP" marks districts where every school is on CEP; "part CEP" where some are.</p>
     </div>
     <div>
       <h3>Largest drops in Texas, districts with 1,000+ students</h3>
       <div class="bb-table-wrap" id="drops"></div>
-      <p class="note">CEP status in October of each year. A district that leaves CEP goes back to counting individual applications and SNAP matches, so its free share usually falls.</p>
+      <p class="bb-chart__note">CEP status in October of each year. A district that leaves CEP goes back to counting individual applications and SNAP matches, so its free share usually falls.</p>
     </div>
   </div>
   <div class="bb-split" style="--bb-split-min: 24rem; margin-top:14px">
     <div>
       <h3>USDA school-year reimbursement: 2024-25 vs 2025-26</h3>
       <div class="bb-table-wrap" id="reimb"></div>
-      <p class="note">Breakfast, lunch and snack claims, nominal dollars, counting only months each district claimed in both years.</p>
+      <p class="bb-chart__note">Breakfast, lunch and snack claims, nominal dollars, counting only months each district claimed in both years.</p>
     </div>
     <div>
       <h3>Free-rate share over time</h3>
       <div class="bb-legend bb-legend--inline" id="freeLegend"></div>
       <div class="chart" id="freeTrend"></div>
-      <p class="note">2020-21 and 2021-22 are left out: pandemic waivers let every school serve free meals under summer rules.</p>
+      <p class="bb-chart__note">2020-21 and 2021-22 are left out: pandemic waivers let every school serve free meals under summer rules.</p>
     </div>
   </div>
 </section>
@@ -261,7 +260,7 @@ p { margin: 0 0 var(--space-3); }
   <h2>Spending by function, compared</h2>
   <div class="bb-panel__dek" id="spendSub"></div>
   <div class="bb-table-wrap" id="heat"></div>
-  <p class="note">Shading compares districts within each column (stronger blue = higher). Debt and construction swing with bond programs; recapture is what property-wealthy districts pay the state under Texas school finance.</p>
+  <p class="bb-chart__note">Shading compares districts within each column (stronger blue = higher). Debt and construction swing with bond programs; recapture is what property-wealthy districts pay the state under Texas school finance.</p>
 </section>
 
 <section class="bb-panel" id="recap">
@@ -273,7 +272,7 @@ p { margin: 0 0 var(--space-3); }
       <h3>Recapture paid by Texas districts</h3>
       <div class="bb-legend bb-legend--inline"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--federal); background:var(--federal)"></span>Final</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:color-mix(in srgb, var(--federal) 45%, var(--surface-raised)); background:color-mix(in srgb, var(--federal) 45%, var(--surface-raised))"></span>FY2026 near-final, FY2027 preliminary</li></ul></div>
       <div class="chart" id="rcpTrend"></div>
-      <p class="note">TEA's <a href="https://tea.texas.gov/about-tea/state-funding/state-funding-reports-and-data/recapture-paid-by-district.xlsx">recapture paid by district</a> file. It matches the Chapter 49 payments in district books (General Fund, function 91) to within about 1% a year. FY2026–27 can't be split into a net flow yet: state-aid actuals end with FY2025.</p>
+      <p class="bb-chart__note">TEA's <a href="https://tea.texas.gov/about-tea/state-funding/state-funding-reports-and-data/recapture-paid-by-district.xlsx">recapture paid by district</a> file. It matches the Chapter 49 payments in district books (General Fund, function 91) to within about 1% a year. FY2026–27 can't be split into a net flow yet: state-aid actuals end with FY2025.</p>
     </div>
     <div>
       <h3 id="rcpFocusTitle">Selected district and county</h3>
@@ -283,7 +282,7 @@ p { margin: 0 0 var(--space-3); }
   <h3 style="margin-top:16px" id="rcpScatterTitle">Property wealth and recapture</h3>
   <div class="bb-legend bb-legend--inline"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--federal); background:var(--federal)"></span>Paid recapture</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--neutral); background:var(--neutral)"></span>Paid none</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--bluebonnet); background:var(--bluebonnet)"></span>Selected district</li></ul></div>
   <div class="chart" id="rcpScatter"></div>
-  <p class="note" id="rcpScatterNote"></p>
+  <p class="bb-chart__note" id="rcpScatterNote"></p>
   <div class="row small" style="margin:14px 0 8px">
     <div class="bb-seg" id="rcpUnit">
       <button data-v="dist" aria-pressed="true">Districts</button>
@@ -304,7 +303,7 @@ p { margin: 0 0 var(--space-3); }
       <div class="bb-table-wrap" id="rcpGain"></div>
     </div>
   </div>
-  <p class="note">Per-student lists leave out districts under 500 students and counties under 2,000, where a single district's property base swings the result. The estimate treats recapture like any other money in the Foundation School Fund; in practice the Legislature sets total state aid, and recapture reduces how much general revenue it has to put in.</p>
+  <p class="bb-chart__note">Per-student lists leave out districts under 500 students and counties under 2,000, where a single district's property base swings the result. The estimate treats recapture like any other money in the Foundation School Fund; in practice the Legislature sets total state aid, and recapture reduces how much general revenue it has to put in.</p>
 </section>
 
 <section class="bb-panel" id="enroll">
@@ -493,7 +492,7 @@ function stackedBars(box, { series, values, height = 260, fmt, axisFmt, sel, onS
   const { max, ticks: tk } = ticks(Math.max(...totals) || 1, 4);
   const yS = v => m.t + ih - v / max * ih;
   const g = el("g", { class: "axis" }, s);
-  tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--grid") }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = axisFmt(t); });
+  tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--line") }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = axisFmt(t); });
   const bw = iw / NY, barW = Math.min(30, bw * 0.7);
   Y.forEach((y, i) => {
     const cx = m.l + bw * i + bw / 2, col = el("g", { style: "cursor:pointer" }, s);
@@ -574,7 +573,7 @@ function lineMany(box, { xs, series, refs = [], label = String, yFmt, valFmt, yM
   const yS = v => m.t + ih - (clamp(v) - t.min) / (t.max - t.min) * ih;
   const g = el("g", { class: "axis" }, s);
   if (sel != null && xs.includes(sel)) { const i = xs.indexOf(sel), bw = iw / Math.max(1, xs.length - 1); el("rect", { x: xS(i) - bw / 2, y: m.t, width: bw, height: ih, fill: css("--surface-sunken"), rx: 3 }, g); }
-  t.ticks.forEach(v => { el("line", { x1: m.l, x2: m.l + iw, y1: yS(v), y2: yS(v), stroke: css("--grid") }, g); el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = yFmt(v); });
+  t.ticks.forEach(v => { el("line", { x1: m.l, x2: m.l + iw, y1: yS(v), y2: yS(v), stroke: css("--line") }, g); el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = yFmt(v); });
   const every = narrow ? Math.max(xLabelEvery, 2) : xLabelEvery;
   xs.forEach((x, i) => { if ((xs.length - 1 - i) % every === 0) el("text", { x: xS(i), y: H - 8, "text-anchor": "middle" }, g).textContent = label(x); });
   const pathD = sr => { let d = "", pen = false; xs.forEach((x, i) => { const v = sr.values[x]; if (v == null || !isFinite(v)) { pen = false; return; } d += (pen ? "L" : "M") + xS(i).toFixed(1) + "," + yS(v).toFixed(1); pen = true; }); return d; };
@@ -952,7 +951,7 @@ function drawRecapture() {
     const { max, ticks: tk } = ticks(Math.max(...RY.map(rv)), 4);
     const yS = v => m.t + ih - v / max * ih, bw = iw / RY.length, barW = Math.min(26, bw * 0.7);
     const g = el("g", { class: "axis" }, sv);
-    tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--grid") }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = shortMoney(t, false); });
+    tk.forEach(t => { el("line", { x1: m.l, x2: W - m.r, y1: yS(t), y2: yS(t), stroke: css("--line") }, g); el("text", { x: m.l - 6, y: yS(t) + 4, "text-anchor": "end" }, g).textContent = shortMoney(t, false); });
     RY.forEach((y, k) => {
       const cx = m.l + bw * k + bw / 2, v = rv(y), est = y > Y[LI], col = el("g", { style: est ? "" : "cursor:pointer" }, sv);
       if (y === S.year) el("rect", { x: m.l + bw * k + 1, y: m.t, width: bw - 2, height: ih, fill: css("--surface-sunken"), rx: 3 }, col);
@@ -1023,9 +1022,9 @@ function drawRcpScatter(i) {
   t.ticks = [0, 500, 2500, 5000, 10000, 20000, 40000, 60000, 100000, 200000].filter(v => v <= t.max);
   const xS = v => m.l + (Math.log10(v) - x0) / (x1 - x0) * iw, yS = v => m.t + ih - Math.sqrt(Math.min(v, t.max) / t.max) * ih;
   const g = el("g", { class: "axis" }, sv);
-  t.ticks.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: yS(v), y2: yS(v), stroke: css("--grid") }, g); el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = "$" + (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "K" : v); });
+  t.ticks.forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: yS(v), y2: yS(v), stroke: css("--line") }, g); el("text", { x: m.l - 6, y: yS(v) + 4, "text-anchor": "end" }, g).textContent = "$" + (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "K" : v); });
   (narrow ? [1e5, 1e6, 1e7] : [5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7]).filter(v => Math.log10(v) >= x0 && Math.log10(v) <= x1).forEach(v => {
-    el("line", { x1: xS(v), x2: xS(v), y1: m.t, y2: m.t + ih, stroke: css("--grid") }, g);
+    el("line", { x1: xS(v), x2: xS(v), y1: m.t, y2: m.t + ih, stroke: css("--line") }, g);
     el("text", { x: xS(v), y: H - 16, "text-anchor": "middle" }, g).textContent = kMoney(v);
   });
   el("text", { x: m.l + iw / 2, y: H - 2, "text-anchor": "middle" }, g).textContent = "Taxable property value per student (log scale)";
@@ -1149,7 +1148,6 @@ document.addEventListener("keydown", e => {
   if (e.key === "ArrowLeft" && i > 0) setYear(Y[i - 1]);
   if (e.key === "ArrowRight" && i < NY - 1) setYear(Y[i + 1]);
 });
-try { const t = localStorage.getItem("tx-isd-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (_) {}  // before first paint; themeToggle takes over the buttons
 const h = location.hash.slice(1); if (INFO[h] && OPEN.includes(h)) S.focus = h;
 let rz, lastW = innerWidth; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; renderAll(); } }, 150); });
 drawTiles(); renderAll();
