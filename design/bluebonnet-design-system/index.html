@@ -487,9 +487,10 @@
               <tr tabindex="0" class="is-highlight"><td>Burnet</td><td class="bb-num">141</td><td><span class="bb-badge bb-badge--winecup">Official stop</span></td></tr>
               <tr class="is-gap"><td colspan="3">⋯ 12 more</td></tr>
               <tr tabindex="0"><td>Ellis</td><td class="bb-num">38</td><td><span class="bb-badge bb-badge--neutral">Late</span></td></tr>
+              <tr class="is-total"><td>All 15 counties</td><td class="bb-num">1,030</td><td><span class="bb-pos">▲ 24%</span></td></tr>
             </tbody>
           </table></div>
-          <p><code>.bb-table--rows</code> gives rows a pointer and a focus ring; <code>.is-highlight</code> marks the row shown in the map or detail, <code>.is-gap</code> rows left out. <code>clickableRows(document)</code> adds tab stops and Enter.</p>
+          <p><code>.bb-table--rows</code> gives rows a pointer and a focus ring; <code>.is-highlight</code> marks the row shown in the map or detail, <code>.is-gap</code> rows left out, <code>.is-total</code> a total that isn't a pick. <code>clickableRows(document)</code> adds tab stops and Enter, and puts focus back on the picked row after a re-render. <code>.bb-pos</code> is the rise to <code>.bb-neg</code>'s fall; <code>.bb-table--nowrap</code> keeps body cells on one line; <code>--bb-table-max-h</code> sets a scroll box's height.</p>
         </div>
       </div>
 

@@ -598,6 +598,13 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 /* A row that stands for rows left out of a ranking window: <tr class="is-gap"><td colspan="5">⋯ 40 more</td></tr> */
 .bb-table tbody tr.is-gap td { font: var(--text-caption); font-style: italic; color: var(--ink-muted); background: none; }
 .bb-table--rows tbody tr.is-gap { cursor: default; }
+/* A total row inside tbody ("All 180 schools", "Texas"), kept at the top of a sorted table. Not a pick:
+   clickableRows() gives it no tab stop. */
+.bb-table tbody tr.is-total :is(td, th) { font-weight: 600; background: none; }
+.bb-table--rows tbody tr.is-total { cursor: default; }
+/* Cells that should not wrap (dates, money, short codes): <table class="bb-table bb-table--nowrap">.
+   Column heads still wrap, so a long label doesn't widen its column. */
+.bb-table--nowrap :is(td, tbody th) { white-space: nowrap; }
 .bb-table tbody th[scope="row"] { font: var(--text-data); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); border-bottom: var(--rule-hair); }
 .bb-table tfoot td, .bb-table tfoot th { border-top: var(--rule-thin); border-bottom: 0; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: inherit; }
 .bb-table .bb-num { text-align: right; }
@@ -616,7 +623,8 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 :is(.bb-table--compact, [data-density="compact"] .bb-table) :is(th, td):first-child { padding-left: 0; }
 :is(.bb-table--compact, [data-density="compact"] .bb-table) :is(th, td):last-child { padding-right: 0; }
 /* Sticky header and first column: put the table in .bb-table-wrap--scroll so it scrolls inside a fixed height. */
-.bb-table-wrap--scroll { max-height: min(70vh, 36rem); overflow: auto; overscroll-behavior: contain; }
+/* Set --bb-table-max-h on the wrap for a shorter or taller box. */
+.bb-table-wrap--scroll { max-height: var(--bb-table-max-h, min(70vh, 36rem)); overflow: auto; overscroll-behavior: contain; }
 /* Separate borders: collapsed ones are painted by the table, so they stay put while sticky cells move,
    leaving a sliver above the header where rows show through and dropping the rule under it. */
 .bb-table--sticky { border-collapse: separate; border-spacing: 0; }
@@ -882,6 +890,8 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-subline { display: block; font: var(--text-caption); font-weight: 400; color: var(--ink-muted); }
 /* A negative amount in a table, key/value list or stat: <span class="bb-neg">−$783M</span>. Keep the minus sign; color is a second cue. */
 .bb-neg, .bb-kv .bb-neg, .bb-table .bb-neg { color: var(--danger); }
+/* Its pair, for a rise where a fall is .bb-neg (▲ / ▼, change columns). */
+.bb-pos, .bb-kv .bb-pos, .bb-table .bb-pos { color: var(--bluebonnet); }
 
 /* Sankey: a scrolling box around the SVG the page draws. Bands are filled paths (.bb-sankey__flow) or stroked
    links (.bb-sankey__link); .is-dim fades anything not in focus. Labels get a halo in the surface color (--bb-sankey-bg).
@@ -935,6 +945,8 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 /* A full-width line inside the controls: checkboxes, toggles. */
 .bb-controls__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-6); flex-basis: 100%; grid-column: 1 / -1; }
 .bb-controls__row .bb-choice { max-width: none; align-items: center; }
+/* A labelled field with a button beside it: line the button up with the field, not its label. */
+.bb-controls__row--end { align-items: end; }
 /* Settings most readers can skip, behind a disclosure. */
 .bb-controls__more { flex-basis: 100%; grid-column: 1 / -1; font: var(--text-data); color: var(--ink-muted); }
 .bb-controls__more > summary { cursor: pointer; width: max-content; font: var(--text-control); font-weight: 600; color: var(--ink); }
@@ -1249,6 +1261,8 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-legend__title { margin: 0; font-weight: 600; }
 .bb-legend__items { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; max-width: none; }
 .bb-legend__item { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0; }
+/* A series switched off, or drawn faint in the chart: fade its swatch to match. */
+.bb-legend__swatch.is-faded { opacity: .35; }
 .bb-legend__swatch { width: 14px; height: 14px; flex: none; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); box-sizing: border-box; background: var(--bb-swatch, transparent); }
 /* Swatch shapes that match the mark: a line, a dashed (projected) line, a dot, a shaded span, a hatched (estimated) bar. */
 .bb-legend__swatch--line { width: 18px; height: 0; border: 0; border-top: 2px solid var(--bb-swatch, currentColor); border-radius: 0; background: none !important; }
@@ -1362,6 +1376,17 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-mapgrid__side { display: grid; gap: var(--space-5); min-width: 0; align-content: start; }
 .bb-mapgrid__title { margin: 0 0 var(--space-2); font: var(--text-h3); color: var(--ink); }
 .bb-mapgrid__close { display: none; }
+/* mapPanel(el, { desktopClose: true }) also shows × beside a pick on wide screens. */
+@media (min-width: 52.0625rem) {
+  .bb-mapgrid__detail--closable.is-picked .bb-mapgrid__close {
+    display: inline-flex; align-items: center; justify-content: center; float: right;
+    width: var(--control-h-sm); height: var(--control-h-sm); margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-1)) 0 var(--space-2);
+    padding: 0; border: 0; border-radius: var(--radius-sm);
+    background: none; color: var(--ink-muted); font: 400 24px/1 var(--font-ui); cursor: pointer;
+  }
+  .bb-mapgrid__detail--closable.is-picked .bb-mapgrid__close:hover { background: var(--bluebonnet-soft); color: var(--ink); }
+  .bb-mapgrid__detail--closable.is-picked .bb-mapgrid__close:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+}
 @media (max-width: 52rem) {
   .bb-mapgrid { grid-template-columns: minmax(0, 1fr); }
   .bb-mapgrid__detail.is-sheet {

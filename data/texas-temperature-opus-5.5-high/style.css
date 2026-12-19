@@ -22,7 +22,7 @@
 .t-timeline rect:not(.t-timeline__track) { fill: var(--chart-seq-6); }
 .t-timeline line { stroke: var(--ink-muted); stroke-width: 0.5; stroke-dasharray: 2 2; }
 .t-timeline text { font: 10px/1 var(--font-ui); fill: var(--ink-muted); }
-.t-sttable { max-height: 26rem; margin-top: var(--space-5); }
+.t-sttable { --bb-table-max-h: 26rem; margin-top: var(--space-5); }
 .t-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: var(--space-2); vertical-align: 0; }
 .t-mini { display: block; width: 120px; height: 10px; }
 .t-mini rect:not(.t-timeline__track) { fill: var(--chart-seq-6); }

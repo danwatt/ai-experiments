@@ -29,7 +29,6 @@
   .stack-labels { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin-top: var(--space-1); font: var(--text-caption); color: var(--ink-muted); font-variant-numeric: tabular-nums; }
   .stack-labels b { color: var(--ink); font-weight: 600; }
   @media (max-width: 600px) { .stage { height: 58vh; min-height: 360px; } .stage__hint { font-size: 11px; right: var(--space-3); } }
-  .bb-table-wrap--scroll { max-height: 28rem; }
   .bb-controls { margin-bottom: var(--space-3); }
 </style>
 </head>
@@ -103,7 +102,7 @@
 
   <h2>All 254 counties</h2>
   <p>Sorted by the current tower measure. Select a row to highlight the county on the map.</p>
-  <div class="bb-table-wrap bb-table-wrap--scroll bb-wide">
+  <div class="bb-table-wrap bb-table-wrap--scroll bb-wide" style="--bb-table-max-h: 28rem">
     <table class="bb-table bb-table--rows bb-table--sticky bb-table--compact bb-table--unnumbered" id="table">
       <thead><tr id="thead"></tr></thead>
       <tbody></tbody>

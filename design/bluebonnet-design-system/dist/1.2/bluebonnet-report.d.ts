@@ -88,7 +88,8 @@ export declare function footnotes(root?: ParentNode): void;
 /** Open every <details> before printing and close them again after. */
 export declare function printReady(root?: ParentNode): void;
 
-/** Tab stops and Enter/Space for the rows of every .bb-table--rows under root, including rows rendered later. */
+/** Tab stops and Enter/Space for the rows of every .bb-table--rows under root, including rows rendered later.
+ *  Skips .is-gap and .is-total rows; if a pick re-renders the table, focus returns to the row with the same first data-* value. */
 export declare function clickableRows(root?: Document | Element): void;
 
 /** A floating .bb-tip for hand-drawn SVG charts. */

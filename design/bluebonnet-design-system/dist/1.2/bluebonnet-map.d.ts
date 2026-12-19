@@ -178,4 +178,4 @@ export interface MapPanel {
 }
 
 /** The detail part of a .bb-mapgrid side panel, which becomes a bottom sheet on narrow screens. */
-export declare function mapPanel(el: HTMLElement, opts?: { onClose?: () => void; closeLabel?: string }): MapPanel;
+export declare function mapPanel(el: HTMLElement, opts?: { onClose?: () => void; closeLabel?: string; /** show × beside a pick on wide screens too */ desktopClose?: boolean }): MapPanel;

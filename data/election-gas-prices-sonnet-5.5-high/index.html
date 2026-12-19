@@ -13,7 +13,6 @@
 :root { --c-pres: var(--chart-1); --c-mid: var(--chart-1); --c-odd: var(--chart-1); }
 .yr { display: flex; gap: var(--space-2); align-items: center; font: var(--text-data); }
 .yr select { flex: 1; min-width: 0; }
-.est-row { align-items: end; } /* .bb-controls__row centres its items; the reset button sits on the field's baseline */
 .views { margin-top: var(--space-8); }
 .views > [role=tabpanel] { padding-top: var(--space-2); }
 .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -37,7 +36,6 @@
 .chart svg .vl.pre { font-style: italic; font-weight: 400; fill: var(--ink-muted); }
 #cmpTable td:first-child { white-space: normal; min-width: 11rem; }
 #cmpTable thead .bb-badge { margin-top: var(--space-1); }
-#dataTable :is(td, th) { white-space: nowrap; }
 .na { color: var(--ink-muted); }
 .detail { margin-top: var(--space-8); }
 .detail h3 { margin: 0; }
@@ -95,7 +93,7 @@
       <span class="bb-seg" role="group" aria-label="Chart type"><button type="button" id="ctLine" aria-pressed="true">Line</button><button type="button" id="ctBar" aria-pressed="false">Bars</button></span>
     </div>
     <details class="bb-controls__more"><summary>Preliminary-estimate settings</summary>
-      <div class="bb-controls__row est-row">
+      <div class="bb-controls__row bb-controls__row--end">
         <label class="bb-control"><span class="bb-control__label">Price for months BLS hasn't published ($/gal)</span><input class="bb-field__control" id="estPrice" type="number" min="0.5" max="10" step="0.01"></label>
         <button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="estReset">Reset to last published</button>
       </div>
@@ -142,7 +140,7 @@
         <p>All values for the selected range and settings. Hatched rows are preliminary; italic cells are estimated.</p>
         <button type="button" class="bb-download" id="csv">Download CSV</button>
       </div>
-      <div class="bb-table-wrap bb-table-wrap--scroll"><table class="bb-table bb-table--sticky bb-table--compact bb-table--unnumbered" id="dataTable"></table></div>
+      <div class="bb-table-wrap bb-table-wrap--scroll"><table class="bb-table bb-table--sticky bb-table--compact bb-table--unnumbered bb-table--nowrap" id="dataTable"></table></div>
       <div class="method" id="method"></div>
     </section>
   </div>

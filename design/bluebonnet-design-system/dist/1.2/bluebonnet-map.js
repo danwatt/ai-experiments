@@ -333,9 +333,12 @@ export function markerLegend(el, { title, items = [], r = 5, sizes, row = false 
  *   panel.open(html);   // show a selection (a sheet on phones, when the pick was a tap or key press)
  *   panel.show(html);   // show the summary inline (statewide); drops the sheet without calling onClose
  *   panel.close();      // what the close button and Escape do: drop the sheet, then call onClose
+ *
+ * desktopClose: true also shows the close button on wide screens while a pick (open()) is showing.
  */
-export function mapPanel(el, { onClose, closeLabel = "Close" } = {}) {
+export function mapPanel(el, { onClose, closeLabel = "Close", desktopClose = false } = {}) {
   el.classList.add("bb-mapgrid__detail");
+  el.classList.toggle("bb-mapgrid__detail--closable", desktopClose);
   const body = document.createElement("div");
   body.className = "bb-mapgrid__body";
   while (el.firstChild) body.append(el.firstChild);
@@ -344,6 +347,8 @@ export function mapPanel(el, { onClose, closeLabel = "Close" } = {}) {
   el.append(btn, body);
   const narrow = matchMedia("(max-width: 52rem)");
   let open = false;
+  // picked: open() showed a pick (× on wide screens with desktopClose); show() is the summary.
+  const setPicked = (on) => el.classList.toggle("is-picked", on);
   const setSheet = (on) => {
     open = on;
     const sheet = on && narrow.matches;
@@ -355,7 +360,7 @@ export function mapPanel(el, { onClose, closeLabel = "Close" } = {}) {
       el.removeAttribute("role"); el.removeAttribute("aria-label");
     }
   };
-  const close = () => { if (!open) return; setSheet(false); onClose?.(); };
+  const close = () => { if (!open && !el.classList.contains("is-picked")) return; setPicked(false); setSheet(false); onClose?.(); };
   btn.addEventListener("click", close);
   // A link to elsewhere on the page ("See it year by year") lowers the sheet and keeps the pick.
   body.addEventListener("click", (e) => { if (e.target.closest('a[href^="#"]') && el.classList.contains("is-sheet")) setSheet(false); });
@@ -363,9 +368,10 @@ export function mapPanel(el, { onClose, closeLabel = "Close" } = {}) {
   narrow.addEventListener("change", () => setSheet(open));
   return {
     el, body,
-    show(html) { if (html != null) body.innerHTML = html; if (open) setSheet(false); },
+    show(html) { if (html != null) body.innerHTML = html; setPicked(false); if (open) setSheet(false); },
     open(html) {
       if (html != null) body.innerHTML = html;
+      setPicked(true);
       // Lift the sheet only right after a tap, click or key press, or if it's already up: a pick that
       // comes from the URL on page load, or a filter change, shows the figures in place.
       const user = navigator.userActivation ? navigator.userActivation.isActive : true;

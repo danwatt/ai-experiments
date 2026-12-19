@@ -383,14 +383,24 @@ export function floatingTip({ offset = 14, margin = 8 } = {}) {
  *   clickableRows(document);
  */
 export function clickableRows(root = document) {
-  const sel = ".bb-table--rows tbody tr:not(.is-gap, [tabindex])";
+  const sel = ".bb-table--rows tbody tr:not(.is-gap, .is-total, [tabindex])";
   const mark = () => root.querySelectorAll(sel).forEach((tr) => { tr.tabIndex = 0; });
   mark();
   new MutationObserver(mark).observe(root === document ? document.documentElement : root, { childList: true, subtree: true });
   root.addEventListener("keydown", (e) => {
-    if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches?.(".bb-table--rows tbody tr")) return;
+    const tr = e.target;
+    if ((e.key !== "Enter" && e.key !== " ") || !tr.matches?.(".bb-table--rows tbody tr")) return;
     e.preventDefault();
-    e.target.click();
+    // A pick often re-renders the table: put the focus back on the new copy of the row, found by its
+    // first data-* attribute (data-id, data-fips…), inside the same .bb-table-wrap (or the table's parent).
+    const host = tr.closest(".bb-table-wrap") || tr.closest("table")?.parentElement;
+    const [k, v] = Object.entries(tr.dataset)[0] || [];
+    tr.click();
+    if (!host || k == null) return;
+    requestAnimationFrame(() => {
+      if (tr.isConnected) return;
+      [...host.querySelectorAll("tbody tr")].find((r) => r.dataset[k] === v)?.focus({ preventScroll: true });
+    });
   });
 }
 

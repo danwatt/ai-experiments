@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2 small parts from the punch list · Dec 19, 2026
+
+- `.is-total` rows in a `.bb-table`: a bold total kept in the body; in `.bb-table--rows` it has no pointer and `clickableRows()` skips it.
+- `clickableRows()` puts focus back on the picked row (same first `data-*` value) when the pick re-renders the table.
+- `.bb-table--nowrap`: body cells on one line, heads still wrap.
+- `--bb-table-max-h` on `.bb-table-wrap--scroll` (or a parent) sets the scroll box's height. Page overrides of `max-height` no longer beat the print rule.
+- `.bb-pos`: a rise, the pair of `.bb-neg`.
+- `.bb-legend__swatch.is-faded`: a series switched off or drawn faint.
+- `.bb-controls__row--end`: a field and its button lined up on the field.
+- `mapPanel(el, { desktopClose: true })`: the close button shows beside a pick on wide screens too.
+
 ## 1.2 keyboard rows, compact head · Dec 19, 2026
 
 - `.bb-head--compact`: a smaller page head (24–36px title up to 48ch, body-size dek, tighter spacing) for tools, maps, explorers and long titles. The brief template uses it, and replaces the title overrides several pages carried.

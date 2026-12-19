@@ -23,7 +23,7 @@
   --s8: color-mix(in srgb, var(--winecup) 50%, var(--surface-raised));
   /* same colors as these districts on the Tarrant County Schools map; checked there by build/district_colors.py */
   --d1: var(--chart-1); --d2: var(--chart-12); --d3: var(--chart-11); --d4: var(--chart-13);
-  --up: var(--bluebonnet);
+  --bb-table-max-h: 560px;
 }
 html { -webkit-text-size-adjust: 100%; }
 /* body, headings, links, focus ring and selection come from Bluebonnet's classless base layer */
@@ -43,7 +43,6 @@ p { margin: 0 0 10px; }
 #metric { width: auto; max-width: 100%; }
 .bb-legend { margin: 6px 0 10px; }
 .chart svg { display: block; width: 100%; height: auto; }
-.upc { color: var(--up); } /* a rise; a fall is Bluebonnet's .bb-neg */
 
 /* map */
 /* Leaflet controls, attribution and the base map's colors come from .bb-tilemap and bluebonnet-tiles.js */
@@ -63,9 +62,6 @@ p { margin: 0 0 10px; }
 .bb-table :is(th, td):not(:first-child) { text-align: right; }
 .bb-table :is(th, td).txt { text-align: left; }
 .bb-table th { vertical-align: bottom; }
-.bb-table td { white-space: nowrap; }
-.bb-table tr.all td { font-style: italic; }
-.bb-table-wrap--scroll { max-height: 560px; }
 .axis text { font-size: 11px; fill: var(--ink-muted); }
 @media (max-width: 900px) { #map { height: 460px; } }
 /* .bb-mapgrid stacks the panel under the map here; it grows with its content instead of scrolling (a pick from a tap rises as a sheet) */
@@ -420,12 +416,12 @@ function selectSchool(id) { S.sel = S.sel === id ? null : id; renderAll(false); 
 
 // ---- side panel: Bluebonnet's mapPanel, beside the map on wide screens; on phones a pick rises as a sheet with a close button
 let panel = null, panelSel = null;
-BBMAP.then(({ mapPanel }) => { panel = mapPanel($("#panel"), { onClose: () => { if (S.sel) { S.sel = null; renderAll(false); } } }); drawPanel(); });
+BBMAP.then(({ mapPanel }) => { panel = mapPanel($("#panel"), { desktopClose: true, onClose: () => { if (S.sel) { S.sel = null; renderAll(false); } } }); drawPanel(); });
 function setPanel(html) {
-  if (!panel) $("#panel").innerHTML = html;
-  else if (!S.sel) panel.show(html);
+  if (!panel) { $("#panel").innerHTML = html; return; }  // before mapPanel() loads; it then calls open() for a pick
+  if (!S.sel) panel.show(html);
   else if (S.sel !== panelSel || panel.isOpen) panel.open(html);   // a new pick, or the sheet is already up
-  else panel.body.innerHTML = html;                                // same pick, shown in place (e.g. from the URL)
+  else panel.body.innerHTML = html;                                // same pick, shown in place (a year or filter change)
   panelSel = S.sel;
 }
 function drawPanel() {
@@ -456,7 +452,7 @@ function drawPanel() {
       <div><dt>Students per teacher</dt><dd>${M.ratio.f(s, i) ? M.ratio.f(s, i).toFixed(1) : "—"}</dd></div>
       ${s.m ? `<div><dt>Lunch / breakfast participation, ${syLabel(S.year)}</dt><dd>${P(M.lpart.f(s, i), 0)} / ${P(M.bpart.f(s, i), 0)}</dd></div>
       <div><dt>Free share, 2024-25 → 2025-26</dt><dd>${P(meal(s, "e", m25) ? meal(s, "f", m25) / meal(s, "e", m25) : null)} → ${P(meal(s, "e", m26) ? meal(s, "f", m26) / meal(s, "e", m26) : null)}</dd></div>
-      <div><dt>USDA reimbursement, 24-25 → 25-26</dt><dd>${match && match[0] ? `${money(match[0], { short: true })} → ${money(match[1], { short: true })} <span class="${match[1] < match[0] ? "bb-neg" : "upc"}">${pct(match[1] / match[0] - 1, 0)}</span>` : "—"}</dd></div>` : ""}
+      <div><dt>USDA reimbursement, 24-25 → 25-26</dt><dd>${match && match[0] ? `${money(match[0], { short: true })} → ${money(match[1], { short: true })} <span class="${match[1] < match[0] ? "bb-neg" : "bb-pos"}">${pct(match[1] / match[0] - 1, 0)}</span>` : "—"}</dd></div>` : ""}
     </dl>
     <h4 class="bb-kv__title">Spending per student by funding source</h4><div class="chart" id="pSpend"></div>
     <h4 class="bb-kv__title">Enrollment</h4><div class="chart" id="pEnr"></div>
@@ -538,9 +534,9 @@ function drawMeals() {
   const te = rows.reduce((a, r) => a + (r.e || 0), 0);
   const lpAll = rows.reduce((a, r) => a + (r.lp != null ? r.lp * r.e : 0), 0) / (rows.filter(r => r.lp != null).reduce((a, r) => a + r.e, 0) || 1);
   const bpAll = rows.reduce((a, r) => a + (r.bp != null ? r.bp * r.e : 0), 0) / (rows.filter(r => r.bp != null).reduce((a, r) => a + r.e, 0) || 1);
-  $("#mealTable").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${MCOLS.map(([k, l]) => `<th scope="col"${["n", "d"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.msort ? ` aria-sort="${S.masc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
-    `<tr class="all" tabindex="-1"><td>All ${rows.length} schools</td><td></td><td>${te.toLocaleString()}</td><td></td><td></td><td>${P(lpAll, 0)}</td><td>${P(bpAll, 0)}</td><td>${money(ta, { short: true })}</td><td>${money(tb, { short: true })}</td><td class="${tb < ta ? "bb-neg" : "upc"}">${pct(tb / ta - 1)}</td></tr>` +
-    rows.map(r => `<tr class="${r.s.id === S.sel ? " is-highlight" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "bb-neg" : v > 0.005 ? "upc" : ""}"` : typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
+  $("#mealTable").innerHTML = `<table class="bb-table bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${MCOLS.map(([k, l]) => `<th scope="col"${["n", "d"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.msort ? ` aria-sort="${S.masc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+    `<tr class="is-total"><td>All ${rows.length} schools</td><td></td><td>${te.toLocaleString()}</td><td></td><td></td><td>${P(lpAll, 0)}</td><td>${P(bpAll, 0)}</td><td>${money(ta, { short: true })}</td><td>${money(tb, { short: true })}</td><td class="${tb < ta ? "bb-neg" : "bb-pos"}">${pct(tb / ta - 1)}</td></tr>` +
+    rows.map(r => `<tr class="${r.s.id === S.sel ? " is-highlight" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "bb-neg" : v > 0.005 ? "bb-pos" : ""}"` : typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
   $("#mealTable").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.msort === k) S.masc = !S.masc; else { S.msort = k; S.masc = ["n", "d"].includes(k); } drawMeals(); }));
   $("#mealTable").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => selectSchool(tr.dataset.id)));
   $("#mealSub").textContent = `2025-26 school year, ${selLabel()}, with 2024-25 for comparison. Click a column to sort, a row to see that school.`;
@@ -566,7 +562,7 @@ function drawTable() {
   if (q) list = list.filter(s => s.n.toLowerCase().includes(q));
   const col = TCOLS.find(c => c[0] === S.tsort);
   list.sort((a, b) => { const x = col[2](a, i), y = col[2](b, i); if (x == null) return 1; if (y == null) return -1; const c = typeof x === "string" ? x.localeCompare(y) : x - y; return S.tasc ? c : -c; });
-  $("#table").innerHTML = `<table class="bb-table bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col"${["n", "d", "lvl"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+  $("#table").innerHTML = `<table class="bb-table bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col"${["n", "d", "lvl"].includes(k) ? ' class="txt"' : ""} data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
     list.map(s => `<tr class="${s.id === S.sel ? " is-highlight" : ""}" data-id="${s.id}">${TCOLS.map(c => { const v = c[2](s, i); return `<td${typeof v === "string" ? ' style="text-align:left"' : ""}>${c[0] === "n" ? dot(s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
   $("#table").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.tsort === k) S.tasc = !S.tasc; else { S.tsort = k; S.tasc = ["n", "d", "lvl"].includes(k); } drawTable(); }));
   $("#table").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => { selectSchool(tr.dataset.id); $("#mapcard").scrollIntoView({ behavior: "smooth" }); }));
@@ -614,13 +610,6 @@ $("#tableFilter").addEventListener("input", e => { S.tfilter = e.target.value; d
 import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js").then(({ themeToggle, clickableRows }) => {
   themeToggle($("#themeSeg"), { key: "fw-schools-theme", onChange: () => renderAll(false) });
   clickableRows(document);
-});
-// A pick re-renders the tables, so put the focus back on the picked row. (Total rows have tabindex="-1": not a pick, not a stop.)
-document.addEventListener("keydown", e => {
-  const tr = (e.key === "Enter" || e.key === " ") && e.target.closest?.(".bb-table--rows tbody tr[data-id]");
-  if (!tr) return;
-  const wrap = tr.closest(".bb-table-wrap"), id = tr.dataset.id;
-  setTimeout(() => wrap.querySelector(`tr[data-id="${id}"]`)?.focus({ preventScroll: true }));
 });
 document.addEventListener("keydown", e => {
   if (e.defaultPrevented || e.target.closest("input, select")) return;

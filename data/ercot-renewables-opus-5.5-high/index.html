@@ -54,14 +54,12 @@
     .chart-box.short { height: 340px; }
     @media (max-width: 575.98px) { .chart-box { height: 340px; } .chart-box.short { height: 300px; } }
     .bb-report > .bb-chart, .bb-report > .bb-split, .bb-report > .bb-methods { margin-block: var(--space-10) 0; }
-    .bb-legend__swatch.is-faded { opacity: .35; }
     /* seasonality heatmap: one cell per month, colored by share */
     .heat { width: 100%; font: var(--text-caption); font-variant-numeric: tabular-nums; border-collapse: separate; border-spacing: 2px; }
     .heat th { font-weight: 600; color: var(--ink-muted); text-align: center; padding: 2px 4px; }
     .heat th.yr { text-align: right; padding-right: var(--space-2); }
     .heat td { text-align: center; padding: var(--space-1) 2px; min-width: 2.6rem; border-radius: var(--radius-sm); cursor: default; }
     .heat td.na { background: transparent; color: var(--ink-muted); }
-    .bb-table td { white-space: nowrap; }
     #shape :is(th, td) { padding-inline: var(--space-2); }
     #shape :is(th, td):first-child { padding-left: 0; }
   </style>
@@ -185,7 +183,7 @@
         <h2 class="bb-chart__title">Shape of the average day</h2>
         <p class="bb-chart__note" id="shape-sub"></p>
         <div class="bb-table-wrap">
-          <table class="bb-table" id="shape"></table>
+          <table class="bb-table bb-table--nowrap" id="shape"></table>
         </div>
       </figure>
     </div>
@@ -250,7 +248,7 @@
       <div class="bb-methods__body">
         <p><button class="bb-download" type="button" id="csv">Download all months (CSV)</button></p>
         <div class="bb-table-wrap bb-table-wrap--scroll">
-          <table class="bb-table bb-table--sticky" id="table"></table>
+          <table class="bb-table bb-table--nowrap bb-table--sticky" id="table"></table>
         </div>
       </div>
     </details>
