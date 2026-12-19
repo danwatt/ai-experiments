@@ -25,8 +25,6 @@
   --down: var(--paintbrush); --up: var(--bluebonnet);
 }
 /* body, headings, links, focus ring and selection come from Bluebonnet's classless base layer */
-.wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--space-4) var(--space-12); }
-@media (min-width: 768px) { .wrap { padding: 0 var(--space-6) var(--space-12); } }
 header { padding: var(--space-8) 0 var(--space-3); }
 h1 { margin: 0 0 var(--space-3); }
 h2 { margin: 0 0 var(--space-1); }
@@ -36,27 +34,17 @@ p { margin: 0 0 var(--space-3); }
 .muted { color: var(--ink-muted); }
 .small { font-size: 14px; line-height: 22px; }
 .card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-6); margin: var(--space-4) 0; }
+.card { --bb-bars-surface: var(--surface-raised); } /* gaps between stacked-bar parts match the card */
 .card > .sub { color: var(--ink-muted); margin-bottom: var(--space-3); max-width: 75ch; font-size: 15px; line-height: 24px; }
 .bb-stats { --bb-stat-min: 10.5rem; margin: var(--space-4) 0 var(--space-2); }
 /* Bluebonnet 1.2: serif for reading (intro, subtitles, callouts); the condensed UI sans for anything you
    operate or compare: controls, figures, legends, bar charts, tables, the school panel and tips. */
-.maplegend, .hb, .panel, .note, .mini, .changes, .chart { font-family: var(--font-ui); }
-/* the toolbar is Bluebonnet's bb-controls--sticky; the year strip below is this page's own and takes a full row */
+.maplegend, .panel, .note, .mini, .changes, .chart { font-family: var(--font-ui); }
+/* the toolbar is Bluebonnet's bb-controls--sticky; the year chips take a full row when they don't fit */
 .bb-controls > .yrs { flex: 0 1 auto; grid-template-columns: minmax(0, 1fr); } /* beside Dollars when it fits; on its own line, scrolling, when not */
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
 #s-tableFilter { width: 270px; }
 .bb-control .bb-select, #s-metric { width: auto; max-width: 100%; }
-.years { display: flex; flex-wrap: nowrap; gap: 4px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; scrollbar-width: thin; }
-.years button {
-  border: 1px solid var(--line-strong); background: var(--surface-raised); color: var(--ink); border-radius: var(--radius-md);
-  min-height: 32px; padding: 0 6px; font: 600 13px/20px var(--font-ui); cursor: pointer; min-width: 54px;
-  transition: background-color .12s ease, border-color .12s ease, color .12s ease;
-}
-.years button:hover:not([aria-pressed="true"]) { border-color: var(--bluebonnet); color: var(--bluebonnet); }
-@media (prefers-reduced-motion: reduce) { .years button { transition: none; } }
-.years button[aria-pressed="true"] { background: var(--bluebonnet); border-color: var(--bluebonnet); color: var(--on-bluebonnet); }
-.years button:focus-visible, .hb-l:focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: 2px; }
-.years { padding: 4px; margin: -4px; }
 .bb-legend { margin: var(--space-2) 0 var(--space-3); }
 /* swatch for the dumbbell's 2024-25 end: an open ring */
 .bb-legend__swatch--ring { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink-muted); background: var(--surface-raised) !important; }
@@ -67,49 +55,15 @@ p { margin: 0 0 var(--space-3); }
 #c-fedMap { --bb-map-selected: var(--chart-focus); }
 @media (max-width: 52rem) { .fedgrid { grid-template-columns: minmax(0, 1fr); } .fedmap { max-width: 26rem; } }
 .chart svg { display: block; width: 100%; height: auto; }
-.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 22px; }
-.grid2 > div { min-width: 0; }
-/* Alert pattern: the whole block is tinted, no side stripe */
-.callout { padding: var(--space-3) var(--space-4); background: var(--bluebonnet-soft); border-radius: var(--radius-md); margin: var(--space-4) 0 var(--space-1); max-width: 75ch; font-size: 15px; line-height: 24px; }
-.callout.fed { background: var(--paintbrush-soft); }
-.callout.cn { background: var(--surface-sunken); }
-.callout p:last-child { margin-bottom: 0; }
 .note { font-size: 14px; line-height: 22px; color: var(--ink-muted); margin-top: var(--space-2); }
 .dn { color: var(--down); } .upc { color: var(--up); }
 
-/* horizontal bar rows (HTML so labels stay crisp at any width) */
-.hb { --lw: 172px; --vw: 72px; font-size: 13px; }
-.hb-row, .hb-axis { display: grid; grid-template-columns: var(--lw) 1fr var(--vw); align-items: center; gap: 0 10px; }
-.hb-row { padding: 2px 0; border-radius: var(--radius-sm); }
-.hb-row:hover { background: var(--bluebonnet-soft); }
-.hb-row.all { border-bottom: 1px solid var(--line); margin-bottom: 4px; padding-bottom: 6px; border-radius: 6px 6px 0 0; }
-.hb-l {
-  all: unset; cursor: pointer; text-align: right; color: var(--ink-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  padding: 2px 0;
-}
-.hb-row.focus .hb-l { color: var(--ink); font-weight: 700; }
-.hb-row.all .hb-l { color: var(--ink); font-style: italic; cursor: default; }
-.hb-row.focus .hb-l::before { content: "▸ "; color: var(--bluebonnet); }
-.hb-track { position: relative; height: 18px; }
-.hb-track .gl { position: absolute; top: -2px; bottom: -2px; width: 1px; background: var(--grid); }
-.hb-bar { position: absolute; left: 0; top: 2px; height: 14px; display: flex; }
-.hb-bar span { height: 100%; border-right: 2px solid var(--surface-raised); }
-.hb-bar span:last-child { border-right: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
-.hb-row:hover .hb-bar span { border-right-color: var(--bluebonnet-soft); }
-.hb-row.focus .hb-track::after { content: ""; position: absolute; inset: -3px -4px; border: 1.5px solid var(--bluebonnet); border-radius: var(--radius-sm); pointer-events: none; }
-.hb-v { font-variant-numeric: tabular-nums; color: var(--ink-muted); white-space: nowrap; }
-.hb-row.focus .hb-v { color: var(--ink); font-weight: 600; }
-.hb-axis { font-size: 11px; color: var(--ink-muted); margin-bottom: 2px; }
-.hb-axis .ax { position: relative; height: 14px; }
-.hb-axis .ax span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-.hb-axis .ax span:first-child { transform: none; }
-.hb-axis .ax span:last-child { transform: translateX(-100%); }
-/* dumbbell */
-.db .hb-track .seg-line { position: absolute; top: 8px; height: 2px; background: var(--ink-muted); }
-.db .dot { position: absolute; top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
-.db .dot.a { background: var(--surface-raised); border: 2px solid var(--ink-muted); }
-.db .dot.b { background: var(--cn); box-shadow: 0 0 0 2px var(--surface-raised); }
-.db .na { color: var(--ink-muted); font-style: italic; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 18px; }
+/* dumbbell marks inside Bluebonnet's stacked-bar track (the rows, axis and gridlines are .bb-bars--stacked) */
+.bb-bars__track > .seg-line { position: absolute; top: 8px; height: 2px; background: var(--ink-muted); }
+.bb-bars__track > .dot { position: absolute; top: 3px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
+.bb-bars__track > .dot.a { background: var(--bb-bars-bg, var(--surface-raised)); border: 2px solid var(--ink-muted); }
+.bb-bars__track > .dot.b { background: var(--cn); box-shadow: 0 0 0 2px var(--bb-bars-bg, var(--surface-raised)); }
+.bb-bars__track > .na { color: var(--ink-muted); font-style: italic; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 18px; }
 .tag { display: inline-block; font-size: 10.5px; line-height: 1; padding: 2px 4px; background: var(--surface-sunken); border-radius: var(--radius-sm); color: var(--ink-muted); margin-left: 4px; vertical-align: 1px; font-weight: 400; font-style: normal; }
 
 /* number columns: everything after the name */
@@ -136,10 +90,7 @@ p { margin: 0 0 var(--space-3); }
 @media (max-width: 640px) {
   .card { padding: var(--space-4); }
   #s-tableFilter { width: 100%; }
-  .hb { --lw: 104px; --vw: 58px; font-size: 12px; }
-  .hb-row, .hb-axis { gap: 0 6px; }
   .tag { display: none; }
-  .db .hb-axis .ax span:nth-child(even) { display: none; }
 }
 
 /* ---- added for the combined page */
@@ -154,9 +105,6 @@ p { margin: 0 0 var(--space-3); }
 .mini .t { font-size: 14px; line-height: 20px; font-weight: 600; }
 .mini .n { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 .changes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-2) var(--space-8); font-size: 14px; line-height: 22px; margin-top: var(--space-3); }
-.changes h3 { margin-top: 6px; }
-.chg { display: flex; justify-content: space-between; gap: var(--space-3); border-bottom: 1px solid var(--line); padding: 3px 0; }
-.chg b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sankey-node-label { font-size: 12.5px; fill: var(--ink); paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; stroke-linejoin: round; }
 .sankey-node-val { font-size: 11px; fill: var(--ink-muted); }
 #view-district .bb-table-wrap { max-height: 520px; }
@@ -172,38 +120,29 @@ p { margin: 0 0 var(--space-3); }
 .panel { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4); background: var(--surface-raised); max-height: 620px; overflow-y: auto; }
 .panel h3 { font-size: 19px; line-height: 26px; margin: 0 0 2px; }
 .panel .meta { font-size: 13px; line-height: 18px; color: var(--ink-muted); margin-bottom: var(--space-3); }
-.kv { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--space-3); font-size: 14px; line-height: 22px; margin: var(--space-2) 0 var(--space-3); }
-.kv span:nth-child(odd) { color: var(--ink-muted); }
-.kv span:nth-child(even) { font-weight: 600; text-align: right; }
 .panel h4 { font: 600 12px/16px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; margin: var(--space-3) 0 var(--space-1); color: var(--ink-muted); }
 .panel .x { float: right; border: 0; background: none; color: var(--ink-muted); font-size: 18px; cursor: pointer; line-height: 1; padding: 0 2px; }
 .dist-dot { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
-#view-schools .hb { --lw: 230px; --vw: 76px; }
-#view-schools .hb-row.focus .hb-l::before { content: none; }
-.hb-l .dist-dot { width: 8px; height: 8px; margin-right: 5px; }
-.hb-bar.over { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
+#view-schools .bb-bars li.is-focus .bb-bars__label::before { content: none; }
+.bb-bars__label .dist-dot { width: 8px; height: 8px; margin-right: 5px; }
 .scrollbox { max-height: 640px; overflow-y: auto; padding-right: 4px; }
-.scrollbox .hb-axis { position: sticky; top: 0; background: var(--surface-raised); z-index: 1; padding: 2px 0; }
-.nomap { padding: 40px 20px; color: var(--ink-muted); text-align: center; }
+.scrollbox .bb-bars__axis { position: sticky; top: 0; background: var(--surface-raised); z-index: 1; }
 @media (max-width: 900px) {
   .mapgrid { grid-template-columns: 1fr; }
   #s-map { height: 460px; }
   .panel { max-height: none; }
 }
 @media (max-width: 640px) {
-  #view-schools .hb { --lw: 128px; --vw: 60px; }
   #s-map { height: 400px; }
 }
 </style>
 </head>
 <body>
 <div id="tip" class="bb-tip" role="tooltip" hidden></div>
-<div class="wrap">
+<div class="bb-container" style="--bb-container: 1240px">
 <header>
   <div class="bb-seg theme-toggle" id="themeSeg" aria-label="Color theme">
-    <button data-v="auto" aria-pressed="true">Auto</button>
-    <button data-v="light" aria-pressed="false">Light</button>
-    <button data-v="dark" aria-pressed="false">Dark</button>
+    <button data-value="auto">Auto</button><button data-value="light">Light</button><button data-value="dark">Dark</button>
   </div>
   <h1>Tarrant County schools: 16 districts, their money, and every campus</h1>
   <p class="lede">Revenue, federal money, spending and USDA school meals for every independent school district in Tarrant County, Texas, fiscal 2011 through 2025, with meal claims through 2025-26. Three views share one district and one year: the <b>county</b> view puts the 16 districts side by side, the <b>district</b> view follows one district's money from source to spending, and the <b>schools</b> view maps what each campus spends. For the rest of the state, see the <a href="../texas-isd-statewide-opus-5.5-high/">Texas explorer</a>.</p>
@@ -237,7 +176,7 @@ p { margin: 0 0 var(--space-3); }
   </div>
   <div class="bb-control yrs">
     <span class="bb-control__label">Year</span>
-    <div class="years" id="yearBtns"></div>
+    <div class="bb-chips bb-chips--scroll" id="yearBtns" role="group" aria-label="Year"></div>
   </div>
 </div>
 
@@ -259,7 +198,7 @@ p { margin: 0 0 var(--space-3); }
   </div>
   <div class="bb-legend bb-legend--inline" id="c-revLegend"></div>
   <div id="c-revBars"></div>
-  <div class="callout" id="c-revCallout"></div>
+  <div class="bb-alert bb-alert--plain" id="c-revCallout"></div>
 </section>
 
 <section class="card" id="c-fedtrend">
@@ -274,7 +213,7 @@ p { margin: 0 0 var(--space-3); }
       <div id="c-fedMapLegend"></div>
     </div>
   </div>
-  <div class="callout fed" id="c-fedShareCallout"></div>
+  <div class="bb-alert bb-alert--plain bb-alert--paintbrush" id="c-fedShareCallout"></div>
 </section>
 
 <section class="card" id="c-fedprog">
@@ -282,13 +221,13 @@ p { margin: 0 0 var(--space-3); }
   <div class="sub" id="c-fedSub"></div>
   <div class="bb-legend bb-legend--inline" id="c-fedLegend"></div>
   <div id="c-fedBars"></div>
-  <div class="callout fed" id="c-covidCallout"></div>
+  <div class="bb-alert bb-alert--plain bb-alert--paintbrush" id="c-covidCallout"></div>
 </section>
 
 <section class="card" id="c-meals">
   <h2>School meals and the SNAP connection</h2>
   <div class="sub">USDA pays districts a set amount for every meal served, at a free, reduced-price or paid rate. Under the Community Eligibility Provision (CEP), a school serves everyone free and claims a share of meals at the free rate equal to its identified-student percentage (ISP) × 1.6. The ISP is mostly students matched to SNAP. Districts not on CEP claim students who qualify through SNAP matching or a family application. Either way, fewer SNAP households means fewer meals reimbursed at the free rate.</div>
-  <div class="grid2">
+  <div class="bb-split" style="--bb-split-min: 24rem">
     <div>
       <h3>Share of students claimed at the free rate: 2024-25 → 2025-26</h3>
       <div class="bb-legend bb-legend--inline"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--ring"></span>2024-25</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--cn); background:var(--cn)"></span>2025-26</li></ul></div>
@@ -301,8 +240,8 @@ p { margin: 0 0 var(--space-3); }
       <p class="note">Breakfast, lunch and snack claims to the Texas Department of Agriculture, nominal dollars, counting only the months each district claimed in both years so a late or missing month doesn't skew the change.</p>
     </div>
   </div>
-  <div class="callout cn" id="c-mealCallout"></div>
-  <div class="grid2" style="margin-top:14px">
+  <div class="bb-alert bb-alert--plain bb-alert--neutral" id="c-mealCallout"></div>
+  <div class="bb-split" style="--bb-split-min: 24rem; margin-top:14px">
     <div>
       <h3>Free-rate share over time</h3>
       <div class="bb-legend bb-legend--inline" id="c-freeLegend"></div>
@@ -383,7 +322,7 @@ p { margin: 0 0 var(--space-3); }
   <div class="sub" id="d-fedSub"></div>
   <div class="bb-legend bb-legend--inline" id="d-fedLegend"></div>
   <div class="chart" id="d-fedChart"></div>
-  <div class="callout fed small" id="d-fedCallout"></div>
+  <div class="bb-alert bb-alert--plain bb-alert--paintbrush small" id="d-fedCallout"></div>
 </section>
 
 <section class="card">
@@ -395,10 +334,10 @@ p { margin: 0 0 var(--space-3); }
 <section class="card" id="d-meals">
   <h2>School meals and the SNAP connection</h2>
   <div class="sub">USDA pays a district a set amount for every meal served, at a free, reduced-price or paid rate. Under the Community Eligibility Provision (CEP) a school serves everyone free and claims a share of meals at the free rate equal to its identified-student percentage (ISP) × 1.6. The ISP is mostly students <em>directly certified</em> through SNAP, TANF, foster care, homeless or migrant records instead of a paper application. Fewer SNAP households means fewer directly certified students, and that lowers the reimbursement for the same meal.</div>
-  <p class="callout" id="d-mealNone" hidden></p>
+  <p class="bb-alert bb-alert--plain" id="d-mealNone" hidden></p>
   <div id="d-mealBody">
   <div class="bb-stats" id="d-mealTiles"></div>
-  <div class="grid2" style="margin-top:14px">
+  <div class="bb-split" style="--bb-split-min: 24rem; margin-top:14px">
     <div>
       <h3>USDA child-nutrition revenue (actuals)</h3>
       <div class="bb-legend bb-legend--inline" id="d-cnLegend"></div>
@@ -423,8 +362,8 @@ p { margin: 0 0 var(--space-3); }
       <p class="note">School-year National School Lunch and School Breakfast claims only (no summer or after-school supper).</p>
     </div>
   </div>
-  <div class="callout cn" id="d-mealCallout"></div>
-  <div class="grid2">
+  <div class="bb-alert bb-alert--plain bb-alert--neutral" id="d-mealCallout"></div>
+  <div class="bb-split" style="--bb-split-min: 24rem">
     <div id="d-foodBudgetWrap">
       <h3>Budgeted food-service spending (adopted budgets)</h3>
       <div class="chart" id="d-foodBudget"></div>
@@ -503,7 +442,7 @@ p { margin: 0 0 var(--space-3); }
   </div>
   <div class="bb-legend bb-legend--inline" id="s-rankLegend"></div>
   <div class="scrollbox" id="s-rankBars"></div>
-  <div class="callout" id="s-rankCallout"></div>
+  <div class="bb-alert bb-alert--plain" id="s-rankCallout"></div>
 </section>
 
 <section class="card" id="s-trend">
@@ -516,7 +455,7 @@ p { margin: 0 0 var(--space-3); }
 <section class="card" id="s-meals">
   <h2>School meals by school</h2>
   <div class="sub" id="s-mealSub"></div>
-  <div class="callout cn" id="s-mealCallout"></div>
+  <div class="bb-alert bb-alert--plain bb-alert--neutral" id="s-mealCallout"></div>
   <div class="bb-table-wrap bb-table-wrap--scroll" id="s-mealTable" style="margin-top:12px"></div>
   <p class="note">From Texas Department of Agriculture claims. Enrollment and free share are October counts in the claim. Participation is average daily lunches (or breakfasts) ÷ that enrollment. Reimbursement compares only months the school claimed in both years. Fort Worth claims CEP as one district-wide group, so every Fort Worth school shows the same free share.</p>
 </section>
@@ -683,23 +622,26 @@ function levels(r) {
 const fedTotal = r => Object.entries(r.s).reduce((a, [k, v]) => a + (SRC[k].group === "federal" ? v : 0), 0);
 const fedShare = (id, y) => fedTotal(fin(id, y)) / sum(fin(id, y).s);
 
-// ---- horizontal stacked bars (HTML)
-function hbars(box, { rows, series, fmt, axisFmt, share = false, tipTitle = r => NAME[r.id] }) {
+// ---- horizontal stacked bars (HTML): Bluebonnet .bb-bars--stacked; label and value column widths, desktop then phone
+const BARS_COUNTY = "--bb-bars-label: 172px; --bb-bars-value: 72px; --bb-bars-label-sm: 104px; --bb-bars-value-sm: 58px";
+function hbars(box, { rows, series, fmt, axisFmt, share = false, tipTitle = r => NAME[r.id], label = "" }) {
   const tot = r => series.reduce((a, s) => a + Math.max(0, r.values[s.key] || 0), 0);
   const { max, ticks: tk } = share ? { max: 1, ticks: [0, .25, .5, .75, 1] } : ticks(Math.max(...rows.map(tot)) || 1, box.clientWidth < 520 ? 3 : 5);
-  const gl = tk.map(t => `<i class="gl" style="left:${t / max * 100}%"></i>`).join("");
-  let h = `<div class="hb-axis"><span></span><div class="ax">${tk.map(t => `<span style="left:${t / max * 100}%">${axisFmt(t)}</span>`).join("")}</div><span></span></div>`;
+  const gl = tk.map(t => `<i class="bb-bars__grid" style="--at:${t / max}"></i>`).join("");
+  let h = `<li class="bb-bars__axis" aria-hidden="true"><span></span><span class="bb-bars__ticks">${tk.map(t => `<span style="--at:${t / max}">${axisFmt(t)}</span>`).join("")}</span><span></span></li>`;
   rows.forEach(r => {
     const t = tot(r), denom = share ? (t || 1) : max;
     const segs = series.map(s => [s, Math.max(0, r.values[s.key] || 0)]).filter(([, v]) => v > 0)
-      .map(([s, v]) => `<span style="width:${v / t * 100}%;background:${s.color}"></span>`).join("");
-    const cls = (r.id === S.focus ? " focus" : "") + (r.id === "ALL" ? " all" : "");
-    h += `<div class="hb-row${cls}" data-id="${r.id}"><button class="hb-l" ${r.id === "ALL" ? 'tabindex="-1"' : ""} title="${r.id === "ALL" ? "" : "Follow " + NAME[r.id]}">${r.label || NAME[r.id]}</button>` +
-      `<div class="hb-track">${gl}<div class="hb-bar" style="width:${(share ? 1 : t / denom) * 100}%">${segs}</div></div>` +
-      `<span class="hb-v">${r.valueLabel ?? fmt(t, r)}</span></div>`;
+      .map(([s, v]) => `<i style="--v:${v / t}; --bb-swatch:${s.color}"></i>`).join("");
+    const cls = [r.id === S.focus && "is-focus", r.id === "ALL" && "is-total"].filter(Boolean).join(" ");
+    const name = r.label || NAME[r.id];
+    h += `<li${cls ? ` class="${cls}"` : ""} style="--v:${share ? 1 : Math.min(1, t / denom)}" data-id="${r.id}">` +
+      (r.id === "ALL" ? `<span class="bb-bars__label">${name}</span>` : `<button class="bb-bars__label" title="Follow ${NAME[r.id]}">${name}</button>`) +
+      `<span class="bb-bars__track">${gl}<span class="bb-bars__bar">${segs}</span></span>` +
+      `<span class="bb-bars__value">${r.valueLabel ?? fmt(t, r)}</span></li>`;
   });
-  box.innerHTML = `<div class="hb">${h}</div>`;
-  box.querySelectorAll(".hb-row").forEach(row => {
+  box.innerHTML = `<ol class="bb-bars bb-bars--stacked" style="${BARS_COUNTY}" aria-label="${label}">${h}</ol>`;
+  box.querySelectorAll(".bb-bars li[data-id]").forEach(row => {
     const r = rows.find(x => x.id === row.dataset.id);
     row.addEventListener("mousemove", ev => {
       const t = tot(r);
@@ -707,7 +649,7 @@ function hbars(box, { rows, series, fmt, axisFmt, share = false, tipTitle = r =>
       showTip(ev, `<div class="bb-tip__title">${tipTitle(r)}</div>${lines}${share ? "" : trow("Total", fmt(t, r), null, "sep")}${r.extra || ""}`);
     });
     row.addEventListener("mouseleave", hideTip);
-    if (r.id !== "ALL") row.querySelector(".hb-l").addEventListener("click", () => setFocus(r.id));
+    if (r.id !== "ALL") row.querySelector(".bb-bars__label").addEventListener("click", () => setFocus(r.id));
   });
 }
 
@@ -819,7 +761,7 @@ function drawRevenue() {
   ordered.forEach(r => { if (share) r.valueLabel = P(r.fs) + " fed."; });
   const series = REV_SERIES();
   legend($("#revLegend"), series);
-  hbars($("#revBars"), { rows: ordered, series, share, fmt: v => money(v), axisFmt: v => share ? (v * 100) + "%" : shortMoney(v) });
+  hbars($("#revBars"), { label: `Revenue by level of government, ${fyLabel(y)}, by district`, rows: ordered, series, share, fmt: v => money(v), axisFmt: v => share ? (v * 100) + "%" : shortMoney(v) });
   $("#revSub").textContent = `${fyLabel(y)}, all funds, audited. ${share ? "Each bar is 100% of that district's revenue; the number is its federal share." : cap(unitNote()) + "."} Click a district name to follow it.`;
   // callout
   const per = IDS.map(id => [id, sum(fin(id, y).s) / fin(id, y).e]).sort((a, b) => b[1] - a[1]);
@@ -867,7 +809,7 @@ function drawFederal() {
   const tot = r => sum(r.values);
   const ordered = [rows.find(r => r.id === "ALL")].concat(rows.filter(r => r.id !== "ALL").sort((a, b) => tot(b) - tot(a)));
   legend($("#fedLegend"), series);
-  hbars($("#fedBars"), { rows: ordered, series, fmt: v => money(v), axisFmt: v => shortMoney(v) });
+  hbars($("#fedBars"), { label: "Federal money by program, by district", rows: ordered, series, fmt: v => money(v), axisFmt: v => shortMoney(v) });
   $("#fedSub").textContent = `${fyLabel(y)}, ${unitNote()}. Title I and USDA meals follow student poverty; IDEA follows special-education enrollment; COVID relief was allocated in proportion to Title I.`;
   const cov = id => YEARS.reduce((a, yy) => a + conv(fin(id, yy).s.fed_covid || 0, yy, id, { noPupil: true }), 0) / (S.basis === "pupil" ? fin(id, 2021).e : 1);
   const rk = IDS.map(id => [id, cov(id)]).sort((a, b) => b[1] - a[1]);
@@ -899,24 +841,25 @@ function drawMeals() {
   // dumbbell
   const rows = IDS.map(id => ({ id, a: freeShare(id, 2025), b: freeShare(id, 2026) }));
   rows.sort((p, q) => (q.b ?? -1) - (p.b ?? -1) || (q.a ?? -1) - (p.a ?? -1));
-  let h = `<div class="hb-axis"><span></span><div class="ax">${[0, .25, .5, .75, 1].map(t => `<span style="left:${t * 100}%">${t * 100}%</span>`).join("")}</div><span></span></div>`;
+  let h = `<li class="bb-bars__axis" aria-hidden="true"><span></span><span class="bb-bars__ticks">${[0, .25, .5, .75, 1].map(t => `<span style="--at:${t}">${t * 100}%</span>`).join("")}</span><span></span></li>`;
   rows.forEach(r => {
-    const cls = r.id === S.focus ? " focus" : "";
-    const gl = [0, .25, .5, .75, 1].map(t => `<i class="gl" style="left:${t * 100}%"></i>`).join("");
+    const cls = r.id === S.focus ? ' class="is-focus"' : "";
+    const gl = [0, .25, .5, .75, 1].map(t => `<i class="bb-bars__grid" style="--at:${t}"></i>`).join("");
     if (r.b == null) {
-      h += `<div class="hb-row${cls}" data-id="${r.id}"><button class="hb-l">${NAME[r.id]}</button><div class="hb-track"><span class="na">not in school lunch program</span></div><span class="hb-v">—</span></div>`;
+      h += `<li${cls} data-id="${r.id}"><button class="bb-bars__label">${NAME[r.id]}</button><span class="bb-bars__track"><span class="na">not in school lunch program</span></span><span class="bb-bars__value">—</span></li>`;
       return;
     }
     const lo = Math.min(r.a, r.b), hi = Math.max(r.a, r.b), d = r.b - r.a;
-    h += `<div class="hb-row${cls}" data-id="${r.id}"><button class="hb-l">${NAME[r.id]}${cepTag(r.id, 2026)}</button><div class="hb-track">${gl}` +
+    h += `<li${cls} data-id="${r.id}"><button class="bb-bars__label">${NAME[r.id]}${cepTag(r.id, 2026)}</button><span class="bb-bars__track">${gl}` +
       `<span class="seg-line" style="left:${lo * 100}%;width:${(hi - lo) * 100}%"></span>` +
-      `<span class="dot a" style="left:${r.a * 100}%"></span><span class="dot b" style="left:${r.b * 100}%"></span></div>` +
-      `<span class="hb-v">${P(r.b)}${Math.abs(d) >= 0.02 ? ` <span class="${d < 0 ? "dn" : "upc"}">${d < 0 ? "▼" : "▲"}</span>` : ""}</span></div>`;
+      `<span class="dot a" style="left:${r.a * 100}%"></span><span class="dot b" style="left:${r.b * 100}%"></span></span>` +
+      `<span class="bb-bars__value">${P(r.b)}${Math.abs(d) >= 0.02 ? ` <span class="${d < 0 ? "dn" : "upc"}">${d < 0 ? "▼" : "▲"}</span>` : ""}</span></li>`;
   });
-  const box = $("#dumbbell"); box.innerHTML = `<div class="hb db">${h}</div>`;
-  box.querySelectorAll(".hb-row").forEach(row => {
+  const box = $("#dumbbell");
+  box.innerHTML = `<ol class="bb-bars bb-bars--stacked" style="${BARS_COUNTY}" aria-label="Share of students claimed at the free rate, 2024-25 and 2025-26, by district">${h}</ol>`;
+  box.querySelectorAll(".bb-bars li[data-id]").forEach(row => {
     const id = row.dataset.id, r = rows.find(x => x.id === id);
-    row.querySelector(".hb-l").addEventListener("click", () => setFocus(id));
+    row.querySelector(".bb-bars__label").addEventListener("click", () => setFocus(id));
     row.addEventListener("mousemove", ev => {
       if (r.b == null) return showTip(ev, `<div class="bb-tip__title">${NAME[id]}</div>Carroll ISD runs its cafeterias outside the National School Lunch Program, so it files no USDA claims.`);
       const m5 = meal(id, 2025), m6 = meal(id, 2026);
@@ -1279,8 +1222,9 @@ function drawChanges() {
   const keysS = [...new Set([...Object.keys(ra), ...Object.keys(rb)])];
   const keysU = [...new Set([...Object.keys(a.use), ...Object.keys(b.use)])];
   const rowsS = diff(ra, rb, keysS), rowsU = diff(a.use, b.use, keysU);
-  const fmt = d => `<div class="chg"><span>${name(d.k)}</span><b class="${d.v < 0 ? "dn" : "upc"}">${d.v < 0 ? "−" : "+"}${money(Math.abs(d.v)).replace("−", "")}${d.base ? ` (${pct(d.v / d.base, 0)})` : ""}</b></div>`;
-  box.innerHTML = `<div><h3>Biggest revenue changes vs ${fyLabel(p)}</h3>${rowsS.map(fmt).join("")}</div><div><h3>Biggest spending changes vs ${fyLabel(p)}</h3>${rowsU.map(fmt).join("")}</div>`;
+  const fmt = d => `<div><dt>${name(d.k)}</dt><dd><span class="${d.v < 0 ? "dn" : "upc"}">${d.v < 0 ? "−" : "+"}${money(Math.abs(d.v)).replace("−", "")}${d.base ? ` (${pct(d.v / d.base, 0)})` : ""}</span></dd></div>`;
+  box.innerHTML = `<div><p class="bb-kv__title">Biggest revenue changes vs ${fyLabel(p)}</p><dl class="bb-kv bb-kv--ruled">${rowsS.map(fmt).join("")}</dl></div>` +
+    `<div><p class="bb-kv__title">Biggest spending changes vs ${fyLabel(p)}</p><dl class="bb-kv bb-kv--ruled">${rowsU.map(fmt).join("")}</dl></div>`;
 }
 
 // ---- revenue trend
@@ -1630,7 +1574,7 @@ function sparkline(box, { values, fmt, height = 70, width = 320, color }) {
 // ---- map
 let map = null, layerB = null, layerS = null, markers = {};
 function initMap() {
-  if (!window.L) { $("#map").innerHTML = '<div class="nomap">The map couldn\'t load (it needs an internet connection for Leaflet and the base map). Everything else on the page still works.</div>'; return; }
+  if (!window.L) { $("#map").innerHTML = '<p class="bb-empty">The map couldn\'t load (it needs an internet connection for Leaflet and the base map). Everything else on the page still works.</p>'; return; }
   map = L.map("s-map", { zoomControl: true, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25 });
   // Bluebonnet's base map: Esri light or dark gray under the data, place names in a pane above it; swaps with the theme
   import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-tiles.js").then(({ leafletTiles }) => leafletTiles(L, map));
@@ -1709,9 +1653,9 @@ function drawPanel() {
     const list = visible(i), t = sumSel(list, i), dw = dwidePer(i);
     const per = v => t.enr ? money(real(v, i) / t.enr) : "—";
     box.innerHTML = `<h3>${cap(selLabel())}</h3><div class="meta">${fyLabel(S.year)} · ${syLabel(S.year)} school year</div>
-      <div class="kv"><span>Schools with spending and enrollment</span><span>${t.n}</span><span>Students</span><span>${t.enr.toLocaleString()}</span>
-      <span>School-coded spending per student</span><span>${per(t.tot)}</span><span>…state &amp; local funds</span><span>${per(t.sl)}</span><span>…federal grants</span><span>${per(t.fed)}</span><span>…of which Title I</span><span>${per(t.t1)}</span><span>…child nutrition</span><span>${per(t.cn)}</span>
-      <span>District-wide spending per student, not assigned to schools</span><span>${money(dw)}</span></div>
+      <dl class="bb-kv"><div><dt>Schools with spending and enrollment</dt><dd>${t.n}</dd></div><div><dt>Students</dt><dd>${t.enr.toLocaleString()}</dd></div>
+      <div><dt>School-coded spending per student</dt><dd>${per(t.tot)}</dd></div><div><dt>…state &amp; local funds</dt><dd>${per(t.sl)}</dd></div><div><dt>…federal grants</dt><dd>${per(t.fed)}</dd></div><div><dt>…of which Title I</dt><dd>${per(t.t1)}</dd></div><div><dt>…child nutrition</dt><dd>${per(t.cn)}</dd></div>
+      <div><dt>District-wide spending per student, not assigned to schools</dt><dd>${money(dw)}</dd></div></dl>
       <p class="small muted">Click a school on the map, in the ranking or in a table to see its numbers and history here.</p>`;
     return;
   }
@@ -1721,18 +1665,18 @@ function drawPanel() {
   const match = s.m && s.m.match;
   box.innerHTML = `<button class="x" title="Close" aria-label="Close">×</button><h3>${s.n}</h3>
     <div class="meta">${dot(s.d)}${DNAME[s.d]} · ${s.lvl}${s.gr ? " · grades " + s.gr : ""}${s.addr ? "<br>" + s.addr : ""}${s.open ? "" : "<br><b>Closed or merged</b>"} · TEA campus ${s.id}</div>
-    <div class="kv">
-      <span>Enrollment, ${fyLabel(S.year)}</span><span>${enr(s, i) ? enr(s, i).toLocaleString() : "—"}</span>
-      <span>Spending per student</span><span>${money(M.sppp.f(s, i))}</span>
-      <span>Federal grants per student</span><span>${money(M.fedpp.f(s, i))}</span>
-      <span>…of which Title I</span><span>${money(M.t1pp.f(s, i))}</span>
-      <span>Federal share incl. meals</span><span>${P(M.fedshare.f(s, i))}</span>
-      <span>Free/reduced-price eligible</span><span>${P(M.frl.f(s, i))}</span>
-      <span>Students per teacher</span><span>${M.ratio.f(s, i) ? M.ratio.f(s, i).toFixed(1) : "—"}</span>
-      ${s.m ? `<span>Lunch / breakfast participation, ${syLabel(S.year)}</span><span>${P(M.lpart.f(s, i), 0)} / ${P(M.bpart.f(s, i), 0)}</span>
-      <span>Free share, 2024-25 → 2025-26</span><span>${P(meal(s, "e", m25) ? meal(s, "f", m25) / meal(s, "e", m25) : null)} → ${P(meal(s, "e", m26) ? meal(s, "f", m26) / meal(s, "e", m26) : null)}</span>
-      <span>USDA reimbursement, 24-25 → 25-26</span><span>${match && match[0] ? `${money(match[0], { short: true })} → ${money(match[1], { short: true })} <span class="${match[1] < match[0] ? "dn" : "upc"}">${pct(match[1] / match[0] - 1, 0)}</span>` : "—"}</span>` : ""}
-    </div>
+    <dl class="bb-kv">
+      <div><dt>Enrollment, ${fyLabel(S.year)}</dt><dd>${enr(s, i) ? enr(s, i).toLocaleString() : "—"}</dd></div>
+      <div><dt>Spending per student</dt><dd>${money(M.sppp.f(s, i))}</dd></div>
+      <div><dt>Federal grants per student</dt><dd>${money(M.fedpp.f(s, i))}</dd></div>
+      <div><dt>…of which Title I</dt><dd>${money(M.t1pp.f(s, i))}</dd></div>
+      <div><dt>Federal share incl. meals</dt><dd>${P(M.fedshare.f(s, i))}</dd></div>
+      <div><dt>Free/reduced-price eligible</dt><dd>${P(M.frl.f(s, i))}</dd></div>
+      <div><dt>Students per teacher</dt><dd>${M.ratio.f(s, i) ? M.ratio.f(s, i).toFixed(1) : "—"}</dd></div>
+      ${s.m ? `<div><dt>Lunch / breakfast participation, ${syLabel(S.year)}</dt><dd>${P(M.lpart.f(s, i), 0)} / ${P(M.bpart.f(s, i), 0)}</dd></div>
+      <div><dt>Free share, 2024-25 → 2025-26</dt><dd>${P(meal(s, "e", m25) ? meal(s, "f", m25) / meal(s, "e", m25) : null)} → ${P(meal(s, "e", m26) ? meal(s, "f", m26) / meal(s, "e", m26) : null)}</dd></div>
+      <div><dt>USDA reimbursement, 24-25 → 25-26</dt><dd>${match && match[0] ? `${money(match[0], { short: true })} → ${money(match[1], { short: true })} <span class="${match[1] < match[0] ? "dn" : "upc"}">${pct(match[1] / match[0] - 1, 0)}</span>` : "—"}</dd></div>` : ""}
+    </dl>
     <h4>Spending per student by funding source</h4><div class="chart" id="s-pSpend"></div>
     <h4>Enrollment</h4><div class="chart" id="s-pEnr"></div>
     ${s.m ? `<h4>Lunch participation</h4><div class="chart" id="s-pLunch"></div>` : ""}`;
@@ -1743,6 +1687,7 @@ function drawPanel() {
 }
 
 // ---- ranking bars
+const BARS_SCHOOLS = "--bb-bars-label: 230px; --bb-bars-value: 76px; --bb-bars-label-sm: 128px; --bb-bars-value-sm: 60px";
 function drawRank() {
   const i = yi(), all0 = visible(i), list = S.small ? all0 : all0.filter(s => enr(s, i) >= 150), view = S.rankView;
   const series = view === "fund" ? FUND_SERIES() : FUNC_SERIES();
@@ -1754,18 +1699,22 @@ function drawRank() {
   const all = rows.map(tot).sort((a, b) => a - b), p95 = all[Math.floor((all.length - 1) * 0.95)] || 1;
   const sel = rows.find(r => r.id === S.sel);
   const { max, ticks: tk } = ticks(Math.max(p95, tot(head), sel ? tot(sel) : 0), $("#rankBars").clientWidth < 520 ? 3 : 5);
-  const gl = tk.map(x => `<i class="gl" style="left:${x / max * 100}%"></i>`).join("");
+  const gl = tk.map(x => `<i class="bb-bars__grid" style="--at:${x / max}"></i>`).join("");
   const row = (r, cls) => {
-    const tt = tot(r), segs = series.map(sr => [sr, Math.max(0, r.values[sr.key] || 0)]).filter(([, v]) => v > 0).map(([sr, v]) => `<span style="width:${v / tt * 100}%;background:${sr.color}"></span>`).join("");
-    return `<div class="hb-row${cls}${r.id === S.sel ? " focus" : ""}" data-id="${r.id}"><button class="hb-l" title="${r.s ? r.s.n : ""}">${r.s ? dot(r.s.d) + r.s.n : r.label}</button><div class="hb-track">${gl}<div class="hb-bar${tt > max ? " over" : ""}" style="width:${Math.min(1, tt / max) * 100}%">${segs}</div></div><span class="hb-v">${money(tt)}</span></div>`;
+    const tt = tot(r), segs = series.map(sr => [sr, Math.max(0, r.values[sr.key] || 0)]).filter(([, v]) => v > 0).map(([sr, v]) => `<i style="--v:${v / tt}; --bb-swatch:${sr.color}"></i>`).join("");
+    const c = [cls, r.id === S.sel && "is-focus", tt > max && "is-over"].filter(Boolean).join(" ");
+    const lab = r.s ? `<button class="bb-bars__label" title="${r.s.n}">${dot(r.s.d) + r.s.n}</button>` : `<span class="bb-bars__label">${r.label}</span>`;
+    return `<li${c ? ` class="${c}"` : ""} style="--v:${Math.min(1, tt / max)}" data-id="${r.id}">${lab}<span class="bb-bars__track">${gl}<span class="bb-bars__bar">${segs}</span></span><span class="bb-bars__value">${money(tt)}</span></li>`;
   };
-  $("#rankBars").innerHTML = `<div class="hb"><div class="hb-axis"><span></span><div class="ax">${tk.map(x => `<span style="left:${x / max * 100}%">$${x >= 1000 ? x / 1000 + "K" : x}</span>`).join("")}</div><span></span></div>${row(head, " all")}${rows.map(r => row(r, "")).join("")}</div>`;
+  $("#rankBars").innerHTML = `<ol class="bb-bars bb-bars--stacked" style="${BARS_SCHOOLS}" aria-label="Spending per student, school by school: ${selLabel()}">` +
+    `<li class="bb-bars__axis" aria-hidden="true"><span></span><span class="bb-bars__ticks">${tk.map(x => `<span style="--at:${x / max}">$${x >= 1000 ? x / 1000 + "K" : x}</span>`).join("")}</span><span></span></li>` +
+    `${row(head, "is-total")}${rows.map(r => row(r, "")).join("")}</ol>`;
   legend($("#rankLegend"), series);
-  $("#rankBars").querySelectorAll(".hb-row").forEach(el2 => {
+  $("#rankBars").querySelectorAll(".bb-bars li[data-id]").forEach(el2 => {
     const r = el2.dataset.id === "ALL" ? head : rows.find(x => x.id === el2.dataset.id);
     el2.addEventListener("mousemove", ev => showTip(ev, `<div class="bb-tip__title">${r.s ? r.s.n : r.label}</div>${series.slice().reverse().map(sr => trow(sr.label, money(r.values[sr.key] || 0), sr.color)).join("")}${trow("Total per student", money(tot(r)), null, "sep")}${r.s ? trow("Enrollment", enr(r.s, i).toLocaleString()) : ""}`));
     el2.addEventListener("mouseleave", hideTip);
-    if (r.s) el2.querySelector(".hb-l").addEventListener("click", () => selectSchool(r.id));
+    if (r.s) el2.querySelector(".bb-bars__label").addEventListener("click", () => selectSchool(r.id));
   });
   $("#rankTitle").textContent = `Spending per student, school by school: ${selLabel()}`;
   $("#rankSub").textContent = `${fyLabel(S.year)}, ${S.dollars === "real" ? "fiscal 2026 dollars" : "nominal dollars"}, spending coded to each campus ÷ its enrollment. ${rows.length} schools, sorted by total${S.small ? "" : `; ${all0.length - list.length} campuses under 150 students are hidden (tick the box to show them: their costs are spread over few students, so they top the list)`}. Bars that fade out run past the scale.`;
@@ -1892,7 +1841,7 @@ return {
 const VIEWS = { county: County, district: District, schools: Schools };
 function drawYearBtns() {
   const { list, sel, pick } = VIEWS[S.view].years(), box = $("#yearBtns");
-  box.innerHTML = list.map(y => `<button data-y="${y}" aria-pressed="${y === sel}" title="${syLabel(y)} school year">${fyLabel(y)}</button>`).join("");
+  box.innerHTML = list.map(y => `<button class="bb-chip" data-y="${y}" aria-pressed="${y === sel}" title="${syLabel(y)} school year">${fyLabel(y)}</button>`).join("");
   box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => pick(+b.dataset.y)));
 }
 writeHash = () => {
@@ -1917,22 +1866,16 @@ $("#focus").addEventListener("change", e => setFocus(e.target.value));
 $("#viewSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
 for (const [id, key] of [["dollarSeg", "dollars"], ["basisSeg", "basis"]])
   $("#" + id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = b.dataset.v; render(); });
-$("#themeSeg").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  const v = b.dataset.v; setSeg("themeSeg", v);
-  if (v === "auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", v);
-  try { localStorage.setItem("tarrant-schools-theme", v); } catch (_) {}
-  render();
-});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => render());
+// Auto / Light / Dark: Bluebonnet's themeToggle keeps the choice and redraws on a pick or a system flip while on Auto.
+import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js").then(({ themeToggle }) => themeToggle($("#themeSeg"), { key: "tarrant-schools-theme", onChange: () => render() }));
 document.addEventListener("keydown", e => {
-  if (e.target.closest("input, select")) return;
+  if (e.defaultPrevented || e.target.closest("input, select")) return;  // arrow keys inside a .bb-seg (the theme switch) are its own
   const { list, sel, pick } = VIEWS[S.view].years(), i = list.indexOf(sel);
   if (e.key === "ArrowLeft" && i > 0) pick(list[i - 1]);
   if (e.key === "ArrowRight" && i < list.length - 1) pick(list[i + 1]);
   if (e.key === "Escape" && S.view === "schools") Schools.clear();
 });
-try { const t = localStorage.getItem("tarrant-schools-theme"); if (t && t !== "auto") { document.documentElement.setAttribute("data-theme", t); setSeg("themeSeg", t); } } catch (_) {}
+try { const t = localStorage.getItem("tarrant-schools-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (_) {}  // before the first draw; themeToggle takes over the buttons
 let rz, lastW = innerWidth;
 addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; render(); Schools.resize(); } }, 150); });
 
