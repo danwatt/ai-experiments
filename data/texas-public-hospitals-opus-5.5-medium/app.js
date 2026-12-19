@@ -1,14 +1,14 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
    and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
 import { basemap, bins, continuous, mapPanel, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
-import { heatStrip, segmented } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, heatStrip, segmented } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { barX, barY, defineChart, dot, lineY, mountChart, ruleY, stack } from "@tanstack/charts";
-import { decorative } from "@tanstack/charts/mark/decorative";
+import { barX, barY, defineChart, dot, mountChart, stack } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { theme as chartTheme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
+import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 
 (function () {
   const D = window.HOSP;
@@ -191,16 +191,11 @@ import { theme as chartTheme } from "../../design/bluebonnet-design-system/dist/
     el.textContent = "";
     if (definition) mounted.set(id, mountChart(el, { definition, height: el.clientHeight || 300, ariaLabel: el.dataset.label, idPrefix: id }));
   }
-  const tick = v => money(v).replace(/(\.\d*?)0+([BMK])$/, "$1$2").replace(/\.([BMK])$/, "$1");
+  const tick = v => fmt.tick(v, { unit: "$" });
   const yMoney = (opts = {}) => ({ scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: tick, count: opts.count || 5 } } });
   const fyLabel = fy => "FY" + fy, shortLabel = fy => "'" + String(fy).slice(2);
-  // A scale instance keeps its domain (a factory would infer it from the data), so a missing year keeps its slot.
-  const xBand = (label, padding = 0.25) => ({ scale: scaleBand().domain(YEARS.map(label)).padding(padding) });
-  // Consecutive years share a run id, so a line breaks where a year is missing.
-  function withRuns(rows) {
-    let run = 0, prev = null;
-    return rows.map(r => { if (prev != null && r.year - prev > 1) run++; prev = r.year; return { ...r, run: (r.s || "") + run }; });
-  }
+  // Every year keeps its slot on the x axis, even one with no report.
+  const xBand = (label, padding = 0.25) => slots(YEARS.map(label), { padding });
   const yearOfPoints = points => points.length ? points[0].datum.year : null;
   function fyTitle(h, fy) {
     const y = yearOf(h, fy);
@@ -209,8 +204,6 @@ import { theme as chartTheme } from "../../design/bluebonnet-design-system/dist/
     const f = d => d.toLocaleDateString("en-US", { month: "short", year: "numeric" });
     return "FY" + fy + " (" + f(s) + "–" + f(e) + (partial(y) ? ", " + y.months + " months" : "") + ")";
   }
-  // A solid baseline at zero, drawn as decoration so it never takes the tooltip.
-  const zero = () => decorative(ruleY([0], { stroke: "var(--line-strong)", strokeWidth: 1 }));
   const row = (label, v, color) => ({ label, value: money(v), color });
   const note = text => ({ label: text, value: "" });
 
@@ -260,18 +253,10 @@ import { theme as chartTheme } from "../../design/bluebonnet-design-system/dist/
     BIG6.forEach(id => {
       const h = byId[id];
       // Short (transition) years would read as a collapse; leave them out and dash across the gap.
-      const lines = [], gaps = [];
-      let top = 0;
-      MINI.forEach(([s, f]) => {
-        const pts = YEARS.map(fy => { const y = yearOf(h, fy), v = y && !partial(y) ? f(y) : null; return v == null ? null : { s, year: fy, v }; }).filter(Boolean);
-        lines.push(...withRuns(pts));
-        pts.forEach((p, i) => { top = Math.max(top, p.v); if (i && p.year - pts[i - 1].year > 1) gaps.push({ ...pts[i - 1], g: s + i }, { ...p, g: s + i }); });
-      });
+      const pts = MINI.flatMap(([s, f]) => YEARS.map(fy => { const y = yearOf(h, fy), v = y && !partial(y) ? f(y) : null; return v == null ? null : { s, year: fy, v }; }).filter(Boolean));
+      const top = Math.max(0, ...pts.map(p => p.v));
       mount("m" + id, defineChart({
-        marks: [
-          lineY(gaps, { id: "gap", x: "year", y: "v", z: "g", color: "s", strokeWidth: 2, strokeDasharray: "4 4" }),
-          lineY(lines, { id: "line", x: "year", y: "v", z: "run", color: "s", strokeWidth: 2 }),
-        ],
+        marks: gapLine(pts, { id: "line", x: "year", y: "v", z: "s", color: "s", strokeWidth: 2 }),
         scales: {
           x: { scale: scaleLinear().domain([D.first - 0.4, D.last + 0.4]), axis: { ticks: { values: YEARS, format: shortLabel } } },
           y: { scale: scaleLinear().domain([0, top * 1.04]).nice(4), grid: true, axis: { ticks: { format: tick, count: 4 } } },
@@ -341,11 +326,11 @@ import { theme as chartTheme } from "../../design/bluebonnet-design-system/dist/
       "Other income": y => y.tax == null ? (y.oinc || 0) : Math.max(otherEx(y), 0),
     };
     const bars = ys.flatMap(y => MAIN.map(([s]) => ({ s, year: y.fy, fx: fyLabel(y.fy), v: val[s](y) })).filter(b => b.v != null));
-    const exp = withRuns(ys.filter(y => y.exp != null).map(y => ({ year: y.fy, fx: fyLabel(y.fy), v: y.exp, short: partial(y) })));
+    const exp = ys.filter(y => y.exp != null).map(y => ({ year: y.fy, fx: fyLabel(y.fy), v: y.exp, short: partial(y) }));
     mount("cMain", defineChart({
       marks: [
         barY(bars, { x: "fx", y: "v", color: "s", layout: stack({ order: MAIN.map(m => m[0]) }), stroke: COL.raised, strokeWidth: 1, radius: { end: 3 } }),
-        lineY(exp, { id: "exp", x: "fx", y: "v", z: "run", stroke: COL.c2, strokeWidth: 2 }),
+        ...gapLine(exp, { id: "exp", x: "fx", y: "v", at: "year", bridge: false, stroke: COL.c2, strokeWidth: 2 }),
         dot(exp, { id: "expdot", x: "fx", y: "v", r: d => d.short ? 5 : 3.5, fill: COL.c2, stroke: COL.raised, strokeWidth: 2 }),
       ],
       scales: { x: xBand(fyLabel), y: yMoney() },
@@ -367,7 +352,7 @@ import { theme as chartTheme } from "../../design/bluebonnet-design-system/dist/
     }));
 
     const small = (id, rows, fill, rowsFor) => mount(id, defineChart({
-      marks: [zero(), barY(rows, { x: "fx", y: "v", fill, radius: { end: 3 } })],
+      marks: [...zeroLine(), barY(rows, { x: "fx", y: "v", fill, radius: { end: 3 } })],
       scales: { x: xBand(shortLabel, 0.3), y: yMoney({ count: 4 }) },
       focus: "nearest-x",
       theme: chartTheme,
@@ -447,12 +432,12 @@ import { theme as chartTheme } from "../../design/bluebonnet-design-system/dist/
     if (!h.audit) { mount("cAudit", null); return; }
     const as = YEARS.map(fy => ({ fy, a: auditYear(h, fy) })).filter(r => r.a);
     const bars = as.flatMap(({ fy, a }) => AUD.map(([s, f]) => ({ s, year: fy, fx: fyLabel(fy), v: f(a) })).filter(b => b.v != null));
-    const chg = withRuns(as.filter(r => r.a.chg != null).map(({ fy, a }) => ({ year: fy, fx: fyLabel(fy), v: a.chg })));
+    const chg = as.filter(r => r.a.chg != null).map(({ fy, a }) => ({ year: fy, fx: fyLabel(fy), v: a.chg }));
     mount("cAudit", defineChart({
       marks: [
-        zero(),
+        ...zeroLine(),
         barY(bars, { x: "fx", y: "v", color: "s", layout: stack({ order: AUD.map(m => m[0]), offset: "diverging" }), stroke: COL.raised, strokeWidth: 1 }),
-        lineY(chg, { id: "chg", x: "fx", y: "v", z: "run", stroke: COL.ink, strokeWidth: 2 }),
+        ...gapLine(chg, { id: "chg", x: "fx", y: "v", at: "year", bridge: false, stroke: COL.ink, strokeWidth: 2 }),
         dot(chg, { id: "chgdot", x: "fx", y: "v", r: 4, fill: COL.ink, stroke: COL.raised, strokeWidth: 2 }),
       ],
       scales: { x: xBand(fyLabel), y: yMoney() },
