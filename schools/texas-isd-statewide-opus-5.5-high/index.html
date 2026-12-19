@@ -31,9 +31,6 @@ p { margin: 0 0 var(--space-3); }
 .lede { color: var(--ink-muted); max-width: 75ch; }
 .muted { color: var(--ink-muted); }
 .small { font-size: 14px; line-height: 22px; }
-.card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-6); margin: var(--space-4) 0; }
-.card { --bb-bars-surface: var(--surface-raised); } /* gaps between bar parts match the card */
-.card > .sub { color: var(--ink-muted); margin-bottom: var(--space-3); max-width: 75ch; font-size: 15px; line-height: 24px; }
 .bb-stats { --bb-stat-min: 10.5rem; margin: var(--space-4) 0 var(--space-2); }
 /* Bluebonnet 1.2 sets body text in the serif; controls, figures, legends and charts stay in the UI face */
 .focusline, .ramp-l, .chart, div.small { font-family: var(--font-ui); }
@@ -71,8 +68,6 @@ p { margin: 0 0 var(--space-3); }
 .ramp { height: 10px; border-radius: var(--radius-sm); margin: 4px 0 2px; }
 .ramp-l { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
-/* sticky header and first column paint the card's surface, not the page's */
-.card .bb-table { --bb-table-bg: var(--surface-raised); }
 /* number columns: everything after the name */
 .bb-table :is(th, td):not(:first-child) { text-align: right; }
 .bb-table th { vertical-align: bottom; }
@@ -97,7 +92,6 @@ p { margin: 0 0 var(--space-3); }
   .mapwrap { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
-  .card { padding: var(--space-4); }
   .tag { display: none; }
   #searchBox, #tableFilter { width: 100%; }
   .bb-controls > .bb-control:first-child { flex: 1 1 100%; }
@@ -148,9 +142,9 @@ p { margin: 0 0 var(--space-3); }
   <p class="focusline" id="focusLine"></p>
 </div>
 
-<section class="card" id="trend">
+<section class="bb-panel" id="trend">
   <h2 id="trendTitle">Revenue over time</h2>
-  <div class="sub" id="trendSub"></div>
+  <div class="bb-panel__dek" id="trendSub"></div>
   <div class="row small" style="margin-bottom:6px">
     <div class="bb-seg" id="scopeSeg">
       <button data-v="state" aria-pressed="true">Texas</button>
@@ -173,9 +167,9 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-alert bb-alert--plain bb-alert--paintbrush" id="trendCallout"></div>
 </section>
 
-<section class="card" id="mapcard">
+<section class="bb-panel" id="mapcard">
   <h2>By county</h2>
-  <div class="sub" id="mapSub"></div>
+  <div class="bb-panel__dek" id="mapSub"></div>
   <div class="row small" style="margin-bottom:8px">
     <label class="bb-control__label" for="metric">Show</label>
     <select class="bb-field__control bb-select" id="metric">
@@ -201,9 +195,9 @@ p { margin: 0 0 var(--space-3); }
   <p class="note">Each district counts toward its home county; some districts cross county lines. Click a county to follow its largest district and compare it with the rest of the county. Gray counties have no data for the measure.</p>
 </section>
 
-<section class="card" id="rev">
+<section class="bb-panel" id="rev">
   <h2 id="revTitle">Revenue per student, compared</h2>
-  <div class="sub" id="revSub"></div>
+  <div class="bb-panel__dek" id="revSub"></div>
   <div class="row small" style="margin-bottom:6px">
     <div class="bb-seg" id="revView">
       <button data-v="dollars" aria-pressed="true">Dollars</button>
@@ -219,23 +213,23 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-alert bb-alert--plain" id="revCallout"></div>
 </section>
 
-<section class="card" id="fedtrend">
+<section class="bb-panel" id="fedtrend">
   <h2>How much each district leans on federal money</h2>
-  <div class="sub" id="fedShareSub"></div>
+  <div class="bb-panel__dek" id="fedShareSub"></div>
   <div class="bb-legend bb-legend--inline" id="fedShareLegend"></div>
   <div class="chart" id="fedShare"></div>
 </section>
 
-<section class="card" id="fedprog">
+<section class="bb-panel" id="fedprog">
   <h2>Federal money by program, compared</h2>
-  <div class="sub" id="fedSub"></div>
+  <div class="bb-panel__dek" id="fedSub"></div>
   <div class="bb-legend bb-legend--inline" id="fedBarsLegend"></div>
   <div id="fedBars"></div>
 </section>
 
-<section class="card" id="meals">
+<section class="bb-panel" id="meals">
   <h2>School meals and the SNAP connection</h2>
-  <div class="sub">USDA pays districts for every meal served, at a free, reduced-price or paid rate. Under the Community Eligibility Provision (CEP), a school serves everyone free and claims a share of meals at the free rate equal to its identified-student percentage (ISP) × 1.6, mostly students matched to SNAP. Other schools claim students who qualify through SNAP matching or a family application. Either way, fewer SNAP households means fewer meals reimbursed at the free rate.</div>
+  <div class="bb-panel__dek">USDA pays districts for every meal served, at a free, reduced-price or paid rate. Under the Community Eligibility Provision (CEP), a school serves everyone free and claims a share of meals at the free rate equal to its identified-student percentage (ISP) × 1.6, mostly students matched to SNAP. Other schools claim students who qualify through SNAP matching or a family application. Either way, fewer SNAP households means fewer meals reimbursed at the free rate.</div>
   <div class="bb-alert bb-alert--plain bb-alert--neutral" id="mealCallout"></div>
   <div class="bb-split" style="--bb-split-min: 24rem; margin-top:12px">
     <div>
@@ -265,16 +259,16 @@ p { margin: 0 0 var(--space-3); }
   </div>
 </section>
 
-<section class="card" id="spend">
+<section class="bb-panel" id="spend">
   <h2>Spending by function, compared</h2>
-  <div class="sub" id="spendSub"></div>
+  <div class="bb-panel__dek" id="spendSub"></div>
   <div class="bb-table-wrap" id="heat"></div>
   <p class="note">Shading compares districts within each column (stronger blue = higher). Debt and construction swing with bond programs; recapture is what property-wealthy districts pay the state under Texas school finance.</p>
 </section>
 
-<section class="card" id="recap">
+<section class="bb-panel" id="recap">
   <h2>Recapture ("Robin Hood")</h2>
-  <div class="sub">Texas caps how much local property tax a district can keep per student. Property-wealthy districts send the excess to the state (recapture, under Chapter 49 of the Education Code), and the state puts it into the Foundation School Fund, which pays state aid to every district. TEA's books show exactly what each district <em>paid</em>. What a district <em>gets back</em> isn't traced, so this page estimates it: each year's recapture pool is shared out in proportion to each district's Foundation School Program state aid. Net flow = estimated share − recapture paid.</div>
+  <div class="bb-panel__dek">Texas caps how much local property tax a district can keep per student. Property-wealthy districts send the excess to the state (recapture, under Chapter 49 of the Education Code), and the state puts it into the Foundation School Fund, which pays state aid to every district. TEA's books show exactly what each district <em>paid</em>. What a district <em>gets back</em> isn't traced, so this page estimates it: each year's recapture pool is shared out in proportion to each district's Foundation School Program state aid. Net flow = estimated share − recapture paid.</div>
   <div class="bb-stats" id="rcpTiles" style="margin-top:4px"></div>
   <div class="bb-split" style="--bb-split-min: 24rem; margin-top:12px">
     <div>
@@ -315,16 +309,16 @@ p { margin: 0 0 var(--space-3); }
   <p class="note">Per-student lists leave out districts under 500 students and counties under 2,000, where a single district's property base swings the result. The estimate treats recapture like any other money in the Foundation School Fund; in practice the Legislature sets total state aid, and recapture reduces how much general revenue it has to put in.</p>
 </section>
 
-<section class="card" id="enroll">
+<section class="bb-panel" id="enroll">
   <h2>Enrollment</h2>
-  <div class="sub" id="enrSub"></div>
+  <div class="bb-panel__dek" id="enrSub"></div>
   <div class="bb-legend bb-legend--inline" id="enrLegend"></div>
   <div class="chart" id="enrTrend"></div>
 </section>
 
-<section class="card">
+<section class="bb-panel">
   <h2>All districts</h2>
-  <div class="sub" id="tableSub"></div>
+  <div class="bb-panel__dek" id="tableSub"></div>
   <div class="row small" style="margin-bottom:8px">
     <input type="search" class="bb-field__control bb-search" id="tableFilter" placeholder="Filter by district, county or region">
     <span class="muted" id="tableCount"></span>
@@ -332,7 +326,7 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-table-wrap bb-table-wrap--scroll" id="table"></div>
 </section>
 
-<section class="card small">
+<section class="bb-panel small">
   <h2>Sources and method</h2>
   <ul class="sources">
     <li><b>Revenue and spending FY2011–FY2025:</b> Texas Education Agency, <a href="https://tea.texas.gov/about-tea/state-funding/state-funding-reports-and-data/peims-single-file-financial-data-downloads">PEIMS district actual financial data</a> (audited, every fund/function/object) for every independent school district. "All funds" means the General Fund, food service, federal and state/local grant funds, Debt Service and Capital Projects. Internal-service and fiduciary funds are left out so money isn't counted twice, and bond proceeds, refundings and transfers between funds aren't revenue. Charter schools (about 435,000 students) report separately and aren't included.</li>
