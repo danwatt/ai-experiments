@@ -21,6 +21,23 @@ Each version has its own folder under `dist/`, so a page never changes under you
 
 `python3 build.py` writes into `dist/<version>/`, with the version taken from `tokens.json`. The JavaScript in each folder is hand-maintained there. To change an older version, edit its files in place; its source is in git history.
 
+### Moving a page from 1.1 to 1.2
+
+Change the stylesheet link, then check the type. **`--font-body` was a sans in 1.1 and is the serif in 1.2.** The base layer already puts buttons, fields, selects and tables in `--font-ui`, but only at zero specificity, so any rule of the page's own wins:
+
+- `font: … var(--font-body)` or `var(--font-display)` on a control, label, figure, legend or tooltip: change it to `var(--font-ui)`.
+- `font: inherit` on buttons, selects or inputs: they now inherit the serif body. Add `font-family: var(--font-ui)` after it.
+- A page that set its own sans on `body` and dropped it for Bluebonnet's: tiles, legends, side panels and tips that inherited it are serif now. Give their containers `font-family: var(--font-ui)`.
+- Chart libraries that read the font from CSS (`getComputedStyle`, `css("--font-body")`) need `--font-ui`.
+
+Keep the serif for what you read: headings, intro, subtitles, callouts, notes in sentences, sources. To find the candidates:
+
+```sh
+grep -nE 'font-(body|display)|font: inherit' page.html page.js
+```
+
+In the browser, list what is still serif: `[...document.querySelectorAll('button, select, input, label, td, th, svg text')].filter(e => /Serif/.test(getComputedStyle(e).fontFamily))`.
+
 ## Use it
 
 Plain HTML: link one stylesheet. It includes the tokens, the classless base layer and the `bb-` component classes, and loads the fonts from Google Fonts.
@@ -240,7 +257,7 @@ leafletTiles(L, map);  // Esri light or dark gray base, labels in a pane above y
 
 ### With TanStack Charts
 
-`dist/bluebonnet.css` maps TanStack's `--ts-chart-1` to `--ts-chart-6` palette slots and its tooltip variables onto Bluebonnet tokens, so a chart on a Bluebonnet page is styled with no extra setup. To use all eight series colors and fixed domains, import the helper:
+`dist/bluebonnet.css` maps TanStack's `--ts-chart-1` to `--ts-chart-6` palette slots and its tooltip variables onto Bluebonnet tokens, so a chart on a Bluebonnet page is styled with no extra setup. In 1.2 the base layer also sets chart text (`svg.ts-chart`) in `--font-ui` with tabular figures, inside a `.bb-chart` figure or not. Pass a scale instance (`scaleBand().domain(years)`) rather than a factory when every category must keep its slot, such as a year with no data; a factory takes its domain from the data. To use all eight series colors and fixed domains, import the helper:
 
 ```js
 import { colorLegend, defineChart, lineY, mountChart } from "@tanstack/charts";
