@@ -39,6 +39,8 @@ function window_(k, a, b) {
   return [clock(t0, t0 >= 720 !== t1 >= 720), clock(t1, true)];
 }
 const span = (k, a, b) => (hasTimes(k) ? window_(k, a, b).join("–") : "—");
+// End a sentence with one period: times already end in "a.m." or "p.m.".
+const stop = (s) => (s.endsWith(".") ? s : s + ".");
 const clearAt = (k, b) => startMin(k) + tailAt(k, b);
 const walk = (m) => Math.max(1, Math.round((m * DETOUR) / WALK_M_PER_MIN));
 const f1 = (x) => x.toFixed(1);
@@ -90,7 +92,7 @@ $("#caveat").textContent = [
   "Nothing here comes from a city closure list. \"Streets the course runs on\" is read from the course line: every drivable street it follows is treated as closed and every street it crosses as blocked.",
   `Times are estimates from the paces above, not police schedules; barricades usually go up before the start${limits.length ? " and can stay until the course limit" : ""}.`,
   `${U.Word} markers are placed by distance along the line, stretched to the certified length, so they can sit a few dozen feet from the real signs.`,
-  R.courses.filter((c) => c.start_time).length > 1 ? `Start times: ${R.courses.filter((c) => c.start_time).map((c) => `${c.label} ${clock(toMin(c.start_time), true)}`).join(", ")}.` : "",
+  R.courses.filter((c) => c.start_time).length > 1 ? stop(`Start times: ${R.courses.filter((c) => c.start_time).map((c) => `${c.label} ${clock(toMin(c.start_time), true)}`).join(", ")}`) : "",
 ].filter(Boolean).join(" ");
 $("#sources").innerHTML = [
   ...(R.sources || []).map(([label, url, meta]) => `<li>${url ? `<a href="${esc(url)}">${esc(label)}</a>` : esc(label)}.${meta ? ` <span class="bb-sources__meta">${esc(meta)}</span>` : ""}</li>`),
@@ -341,13 +343,13 @@ function wirePopups() {
   const k = () => state.course;
   click("markers", (f, ll) => {
     const at = f.properties.at, c = byKey[k()];
-    if (at === 0) return popup(ll, `<b>${c.loop ? "Start and finish" : "Start"}</b><p>${esc(cap(R.start_label === DEFAULT_START ? "" : R.start_label))}${R.start_address ? `, ${esc(R.start_address)}` : ""}.${hasTimes(k()) ? ` The ${esc(c.long)} starts at ${clock(startMin(k()), true)}.` : ""}</p>`);
+    if (at === 0) return popup(ll, `<b>${c.loop ? "Start and finish" : "Start"}</b><p>${esc(cap(R.start_label === DEFAULT_START ? "" : R.start_label))}${R.start_address ? `, ${esc(R.start_address)}` : ""}.${hasTimes(k()) ? stop(` The ${esc(c.long)} starts at ${clock(startMin(k()), true)}`) : ""}</p>`);
     if (at === -1) return popup(ll, `<b>Finish</b>`);
     const [a, b] = window_(k(), at, at);
     popup(ll, `<b>${U.Word} ${at}</b>${hasTimes(k()) ? `<p>Front runners about ${a}, last finishers about ${b}.</p>` : ""}`);
   });
-  click("cross", (f, ll) => popup(ll, `<b>${esc(f.properties.name)}</b><p>Crosses the course at ${U.word} ${f1(f.properties.at)}.${hasTimes(k()) ? ` Runners pass from about ${span(k(), f.properties.at, f.properties.at)}.` : ""}</p>`));
-  click("closed", (f, ll) => popup(ll, `<b>${esc(f.properties.name)}</b><p>On the course, ${U.plural} ${f1(f.properties.from)}–${f1(f.properties.to)}.${hasTimes(k()) ? ` Runners on it from about ${span(k(), f.properties.from, f.properties.to)}.` : ""}</p>`));
+  click("cross", (f, ll) => popup(ll, `<b>${esc(f.properties.name)}</b><p>Crosses the course at ${U.word} ${f1(f.properties.at)}.${hasTimes(k()) ? stop(` Runners pass from about ${span(k(), f.properties.at, f.properties.at)}`) : ""}</p>`));
+  click("closed", (f, ll) => popup(ll, `<b>${esc(f.properties.name)}</b><p>On the course, ${U.plural} ${f1(f.properties.from)}–${f1(f.properties.to)}.${hasTimes(k()) ? stop(` Runners on it from about ${span(k(), f.properties.from, f.properties.to)}`) : ""}</p>`));
   for (const id of ["lots", "lots-pt"]) click(id, (f, ll) => { openLot(f.properties.i, ll); fitPopup(); });
   click("parks", (f, ll) => { openPark(f.properties.i, ll); fitPopup(); });
   click("poi", (f, ll) => popup(ll, `<b>${esc(f.properties.label)}</b>`));
