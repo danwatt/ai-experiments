@@ -36,7 +36,6 @@ p { margin: 0 0 var(--space-3); }
 .focusline b { color: var(--ink); }
 .bb-legend { margin: var(--space-2) 0 var(--space-3); }
 .chart { width: 100%; overflow: hidden; }
-/* a rise next to a .bb-neg fall */
 
 /* map: keep Texas from filling the whole .bb-mapgrid column */
 .map { max-width: 640px; width: 100%; margin: 0 auto; }
@@ -331,6 +330,11 @@ function agg(key, ids) {
 const TX = agg("TX", ALLIDS); NAME.TX = "Texas";
 
 const S = { focus: "220905", peer: "region", year: Y[LI], dollars: "nominal", basis: "pupil", revView: "dollars", revSort: "total", scope: "state", metric: "fedshare", tsort: "enr", tasc: false, tfilter: "" };
+// Sortable table headers (Bluebonnet sortHeaders); the table waits for it on a first draw.
+let SORT = null;
+const SORTING = REPORT.then(({ sortHeaders }) => {
+  SORT = { table: sortHeaders($("#table"), { get: () => ({ key: S.tsort, asc: S.tasc }), set: (o) => { S.tsort = o.key; S.tasc = o.asc; drawTable(); }, firstAsc: (k) => ["name", "county", "region"].includes(k) }) };
+});
 function peerIds(peer = S.peer, id = S.focus) {
   const f = INFO[id];
   if (peer === "county") return OPEN.filter(x => INFO[x].county === f.county);
@@ -1038,14 +1042,14 @@ const TCOLS = [
 ];
 const TXT = new Set(["county", "cep"]); // text columns, left-aligned in a .bb-table--nums table
 function drawTable() {
+  if (!SORT) { SORTING.then(drawTable); return; }
   const i = yi(), q = S.tfilter.trim().toLowerCase();
   let rows = OPEN.filter(id => enr(id, i)).map(id => ({ id, e: enr(id, i), rev: conv(revTotal(id, i), id, i), fs: fedShare(id, i), cn: conv(raw(id, "fed_cn", i) || 0, id, i), cov: conv(raw(id, "fed_covid", i) || 0, id, i), sp: conv(sumK(id, SPENDK, i), id, i) }));
   if (q) rows = rows.filter(r => (NAME[r.id] + " " + CNAME[INFO[r.id].county] + " county region " + INFO[r.id].region + " " + REGION[INFO[r.id].region]).toLowerCase().includes(q));
   const col = TCOLS.find(c => c[0] === S.tsort);
   rows.sort((a, b) => { const x = col[2](a), y = col[2](b); if (x == null) return 1; if (y == null) return -1; const c = typeof x === "string" ? x.localeCompare(y) : x - y; return S.tasc ? c : -c; });
-  $("#table").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col" data-k="${k}"${TXT.has(k) ? ' class="bb-txt"' : ""}${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+  $("#table").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => SORT.table.th(k, l, TXT.has(k) ? "bb-txt" : "")).join("")}</tr></thead><tbody>` +
     rows.map(r => `<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}">${TCOLS.map(c => { const v = c[2](r); return `<td${TXT.has(c[0]) ? ' class="bb-txt"' : ""}>${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + `</tbody></table>`;
-  $("#table").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const th = b.closest("th"); const k = th.dataset.k; if (S.tsort === k) S.tasc = !S.tasc; else { S.tsort = k; S.tasc = ["name", "county", "region"].includes(k); } drawTable(); }));
   $("#table").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => setFocus(tr.dataset.id)));
   $("#tableCount").textContent = `${rows.length.toLocaleString()} districts`;
   $("#tableSub").textContent = `${fyLabel(S.year)}, ${unitNote()}. Click a column to sort, a row to follow that district. Free shares are from school-meal claims and don't change with the year.`;

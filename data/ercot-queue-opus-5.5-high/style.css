@@ -6,10 +6,8 @@
 .bb-map[data-size="sm"] .q-dc text { display: none; } /* tap a diamond for its figures */
 
 .q-toggle { margin-top: var(--space-1); }
-.bb-mapgrid__side .bb-facts dt { display: inline-flex; align-items: center; gap: var(--space-2); }
 
 .q-inr { display: block; }
-.q-type { display: inline-flex; align-items: center; gap: var(--space-2); }
 .q-table { --bb-table-max-h: 36rem; }
 .q-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 @media (max-width: 30rem) { .q-stages { grid-template-columns: minmax(0, 1fr); } }

@@ -132,7 +132,7 @@ function countyTip(fips) {
   const tot = TYPES.reduce((s, t) => s + (rows[t] || 0), 0);
   const d = DC[fips];
   return `<p class="bb-tip__title">${esc(c.name)} County</p><p class="bb-tip__value">${mwFmt(tot)}</p>` +
-    TYPES.filter((t) => rows[t]).map((t) => `<p class="bb-tip__row"><span class="bb-legend__swatch" style="background:${colorOf[t]}"></span>${t} <b>${mwFmt(rows[t])}</b></p>`).join("") +
+    TYPES.filter((t) => rows[t]).map((t) => `<p class="bb-tip__row"><i class="bb-dot bb-dot--square" style="--bb-swatch:${colorOf[t]}"></i>${t} <b>${mwFmt(rows[t])}</b></p>`).join("") +
     (d ? `<p class="bb-tip__note">Large loads in Batch Zero (Sep 2026): ${d.all ? `${mwFmt(d.all)} base and studied` : ""}${d.all && d.base ? "; " : ""}${d.base ? `${mwFmt(d.base)} base` : ""}</p>` : "");
 }
 const map = basemap(document.getElementById("map"), BM, {
@@ -239,8 +239,8 @@ function render(s) {
   const detail = `<h4 class="bb-mapgrid__title">${s.county ? `${esc(s.county)} County` : "Statewide"}</h4>
     <dl class="bb-facts">
       <div><dt>Capacity</dt><dd>${mwFmt(sum(rows))}</dd><dd class="bb-facts__note">${rows.length.toLocaleString()} project${rows.length === 1 ? "" : "s"}, ${stageWord(s)}</dd></div>
-      ${byType.map((r) => `<div><dt><span class="bb-legend__swatch" style="background:${colorOf[r.t]}"></span> ${r.t}</dt><dd>${mwFmt(r.mw)}</dd></div>`).join("")}
-      ${dc ? `<div><dt><span class="bb-legend__swatch bb-legend__swatch--diamond" style="--bb-swatch:var(--chart-focus)"></span> Large loads</dt><dd>${mwFmt(Math.max(dc.base || 0, dc.all || 0))}</dd><dd class="bb-facts__note">${dc.all ? "Base and studied" : "Base load"} in Batch Zero, Sep 2026</dd></div>` : ""}
+      ${byType.map((r) => `<div><dt><i class="bb-dot bb-dot--square" style="--bb-swatch:${colorOf[r.t]}"></i>${r.t}</dt><dd>${mwFmt(r.mw)}</dd></div>`).join("")}
+      ${dc ? `<div><dt><i class="bb-dot bb-dot--diamond" style="--bb-swatch:var(--chart-focus)"></i>Large loads</dt><dd>${mwFmt(Math.max(dc.base || 0, dc.all || 0))}</dd><dd class="bb-facts__note">${dc.all ? "Base and studied" : "Base load"} in Batch Zero, Sep 2026</dd></div>` : ""}
     </dl>
     ${s.county ? `<button class="bb-btn bb-btn--quiet bb-btn--sm" type="button" id="clear">Show all counties</button>` : ""}`;
   if (s.county) panel.open(detail); else panel.show(detail);
@@ -262,7 +262,7 @@ function drawTable() {
   tbody.innerHTML = shown.slice(0, limit).map((p) => `<tr>
     <th scope="row">${esc(p.name)}<span class="q-inr bb-id bb-muted">${esc(p.inr)}</span></th>
     <td data-label="County">${esc(p.county)}</td>
-    <td data-label="Type"><span class="q-type"><span class="bb-legend__swatch" style="background:${colorOf[p.type]}"></span>${p.type} <span class="bb-id bb-muted" title="ERCOT fuel/technology code">${esc(p.fuel)}/${esc(p.tech)}</span></span></td>
+    <td data-label="Type"><i class="bb-dot bb-dot--square" style="--bb-swatch:${colorOf[p.type]}"></i>${p.type} <span class="bb-id bb-muted" title="ERCOT fuel/technology code">${esc(p.fuel)}/${esc(p.tech)}</span></td>
     <td data-label="Stage">${STAGES[p.stage]}</td>
     <td class="bb-num" data-label="Capacity MW"><span class="bb-cellbar" style="--v:${Math.max(0, p.mw) / maxMW}">${fmt.num(p.mw, { digits: p.mw % 1 && p.mw < 100 ? 1 : 0 })}</span></td>
     <td class="bb-num" data-label="Online">${p.cod ? fmt.month(p.cod) : "–"}</td>

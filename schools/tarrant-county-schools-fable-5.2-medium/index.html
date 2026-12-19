@@ -30,8 +30,7 @@ p { margin: 0 0 var(--space-3); }
 .bb-stats { --bb-stat-min: 10.5rem; margin: var(--space-4) 0 var(--space-2); }
 /* Bluebonnet 1.2: serif for reading (intro, subtitles, callouts); the condensed UI sans for anything you
    operate or compare: controls, figures, legends, bar charts, tables, small multiples, the school panel and tips. */
-.maplegend, #s-panel, .changes, .chart { font-family: var(--font-ui); }
-/* the toolbar is Bluebonnet's bb-controls--sticky; the year chips take a full row when they don't fit */
+#s-panel, .changes, .chart { font-family: var(--font-ui); }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
 .bb-control .bb-select, #s-metric { width: auto; max-width: 100%; }
 .bb-legend { margin: var(--space-2) 0 var(--space-3); }
@@ -52,14 +51,7 @@ p { margin: 0 0 var(--space-3); }
 #view-district .bb-table-wrap { max-height: 520px; }
 
 /* schools view: map and side panel (Bluebonnet's .bb-mapgrid and mapPanel), ranking, sortable tables */
-/* Leaflet controls, attribution, the base map's colors and the map's heights come from .bb-tilemap and bluebonnet-tiles.js */
-.maplegend { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-8); margin-top: var(--space-3); }
-.maplegend__color { min-width: 14rem; max-width: 18rem; flex: 1 1 14rem; }
-.maplegend .bb-ramp__nodata-swatch { background: var(--neutral); border: 0; border-radius: 50%; width: 10px; height: 10px; }
-.maplegend__dists { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 #view-schools .bb-bars li.is-focus .bb-bars__label::before { content: none; }
-/* .bb-mapgrid stacks the panel under the map here; it grows with its content instead of scrolling (a pick from a tap rises as a sheet) */
-@media (max-width: 52rem) { #s-panel:not(.is-sheet) { max-height: none; } }
 </style>
 </head>
 <body>
@@ -347,7 +339,7 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-mapgrid" style="--bb-mapgrid-side: 360px">
     <div>
       <div id="s-map" class="bb-tilemap bb-tilemap--framed" style="--bb-tilemap-h: 620px; --bb-tilemap-h-md: 460px; --bb-tilemap-h-sm: 400px"></div>
-      <div class="maplegend" id="s-mapLegend"></div>
+      <div class="bb-maplegend bb-maplegend--points" id="s-mapLegend" style="--bb-ramp-nodata: var(--neutral)"></div>
     </div>
     <div class="bb-panel bb-panel--compact bb-panel--scroll" id="s-panel"></div>
   </div>
@@ -1372,6 +1364,14 @@ return {
 // ===================================================================================================== schools view
 const Schools = (() => {
 const $ = pfx("s-");
+// Sortable table headers (Bluebonnet sortHeaders); the tables wait for it on a first draw.
+let SORT = null;
+const SORTING = REPORT.then(({ sortHeaders }) => {
+  SORT = {
+    meals: sortHeaders($("#mealTable"), { get: () => ({ key: S.msort, asc: S.masc }), set: (o) => { S.msort = o.key; S.masc = o.asc; drawMeals(); }, firstAsc: (k) => ["n", "d"].includes(k) }),
+    table: sortHeaders($("#table"), { get: () => ({ key: S.tsort, asc: S.tasc }), set: (o) => { S.tsort = o.key; S.tasc = o.asc; drawTable(); }, firstAsc: (k) => ["n", "d", "lvl"].includes(k) }),
+  };
+});
 const Y = YEARS, NY = Y.length, LI = NY - 1, MY = D.mealYears;
 const DNAME = Object.fromEntries(DIST.map(d => [d.id, d.name])), DSHORT = NAME;
 // District colors: Bluebonnet's 16 area-map slots (chart-1 to chart-16), assigned so touching districts pass the
@@ -1535,14 +1535,14 @@ function drawMap(refit) {
   const rad = e => k0 * (4 + 14 * Math.sqrt((e || 0) / maxE));
   // Legend: color ramp (rampLegend) and enrollment circles drawn with rad() (markerLegend), then the district outlines.
   const box = $("#mapLegend");
-  if (!box.querySelector(".maplegend__color")) box.innerHTML = `<div class="maplegend__color"></div><div class="maplegend__size"></div><div class="maplegend__dists"></div>`;
+  if (!box.querySelector(".bb-maplegend__ramp")) box.innerHTML = `<div class="bb-maplegend__ramp"></div><div class="bb-maplegend__key"></div><div class="bb-maplegend__list"></div>`;
   const gradient = M.div ? `linear-gradient(90deg, ${css("--federal")}, ${css("--mid")}, ${css("--local")})` : `linear-gradient(90deg, color-mix(in srgb, ${css("--heat")} 22%, ${css("--heat-0")}), ${css("--heat")})`;
   BBMAP.then(({ rampLegend, markerLegend }) => {
-    rampLegend(box.querySelector(".maplegend__color"), { title: `${M.label}${M.meal ? ` (${syLabel(S.year)} meals)` : `, ${fyLabel(S.year)}`}`,
+    rampLegend(box.querySelector(".bb-maplegend__ramp"), { title: `${M.label}${M.meal ? ` (${syLabel(S.year)} meals)` : `, ${fyLabel(S.year)}`}`,
       continuous: { domain: [sc.lo, sc.hi], gradient }, ticks: M.div ? [sc.lo, 0, sc.hi] : [sc.lo, sc.hi], format: v => (v === 0 ? M.fmt(0).replace(/^[+−-]/, "") : M.fmt(v)), noData: "No data" });
-    markerLegend(box.querySelector(".maplegend__size"), { title: "Circle size: enrollment", sizes: { values: [300, 1000, 2500], r: rad, format: v => v.toLocaleString("en-US") } });
+    markerLegend(box.querySelector(".bb-maplegend__key"), { title: "Circle size: enrollment", sizes: { values: [300, 1000, 2500], r: rad, format: v => v.toLocaleString("en-US") } });
   });
-  box.querySelector(".maplegend__dists").innerHTML = D.districts.map(d => `<span>${dot(d.id)}${DSHORT[d.id]}</span>`).join("");
+  box.querySelector(".bb-maplegend__list").innerHTML = D.districts.map(d => `<span>${dot(d.id)}${DSHORT[d.id]}</span>`).join("");
   $("#mapTitle").textContent = `Schools in ${selLabel()}`;
   $("#mapSub").textContent = `${list.length} schools on the map. Circle size is enrollment and color is ${/^(Title|USDA)/.test(M.label) ? M.label : M.label[0].toLowerCase() + M.label.slice(1)}${M.meal ? " for the " + syLabel(S.year) + " school year" : " in " + fyLabel(S.year)}; colors span the 5th to 95th percentile of the schools shown. Click a school for its history; scroll-zoom turns on after you click the map.`;
   if (!map) return;
@@ -1673,6 +1673,7 @@ const MCOLS = [
   ["a", "Reimb. 24-25", r => r.a, v => money(v, { short: true })], ["b", "Reimb. 25-26", r => r.b, v => money(v, { short: true })], ["c", "Change", r => r.a ? r.b / r.a - 1 : null, v => pct(v)],
 ];
 function drawMeals() {
+  if (!SORT) { SORTING.then(drawMeals); return; }
   const j25 = MY.indexOf(2025), j26 = MY.indexOf(2026);
   let rows = D.schools.filter(s => s.m && (sdist() === "all" || s.d === sdist()) && (S.lvl === "all" || s.lvl === S.lvl) && (meal(s, "e", j26) || meal(s, "e", j25))).map(s => {
     const e = meal(s, "e", j26), e5 = meal(s, "e", j25);
@@ -1684,10 +1685,9 @@ function drawMeals() {
   const te = rows.reduce((a, r) => a + (r.e || 0), 0);
   const lpAll = rows.reduce((a, r) => a + (r.lp != null ? r.lp * r.e : 0), 0) / (rows.filter(r => r.lp != null).reduce((a, r) => a + r.e, 0) || 1);
   const bpAll = rows.reduce((a, r) => a + (r.bp != null ? r.bp * r.e : 0), 0) / (rows.filter(r => r.bp != null).reduce((a, r) => a + r.e, 0) || 1);
-  $("#mealTable").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${MCOLS.map(([k, l]) => `<th scope="col"${["n", "d"].includes(k) ? ' class="bb-txt"' : ""} data-k="${k}"${k === S.msort ? ` aria-sort="${S.masc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+  $("#mealTable").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${MCOLS.map(([k, l]) => SORT.meals.th(k, l, ["n", "d"].includes(k) ? "bb-txt" : "")).join("")}</tr></thead><tbody>` +
     `<tr class="is-total"><td>All ${rows.length} schools</td><td></td><td>${te.toLocaleString()}</td><td></td><td></td><td>${P(lpAll, 0)}</td><td>${P(bpAll, 0)}</td><td>${money(ta, { short: true })}</td><td>${money(tb, { short: true })}</td><td class="${tb < ta ? "bb-neg" : "bb-pos"}">${pct(tb / ta - 1)}</td></tr>` +
     rows.map(r => `<tr class="${r.s.id === S.sel ? " is-highlight" : ""}" data-id="${r.s.id}">${MCOLS.map(c => { const v = c[2](r); return `<td${c[0] === "c" && v != null ? ` class="${v < -0.005 ? "bb-neg" : v > 0.005 ? "bb-pos" : ""}"` : typeof v === "string" ? ' class="bb-txt"' : ""}>${c[0] === "n" ? dot(r.s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
-  $("#mealTable").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.msort === k) S.masc = !S.masc; else { S.msort = k; S.masc = ["n", "d"].includes(k); } drawMeals(); }));
   $("#mealTable").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => selectSchool(tr.dataset.id)));
   $("#mealSub").textContent = `2025-26 school year, ${selLabel()}, with 2024-25 for comparison. Click a column to sort, a row to see that school.`;
   const byD = D.districts.map(d => { const rs = rows.filter(r => r.s.d === d.id); const a = rs.reduce((x, r) => x + (r.a || 0), 0), b = rs.reduce((x, r) => x + (r.b || 0), 0); return rs.length ? `${DSHORT[d.id]} ${pct(b / a - 1)}` : null; }).filter(Boolean);
@@ -1707,14 +1707,14 @@ const TCOLS = [
   ["ratio", "Students / teacher", (s, i) => METRICS.ratio.f(s, i), v => v.toFixed(1)],
 ];
 function drawTable() {
+  if (!SORT) { SORTING.then(drawTable); return; }
   const i = yi(), q = S.tfilter.trim().toLowerCase();
   let list = visible(i);
   if (q) list = list.filter(s => s.n.toLowerCase().includes(q));
   const col = TCOLS.find(c => c[0] === S.tsort);
   list.sort((a, b) => { const x = col[2](a, i), y = col[2](b, i); if (x == null) return 1; if (y == null) return -1; const c = typeof x === "string" ? x.localeCompare(y) : x - y; return S.tasc ? c : -c; });
-  $("#table").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => `<th scope="col"${["n", "d", "lvl"].includes(k) ? ' class="bb-txt"' : ""} data-k="${k}"${k === S.tsort ? ` aria-sort="${S.tasc ? "ascending" : "descending"}"` : ""}><button class="bb-sort">${l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("")}</tr></thead><tbody>` +
+  $("#table").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--sticky"><thead><tr>${TCOLS.map(([k, l]) => SORT.table.th(k, l, ["n", "d", "lvl"].includes(k) ? "bb-txt" : "")).join("")}</tr></thead><tbody>` +
     list.map(s => `<tr class="${s.id === S.sel ? " is-highlight" : ""}" data-id="${s.id}">${TCOLS.map(c => { const v = c[2](s, i); return `<td${typeof v === "string" ? ' class="bb-txt"' : ""}>${c[0] === "n" ? dot(s.d) : ""}${v == null ? "—" : c[3](v)}</td>`; }).join("")}</tr>`).join("") + "</tbody></table>";
-  $("#table").querySelectorAll("th[data-k] .bb-sort").forEach(b => b.addEventListener("click", () => { const k = b.closest("th").dataset.k; if (S.tsort === k) S.tasc = !S.tasc; else { S.tsort = k; S.tasc = ["n", "d", "lvl"].includes(k); } drawTable(); }));
   $("#table").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => { selectSchool(tr.dataset.id); $("#mapcard").scrollIntoView({ behavior: "smooth" }); }));
   $("#tableCount").textContent = `${list.length} schools`;
   $("#tableSub").textContent = `${fyLabel(S.year)}, ${selLabel()}, ${S.dollars === "real" ? "fiscal 2026 dollars" : "nominal dollars"}. Click a column to sort, a row to see that school on the map.`;

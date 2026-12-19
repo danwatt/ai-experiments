@@ -242,25 +242,25 @@ import { player } from '../../design/bluebonnet-design-system/dist/1.2/bluebonne
     gGrid.selectAll('*').remove();
     gGrid.selectAll('line').data(y.ticks(narrow ? 5 : 7)).join('line')
       .attr('x1', M.l).attr('x2', W - M.r).attr('y1', d => y(d)).attr('y2', d => y(d))
-      .attr('stroke', css('--grid'));
+      .attr('stroke', css('--line'));
     gAxisY.selectAll('*').remove();
     gAxisY.selectAll('text').data(y.ticks(narrow ? 5 : 7)).join('text')
       .attr('x', M.l - 8).attr('y', d => y(d)).attr('dy', '0.32em').attr('text-anchor', 'end')
-      .attr('fill', css('--muted')).attr('font-size', 11).text(d => `${d / 1000} GW`);
+      .attr('fill', css('--ink-muted')).attr('font-size', 11).text(d => `${d / 1000} GW`);
     gAxisX.selectAll('*').remove();
-    gAxisX.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', H - M.b).attr('y2', H - M.b).attr('stroke', css('--axis'));
+    gAxisX.append('line').attr('x1', M.l).attr('x2', W - M.r).attr('y1', H - M.b).attr('y2', H - M.b).attr('stroke', css('--line-strong'));
     gAxisX.selectAll('text').data(d3.range(0, 25, step)).join('text')
       .attr('x', d => x(d)).attr('y', H - M.b + 18).attr('text-anchor', d => d === 0 ? 'start' : d === 24 ? 'end' : 'middle')
-      .attr('fill', css('--muted')).attr('font-size', 11).text(d => clock(d));
+      .attr('fill', css('--ink-muted')).attr('font-size', 11).text(d => clock(d));
 
-    pUnder.attr('fill', css('--left'));
+    pUnder.attr('fill', css('--surface-sunken'));
     pWind.attr('fill', css('--s-wind')).attr('fill-opacity', 0.55);
     pSolar.attr('fill', css('--s-solar')).attr('fill-opacity', 0.6);
     pBatt.attr('fill', css('--s-batt')).attr('fill-opacity', 0.8);
-    pGhost.attr('fill', 'none').attr('stroke', css('--muted')).attr('stroke-width', 2).attr('stroke-dasharray', '5 4');
-    pDemand.attr('fill', 'none').attr('stroke', css('--ink-2')).attr('stroke-width', 2.5).attr('stroke-linejoin', 'round');
+    pGhost.attr('fill', 'none').attr('stroke', css('--ink-muted')).attr('stroke-width', 2).attr('stroke-dasharray', '5 4');
+    pDemand.attr('fill', 'none').attr('stroke', css('--ink-muted')).attr('stroke-width', 2.5).attr('stroke-linejoin', 'round');
     pNet.attr('fill', 'none').attr('stroke', css('--ink')).attr('stroke-width', 3).attr('stroke-linejoin', 'round');
-    svg.select('.arrowhead').attr('fill', css('--ink-2'));
+    svg.select('.arrowhead').attr('fill', css('--ink-muted'));
     tYear.attr('x', M.l + 4).attr('y', M.t - 14).attr('fill', css('--ink')).attr('font-weight', 600).attr('font-size', narrow ? 15 : 17);
   }
 
@@ -435,7 +435,7 @@ import { player } from '../../design/bluebonnet-design-system/dist/1.2/bluebonne
   function legend() {
     const it = (cls, color, label) => `<li class="bb-legend__item"><span class="bb-legend__swatch${cls ? ' bb-legend__swatch--' + cls : ''}" style="${color ? `background:${color}; --bb-swatch:${color}` : '--bb-swatch: var(--ink-muted)'}"></span>${label}</li>`;
     document.getElementById('legend').innerHTML = '<ul class="bb-legend__items">' + [
-      it('line', css('--ink-2'), 'Demand'),
+      it('line', css('--ink-muted'), 'Demand'),
       it('', css('--s-wind'), 'Wind'),
       it('', css('--s-solar'), 'Solar'),
       it('', css('--s-batt'), 'Batteries'),

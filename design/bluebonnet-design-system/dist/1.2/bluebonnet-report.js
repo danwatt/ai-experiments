@@ -167,6 +167,32 @@ export function downloadCSV(rows, filename = "data.csv", cols) {
 }
 
 /**
+ * Sortable column headers for a table the page redraws. Clicks are caught once on box, the element the
+ * table is drawn into, so redrawing the table keeps them; focus returns to the clicked header after a redraw.
+ *   const sorter = sortHeaders(box, { get: () => ({ key: S.sort, asc: S.asc }),
+ *     set: ({ key, asc }) => { S.sort = key; S.asc = asc; draw(); }, firstAsc: (k) => k === "name" });
+ *   box.innerHTML = `<table class="bb-table"><thead><tr>${cols.map((c) => sorter.th(c.key, c.label, c.num ? "bb-num" : "")).join("")}</tr>...`;
+ * th() puts aria-sort on the sorted column only. label is HTML. A new column starts descending
+ * unless firstAsc(key) says otherwise (text columns usually start A to Z).
+ */
+export function sortHeaders(box, { get, set, firstAsc = () => false }) {
+  box.addEventListener("click", (e) => {
+    const th = e.target.closest?.(".bb-sort")?.closest("th[data-k]");
+    if (!th || !box.contains(th)) return;
+    const k = th.dataset.k, s = get();
+    set(s.key === k ? { key: k, asc: !s.asc } : { key: k, asc: !!firstAsc(k) });
+    box.querySelector(`th[data-k="${CSS.escape(k)}"] .bb-sort`)?.focus();
+  });
+  return {
+    th(key, label, cls = "") {
+      const s = get();
+      const sort = s.key === key ? ` aria-sort="${s.asc ? "ascending" : "descending"}"` : "";
+      return `<th scope="col" data-k="${esc(key)}"${cls ? ` class="${esc(cls)}"` : ""}${sort}><button type="button" class="bb-sort">${label}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`;
+    },
+  };
+}
+
+/**
  * The current view in the URL, so a link reopens the same filters.
  *   const view = urlState({ year: 2024, county: "Llano", show: ["peak"] });
  *   view.get().year; view.set({ year: 2025 }); view.subscribe((s) => render(s));

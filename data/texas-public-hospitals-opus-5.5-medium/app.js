@@ -1,7 +1,7 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
    and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
 import { basemap, bins, continuous, mapPanel, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
-import { fmt, heatStrip, segmented, sourceCells, themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, heatStrip, segmented, sortHeaders, sourceCells, themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
 import { barX, barY, defineChart, dot, mountChart, stack } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
@@ -592,6 +592,11 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     return { title: "Property tax levy ÷ cost report revenue", lines: [...a.lines.slice(0, 3), ...b.lines.slice(0, 2)], links: [a.links[0], ...b.links] };
   }
   let sortK = "rev", sortDir = -1;
+  const sorter = sortHeaders(document.getElementById("allTable"), {
+    get: () => ({ key: sortK, asc: sortDir > 0 }),
+    set: ({ key, asc }) => { sortK = key; sortDir = asc ? 1 : -1; table(); },
+    firstAsc: (k) => k === "name",
+  });
   function spark(h) {
     const vals = YEARS.map(fy => { const y = yearOf(h, fy); return y && !partial(y) ? y.rev : null; }), w = 96, ht = 24;
     const xs = vals.map((v, i) => 2 + i * (w - 4) / (YEARS.length - 1));
@@ -608,7 +613,7 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     let rows = H.filter(h => (!onlyNow || yearOf(h, D.last)) && (!q || (h.name + " " + h.cmsName + " " + h.city + " " + (h.county || "")).toLowerCase().includes(q)));
     const col = COLS.find(c => c.k === sortK);
     rows.sort((a, b) => { const x = col.s(a), y = col.s(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
-    const th = COLS.map(c => `<th scope="col" class="${c.n ? "bb-num" : ""}" aria-sort="${c.k === sortK ? (sortDir > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="bb-sort" data-k="${c.k}">${c.l}<span class="bb-sort__icon" aria-hidden="true"></span></button></th>`).join("");
+    const th = COLS.map(c => sorter.th(c.k, c.l, c.n ? "bb-num" : "")).join("");
     const tb = rows.map(h => {
       const y = latest(h);
       const sub = [h.city, h.county ? h.county + " County" : "", y.fy !== D.last ? "last filed FY" + y.fy : "", nursingFlag(h) ? "nursing home programs" : ""].filter(Boolean).join(" · ");
@@ -616,10 +621,6 @@ import { gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/
     }).join("");
     const t = document.getElementById("allTable");
     t.innerHTML = `<thead><tr>${th}</tr></thead><tbody>${tb}</tbody>`;
-    t.querySelectorAll("th button").forEach(b => b.addEventListener("click", () => {
-      if (sortK === b.dataset.k) sortDir = -sortDir; else { sortK = b.dataset.k; sortDir = b.dataset.k === "name" ? 1 : -1; }
-      table();
-    }));
     t.querySelectorAll("tbody tr").forEach(tr => {
       tr.addEventListener("click", () => openDetail(tr.dataset.id, true));
       tr.addEventListener("keydown", e => { if (e.key === "Enter") openDetail(tr.dataset.id, true); });

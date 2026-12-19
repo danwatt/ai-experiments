@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2 sortable heads, map legend row · Dec 19, 2026
+
+- `sortHeaders()` in `bluebonnet-report.js`: sortable column heads for redrawn tables. The schools pages and hospitals use it.
+- `.bb-maplegend` (`__ramp`, `__key`, `__list`, `--points`) and `--bb-ramp-nodata` for the no-data swatch.
+- Under 52rem, a `.bb-panel--scroll` map detail grows with its content instead of scrolling.
+- `.bb-tilemap` popups: bold lead, paragraph spacing, 32px close button.
+- `.bb-dot--diamond`.
+
 ## 1.2 labels, IDs, icons, field groups · Dec 19, 2026
 
 - `.bb-label`, `.bb-id`, `.bb-icon` and `.bb-control__group` (`--fill`).

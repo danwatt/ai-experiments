@@ -9,7 +9,6 @@
   <style>
     .notes { --bb-split-min: 17.5rem; margin-top: var(--space-8); }
     .notes h2 { margin-top: 0; }
-    .notes :is(p, li) { color: var(--ink-muted); }
     .notes ul { padding-left: 18px; }
   </style>
 </head>
@@ -52,7 +51,7 @@
   </div>
   <ol class="bb-player__chapters"></ol>
 
-  <section class="bb-split notes text-small">
+  <section class="bb-split notes text-small bb-muted">
     <div>
       <h2 class="text-h3">What the animation computes</h2>
       <p>Nothing here is a canned drawing. The map is generated from a seed and stored as 9 arcs between 6 nodes. The left-hand results come from running Douglas–Peucker on each county's ring by itself. The right-hand results simplify each arc once, with its end nodes fixed, and refuse any shortcut that would cross another line or sweep over a point it must stay clear of.</p>

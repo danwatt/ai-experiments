@@ -54,6 +54,13 @@ export declare function toCSV<R>(rows: R[], cols?: Column<R>[]): string;
 export declare function downloadCSV<R>(rows: R[], filename?: string, cols?: Column<R>[]): void;
 
 /** The current view in the URL. Types follow the defaults. */
+/** Sortable column headers: clicks caught once on box (the table may be redrawn); th() builds each header cell (label is HTML). */
+export declare function sortHeaders(box: Element, opts: {
+  get(): { key: string; asc: boolean };
+  set(sort: { key: string; asc: boolean }): void;
+  /** A newly picked column starts ascending when this returns true; otherwise descending. */
+  firstAsc?: (key: string) => boolean;
+}): { th(key: string, label: string, cls?: string): string };
 export declare function urlState<S extends Record<string, number | boolean | string | string[]>>(defaults: S, opts?: { push?: boolean }): {
   get(): S;
   set(patch: Partial<S>): void;

@@ -492,6 +492,7 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
    .bb-dot--square for areas and bars, .bb-dot--sm (8px) inside dense lists; --bb-dot-size for any other size. */
 .bb-dot { display: inline-block; flex: none; width: var(--bb-dot-size, 10px); height: var(--bb-dot-size, 10px); margin-right: 6px; border-radius: var(--radius-pill); background: var(--bb-swatch, var(--chart-1)); vertical-align: 0; }
 .bb-dot--square { border-radius: 2px; }
+.bb-dot--diamond { --bb-dot-size: 9px; margin-left: 1px; border-radius: 1px; transform: rotate(45deg); }
 .bb-dot--sm { --bb-dot-size: 8px; margin-right: 5px; }
 /* In a row that already has a gap, and in a group of dots read as one key (<span class="bb-dots">), no margin. */
 :is(.bb-legend__item, .bb-chip, .bb-dots) > .bb-dot { margin-right: 0; }
@@ -994,7 +995,14 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-markerlegend__subtitle { margin: 0; color: var(--ink-muted); }
 .bb-markerlegend__leader { fill: none; stroke: var(--ink-muted); stroke-width: 1px; stroke-dasharray: 2 2; }
 .bb-markerlegend__value { font: var(--text-label); font-weight: 400; fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
-.bb-ramp__nodata-swatch { background: var(--map-land); border-color: var(--map-boundary); }
+.bb-ramp__nodata-swatch { background: var(--bb-ramp-nodata, var(--map-land)); border-color: var(--map-boundary); }
+/* Map legend row under a map: a ramp (.bb-maplegend__ramp, for rampLegend()), a marker key (.bb-maplegend__key, for
+   markerLegend()) and a list of keys on a line of its own (.bb-maplegend__list). It wraps on a phone.
+   --points: the map draws places as dots, so the no-data key is a dot too, colored by --bb-ramp-nodata. */
+.bb-maplegend { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-8); margin-top: var(--space-3); font: var(--text-caption); }
+.bb-maplegend__ramp { flex: 1 1 14rem; min-width: 14rem; max-width: 18rem; }
+.bb-maplegend__list { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); color: var(--ink-muted); }
+.bb-maplegend--points .bb-ramp__nodata-swatch { width: 10px; height: 10px; border: 0; border-radius: var(--radius-pill); }
 
 /* ---------- Heat strip ----------
    heatStrip() in bluebonnet-report.js: rows of cells, one per period, on a shared time axis. Cells are
@@ -1122,6 +1130,8 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
   }
   .bb-mapgrid__detail.is-sheet .bb-mapgrid__close:hover { background: var(--bluebonnet-soft); color: var(--ink); }
   .bb-mapgrid__detail.is-sheet .bb-mapgrid__close:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+  /* Stacked under the map, a scrolling panel grows with its content instead (a pick from a tap still rises as a sheet). */
+  .bb-mapgrid__detail.bb-panel--scroll:not(.is-sheet) { max-height: none; }
 }
 
 /* ---------- Tile maps ----------
@@ -1163,6 +1173,10 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-tilemap .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--surface-raised); }
 .bb-tilemap .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--surface-raised); }
 .bb-tilemap :is(.leaflet-popup-close-button, .maplibregl-popup-close-button) { color: var(--ink-muted); }
+/* Popup text: a bold lead, then short paragraphs; the close button is a 32px target. */
+.bb-tilemap :is(.leaflet-popup-content, .maplibregl-popup-content) b { font-weight: 600; }
+.bb-tilemap :is(.leaflet-popup-content, .maplibregl-popup-content) p { margin: 2px 0 0; }
+.bb-tilemap .maplibregl-popup-close-button { width: 32px; height: 32px; font-size: 20px; }
 .bb-tilemap .leaflet-tooltip { background: var(--surface-raised); color: var(--ink); border: var(--border-control); border-radius: var(--radius-sm); box-shadow: var(--shadow-1); font: var(--text-caption); font-family: var(--font-ui); }
 .bb-tilemap .leaflet-tooltip::before { display: none; }
 .bb-tilemap .bb-tip__title { margin: 0 0 2px; font-weight: 600; }
