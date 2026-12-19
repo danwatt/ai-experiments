@@ -1,6 +1,6 @@
 // Bluebonnet chart colors for TanStack Charts (@tanstack/charts). Plain ES module, no dependencies.
 //
-//   import { theme, categorical, sequential, diverging, focus, story, dash } from "./bluebonnet-charts.js";
+//   import { theme, categorical, sequential, diverging, focus, story, dash, legend, quantile, robustDomain } from "./bluebonnet-charts.js";
 //
 // Every value is a CSS var() reference to a token in dist/bluebonnet.css, so a chart follows the
 // page's light or dark theme without being rebuilt. Hand-maintained: keep in step with tokens.json.
@@ -73,4 +73,53 @@ export function focus(domain, keys, { legend } = {}) {
   let k = 0;
   const range = domain.map((d) => (on.has(d) ? (k++ === 0 ? v("chart-focus") : extra[k - 2]) : v("chart-context")));
   return legend ? { domain, range, legend } : { domain, range };
+}
+
+const escHTML = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+/**
+ * A .bb-legend__items list in el (an element or its id) that matches the chart's colors:
+ *   legend("legend-mix", categorical(TYPES))                       // the { domain, range } a chart's color takes
+ *   legend(el, [{ label: "2025", color, line: true }, { label: "2015 (faded)", color, faded: true }])
+ * shape: "line", "dash", "dot", "square", "band" or "ref" for every swatch (or per item); line: true is shape "line".
+ * Labels are text. Returns el.
+ */
+export function legend(el, colors, { shape, line } = {}) {
+  const box = typeof el === "string" ? document.getElementById(el) : el;
+  const items = Array.isArray(colors) ? colors : colors.domain.map((label, i) => ({ label, color: colors.range[i] }));
+  box.innerHTML = '<ul class="bb-legend__items">' + items.map((it) => {
+    const kind = it.shape ?? (it.line ? "line" : null) ?? shape ?? (line ? "line" : null);
+    const cls = `bb-legend__swatch${kind ? ` bb-legend__swatch--${kind}` : ""}${it.faded ? " is-faded" : ""}`;
+    return `<li class="bb-legend__item"><span class="${cls}" style="--bb-swatch:${escHTML(it.color)}"></span>${escHTML(it.label)}</li>`;
+  }).join("") + "</ul>";
+  return box;
+}
+
+/** The p quantile (0–1) of the finite values, lower value at a tie (sorted[floor((n - 1) * p)]). */
+export function quantile(values, p) {
+  const v = values.filter(Number.isFinite).sort((a, b) => a - b);
+  return v.length ? v[Math.floor((v.length - 1) * Math.min(1, Math.max(0, p)))] : undefined;
+}
+
+/**
+ * A color-scale domain that a few outliers can't stretch: the clip quantiles of the values, for continuous().
+ *   continuous(robustDomain(vals, { clip: [0.03, 0.97] }))
+ *   continuous(robustDomain(change, { symmetric: true, clip: 0.98, step: 0.5, min: 0.5 }), { scheme: "diverging" })
+ * clip: [low, high] quantiles, or one number for the high end of the magnitudes when symmetric. symmetric:
+ * [-m, m] around zero, m at least min. step rounds the ends outward. No values: [0, 1].
+ */
+export function robustDomain(values, { clip = [0.02, 0.98], symmetric = false, step, min } = {}) {
+  const up = (v) => (step ? Math.ceil(v / step - 1e-9) * step : v);
+  const down = (v) => (step ? Math.floor(v / step + 1e-9) * step : v);
+  if (symmetric) {
+    const p = Array.isArray(clip) ? clip[1] : clip;
+    let m = up(quantile(values.map(Math.abs), p) ?? 0);
+    if (min != null) m = Math.max(min, m);
+    return [-(m || 1), m || 1];
+  }
+  const [a, b] = Array.isArray(clip) ? clip : [1 - clip, clip];
+  const qa = quantile(values, a), qb = quantile(values, b);
+  if (qa == null) return [0, 1];
+  const lo = down(qa), hi = up(qb);
+  return hi > lo ? [lo, hi] : [lo, lo + 1];
 }

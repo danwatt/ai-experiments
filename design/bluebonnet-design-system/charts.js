@@ -55,22 +55,12 @@ const COUNTY_SIGHTINGS = {
 const sightings = Object.entries(COUNTY_SIGHTINGS).flatMap(([county, counts]) =>
   counts.map((n, i) => ({ id: `${county}-${SPECIES[i]}`, county, species: SPECIES[i], n })));
 
-const sightingsChart = defineChart({
-  marks: [
-    barX(sightings, {
-      x: "n", y: "county", color: "species",
-      layout: stack({ order: SPECIES }),
-      stroke: "var(--surface-raised)", strokeWidth: 1,
-      radius: { end: 4 },
-    }),
-  ],
-  scales: {
-    x: { scale: scaleLinear, nice: true, grid: true, axis: { label: "Sightings reported" } },
-    y: { scale: () => scaleBand().domain(Object.keys(COUNTY_SIGHTINGS)).padding(0.3) },
-  },
+// barChart() in bluebonnet-marks.js: the band axis, stack, segment borders, focus and theme in one call.
+const sightingsChart = barChart(sightings, {
+  x: "n", y: "county", z: "species", horizontal: true, stack: SPECIES, padding: 0.3, radius: 4,
+  valueAxis: valueAxis({ label: "Sightings reported" }),
   color: categorical(SPECIES, { extended: true, legend: colorLegend({ placement: "bottom" }) }),
-  theme,
-  tooltip,
+  tip: tipText((d) => `${d.county}, ${d.species}: ${d.n}`),
 });
 
 // ---------- 3. Heatmap: sequential ramp ----------
@@ -147,7 +137,7 @@ for (const [id, html] of Object.entries(TABLES)) {
 
 // ---------- 1.2: annotations, the story color, recipes ----------
 import { defineChart as define2, lineY as line2 } from "@tanstack/charts";
-import { chart, refLine, span, callout, endLabels, uncertainty, dumbbellChart, slopeChart, figureTools, zeroLine, gapLine, slots, capAbove, offScale, noteBadges } from "./dist/1.2/bluebonnet-marks.js";
+import { chart, refLine, span, callout, endLabels, uncertainty, dumbbellChart, slopeChart, figureTools, zeroLine, gapLine, slots, capAbove, offScale, noteBadges, barChart, tipText, valueAxis } from "./dist/1.2/bluebonnet-marks.js";
 import { chartNotes, fmt } from "./dist/1.2/bluebonnet-report.js";
 import { COUNTIES, regionTotals, doyLabel } from "./templates/sample-data.js";
 

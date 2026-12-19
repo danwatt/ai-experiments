@@ -8,6 +8,13 @@
 //
 //   import { leafletTiles } from ".../dist/1.2/bluebonnet-tiles.js";
 //   leafletTiles(L, map);   // gray base under your layers, labels above them; swaps with the theme
+//
+//   import { leafletMap, leafletOutlines, leafletPoints } from ".../dist/1.2/bluebonnet-tiles.js";
+//   const { map } = leafletMap(L, "map", { onBlankClick: () => pick(null) });   // tiles, scroll-zoom after a click
+//   const bounds = leafletOutlines(L, outlineLayer, shapes);                     // district outlines, faded unless on
+//   leafletPoints(L, pointLayer, schools, { latLng, radius, fill, selected, tip, onPick });
+
+import { cssVar, floatingTip } from "./bluebonnet-report.js";
 
 /** OpenFreeMap's Positron, a quiet OpenMapTiles style that maplibreStyle() recolors. No key needed. */
 export const OPENFREEMAP = "https://tiles.openfreemap.org/styles/positron";
@@ -161,4 +168,84 @@ export function leafletTiles(L, map, { labels = true, maxZoom = 16, el = documen
   };
   const stop = onThemeChange(() => { swap(base, url("Base")); base.bringToBack(); if (ref) swap(ref, url("Reference")); });
   return { base, labels: ref, stop };
+}
+
+// ---------- Leaflet maps, outlines and points ----------
+
+// Leaflet draws SVG attributes, which can't read var(): turn "var(--ink)" or "--ink" into the computed color.
+const color = (c, el) => {
+  if (c == null) return c;
+  const m = /^var\((--[\w-]+)\)$/.exec(c.trim());
+  return m ? cssVar(m[1], el) : c.startsWith("--") ? cssVar(c, el) : c;
+};
+
+/**
+ * A Leaflet map the Bluebonnet way: leafletTiles() under it, zoom buttons, quarter-step zoom, and scroll-wheel
+ * zoom only after the reader clicks or focuses the map (so the page still scrolls past it). Without L (Leaflet
+ * didn't load) it writes a .bb-empty note in el and returns null.
+ *   const { map } = leafletMap(L, "map", { onBlankClick: () => select(null) });
+ * onBlankClick: a click on the map itself, not on a marker. Other options go to L.map().
+ * Returns { map, tiles }.
+ */
+export function leafletMap(L, el, { onBlankClick, tiles = true, labels = true, fallback = "The map couldn't load (it needs an internet connection for Leaflet and the base map). Everything else on the page still works.", ...opts } = {}) {
+  const box = typeof el === "string" ? document.getElementById(el) : el;
+  if (!L) { box.innerHTML = `<p class="bb-empty">${fallback}</p>`; return null; }
+  const map = L.map(box, { zoomControl: true, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25, ...opts });
+  const t = tiles ? leafletTiles(L, map, { labels }) : null;
+  if (onBlankClick) map.on("click", onBlankClick);
+  map.getContainer().addEventListener("focus", () => map.scrollWheelZoom.enable());
+  map.on("mouseout", () => map.scrollWheelZoom.disable());
+  map.on("click", () => map.scrollWheelZoom.enable());
+  return { map, tiles: t };
+}
+
+/**
+ * Outlines (districts, service areas) into a layer group, cleared first. Each shape is { geometry, color, on }:
+ * an "on" shape is drawn strong with a faint fill, the rest thin and faded. They never take the pointer.
+ * Returns the bounds of the "on" shapes, for map.fitBounds(), or null.
+ *   const b = leafletOutlines(L, layer, ids.map((d) => ({ geometry: D.bounds[d], color: "var(--chart-2)", on: d === picked })));
+ * style(shape) adds to or overrides each shape's Leaflet path style.
+ */
+export function leafletOutlines(L, group, shapes, { style } = {}) {
+  group.clearLayers();
+  let bounds = null;
+  for (const sh of shapes) {
+    const c = color(sh.color ?? "var(--ink-muted)"), on = sh.on !== false;
+    const g = L.geoJSON({ type: "Feature", geometry: sh.geometry }, {
+      style: { color: c, weight: on ? 2.5 : 1, opacity: on ? 0.9 : 0.35, fillColor: c, fillOpacity: on ? 0.05 : 0, interactive: false, ...(style?.(sh) ?? {}) },
+    }).addTo(group);
+    if (on) { const b = g.getBounds(); if (b.isValid()) bounds = bounds ? bounds.extend(b) : L.latLngBounds(b.getSouthWest(), b.getNorthEast()); }
+  }
+  return bounds;
+}
+
+let pointTip = null;
+/**
+ * Circle markers into a layer group, cleared first, drawn in the order given (put the big ones first).
+ *   leafletPoints(L, layer, list, { id: (s) => s.id, latLng: (s) => [s.lat, s.lon], radius: (s) => r(s.enr),
+ *     fill: (s) => scale(s.v), selected: (s) => s.id === picked, tip: (s) => tipHTML({ … }), onPick: (s) => pick(s.id) })
+ * fill may be a token ("var(--chart-1)"). A selected point gets an ink ring and comes to the front. tip is the
+ * HTML for a floating .bb-tip (pass floating: to share the page's floatingTip()). onPick stops the click from
+ * reaching the map, so onBlankClick in leafletMap() only sees clicks off the points.
+ * Returns { markers, tip }: markers by id.
+ */
+export function leafletPoints(L, group, items, { id = (d) => d.id, latLng = (d) => [d.lat, d.lon], radius = () => 5, fill = () => "var(--chart-1)", selected = () => false, tip, onPick, floating, opacity = 0.9 } = {}) {
+  group.clearLayers();
+  const ft = tip ? (floating ?? (pointTip ??= floatingTip())) : null;
+  const ink = color("--ink"), muted = color("--ink-muted"), markers = {};
+  let front = null;
+  for (const d of items) {
+    const sel = selected(d);
+    const mk = L.circleMarker(latLng(d), { radius: radius(d), fillColor: color(fill(d)), fillOpacity: opacity, color: sel ? ink : muted, weight: sel ? 3 : 0.8 }).addTo(group);
+    if (ft) {
+      mk.on("mouseover", (e) => ft.show(tip(d), e.originalEvent.clientX, e.originalEvent.clientY));
+      mk.on("mousemove", (e) => ft.move(e.originalEvent.clientX, e.originalEvent.clientY));
+      mk.on("mouseout", () => ft.hide());
+    }
+    if (onPick) mk.on("click", (e) => { L.DomEvent.stopPropagation(e); onPick(d); });
+    markers[id(d)] = mk;
+    if (sel) front = mk;
+  }
+  front?.bringToFront();
+  return { markers, tip: ft };
 }

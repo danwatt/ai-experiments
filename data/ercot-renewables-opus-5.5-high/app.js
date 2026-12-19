@@ -4,8 +4,8 @@ import { decorative } from '@tanstack/charts/mark/decorative';
 import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { tooltip } from '@tanstack/charts/tooltip';
-import { theme as chartTheme } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
-import { capAbove, chart, endLabels, noteBadges, offScale, span, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
+import { legend, theme as chartTheme } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
+import { capAbove, chart, endLabels, lineChart, monthPos, noteBadges, offScale, span, tipRows, valueAxis, yearAxis, yearTicks, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
 import { chartNotes } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
 import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js';
 
@@ -115,13 +115,6 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
 
   // ---------- shared chart bits (TanStack Charts with the Bluebonnet theme) ----------
 
-  // Bluebonnet legend: swatches (or line swatches) that match the marks
-  function legend(el, items, { line = false } = {}) {
-    document.getElementById(el).innerHTML = '<ul class="bb-legend__items">' + items.map(it =>
-      `<li class="bb-legend__item"><span class="bb-legend__swatch${line ? ' bb-legend__swatch--line' : ''}${it.faded ? ' is-faded' : ''}" ` +
-      `style="background:${it.color}; --bb-swatch:${it.color}"></span>${it.label}</li>`).join('') + '</ul>';
-  }
-
   // Colors are CSS var() references, so the charts follow the theme without being redrawn.
   const cv = name => `var(${name})`;
   const tipRow = (label, value, color) => ({ label, value, color });
@@ -135,15 +128,6 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
     return Math.ceil(max / step - 1e-9) * step;
   }
-  // Months sit at fractional years, so every January lands on a whole number.
-  const tOf = m => +m.slice(0, 4) + (+m.slice(5, 7) - 1) / 12;
-  // January ticks, thinned so each year label gets about 40px of plot width.
-  function yearTicks(from, to, plotWidth, every = 40) {
-    const step = Math.max(1, Math.ceil((to - from + 1) * every / Math.max(120, plotWidth)));
-    const out = [];
-    for (let y = from; y <= to; y++) if ((y - from) % step === 0) out.push(y);
-    return out;
-  }
   const hover = () => crosshair({ x: true, y: false });
 
   // ---------- monthly mix ----------
@@ -152,11 +136,11 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const idx = rangeIdx();
     const asShare = state.unit === 'share';
     const val = (k, i) => asShare ? 100 * V[k][i] / TOTAL[i] : V[k][i] / 1000;
-    const rows = MIX.flatMap(s => idx.map(i => ({ s: s.label, i, t: tOf(D.months[i]), v: val(s.key, i) })));
+    const rows = MIX.flatMap(s => idx.map(i => ({ s: s.label, i, t: monthPos(D.months[i]), v: val(s.key, i) })));
     const top = asShare ? 100 : niceTop(Math.max(...idx.map(i => TOTAL[i] / 1000)));
-    const t0 = tOf(D.months[idx[0]]), t1 = tOf(D.months[idx[idx.length - 1]]);
+    const t0 = monthPos(D.months[idx[0]]), t1 = monthPos(D.months[idx[idx.length - 1]]);
     const fi = idx.includes(state.focus) ? state.focus : -1;
-    const ft = fi >= 0 ? tOf(D.months[fi]) : null;
+    const ft = fi >= 0 ? monthPos(D.months[fi]) : null;
     const nearRight = ft != null && (ft - t0) / Math.max(1e-9, t1 - t0) > 0.85;
     const focusMarks = ft == null ? [] : [
       decorative(ruleX([ft], { id: 'focus-rule', stroke: cv('--ink'), strokeOpacity: 1, strokeWidth: 1.5 })),
@@ -170,7 +154,7 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
           ...focusMarks,
         ],
         scales: {
-          x: { scale: scaleLinear().domain([t0, t1]), axis: { ticks: { values: yearTicks(state.from, state.to, width - 80), format: y => String(Math.round(y)) } } },
+          x: { scale: scaleLinear().domain([t0, t1]), axis: { ticks: { values: yearTicks(state.from, state.to, { width: width - 80, every: 40 }), format: y => String(Math.round(y)) } } },
           y: { scale: scaleLinear().domain([0, top]), grid: true, axis: { ticks: asShare ? { values: [0, 20, 40, 60, 80, 100], format: y => y + '%' } : { count: 5, format: y => y + ' TWh' } } },
         },
         color: { domain: MIX.map(s => s.label), range: MIX.map(s => cv(s.css)) },
@@ -275,32 +259,17 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
       const ms = months(y);
       return partial(y) ? `${y} (${MON[monthOf(ms[0])]}–${MON[monthOf(ms[ms.length - 1])]})` : String(y);
     };
-    chart('annual', defineChart({
-      chart: ({ width }) => ({
-        marks: [
-          hover(),
-          lineY(rows, { id: 'annual', x: 'year', y: 'v', z: 'g', color: 'g', strokeWidth: 2, points: years.length <= 12 }),
-          ...endLabels(rows, { x: 'year', y: 'v', z: 'g', dx: 8, format: r => `${r.g} ${pct(r.v, 0)}` }),
-        ],
-        scales: {
-          x: { scale: scaleLinear().domain(lo === hi ? [lo - 0.5, hi + 0.5] : [lo, hi]), axis: { ticks: { values: yearTicks(lo, hi, width - 190, 44), format: y => partial(y) ? y + '*' : String(y) } } },
-          y: { scale: scaleLinear().domain([0, niceTop(Math.max(...rows.map(d => d.v)), 4)]), grid: true, axis: { ticks: { count: 4, format: y => y + '%' } } },
-        },
-        color: { domain: GROUPS.map(g => g.label), range: GROUPS.map(g => cv(g.css)) },
-        margin: { right: 128 },
-        theme: chartTheme,
-      }),
-      focus: 'group-x',
-      maxFocusDistance: Infinity,
-      tooltip: {
-        use: tooltip,
-        content: points => {
-          const y = points[0]?.datum.year;
-          if (y == null) return { title: '', rows: [] };
-          const r = rows.filter(d => d.year === y).sort((a, b) => b.v - a.v);
-          return { title: yearTitle(y), rows: r.map(d => tipRow(d.g, pct(d.v), cv(GROUPS.find(g => g.label === d.g).css))) };
-        },
-      },
+    const colors = { domain: GROUPS.map(g => g.label), range: GROUPS.map(g => cv(g.css)) };
+    chart('annual', lineChart(rows, {
+      id: 'annual', x: 'year', y: 'v', z: 'g', color: colors, crosshair: true, points: years.length <= 12,
+      labels: { dx: 8, format: r => `${r.g} ${pct(r.v, 0)}` },
+      xAxis: ({ width }) => yearAxis(lo, hi, { values: yearTicks(lo, hi, { width: width - 190, every: 44 }), format: y => partial(y) ? y + '*' : String(y) }),
+      yAxis: valueAxis({ domain: [0, niceTop(Math.max(...rows.map(d => d.v)), 4)], nice: false, count: 4, format: y => y + '%' }),
+      margin: { right: 128 }, theme: chartTheme, maxFocusDistance: Infinity,
+      tip: tipRows(d => ({
+        title: yearTitle(d.year),
+        rows: rows.filter(r => r.year === d.year).sort((a, b) => b.v - a.v).map(r => [r.g, pct(r.v), colors.range[colors.domain.indexOf(r.g)]]),
+      })),
     }));
     legend('legend-annual', GROUPS.map(g => ({ label: g.label, color: cv(g.css) })));
     if (years.some(partial)) {
@@ -536,26 +505,26 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
       { label: 'Median', key: 'median', color: cv('--ink-muted') }
     ];
     const colorOf = s => SER.find(x => x.label === s).color;
-    const rows = SER.flatMap(s => idx.map(i => ({ s: s.label, i, m: PR.months[i], t: tOf(PR.months[i]), v: PR[s.key][i] })));
+    const rows = SER.flatMap(s => idx.map(i => ({ s: s.label, i, m: PR.months[i], t: monthPos(PR.months[i]), v: PR[s.key][i] })));
     // one scarcity month (Winter Storm Uri) would flatten everything else, so cap the axis above it
     const cap = capAbove(idx.map(i => PR.mean[i]), { round: 50 });
     const top = cap || niceTop(Math.max(...rows.map(r => r.v)));
-    const t0 = tOf(ms[0]), t1 = tOf(ms[ms.length - 1]);
+    const t0 = monthPos(ms[0]), t1 = monthPos(ms[ms.length - 1]);
     const bands = PRICE_EVENTS.filter(e => e.from && ms.some(m => m >= e.from && m <= e.to));
-    const notes = PRICE_EVENTS.filter(e => ms.includes(e.m)).map(e => ({ n: e.n, t: tOf(e.m), v: PR.mean[idx[ms.indexOf(e.m)]] }));
+    const notes = PRICE_EVENTS.filter(e => ms.includes(e.m)).map(e => ({ n: e.n, t: monthPos(e.m), v: PR.mean[idx[ms.indexOf(e.m)]] }));
     chart('price', defineChart({
       chart: ({ width, height }) => {
         const narrow = width < 560;
         return {
           marks: [
-            ...bands.flatMap(e => span(tOf(e.from) - 1 / 24, tOf(e.to) + 1 / 24, { y: [0, top] })),
+            ...bands.flatMap(e => span(monthPos(e.from) - 1 / 24, monthPos(e.to) + 1 / 24, { y: [0, top] })),
             hover(),
             lineY(rows, { id: 'price', x: 't', y: 'v', z: 's', color: 's', strokeWidth: 2 }),
             ...offScale(rows, { x: 't', y: 'v', cap, color: d => colorOf(d.s), format: d => `${prLabel(d.m)}: ${usd(d.v)}` + (narrow ? '' : ' (off scale)') }),
             ...noteBadges(notes, { x: 't', y: 'v', plot: { height, margin: GUIDE, domain: [0, top] } }),
           ],
           scales: {
-            x: { scale: scaleLinear().domain([t0, t1]), axis: { ticks: { values: yearTicks(Math.ceil(t0), Math.floor(t1), width - 80), format: y => String(Math.round(y)) } } },
+            x: { scale: scaleLinear().domain([t0, t1]), axis: { ticks: { values: yearTicks(Math.ceil(t0), Math.floor(t1), { width: width - 80, every: 40 }), format: y => String(Math.round(y)) } } },
             y: { scale: scaleLinear().domain([0, top]), grid: true, axis: { ticks: { count: 5, format: v => usd(v) } } },
           },
           color: { domain: SER.map(s => s.label), range: SER.map(s => s.color) },

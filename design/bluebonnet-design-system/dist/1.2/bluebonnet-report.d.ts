@@ -128,6 +128,38 @@ export declare function tipHTML(opts?: {
   rows?: Array<[string, string | number | null | undefined, string?] | { label: string; value: string | number | null | undefined; color?: string; total?: boolean } | null | false>;
   lines?: Array<string | null | undefined>; note?: string | false | null;
 }): string;
+export interface StatTile {
+  /** Text. */
+  label: string;
+  /** HTML. */
+  value: string | number;
+  unit?: string;
+  /** HTML; <b> for the figure being compared. */
+  compare?: string;
+  delta?: { dir?: "up" | "down"; text: string; tone?: "success" | "danger" };
+  meter?: { v: number; ref?: number };
+  /** sparkline() markup. */
+  spark?: string;
+  note?: string;
+  focus?: boolean;
+}
+/** One .bb-stat as HTML. */
+export declare function statHTML(tile: StatTile): string;
+/** A row of stats in el (adds .bb-stats); falsy tiles are skipped. */
+export declare function stats(el: HTMLElement, tiles: Array<StatTile | null | false | undefined>): HTMLElement;
+
+export type KvItem = [string, string | number | null | undefined] | {
+  label: string; value?: string | number | null; sub?: string; cls?: string;
+  /** Makes the row a button in an interactive list. */
+  key?: string | number;
+  /** data-* attributes. */
+  data?: Record<string, string | number>;
+};
+/** A .bb-kv list as HTML. Labels and values are HTML. */
+export declare function kvHTML(items: Array<KvItem | null | false | undefined>, opts?: { title?: string; ruled?: boolean; interactive?: boolean; className?: string }): string;
+/** kvHTML() into el; with onPick, rows with a key answer click, Enter and Space. */
+export declare function kvList(el: HTMLElement, items: Array<KvItem | null | false | undefined>, opts?: { title?: string; ruled?: boolean; className?: string; onPick?: (key: string, item: KvItem | undefined) => void }): HTMLElement;
+
 /** A token's computed value ("--ink" or "ink"), for libraries that can't read var(). */
 export declare function cssVar(name: string, el?: Element): string;
 

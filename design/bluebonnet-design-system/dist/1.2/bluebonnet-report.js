@@ -573,6 +573,77 @@ export function tipHTML({ title, value, rows = [], lines = [], note } = {}) {
 }
 
 /**
+ * One .bb-stat: a figure with its comparison. label and unit are text; value, compare and delta.text are HTML.
+ *   statHTML({ label: "In the queue", value: fmt.num(466), unit: "GW", compare: "<b>5.3×</b> the record peak" })
+ *   statHTML({ label: "Gas", value: "94", unit: "GW", focus: true, delta: { dir: "up", text: "6.3× since Nov 2023" },
+ *              spark: sparkline(values, { label }) })
+ *   statHTML({ label: "Signed", value: "120", meter: { v: 0.26, ref: 0.45 }, compare: "<b>26%</b> of the queue" })
+ * delta.dir "up" or "down" adds the arrow and the words for screen readers; delta.tone "success" or "danger" colors
+ * it. spark is sparkline() markup, drawn in the focus color on a focus stat. note is a muted line under it all.
+ */
+export function statHTML({ label, value, unit, compare, delta, meter, spark, note, focus = false } = {}) {
+  const arrow = delta?.dir === "up" ? '<span aria-hidden="true">▲</span><span class="bb-sr-only">Up </span>'
+    : delta?.dir === "down" ? '<span aria-hidden="true">▼</span><span class="bb-sr-only">Down </span>' : "";
+  return `<div class="bb-stat${focus ? " is-focus" : ""}">` +
+    `<p class="bb-stat__label">${esc(label)}</p>` +
+    `<p class="bb-stat__value">${value ?? "–"}${unit ? `<span class="bb-stat__unit">${esc(unit)}</span>` : ""}</p>` +
+    (meter ? `<span class="bb-stat__meter" style="--v:${+meter.v || 0}${meter.ref != null ? `; --ref:${+meter.ref}` : ""}" aria-hidden="true"></span>` : "") +
+    (delta ? `<span class="bb-stat__delta${delta.tone ? ` bb-stat__delta--${delta.tone}` : ""}">${arrow}${delta.text ?? ""}</span>` : "") +
+    (compare ? `<p class="bb-stat__compare">${compare}</p>` : "") +
+    (spark ? `<span class="bb-stat__spark"${focus ? ' style="color:var(--chart-focus)"' : ""}>${spark}</span>` : "") +
+    (note ? `<p class="bb-stat__note">${note}</p>` : "") +
+    "</div>";
+}
+/** A row of stats in el (adds .bb-stats). Falsy tiles are skipped. Returns el. */
+export function stats(el, tiles) {
+  el.classList.add("bb-stats");
+  el.innerHTML = tiles.filter(Boolean).map(statHTML).join("");
+  return el;
+}
+
+/**
+ * A .bb-kv list of label–value pairs, as HTML. Each item is [label, value] or { label, value, sub, cls, key, data }:
+ * label and value are HTML, sub a .bb-subline under the label, cls classes on the value. With interactive, rows
+ * that have a key become buttons (data-key, tab stop, role=button) for kvList()'s onPick; data adds data-* attributes.
+ *   kvHTML([["Students", "1,204"], { label: "Margin", value: "−4%", cls: "bb-neg" }], { title: "FY2024", ruled: true })
+ */
+export function kvHTML(items, { title, ruled = false, interactive = false, className = "" } = {}) {
+  const rows = items.filter(Boolean).map((it) => {
+    const o = Array.isArray(it) ? { label: it[0], value: it[1] } : it;
+    const data = Object.entries(o.data ?? {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
+    const btn = interactive && o.key != null ? ` data-key="${esc(o.key)}" tabindex="0" role="button"` : "";
+    return `<div${btn}${data}><dt>${o.label}${o.sub ? `<span class="bb-subline">${o.sub}</span>` : ""}</dt><dd${o.cls ? ` class="${esc(o.cls)}"` : ""}>${o.value ?? "–"}</dd></div>`;
+  }).join("");
+  const cls = ["bb-kv", ruled && "bb-kv--ruled", interactive && "bb-kv--interactive", className].filter(Boolean).join(" ");
+  return `${title ? `<p class="bb-kv__title">${title}</p>` : ""}<dl class="${cls}">${rows}</dl>`;
+}
+/**
+ * kvHTML() into el, and with onPick, rows with a key answer click, Enter and Space: onPick(key, item).
+ * The listeners are set once on el, so call it again to redraw. Returns el.
+ */
+const kvPicks = new WeakMap();
+export function kvList(el, items, { onPick, ...opts } = {}) {
+  const list = items.filter(Boolean);
+  el.innerHTML = kvHTML(list, { interactive: !!onPick, ...opts });
+  if (onPick) {
+    const first = !kvPicks.has(el);
+    kvPicks.set(el, { onPick, list });
+    if (first) {
+      const act = (e) => {
+        const row = e.target.closest("[data-key]");
+        if (!row || !el.contains(row)) return;
+        if (e.type === "keydown") { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); }
+        const st = kvPicks.get(el), key = row.dataset.key;
+        st.onPick(key, st.list.find((it) => !Array.isArray(it) && String(it.key) === key));
+      };
+      el.addEventListener("click", act);
+      el.addEventListener("keydown", act);
+    }
+  }
+  return el;
+}
+
+/**
  * A token's computed value, for libraries that can't read var(): cssVar("--ink") → "rgb(…)" or "#1b2a3a".
  * Read it again after a theme change (onThemeChange). el defaults to <html>.
  */

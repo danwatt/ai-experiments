@@ -1,12 +1,11 @@
 // Texas temperature since 1895. Reads window.TEMPS (data.js), Bluebonnet's Texas base map and counties/<fips>.json.
-import { barY, defineChart, dot, lineY } from "@tanstack/charts";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { defineChart, dot, lineY } from "@tanstack/charts";
 import { tooltip } from "@tanstack/charts/tooltip";
-import { theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
-import { chart, endLabels, figureTools, refLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
-import { basemap, choropleth, continuous, mapPanel, markerLegend, pin, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import { quantile, robustDomain, theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
+import { barChart, chart, figureData, figureTools, lineChart, refLine, tipText, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
+import { basemap, choropleth, continuous, mapPanel, markerLegend, pointLayer, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { clickableRows, combobox, copyLink, dataTable, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, tipHTML, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { clickableRows, combobox, copyLink, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, stats, tipHTML, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const T = window.TEMPS;
 const FIRST = T.first, N = T.years, LAST = FIRST + N - 1;
@@ -127,28 +126,13 @@ const placeName = (fips) => (fips ? `${T.counties[fips]} County` : "Texas");
   document.getElementById("dek").textContent = `NOAA has monthly temperatures for Texas and every one of its 254 counties back to 1895. The state ran hot in the 1930s and 1950s, cooled in the 1960s and 70s, and has warmed about ${deg(trend70.slope * 10)} a decade since ${TREND_FROM}.`;
 
   const spark = rolling(avg).slice(9);
-  document.getElementById("stats").innerHTML = `
-    <div class="bb-stat is-focus">
-      <p class="bb-stat__label">${ra}–${rb}, average</p>
-      <p class="bb-stat__value">${fmt.num(recent, { digits: 1 })}<span class="bb-stat__unit">°F</span></p>
-      <span class="bb-stat__delta">${ddeg(recent - base)} vs. 1901–2000</span>
-      <span class="bb-stat__spark" style="color:var(--chart-focus)">${sparkline(spark, { label: `Texas 10-year average temperature, ${FIRST + 9} to ${lastYearOf(avg)}` })}</span>
-    </div>
-    <div class="bb-stat">
-      <p class="bb-stat__label">Warmest year</p>
-      <p class="bb-stat__value">${ranked[0][0]}</p>
-      <p class="bb-stat__compare"><b>${deg(ranked[0][1])}</b>, ${ddeg(ranked[0][1] - base)} above average</p>
-    </div>
-    <div class="bb-stat">
-      <p class="bb-stat__label">Top 10 warmest years</p>
-      <p class="bb-stat__value">${since}<span class="bb-stat__unit">of 10</span></p>
-      <p class="bb-stat__compare">came in ${LAST - 14} or later</p>
-    </div>
-    <div class="bb-stat">
-      <p class="bb-stat__label">Since ${TREND_FROM}</p>
-      <p class="bb-stat__value">${fmt.change(trend70.slope * 10, { digits: 2 })}<span class="bb-stat__unit">°F a decade</span></p>
-      <p class="bb-stat__compare">${fmt.change(trendAll.slope * 100, { digits: 1 })}°F a century since ${FIRST}</p>
-    </div>`;
+  stats(document.getElementById("stats"), [
+    { label: `${ra}–${rb}, average`, value: fmt.num(recent, { digits: 1 }), unit: "°F", focus: true, delta: { text: `${ddeg(recent - base)} vs. 1901–2000` },
+      spark: sparkline(spark, { label: `Texas 10-year average temperature, ${FIRST + 9} to ${lastYearOf(avg)}` }) },
+    { label: "Warmest year", value: ranked[0][0], compare: `<b>${deg(ranked[0][1])}</b>, ${ddeg(ranked[0][1] - base)} above average` },
+    { label: "Top 10 warmest years", value: since, unit: "of 10", compare: `came in ${LAST - 14} or later` },
+    { label: `Since ${TREND_FROM}`, value: fmt.change(trend70.slope * 10, { digits: 2 }), unit: "°F a decade", compare: `${fmt.change(trendAll.slope * 100, { digits: 1 })}°F a century since ${FIRST}` },
+  ]);
 
   window.__summary = { base, recent, early, ranked, top10, trend70, trendAll, dMax, dMin, warm30s, warm50s, cool };
 }
@@ -200,7 +184,7 @@ function drawMain(S, s) {
   const roll = rolling(vals);
   const tr = fit(vals, TREND_FROM), trAll = fit(vals, FIRST);
   const anoms = vals.map((v) => (v == null ? null : v - base)).filter((v) => v != null);
-  const spread = [...anoms].map(Math.abs).sort((a, b) => a - b)[Math.floor(anoms.length * 0.95)];
+  const spread = quantile(anoms.map(Math.abs), 0.95);
   const step = niceStep(spread / 2.5);
   const rows = YEARS.map((y, i) => ({ id: `y${y}`, kind: "year", year: y, t: vals[i], anom: vals[i] == null ? null : vals[i] - base })).filter((r) => r.t != null).map((r) => ({ ...r, bin: binOf(r.anom, step) }));
   const rollRows = YEARS.map((y, i) => ({ id: `r${y}`, kind: "roll", year: y, t: roll[i] })).filter((r) => r.t != null);
@@ -237,8 +221,8 @@ function drawMain(S, s) {
       lineY(trRows, { x: "year", y: "t", stroke: "var(--chart-focus)", strokeWidth: 2, strokeDasharray: "6 4" }),
     ],
     scales: {
-      x: { scale: scaleLinear().domain([FIRST - 1, LAST + 1]), axis: { ticks: { format: (v) => String(Math.round(v)), values: xTicks } } },
-      y: { scale: scaleLinear().domain([lo - pad, hi + pad]).nice(), grid: true, axis: { label: "°F", ticks: { format: (v) => `${fmt.num(v)}°` } } },
+      x: yearAxis(FIRST, LAST, { pad: 1, values: xTicks }),
+      y: valueAxis({ domain: [lo - pad, hi + pad], label: "°F", format: (v) => `${fmt.num(v)}°` }),
     },
     color: { domain: BIN_DOMAIN, range: BIN_RANGE },
     focus: "nearest-x",
@@ -263,17 +247,14 @@ function drawMain(S, s) {
     },
   }), { height: narrow() ? 300 : 380, label: `${word} in ${where} each year from ${FIRST} to ${lastY}, with a 10-year average and the trend since ${TREND_FROM}` });
 
-  const fig = document.getElementById("fig-main");
-  fig.querySelector(".bb-chart__table")?.remove();
   const table = YEARS.map((y, i) => ({ year: y, t: vals[i], anom: vals[i] == null ? null : vals[i] - base, roll: roll[i] })).filter((r) => r.t != null).reverse();
-  fig.insertAdjacentHTML("beforeend", dataTable(table, [
+  const cols = [
     { key: "year", label: "Year" },
     { key: "t", label: "°F", numeric: true, format: (v) => fmt.num(v, { digits: 1 }) },
     { key: "anom", label: "vs. 1901–2000, °F", numeric: true, format: (v) => fmt.change(v, { digits: 1 }) },
     { key: "roll", label: "10-year average, °F", numeric: true, format: (v) => fmt.num(v, { digits: 1 }) },
-  ], { caption: `${word}, ${where}` }));
-  fig.querySelector(".bb-chart__tools").textContent = "";
-  figureTools(fig, { name: `texas-temperature-${s.place || "statewide"}-${s.el}-${s.season}`, rows: table.slice().reverse() });
+  ];
+  figureData("fig-main", table, cols, { caption: `${word}, ${where}`, name: `texas-temperature-${s.place || "statewide"}-${s.el}-${s.season}`, csv: table.slice().reverse(), csvCols: cols });
 
   const first30 = meanOver(vals, 1901, 1930), mid = meanOver(vals, 1961, 1980), peak3050 = Math.max(meanOver(vals, 1930, 1939) ?? -1e9, meanOver(vals, 1950, 1959) ?? -1e9);
   const rankText = recentRank <= 10 ? `${lastY} was the ${recentRank === 1 ? "warmest" : fmt.ordinal(recentRank) + " warmest"} of ${rows.length} years.` : `${lastY} ranked ${fmt.ordinal(recentRank)} warmest of ${rows.length} years.`;
@@ -296,8 +277,7 @@ function drawHeat(S, s, where) {
     const base = meanOver(vals, 1901, 2000);
     return { key, label, values: vals, base, size: key === "year" ? "lg" : undefined, gap: isMonth(key) };
   });
-  const mags = rows.flatMap((r) => r.values.map((v) => (v == null ? null : Math.abs(v - r.base)))).filter((v) => v != null).sort((a, b) => a - b);
-  const lim = Math.max(1, Math.ceil(mags[Math.floor(mags.length * 0.97)] * 2) / 2);
+  const [, lim] = robustDomain(rows.flatMap((r) => r.values.filter((v) => v != null).map((v) => v - r.base)), { symmetric: true, clip: 0.97, step: 0.5, min: 1 });
   const ramp = continuous([-lim, lim], { scheme: "diverging", reverse: true });
   const what = s.el === "avg" ? "average temperature" : EL[s.el];
   heatStrip(document.getElementById("heat"), {
@@ -336,25 +316,16 @@ function drawNights(S, s) {
     : `${where}: ${lead === "min" ? "nights have warmed more than days" : "days have warmed more than nights"}${s.season === "year" ? "" : ` in ${periodWord(s.season)}`}`;
   document.getElementById("nights-note").textContent = `10-year average of the ${s.season === "year" ? "yearly" : periodWord(s.season)} mean daily high and mean daily low, each compared with its own 1901–2000 average, °F. In ${ra}–${rb}: highs ${ddeg(d.max)}, lows ${ddeg(d.min)}.`;
   const xTicks = narrow() ? [1910, 1950, 1990, 2020] : [1910, 1930, 1950, 1970, 1990, 2010];
-  chart("chart-nights", defineChart({
-    marks: [
-      ...refLine(0, {}),
-      lineY(rows, { x: "year", y: "v", z: "el", color: "el", strokeWidth: 2.25 }),
-      ...endLabels(rows, { x: "year", y: "v", z: "el", format: (r) => `${narrow() ? r.el.split(" ")[1] : r.el} ${fmt.change(r.v, { digits: 1 })}°` }),
-    ],
-    scales: {
-      x: { scale: scaleLinear().domain([FIRST + 8, LAST + 1]), axis: { ticks: { format: (v) => String(Math.round(v)), values: xTicks } } },
-      y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "°F vs. 1901–2000", ticks: { format: (v) => (Math.abs(v) < 1e-9 ? "0°" : `${fmt.change(v, { digits: 1 })}°`) } } },
-    },
+  chart("chart-nights", lineChart(rows, {
+    x: "year", y: "v", z: "el", strokeWidth: 2.25, before: refLine(0, {}),
+    labels: (r) => `${narrow() ? r.el.split(" ")[1] : r.el} ${fmt.change(r.v, { digits: 1 })}°`,
+    xAxis: yearAxis(FIRST + 9, LAST, { pad: 1, values: xTicks }),
+    yAxis: valueAxis({ label: "°F vs. 1901–2000", format: (v) => (Math.abs(v) < 1e-9 ? "0°" : `${fmt.change(v, { digits: 1 })}°`) }),
     color: { domain: ["Daytime high", "Overnight low"], range: ["var(--chart-div-1)", "var(--chart-div-7)"] },
     margin: { right: narrow() ? 64 : 140 },
-    focus: "group-x",
-    theme,
-    tooltip: { use: tooltip, format: (p) => `${p.datum.year - 9}–${p.datum.year}, ${p.datum.el.toLowerCase()}: ${fmt.change(p.datum.v, { digits: 2 })}°F` },
+    tip: tipText((d) => `${d.year - 9}–${d.year}, ${d.el.toLowerCase()}: ${fmt.change(d.v, { digits: 2 })}°F`),
   }), { height: narrow() ? 260 : 320, label: `10-year averages of daytime highs and overnight lows in ${where}, compared with 1901–2000` });
-  const fig = document.getElementById("fig-nights");
-  fig.querySelector(".bb-chart__tools").textContent = "";
-  figureTools(fig, { name: `texas-days-nights-${s.place || "statewide"}-${s.season}`, rows: YEARS.map((y, i) => ({ year: y, high_f: series[0].vals[i], low_f: series[1].vals[i] })) });
+  figureTools(document.getElementById("fig-nights"), { name: `texas-days-nights-${s.place || "statewide"}-${s.season}`, rows: YEARS.map((y, i) => ({ year: y, high_f: series[0].vals[i], low_f: series[1].vals[i] })) });
 
   const sm = window.__summary;
   document.getElementById("nights-text").innerHTML = `Statewide, overnight lows in ${ra}–${rb} were ${ddeg(sm.dMin)} above their 1901–2000 average and daytime highs ${ddeg(sm.dMax)}. ${sm.dMin - sm.dMax > 0.3 ? "Warmer nights matter for health and for power demand: homes and bodies get less time to cool off, and air conditioners run longer." : ""} The chart follows the place and months picked above.`;
@@ -397,8 +368,7 @@ function drawMap(s, M) {
   const stateChange = sb[a] == null || sb[b] == null ? null : (sb[a] - sb[b]) / 10;
   const vals = Object.values(change).filter((v) => v != null);
   // Continuous diverging color, symmetric around zero, so a map where every county warmed still shows how much.
-  const spread = vals.map(Math.abs).sort((x, y) => x - y)[Math.floor(vals.length * 0.98)] || 1;
-  const lim = Math.max(0.5, Math.ceil(spread * 2) / 2);
+  const [, lim] = robustDomain(vals, { symmetric: true, clip: 0.98, step: 0.5, min: 0.5 });
   const ramp = continuous([-lim, lim], { scheme: "diverging", reverse: true }); // cold (bluebonnet) low, warm (paintbrush) high
   cmap.update({ value: change, scale: ramp, legend: {
     el: document.getElementById("ramp-legend"),
@@ -422,7 +392,7 @@ function drawMap(s, M) {
   if (showBlock == null) { stG.innerHTML = ""; stLegend.hidden = true; }
   else {
     const used = T.stations.filter((st) => st[7] & (1 << showBlock));
-    stG.innerHTML = used.map((st) => pin(st[2], st[3], `<circle class="t-stpin" r="2.5"><title>${esc(st[1] || st[0])}, used ${st[4]}–${st[5]}</title></circle>`)).join("");
+    pointLayer(stG, used, { x: (st) => st[2], y: (st) => st[3], r: 2.5, className: "t-stpin", title: (st) => `${st[1] || st[0]}, used ${st[4]}–${st[5]}` });
     stLegend.hidden = false;
     stLegend.innerHTML = `<span class="bb-legend__item"><i class="bb-dot bb-dot--sm" style="--bb-swatch:var(--ink)"></i><b>${fmt.num(used.length)}</b>&nbsp;weather stations used in ${blockLabel(showBlock)}</span>`;
   }
@@ -462,15 +432,11 @@ async function drawDetail(S, s) {
   const peak = rows.reduce((m, r) => (r.n > m.n ? r : m));
   document.getElementById("stations-title").textContent = `NOAA had ${at(1900)} Texas stations to work with in 1900 and ${at(1950)} by 1950`;
   document.getElementById("stations-text").innerHTML = `The county numbers above come from weather stations, mostly volunteer cooperative observers reading a thermometer once a day, plus airports and National Weather Service offices. In ${FIRST} NOAA's analysis drew on ${at(FIRST)} Texas stations; by ${peak.year} there were ${fmt.num(peak.n)}, and in ${endYear} ${fmt.num(at(endYear))}. Stations in nearby states and Mexico also count toward border counties. Early county values in West Texas, where stations were far apart, are the least certain. Switch the map's <i>Weather stations</i> control to compare.`;
-  chart("chart-stations", defineChart({
-    marks: [barY(rows, { x: "year", y: "n", fill: "var(--chart-1)" })],
-    scales: {
-      x: { scale: scaleLinear().domain([FIRST - 1, endYear + 1]), axis: { ticks: { format: (v) => String(Math.round(v)), values: [1900, 1940, 1980, 2020] } } },
-      y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "Stations" } },
-    },
-    focus: "nearest",
-    theme,
-    tooltip: { use: tooltip, format: (p) => `${p.datum.year}: ${fmt.num(p.datum.n)} stations` },
+  chart("chart-stations", barChart(rows, {
+    x: "year", y: "n", fill: "var(--chart-1)", radius: 0, chartFocus: "nearest",
+    bandAxis: yearAxis(FIRST, endYear, { pad: 1, values: [1900, 1940, 1980, 2020] }),
+    valueAxis: valueAxis({ label: "Stations" }),
+    tip: tipText((d) => `${d.year}: ${fmt.num(d.n)} stations`),
   }), { height: 220, label: "Number of Texas weather stations used by NOAA each year" });
 }
 
@@ -547,7 +513,7 @@ function drawStations(s) {
   const a = Math.min(s.sfrom, s.sto), b = Math.max(s.sfrom, s.sto);
   const all = a === FIRST && b === LAST;
   shownStations = ST.filter((st) => st.n >= s.smin && activeIn(st, a, b));
-  stMap.under.innerHTML = shownStations.map((st) => pin(st.x, st.y, `<circle class="t-stdotpin" r="4" style="fill:${LEN_COLOR[lenBin(st.n)]}"/>`, `data-id="${st.id}"`)).join("");
+  pointLayer(stMap.under, shownStations, { id: (st) => st.id, r: 4, className: "t-stdotpin", fill: (st) => LEN_COLOR[lenBin(st.n)] });
   const range = a === b ? `in ${a}` : `between ${a} and ${b}`;
   const minText = s.smin ? ` with at least ${s.smin} years of records` : "";
   document.getElementById("stmap-title").textContent = shownStations.length
@@ -557,7 +523,7 @@ function drawStations(s) {
   document.getElementById("stmap-note").textContent = `Each dot is a weather station whose daily highs and lows went into NOAA's Texas temperatures, colored by how many years it was used. ${fmt.num(still)} of these were still in use in ${LAST - 1} or ${LAST}.`;
 
   const sel = s.sid && stById.get(s.sid);
-  stMap.over.innerHTML = sel ? pin(sel.x, sel.y, `<circle class="t-stsel" r="8"/>`) : "";
+  pointLayer(stMap.over, sel ? [sel] : [], { r: 8, className: "t-stsel" });
   if (document.activeElement !== stBox.input) stBox.set(sel || null);
   if (!sel) {
     const longest = shownStations.slice(-3).reverse();

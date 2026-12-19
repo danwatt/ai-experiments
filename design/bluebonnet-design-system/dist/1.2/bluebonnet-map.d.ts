@@ -174,6 +174,8 @@ export interface MapPanel {
   open(html?: string): void;
   /** Drop the sheet and call onClose (the close button and Escape do this). */
   close(): void;
+  /** show() when key is null; open() for a new key or when the sheet is up; otherwise update in place. */
+  set(html: string, key?: string | number | null): void;
   readonly isOpen: boolean;
 }
 
@@ -203,3 +205,24 @@ export interface Choropleth {
 }
 /** A base map shaded by a value, with its legend, a detail panel and a pick that toggles. */
 export declare function choropleth(el: HTMLElement, data: BaseMapData, opts?: ChoroplethOptions): Choropleth;
+
+export interface PointLayerOptions<P> {
+  /** Projected coordinates; default d.x and d.y. */
+  x?: (d: P) => number; y?: (d: P) => number;
+  /** data-id, so the map's tip and onPick answer the point. */
+  id?: (d: P) => string | number;
+  mark?: "dot" | "ring" | "diamond" | "square" | ((d: P) => string);
+  /** Radius, half the width. Default 4. */
+  r?: number | ((d: P) => number);
+  fill?: string | ((d: P) => string);
+  className?: string | ((d: P) => string);
+  /** Text for <title>. */
+  title?: (d: P) => string;
+  /** Text beside the mark. */
+  label?: (d: P) => string;
+  labelLeft?: boolean | ((d: P) => boolean);
+  /** Attributes for one <g> around every pin, e.g. 'class="dc" id="dc"'. */
+  group?: string;
+}
+/** Point marks into map.under or map.over, replacing what's there. Returns the layer. */
+export declare function pointLayer<P>(layer: SVGGElement, points: P[], opts?: PointLayerOptions<P>): SVGGElement;

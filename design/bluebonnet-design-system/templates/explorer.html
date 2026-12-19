@@ -87,11 +87,8 @@
 </main>
 
 <script type="module">
-import { defineChart, lineY } from "@tanstack/charts";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
-import { tooltip } from "@tanstack/charts/tooltip";
-import { theme, focus } from "../dist/1.2/bluebonnet-charts.js";
-import { chart, endLabels, refLine, figureTools } from "../dist/1.2/bluebonnet-marks.js";
+import { focus } from "../dist/1.2/bluebonnet-charts.js";
+import { chart, figureTools, lineChart, refLine, tipText, valueAxis, yearAxis } from "../dist/1.2/bluebonnet-marks.js";
 import { fmt, sparkline, urlState, segmented, yearRange, copyLink, downloadCSV } from "../dist/1.2/bluebonnet-report.js";
 import { COUNTIES, peakByYear, NORMAL_DOY, doyLabel } from "./sample-data.js";
 
@@ -123,22 +120,15 @@ function render(s) {
   document.getElementById("note").textContent = `Day of peak bloom, ${s.from}–${s.to}. ${counties.length} counties.`;
 
   const lo = Math.min(...rows.map((r) => r.doy)), hi = Math.max(...rows.map((r) => r.doy));
-  chart("chart", defineChart({
-      marks: [
-        ...refLine(NORMAL_DOY, { label: "Statewide average", at: s.to, anchor: "end", dx: -4 }),
-        lineY(rows, { x: "year", y: "doy", z: "county", strokeWidth: 2 }),
-        ...endLabels(rows, { x: "year", y: "doy", z: "county", focus: hot ?? undefined, gap: (hi - lo) * 0.05 }),
-      ],
-      scales: {
-        x: { scale: scaleLinear().domain([s.from, s.to]), axis: { ticks: { format: String } } },
-        y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "Peak bloom", ticks: { format: doyLabel } } },
-      },
-      color: hot ? focus(order, hot) : { domain: order, range: order.map(() => "var(--chart-1)") },
-      margin: { right: 96 },
-      focus: "group-x",
-      theme,
-      tooltip: { use: tooltip, format: (p) => `${p.datum.county}: ${doyLabel(p.datum.doy)}` },
-    }), { height: 380, label: `Peak bloom day by county, ${s.from} to ${s.to}`, id: "ex" });
+  chart("chart", lineChart(rows, {
+    x: "year", y: "doy", z: "county", focus: hot ?? undefined,
+    color: hot ? focus(order, hot) : { domain: order, range: order.map(() => "var(--chart-1)") },
+    labels: { gap: (hi - lo) * 0.05 },
+    before: refLine(NORMAL_DOY, { label: "Statewide average", at: s.to, anchor: "end", dx: -4 }),
+    xAxis: yearAxis(s.from, s.to),
+    yAxis: valueAxis({ label: "Peak bloom", format: doyLabel }),
+    tip: tipText((d) => `${d.county}: ${doyLabel(d.doy)}`),
+  }), { height: 380, label: `Peak bloom day by county, ${s.from} to ${s.to}`, id: "ex" });
 
   shown = counties.map((county) => {
     const r = rows.filter((x) => x.county === county), sorted = [...r].sort((a, b) => a.doy - b.doy);

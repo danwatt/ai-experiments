@@ -40,6 +40,37 @@ export function pin(x, y, inner, attrs = "") {
 }
 
 /**
+ * Point marks into a base map layer (map.under or map.over), replacing what's there. Each point is a pin() at its
+ * x, y (the base map's projected coordinates), with data-id when id is given so tip and onPick answer it.
+ *   pointLayer(map.under, stations, { id: (s) => s.id, mark: "dot", r: 4, fill: (s) => color(s.n), title: (s) => s.name })
+ *   pointLayer(map.over, sites, { mark: "diamond", label: (d) => d.name, labelLeft: (d) => d.x > 400, group: 'class="q-dc" id="dc"' })
+ * mark: "dot", "ring" (no fill), "diamond", "square", or a function returning the SVG inside the pin. r is the
+ * radius (half the width). fill, className, title and label may be functions of the point. title and label are
+ * text. group wraps every pin in one <g> with these attributes. Returns the layer.
+ */
+export function pointLayer(layer, points, { x = (d) => d.x, y = (d) => d.y, id, mark = "dot", r = 4, fill, className, title, label, labelLeft, group } = {}) {
+  const val = (v, d) => (typeof v === "function" ? v(d) : v);
+  const shape = (d) => {
+    const rr = val(r, d), f = val(fill, d), cls = val(className, d);
+    const attrs = `${cls ? ` class="${esc(cls)}"` : ""}${f ? ` style="fill:${esc(f)}"` : ""}`;
+    const t = title ? `<title>${esc(val(title, d))}</title>` : "";
+    if (typeof mark === "function") return mark(d);
+    if (mark === "diamond") return `<rect x="${-rr}" y="${-rr}" width="${rr * 2}" height="${rr * 2}" transform="rotate(45)"${attrs}>${t}</rect>`;
+    if (mark === "square") return `<rect x="${-rr}" y="${-rr}" width="${rr * 2}" height="${rr * 2}"${attrs}>${t}</rect>`;
+    if (mark === "ring") return `<circle r="${rr}" fill="none"${attrs}>${t}</circle>`;
+    return `<circle r="${rr}"${attrs}>${t}</circle>`;
+  };
+  const text = (d) => {
+    if (!label) return "";
+    const left = val(labelLeft, d), dx = val(r, d) * 1.5 + 4;
+    return `<text x="${left ? -dx : dx}" y="4" text-anchor="${left ? "end" : "start"}">${esc(label(d))}</text>`;
+  };
+  const html = points.map((d) => pin(x(d), y(d), shape(d) + text(d), id ? `data-id="${esc(id(d))}"` : "")).join("");
+  layer.innerHTML = group ? `<g ${group}>${html}</g>` : html;
+  return layer;
+}
+
+/**
  * Draw a base map into `el`. Returns { svg, paths, under, over, fill, select, project, pin, scale }.
  *
  *   const map = basemap(document.getElementById("map"), texas, {
@@ -401,7 +432,7 @@ export function mapPanel(el, { onClose, closeLabel = "Close", desktopClose = fal
   btn.type = "button"; btn.className = "bb-mapgrid__close"; btn.setAttribute("aria-label", closeLabel); btn.textContent = "×";
   el.append(btn, body);
   const narrow = matchMedia("(max-width: 52rem)");
-  let open = false;
+  let open = false, lastKey = null;
   // picked: open() showed a pick (× on wide screens with desktopClose); show() is the summary.
   const setPicked = (on) => el.classList.toggle("is-picked", on);
   const setSheet = (on) => {
@@ -431,6 +462,16 @@ export function mapPanel(el, { onClose, closeLabel = "Close", desktopClose = fal
       // comes from the URL on page load, or a filter change, shows the figures in place.
       const user = navigator.userActivation ? navigator.userActivation.isActive : true;
       if (open || user) setSheet(true);
+    },
+    /**
+     * Show html for key (the picked id): the summary (show) when key is null, open() for a new pick or when the
+     * sheet is already up, and in place for the same pick (a year or filter change) so the sheet doesn't jump.
+     */
+    set(html, key = null) {
+      if (key == null) this.show(html);
+      else if (key !== lastKey || open) this.open(html);
+      else body.innerHTML = html;
+      lastKey = key;
     },
     close,
     get isOpen() { return open; },

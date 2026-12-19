@@ -376,7 +376,7 @@
             <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot bb-legend__swatch--hollow"></span>Late report, estimated</li>
           </ul></div>
           <div class="spec-markers" style="display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-4)"><div id="spec-markers"></div><div id="spec-sizes"></div></div>
-          <p style="margin-top: var(--space-2)"><code>markerLegend()</code> in <code>map.js</code> draws what a map's point markers mean: dots for color, nested circles for size.</p>
+          <p style="margin-top: var(--space-2)"><code>markerLegend()</code> in <code>map.js</code> draws what a map's point markers mean: dots for color, nested circles for size. <code>pointLayer(map.under, points, { id, mark, r, fill, title, label })</code> draws the markers themselves on the Texas base map (dots, rings, diamonds or your own SVG), with <code>data-id</code> so the map's tip and pick answer them. <code>mapPanel().set(html, key)</code> opens the side panel for a new pick and updates it in place for the same one.</p>
           <p style="margin-top: var(--space-4)">Inline sparkline: Llano reports, 2022–26 <span style="color:var(--chart-1)" class="spark-inline" data-values="118,131,126,150,164"></span> 164</p>
         </div>
       </div>
@@ -474,6 +474,7 @@
               <div tabindex="0"><dt>Washington</dt><dd>122</dd></div>
             </dl>
           </div>
+          <p><code>kvHTML(items, { title, ruled, interactive })</code> in <code>report.js</code> writes these lists from <code>[label, value]</code> pairs or <code>{ label, value, sub, cls, key }</code>; <code>kvList(el, items, { onPick })</code> also makes the rows with a key answer click, Enter and Space. <code>stats(el, tiles)</code> does the same for a row of <code>.bb-stat</code> figures: <code>{ label, value, unit, compare, delta, meter, spark, focus }</code>.</p>
           <p><code>themeToggle(el, { key, onChange })</code> in <code>report.js</code> renders the Auto / Light / Dark <code>.bb-seg</code>, sets <code>data-theme</code> and remembers the choice.</p>
         </div>
       </div>
@@ -723,7 +724,7 @@ const map = basemap(document.getElementById("map"), tarrant, {
 });
 map.fill((id) =&gt; b.color(tarrant.areas[id].share));</code></pre></div></details>
     <h3>Street maps</h3>
-    <p>For streets and neighborhoods, use MapLibre or Leaflet with <code>bluebonnet-tiles.js</code>. <code>maplibreStyle()</code> recolors OpenFreeMap's vector tiles with the same <code>map-*</code> tokens, and <code>followTheme()</code> recolors them when the theme changes. Leaflet's raster tiles can't take the tokens, so <code>leafletTiles()</code> picks Esri's light or dark gray canvas and puts place names above your markers. <code>.bb-tilemap</code> on the container styles the zoom buttons, popups and attribution.</p>
+    <p>For streets and neighborhoods, use MapLibre or Leaflet with <code>bluebonnet-tiles.js</code>. <code>maplibreStyle()</code> recolors OpenFreeMap's vector tiles with the same <code>map-*</code> tokens, and <code>followTheme()</code> recolors them when the theme changes. Leaflet's raster tiles can't take the tokens, so <code>leafletTiles()</code> picks Esri's light or dark gray canvas and puts place names above your markers. <code>.bb-tilemap</code> on the container styles the zoom buttons, popups and attribution. <code>leafletMap(L, el, { onBlankClick })</code> sets up the rest the way the school maps do it: those tiles, quarter-step zoom, and scroll-wheel zoom only after the reader clicks the map. <code>leafletOutlines()</code> draws district outlines, strong for the ones in view and faint for the rest, and returns their bounds; <code>leafletPoints()</code> draws circle markers with a floating tip, a pick, and an ink ring on the picked one. Token colors work in both.</p>
     <figure class="bb-chart bb-chart--unnumbered">
       <div class="bb-chart__head"><div>
         <h3 class="bb-chart__title" id="spec-tiles-title">Three roadside survey stops near the Capitol</h3>
@@ -757,6 +758,7 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
     <h2 id="h-charts">Data in the field</h2>
     <p>Eight series colors in a fixed order, four more you opt into, one ramp for magnitude and one for values around a center. Assign series in order. Stop at eight unless the chart is a stack or labeled lines; past twelve, fold the rest into Other or use small multiples. Slots 13–16 are for maps of up to 16 areas, assigned so touching areas stay apart. The order was checked for colorblind separation between neighbors in both themes.</p>
     <p>Mount every TanStack chart with <code>chart(el, definition, { height, label })</code> from <code>bluebonnet-marks.js</code>. It destroys the chart already in the box before drawing the new one, so a page that redraws on every filter change doesn't pile up pointer listeners and tooltips. Height comes from <code>--bb-plot-h</code> and the label from <code>data-label</code> unless you pass them.</p>
+    <p>For the common shapes, <code>lineChart(rows, { x, y, z, focus, labels, xAxis, yAxis, tip })</code> and <code>barChart(rows, { x, y, z, horizontal, stack, domain, valueAxis, tip })</code> return the whole definition: theme, focus mode, end labels, stack borders and band slots set the Bluebonnet way. Add marks with <code>before</code> and <code>after</code>; anything else goes to <code>defineChart</code>. The axes come from <code>valueAxis({ label, format, domain })</code> and <code>yearAxis(from, to)</code>, the tooltips from <code>tipText(d =&gt; …)</code> for one line and <code>tipRows(d =&gt; ({ title, rows }))</code> for a list. <code>figureData(fig, rows, cols)</code> puts the folded data table and the PNG and CSV buttons under a figure, and can run on every redraw. <code>legend(el, colors)</code> writes a swatch list from the same <code>{ domain, range }</code> the chart uses, and <code>robustDomain(values)</code> gives a color-scale domain that a few outliers can't stretch. The stacked sightings chart below is one <code>barChart</code> call.</p>
     <div class="series" id="series"></div>
     <div class="ramp-row"><span>chart-seq-1–7</span><div class="ramp" id="ramp-seq"></div></div>
     <div class="ramp-row"><span>chart-div-1–7</span><div class="ramp" id="ramp-div"></div></div>
@@ -772,7 +774,7 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
         <h3 class="bb-chart__title">Bluebonnets lead every county</h3>
         <p class="bb-chart__note">Sightings by species, stacked. All twelve series colors in order; 9–12 are opt-in.</p>
         <div class="bb-chart__plot" id="chart-sightings"></div>
-        <p class="bb-chart__source">Sample data · <code>barX</code> with <code>stack()</code>, <code>categorical(…, { extended: true })</code></p>
+        <p class="bb-chart__source">Sample data · <code>barChart(rows, { horizontal: true, stack })</code>, <code>categorical(…, { extended: true })</code></p>
       </figure>
       <figure class="bb-chart panel">
         <h3 class="bb-chart__title">Ellis County peaks two weeks after Llano</h3>

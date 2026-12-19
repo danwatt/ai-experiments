@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2 Leaflet maps, base-map points, stats, key–value lists · Dec 19, 2026
+
+Tier 3 of `TASKS.md`.
+
+- `leafletMap(L, el, { onBlankClick })`, `leafletOutlines(L, group, shapes)` and `leafletPoints(L, group, items, { latLng, radius, fill, selected, tip, onPick })` in `bluebonnet-tiles.js`: the Leaflet setup, district outlines and school markers the Fort Worth and Tarrant pages each wrote out. Colors may be tokens; `bluebonnet-tiles.js` now imports `bluebonnet-report.js`.
+- `mapPanel().set(html, key)`: the summary, a new pick, or the same pick updated in place without lifting the sheet again.
+- `pointLayer(layer, points, { id, mark, r, fill, className, title, label, labelLeft, group })` in `bluebonnet-map.js` for markers on the SVG base map. The temperature station maps and the ERCOT data-center pins use it.
+- `statHTML()`/`stats(el, tiles)` and `kvHTML()`/`kvList(el, items, { onPick })` in `bluebonnet-report.js`. The ERCOT queue and temperature stat rows, the article template, and the hospitals grid and map side lists use them.
+- The Fort Worth, Tarrant and Texas ISD pages read tokens with `cssVar`.
+
+## 1.2 chart recipes, axes, tooltips, figure data, legend · Dec 19, 2026
+
+Tier 2 of `TASKS.md`: the TanStack chart code pages wrote by hand, now in Bluebonnet.
+
+- `lineChart(rows, { x, y, z, focus, labels, gaps, crosshair, xAxis, yAxis, tip, before, after })` and `barChart(rows, { x, y, z, horizontal, stack, offset, domain, fill, valueAxis, bandAxis, zero, tip })` in `bluebonnet-marks.js` return a whole definition with the theme, focus mode, end labels, band slots and stack borders set. Other options go to `defineChart`; axes may be functions of `{ width }`.
+- Axis presets `valueAxis({ label, format, count, values, domain, nice })`, `yearAxis(from, to, { pad, values, step, width })`, `yearTicks()` and `monthPos("2024-03")`. Tooltip presets `tipText((d) => …)` and `tipRows((d, points) => ({ title, rows }))`, where a row is `[label, value, color]`, an object or a note string.
+- `figureData(fig, rows, cols, { caption, name, csv })`: the folded data table and the PNG/CSV buttons, safe on every redraw (the table is replaced and stays open if it was). `figureTools()` now updates its buttons on a second call instead of adding more.
+- `legend(el, colors)`, `quantile(values, p)` and `robustDomain(values, { clip, symmetric, step, min })` in `bluebonnet-charts.js`.
+- New typings: `bluebonnet-charts.d.ts` and `bluebonnet-marks.d.ts`.
+- ERCOT queue (all four charts), Texas hospitals (trend grid, small bars, district levies, detail tooltips, audit strip scale), Texas temperature (days and nights, stations, data tables, map and heat-strip scales), ERCOT renewables (annual share, legends, year ticks), the Fort Worth, Tarrant and Texas ISD scales, the explorer and article templates and the docs' stacked bars use them. Color-scale ends computed with `quantile` can move slightly where pages used a different percentile rounding.
+
 ## 1.2 chart mount, table, tips, choropleth · Dec 19, 2026
 
 JavaScript the pages copied between each other, now in Bluebonnet (see `TASKS.md` for what's next).

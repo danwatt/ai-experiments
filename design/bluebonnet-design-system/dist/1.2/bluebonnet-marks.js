@@ -1,7 +1,8 @@
 // Bluebonnet annotations and chart recipes for TanStack Charts (@tanstack/charts).
 //
-//   import { chart, refLine, span, callout, endLabels, zeroLine, gapLine, slots, capAbove, offScale, noteBadges,
-//            uncertainty, hatch, slopeChart, dumbbellChart, figureTools } from "./bluebonnet-marks.js";
+//   import { chart, valueAxis, yearAxis, yearTicks, monthPos, tipText, tipRows, refLine, span, callout, endLabels,
+//            zeroLine, gapLine, slots, capAbove, offScale, noteBadges, uncertainty, hatch, lineChart, barChart,
+//            slopeChart, dumbbellChart, figureTools, figureData } from "./bluebonnet-marks.js";
 //
 // Annotations return arrays of marks: spread them into `marks: [...]` after the data marks.
 // They draw in the annotation tokens (line-strong rules, chart-band spans, ink-muted italic text),
@@ -11,15 +12,15 @@
 // Needs an import map for "@tanstack/charts", its scales, "@tanstack/charts/tooltip",
 // "@tanstack/charts/export" and "@tanstack/charts/mark/decorative" (see templates/article.html).
 
-import { areaY, dot, defineChart, link, lineY, mountChart, rect, ruleX, ruleY, text } from "@tanstack/charts";
+import { areaY, barX, barY, crosshair, dot, defineChart, link, lineY, mountChart, rect, ruleX, ruleY, stack, text } from "@tanstack/charts";
 import { renderChartImage } from "@tanstack/charts/export";
 import { decorative } from "@tanstack/charts/mark/decorative";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
-import { dash, story, theme } from "./bluebonnet-charts.js";
-import { downloadCSV } from "./bluebonnet-report.js";
+import { dash, focus as focusColors, story, theme } from "./bluebonnet-charts.js";
+import { dataTable, downloadCSV } from "./bluebonnet-report.js";
 
 // ---------- mounting ----------
 const live = new WeakMap();
@@ -50,6 +51,76 @@ export function chart(el, definition, { height, label, id, ...host } = {}) {
   });
   live.set(box, handle);
   return handle;
+}
+
+// ---------- Axes and tooltips ----------
+
+const tidy = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+
+/**
+ * A linear value axis for scales.x or scales.y, with grid lines.
+ *   y: valueAxis({ label: "GW", format: (v) => fmt.num(v) })
+ *   y: valueAxis({ domain: [0, top], nice: 4, count: 4, format: tick })   // a fixed domain, rounded to about 4 ticks
+ * Without a domain the axis runs to the data, rounded (nice). values fixes the ticks; count asks for about
+ * that many; format labels them. grid: false for an x axis.
+ */
+export function valueAxis({ label, format, count, values, domain, nice = true, grid = true } = {}) {
+  let scale = scaleLinear;
+  if (domain) { scale = scaleLinear().domain(domain); if (nice) scale = typeof nice === "number" ? scale.nice(nice) : scale.nice(); }
+  const ticks = tidy({ format, count, values });
+  const axis = tidy({ label, ticks: Object.keys(ticks).length ? ticks : undefined });
+  return tidy({ scale, nice: domain ? undefined : nice || undefined, grid: grid || undefined, axis: Object.keys(axis).length ? axis : undefined });
+}
+
+/**
+ * Whole years for ticks between from and to: every step years, on multiples of step. Without a step,
+ * the smallest of 1, 2, 5, 10, 20, 25, 50 that gives about one label per `every` px of `width`
+ * (or at most `max` labels when no width is known).
+ */
+export function yearTicks(from, to, { step, width, every = 44, max = 8 } = {}) {
+  const span = Math.max(1, to - from + 1);
+  const room = width ? Math.max(2, Math.floor(Math.max(120, width) / every)) : max;
+  const s = step ?? [1, 2, 5, 10, 20, 25, 50, 100].find((k) => span / k <= room) ?? 100;
+  const out = [];
+  for (let y = Math.ceil(from / s) * s; y <= to; y += s) out.push(y);
+  return out;
+}
+
+/**
+ * A year axis on a linear scale, for line and area charts with a number year (or monthPos) on x.
+ *   x: yearAxis(1895, 2026, { pad: 1 })
+ *   chart: ({ width }) => ({ ..., scales: { x: yearAxis(from, to, { width: width - 80 }) } })
+ * values or step fix the ticks (see yearTicks); format defaults to the whole year.
+ */
+export function yearAxis(from, to, { pad = 0, values, step, width, every, label, format = (v) => String(Math.round(v)) } = {}) {
+  const lo = from === to && !pad ? from - 0.5 : from - pad, hi = from === to && !pad ? to + 0.5 : to + pad;
+  return { scale: scaleLinear().domain([lo, hi]), axis: tidy({ label, ticks: { values: values ?? yearTicks(from, to, { step, width, every }), format } }) };
+}
+
+/** "2024-03" as a fractional year (2024.1667), so each January lands on a whole number on a year axis. */
+export const monthPos = (month) => +month.slice(0, 4) + (+month.slice(5, 7) - 1) / 12;
+
+/**
+ * A one-line tooltip: tooltip: tipText((d) => `${d.year}: ${fmt.num(d.gw)} GW`). d is the datum under the pointer.
+ */
+export const tipText = (format, opts = {}) => ({ use: tooltip, ...opts, format: (p) => format(p.datum, p) });
+
+/**
+ * A tooltip with a title and label–value rows, for charts focused by group (every series at one x):
+ *   tooltip: tipRows((d, points) => ({ title: d.year, rows: points.map((p) => [p.datum.type, fmt.num(p.datum.gw), color(p.datum.type)]) }))
+ * A row is [label, value, color], { label, value, color }, or a string (a note with no value); null rows are
+ * dropped. Return null for no tooltip. Extra options (sticky: false) go to the tooltip.
+ */
+export function tipRows(content, opts = {}) {
+  const row = (r) => (Array.isArray(r) ? tidy({ label: r[0], value: r[1] ?? "–", color: r[2] || undefined }) : typeof r === "string" ? { label: r, value: "" } : r);
+  return {
+    use: tooltip, ...opts,
+    content: (points) => {
+      const d = points[0]?.datum;
+      const out = d == null ? null : content(d, points);
+      return out ? { title: out.title ?? "", rows: (out.rows ?? []).filter(Boolean).map(row) } : { title: "", rows: [] };
+    },
+  };
 }
 
 let n = 0;
@@ -281,6 +352,70 @@ export function hatch(color = "var(--chart-1)", id = "bb-hatch") {
 
 // ---------- Recipes ----------
 
+const uniq = (rows, key) => [...new Set(rows.map((r) => (typeof key === "function" ? key(r) : r[key])))];
+const axisFor = (a, ctx) => (typeof a === "function" ? a(ctx) : a);
+function define({ marks, x, y, color, margin, th, focus: f, tip, rest }) {
+  const build = (ctx) => tidy({ marks, scales: { x: axisFor(x, ctx), y: axisFor(y, ctx) }, color, margin, theme: th });
+  const dynamic = typeof x === "function" || typeof y === "function";
+  return defineChart(tidy({ ...(dynamic ? { chart: build } : build()), focus: f, tooltip: tip, ...rest }));
+}
+
+/**
+ * Line chart: one line per z, labeled at the right end when labels is set.
+ *   chart("trend", lineChart(rows, { x: "year", y: "gw", z: "type", focus: "Gas", labels: (r) => `${r.type} ${r.gw}`,
+ *     xAxis: yearAxis(2016, 2026), yAxis: valueAxis({ label: "GW" }), tip: tipText((d) => …) }))
+ * color: a { domain, range } (categorical(), focus()); with focus and no color, focus() over the z values.
+ * labels: true, a format function or endLabels() options. gaps: draw with gapLine (dashed over missing x).
+ * crosshair: a vertical hover rule. xAxis/yAxis: scales, or functions of { width, height } for ticks that
+ * depend on size. before/after: extra marks under or over the lines. Other options go to defineChart.
+ */
+export function lineChart(rows, {
+  x = "x", y = "y", z, color, focus: focusKeys, labels, gaps = false, crosshair: hair = false, points,
+  strokeWidth = 2, xAxis = { scale: scaleLinear }, yAxis = valueAxis(), tip = tooltip, before = [], after = [],
+  margin, theme: th = theme, chartFocus = z ? "group-x" : "nearest-x", id = "line", ...rest
+} = {}) {
+  const series = z ? { z, color: z } : {};
+  const colors = color ?? (focusKeys != null && z ? focusColors(uniq(rows, z), focusKeys) : undefined);
+  const line = gaps ? gapLine(rows, { id, x, y, ...series, strokeWidth }) : [lineY(rows, tidy({ id, x, y, ...series, strokeWidth, points }))];
+  const lab = labels ? endLabels(rows, { x, y, z, focus: focusKeys, ...(typeof labels === "function" ? { format: labels } : typeof labels === "object" ? labels : {}) }) : [];
+  return define({
+    marks: [...before, ...(hair ? [crosshair({ x: true, y: false })] : []), ...line, ...lab, ...after],
+    x: xAxis, y: yAxis, color: colors, margin: labels ? { right: 96, ...margin } : margin,
+    th, focus: chartFocus, tip, rest,
+  });
+}
+
+/**
+ * Bar chart: vertical by default, horizontal with horizontal: true. Categories keep the order of domain (or
+ * of the rows) and every slot stays, even with no data. stack: true or the series order stacks by z.
+ *   chart("cod", barChart(rows, { x: "year", y: "gw", z: "type", stack: TYPES, color: categorical(TYPES), domain: years,
+ *     valueAxis: valueAxis({ label: "GW" }), tip: tipText((d) => …) }))
+ *   chart("dist", barChart(rows, { x: "v", y: "name", horizontal: true, fill: (r) => r.hospital ? c1 : other }))
+ * x and y name the category and value keys as the marks use them (category on y when horizontal).
+ * offset: "diverging" stacks negatives below zero. zero: true draws the zero rule. fill: a fixed or per-bar
+ * color instead of z. bandAxis / valueAxis replace the default scales (bandAxis may be a function of { width }).
+ */
+export function barChart(rows, {
+  x = "x", y = "y", z, horizontal = false, stack: order, offset, domain, padding = 0.25, color, fill,
+  radius = 2, valueAxis: vAxis = valueAxis(), bandAxis, tip = tooltip, zero = false, before = [], after = [],
+  margin, theme: th = theme, chartFocus, id = "bars", ...rest
+} = {}) {
+  const cat = horizontal ? y : x;
+  const band = bandAxis ?? slots(domain ?? uniq(rows, cat), { padding });
+  const stacked = !!order && !!z;
+  const mark = (horizontal ? barX : barY)(rows, tidy({
+    id, x, y, color: z, fill,
+    layout: stacked ? stack(tidy({ order: Array.isArray(order) ? order : undefined, offset })) : undefined,
+    stroke: stacked ? "var(--surface-raised)" : undefined, strokeWidth: stacked ? 1 : undefined,
+    radius: radius ? { end: radius } : undefined,
+  }));
+  return define({
+    marks: [...(zero ? zeroLine({ axis: horizontal ? "x" : "y" }) : []), ...before, mark, ...after],
+    x: horizontal ? vAxis : band, y: horizontal ? band : vAxis, color, margin, th,
+    focus: chartFocus ?? (z ? (horizontal ? "group-y" : "group-x") : horizontal ? "nearest-y" : "nearest-x"), tip, rest,
+  });
+}
+
 /**
  * Slope chart: each entity's value at two moments, lines between, labeled at both ends.
  *   slopeChart(rows, { label: "county", before: "y2015", after: "y2024", names: ["2015", "2024"], focus: "Llano", format })
@@ -395,15 +530,22 @@ export async function figurePNG(figure, { scale = 2 } = {}) {
  * one, otherwise after the source line.
  *   figureTools(fig, { rows, cols, name: "bloom-by-week" })
  */
+const tooled = new WeakMap();
 export function figureTools(figure, { rows, cols, name = "chart" } = {}) {
+  // A second call on the same figure (a redraw) updates what the buttons download instead of adding more.
+  const known = tooled.get(figure);
+  if (known && known.btns.every((b) => b.isConnected)) { Object.assign(known.state, { rows, cols, name }); return known.tools; }
+  const state = { rows, cols, name };
   let tools = figure.querySelector(".bb-chart__tools");
   if (!tools) {
     tools = Object.assign(document.createElement("div"), { className: "bb-chart__tools" });
     tools.style.marginTop = "var(--space-2)";
     (figure.querySelector(".bb-chart__source") || figure.querySelector(".bb-chart__plot")).after(tools);
   }
+  const btns = [];
   const btn = (labelText, aria, fn) => {
     const b = Object.assign(document.createElement("button"), { type: "button", className: "bb-download", textContent: labelText });
+    btns.push(b);
     b.setAttribute("aria-label", aria);
     b.addEventListener("click", fn);
     tools.appendChild(b);
@@ -411,10 +553,30 @@ export function figureTools(figure, { rows, cols, name = "chart" } = {}) {
   const title = textOf(figure.querySelector(".bb-chart__title")) || name;
   btn("PNG", `Download ${title} as an image`, async () => {
     const blob = await figurePNG(figure);
-    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: name + ".png" });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: state.name + ".png" });
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   });
-  if (rows) btn("CSV", `Download the data for ${title}`, () => downloadCSV(rows, name + ".csv", cols));
+  if (rows) btn("CSV", `Download the data for ${title}`, () => downloadCSV(state.rows, state.name + ".csv", state.cols));
   tools.style.gap = "var(--space-4)";
+  tooled.set(figure, { state, tools, btns });
   return tools;
+}
+
+/**
+ * The data behind a .bb-chart figure: a folded data table (dataTable()) plus PNG and CSV buttons
+ * (figureTools()). Call it on every redraw: the table is replaced (kept open if it was) and the buttons
+ * download the new rows.
+ *   figureData("fig-cod", rows, [{ key: "year", label: "Year" }, { key: "gw", label: "GW", numeric: true, format }],
+ *     { caption: "Capacity by year", name: "ercot-queue-by-year" })
+ * csv: other rows for the CSV (raw values, more columns), with csvCols. tools: false for the table alone.
+ */
+export function figureData(figure, rows, cols, { caption, summary, name = "chart", csv, csvCols, tools = true } = {}) {
+  const fig = typeof figure === "string" ? document.getElementById(figure) : figure;
+  const old = fig.querySelector(":scope > .bb-chart__table");
+  const tmp = document.createElement("div");
+  tmp.innerHTML = dataTable(rows, cols, { caption, summary });
+  const next = tmp.firstElementChild;
+  if (old) { next.open = old.open; old.replaceWith(next); } else fig.appendChild(next);
+  if (tools) figureTools(fig, { rows: csv ?? rows, cols: csv ? csvCols : cols, name });
+  return next;
 }

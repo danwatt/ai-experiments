@@ -168,8 +168,8 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { theme, story } from "../dist/1.2/bluebonnet-charts.js";
-import { chart, refLine, span, callout, uncertainty, dumbbellChart, figureTools } from "../dist/1.2/bluebonnet-marks.js";
-import { fmt, sparkline, bars, dataTable, downloadCSV, footnotes, printReady } from "../dist/1.2/bluebonnet-report.js";
+import { chart, refLine, span, callout, uncertainty, dumbbellChart, figureData, figureTools, lineChart, tipText, valueAxis } from "../dist/1.2/bluebonnet-marks.js";
+import { fmt, sparkline, stats, bars, downloadCSV, footnotes, printReady } from "../dist/1.2/bluebonnet-report.js";
 import { peakByYear, NORMAL_DOY, COUNTIES, REGIONS, WEEKS, weekly, doyLabel } from "./sample-data.js";
 
 const total = (k) => COUNTIES.reduce((s, c) => s + c[k], 0);
@@ -178,55 +178,34 @@ const now = peakByYear[peakByYear.length - 1];
 
 // ---------- Stat strip: each figure with its comparison ----------
 const bloomAvg = COUNTIES.reduce((s, c) => s + c.bloom * c.miles, 0) / total("miles");
-document.getElementById("stats").innerHTML = `
-  <div class="bb-stat is-focus">
-    <p class="bb-stat__label">Median peak bloom</p>
-    <p class="bb-stat__value">${doyLabel(now.doy)}</p>
-    <p class="bb-stat__compare"><b>10 days</b> before the Apr 6 average</p>
-    <span class="bb-stat__spark" style="color:var(--chart-focus)">${sparkline(peakByYear.map((d) => d.doy), { label: "Peak day each year, 2000 to 2026, ending at its lowest", band: [92, 100] })}</span>
-  </div>
-  <div class="bb-stat">
-    <p class="bb-stat__label">Reports filed</p>
-    <p class="bb-stat__value">${fmt.num(t26)}</p>
-    <span class="bb-stat__delta"><span aria-hidden="true">▲</span><span class="bb-sr-only">Up </span>${fmt.change((t26 - t25) / t25, { unit: "%", digits: 0 })} from ${fmt.num(t25)} in 2025</span>
-  </div>
-  <div class="bb-stat">
-    <p class="bb-stat__label">Route in bloom at peak</p>
-    <p class="bb-stat__value">${fmt.pct(bloomAvg, { digits: 0 })}</p>
-    <span class="bb-stat__meter" style="--v:${bloomAvg}; --ref:.45" aria-hidden="true"></span>
-    <p class="bb-stat__compare">Line marks the <b>45%</b> typical year</p>
-  </div>
-  <div class="bb-stat">
-    <p class="bb-stat__label">Route surveyed</p>
-    <p class="bb-stat__value">${fmt.num(total("miles"), { digits: 1 })}<span class="bb-stat__unit">mi</span></p>
-    <p class="bb-stat__compare">in <b>12 counties</b>, same as 2025</p>
-  </div>`;
+stats(document.getElementById("stats"), [
+  { label: "Median peak bloom", value: doyLabel(now.doy), focus: true, compare: "<b>10 days</b> before the Apr 6 average",
+    spark: sparkline(peakByYear.map((d) => d.doy), { label: "Peak day each year, 2000 to 2026, ending at its lowest", band: [92, 100] }) },
+  { label: "Reports filed", value: fmt.num(t26), delta: { dir: "up", text: `${fmt.change((t26 - t25) / t25, { unit: "%", digits: 0 })} from ${fmt.num(t25)} in 2025` } },
+  { label: "Route in bloom at peak", value: fmt.pct(bloomAvg, { digits: 0 }), meter: { v: bloomAvg, ref: 0.45 }, compare: "Line marks the <b>45%</b> typical year" },
+  { label: "Route surveyed", value: fmt.num(total("miles"), { digits: 1 }), unit: "mi", compare: "in <b>12 counties</b>, same as 2025" },
+]);
 
 // ---------- Fig. 1: line + uncertainty band + reference + span + callout ----------
 const yFmt = (v) => doyLabel(v);
-const peakChart = defineChart({
-  marks: [
+const peakChart = lineChart(peakByYear, {
+  x: "year", y: "doy",
+  before: [
     ...span(2011, 2014, { y: [76, 114], label: "Drought, 2011–14", labelAt: 114 }),
     ...uncertainty(peakByYear, { x: "year", low: "lo", high: "hi" }),
     ...refLine(NORMAL_DOY, { label: "2000–20 average, Apr 6", at: 2026, anchor: "end", dx: -4 }),
-    lineY(peakByYear, { x: "year", y: "doy", strokeWidth: 2, stroke: "var(--chart-1)" }),
-    ...callout(now, { x: "year", y: "doy", text: "Mar 27, the earliest yet", labelX: 2020.5, labelY: 80, anchor: "end" }),
   ],
-  scales: {
-    x: { scale: scaleLinear().domain([2000, 2026]), axis: { ticks: { format: (v) => String(v), count: 7 } } },
-    y: { scale: scaleLinear().domain([76, 114]), grid: true, axis: { label: "Peak bloom", ticks: { format: yFmt, values: [80, 88, 96, 104, 112] } } },
-  },
+  after: callout(now, { x: "year", y: "doy", text: "Mar 27, the earliest yet", labelX: 2020.5, labelY: 80, anchor: "end" }),
+  xAxis: valueAxis({ domain: [2000, 2026], nice: false, grid: false, count: 7, format: String }),
+  yAxis: valueAxis({ domain: [76, 114], nice: false, label: "Peak bloom", format: yFmt, values: [80, 88, 96, 104, 112] }),
   margin: { right: 16 },
-  theme,
-  tooltip: { use: tooltip, format: (p) => `${p.datum.year}: ${doyLabel(p.datum.doy)} (middle half ${doyLabel(p.datum.lo)}–${doyLabel(p.datum.hi)})` },
+  tip: tipText((d) => `${d.year}: ${doyLabel(d.doy)} (middle half ${doyLabel(d.lo)}–${doyLabel(d.hi)})`),
 });
 chart("chart-peak", peakChart, { height: 360, label: "Median peak bloom day, 2000 to 2026, with the 2026 record early peak called out", id: "peak" });
-const figPeak = document.getElementById("fig-peak");
-figPeak.insertAdjacentHTML("beforeend", dataTable(peakByYear, [
+figureData("fig-peak", peakByYear, [
   { key: "year", label: "Year" }, { key: "doy", label: "Median peak", numeric: true, format: doyLabel },
   { key: "lo", label: "Earliest quarter", numeric: true, format: doyLabel }, { key: "hi", label: "Latest quarter", numeric: true, format: doyLabel },
-], { caption: "Peak bloom by year" }));
-figureTools(figPeak, { rows: peakByYear.map(({ year, doy, lo, hi }) => ({ year, peak_day: doy, q1_day: lo, q3_day: hi })), name: "peak-bloom-by-year" });
+], { caption: "Peak bloom by year", name: "peak-bloom-by-year", csv: peakByYear.map(({ year, doy, lo, hi }) => ({ year, peak_day: doy, q1_day: lo, q3_day: hi })) });
 
 // ---------- Fig. 2: HTML bars with a focus row ----------
 const byReports = [...COUNTIES].sort((a, b) => b.r2026 - a.r2026);

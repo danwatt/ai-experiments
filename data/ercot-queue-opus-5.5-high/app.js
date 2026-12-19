@@ -1,13 +1,10 @@
 // ERCOT interconnection queue report. Reads window.QUEUE (data.js) and Bluebonnet's Texas base map.
-import { barX, barY, colorLegend, defineChart, lineY, stack } from "@tanstack/charts";
-import { scaleBand } from "@tanstack/charts/scales/band";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
-import { tooltip } from "@tanstack/charts/tooltip";
-import { categorical, focus, theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
-import { chart, endLabels, figureTools } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
-import { bins, choropleth, pin } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import { colorLegend } from "@tanstack/charts";
+import { categorical, focus } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
+import { barChart, chart, figureData, lineChart, monthPos, tipText, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
+import { bins, choropleth, pointLayer } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { bars, combobox, table, copyLink, dataTable, downloadCSV, fmt, footnotes, printReady, segmented, sparkline, tipHTML, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { bars, combobox, stats, table, copyLink, downloadCSV, fmt, footnotes, printReady, segmented, sparkline, tipHTML, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const Q = window.QUEUE;
 const P = Q.projects, S = Q.summary, LL = Q.largeLoads;
@@ -44,29 +41,13 @@ const solarFunded = sum(P.filter((p) => p.type === "Solar" && p.stage >= 2));
 const solarEnerg = sum(P.filter((p) => p.type === "Solar" && p.stage >= 3));
 const gasTrend = T.filter((t) => t.month >= "2023-11").map((t) => t.Gas);
 
-document.getElementById("stats").innerHTML = `
-  <div class="bb-stat">
-    <p class="bb-stat__label">In the queue</p>
-    <p class="bb-stat__value">${fmt.num(total / 1000)}<span class="bb-stat__unit">GW</span></p>
-    <p class="bb-stat__compare"><b>${fmt.num(total / peak, { digits: 1 })}×</b> the ${gw(peak)} record peak</p>
-  </div>
-  <div class="bb-stat">
-    <p class="bb-stat__label">Signed agreements</p>
-    <p class="bb-stat__value">${fmt.num(S.mwIA / 1000)}<span class="bb-stat__unit">GW</span></p>
-    <span class="bb-stat__meter" style="--v:${S.mwIA / total}" aria-hidden="true"></span>
-    <p class="bb-stat__compare"><b>${fmt.pct(S.mwIA / total, { digits: 0 })}</b> of the queue</p>
-  </div>
-  <div class="bb-stat is-focus">
-    <p class="bb-stat__label">Gas</p>
-    <p class="bb-stat__value">${fmt.num(gasNow / 1000)}<span class="bb-stat__unit">GW</span></p>
-    <span class="bb-stat__delta"><span aria-hidden="true">▲</span><span class="bb-sr-only">Up </span>${fmt.num(gasNow / gas23, { digits: 1 })}× since Nov 2023</span>
-    <span class="bb-stat__spark" style="color:var(--chart-focus)">${sparkline(gasTrend, { label: "Gas in the queue each month, Nov 2023 to Nov 2026, rising from 15 to 94 GW" })}</span>
-  </div>
-  <div class="bb-stat">
-    <p class="bb-stat__label">Large load requests</p>
-    <p class="bb-stat__value">${fmt.num(FIG.requests.mw / 1000)}<span class="bb-stat__unit">GW</span></p>
-    <p class="bb-stat__compare">June 2026, <b>about 90%</b> data centers</p>
-  </div>`;
+stats(document.getElementById("stats"), [
+  { label: "In the queue", value: fmt.num(total / 1000), unit: "GW", compare: `<b>${fmt.num(total / peak, { digits: 1 })}×</b> the ${gw(peak)} record peak` },
+  { label: "Signed agreements", value: fmt.num(S.mwIA / 1000), unit: "GW", meter: { v: S.mwIA / total }, compare: `<b>${fmt.pct(S.mwIA / total, { digits: 0 })}</b> of the queue` },
+  { label: "Gas", value: fmt.num(gasNow / 1000), unit: "GW", focus: true, delta: { dir: "up", text: `${fmt.num(gasNow / gas23, { digits: 1 })}× since Nov 2023` },
+    spark: sparkline(gasTrend, { label: "Gas in the queue each month, Nov 2023 to Nov 2026, rising from 15 to 94 GW" }) },
+  { label: "Large load requests", value: fmt.num(FIG.requests.mw / 1000), unit: "GW", compare: "June 2026, <b>about 90%</b> data centers" },
+]);
 
 const topCounty = Object.entries(P.reduce((m, p) => ((m[p.county] = (m[p.county] || 0) + p.mw), m), {})).sort((a, b) => b[1] - a[1])[0];
 document.getElementById("takeaways").innerHTML = [
@@ -144,16 +125,12 @@ const cmap = choropleth(document.getElementById("map"), BM, {
   onSelect: (fips) => view.set({ county: fips ? BM.counties[fips].name : "" }),
 });
 const map = cmap.map;
-map.over.innerHTML = `<g class="q-dc" id="dc">${Object.entries(DC).map(([f, d]) => {
-  const c = BM.counties[f], v = Math.max(d.base || 0, d.all || 0), left = DC_LEFT.has(d.name);
-  return pin(c.x, c.y, `<rect x="-5" y="-5" width="10" height="10" transform="rotate(45)"/><text x="${left ? -12 : 12}" y="4" text-anchor="${left ? "end" : "start"}">${esc(d.name)} ${gw(v)}</text>`, `data-id="${f}"`);
-}).join("")}</g>`;
+pointLayer(map.over, Object.entries(DC).map(([fips, dc]) => ({ fips, dc, x: BM.counties[fips].x, y: BM.counties[fips].y })), {
+  id: (p) => p.fips, mark: "diamond", r: 5, group: 'class="q-dc" id="dc"',
+  label: (p) => `${p.dc.name} ${gw(Math.max(p.dc.base || 0, p.dc.all || 0))}`, labelLeft: (p) => DC_LEFT.has(p.dc.name),
+});
 
 // ---------- Charts ----------
-function replaceTable(fig, html) {
-  fig.querySelector(".bb-chart__table")?.remove();
-  fig.insertAdjacentHTML("beforeend", html);
-}
 
 function drawCod(rows, s) {
   const years = []; for (let y = YMIN; y <= YMAX; y++) years.push(String(y));
@@ -175,22 +152,15 @@ function drawCod(rows, s) {
     : half === peakYear[0] ? `Developers say half of it will be online by the end of ${half}, the biggest year`
     : `Developers say half of it will be online by the end of ${half}; ${peakYear[0]} is the biggest year`;
   document.getElementById("cod-note").textContent = `Capacity ${stageWord(s)} by projected online year, GW${s.county ? `, ${s.county} County` : ""}. ${mwFmt(sum(rows.filter((p) => p.cod && p.cod < S.asOf)))} has a projected date that has already passed.`;
-  chart("chart-cod", defineChart({
-    marks: [barY(data, { x: "year", y: "gw", color: "type", layout: stack({ order: TYPES }), stroke: "var(--surface-raised)", strokeWidth: 1, radius: { end: 2 } })],
-    scales: {
-      x: { scale: () => scaleBand().domain(years).padding(0.25) },
-      y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "GW" } },
-    },
+  chart("chart-cod", barChart(data, {
+    x: "year", y: "gw", z: "type", stack: TYPES, domain: years,
+    valueAxis: valueAxis({ label: "GW" }),
     color: { ...categorical(TYPES, { other: "Other" }), legend: colorLegend({ placement: "bottom" }) },
-    focus: "group-x",
-    theme,
-    tooltip: { use: tooltip, format: (p) => `${p.datum.year}, ${p.datum.type}: ${fmt.num(p.datum.gw, { digits: 1 })} GW` },
+    tip: tipText((d) => `${d.year}, ${d.type}: ${fmt.num(d.gw, { digits: 1 })} GW`),
   }), { height: 300, label: "Capacity by projected online year and type" });
   const table = years.map((y) => ({ year: y, ...Object.fromEntries(types.map((t) => [t, data.find((d) => d.year === y && d.type === t)?.gw ?? 0])) }));
-  replaceTable(document.getElementById("fig-cod"), dataTable(table, [{ key: "year", label: "Year" }, ...types.map((t) => ({ key: t, label: `${t}, GW`, numeric: true, format: (v) => fmt.num(v, { digits: 1 }) }))], { caption: "Capacity by projected online year" }));
-  codRows.splice(0, codRows.length, ...table);
+  figureData("fig-cod", table, [{ key: "year", label: "Year" }, ...types.map((t) => ({ key: t, label: `${t}, GW`, numeric: true, format: (v) => fmt.num(v, { digits: 1 }) }))], { caption: "Capacity by projected online year", name: "ercot-queue-by-online-year" });
 }
-const codRows = [];
 
 // ---------- Render ----------
 let shown = [];
@@ -264,7 +234,6 @@ document.getElementById("csv").addEventListener("click", () => {
   downloadCSV(shown.map((p) => ({ inr: p.inr, project: p.name, county: p.county, cdr_zone: p.zone, type: p.type, fuel: p.fuel, technology: p.tech, stage: STAGES[p.stage], mw: p.mw, projected_cod: p.cod ?? "", ia_signed: p.ia ?? "", interconnecting_entity: p.entity })),
     `ercot-queue-${s.type}-${s.county || "texas"}-${s.from}-${s.to}.csv`.replace(/\s+/g, "-").toLowerCase());
 });
-figureTools(document.getElementById("fig-cod"), { name: "ercot-queue-by-online-year", rows: codRows });
 
 view.subscribe(render);
 render(view.get());
@@ -277,21 +246,15 @@ render(view.get());
     data.push({ id: `${t}-${k}`, type: t, stage: STAGES[k], gw: Math.max(0, mw) / 1000 });
   }
   const order = TYPES.filter((t) => t !== "Other").sort((a, b) => sum(data.filter((d) => d.type === b), (d) => d.gw) - sum(data.filter((d) => d.type === a), (d) => d.gw)).concat("Other");
-  chart("chart-stage", defineChart({
-    marks: [barX(data, { x: "gw", y: "type", color: "stage", layout: stack({ order: STAGES }), stroke: "var(--surface-raised)", strokeWidth: 1, radius: { end: 2 } })],
-    scales: {
-      x: { scale: scaleLinear, nice: true, grid: true, axis: { label: "GW" } },
-      y: { scale: () => scaleBand().domain(order).padding(0.3) },
-    },
+  chart("chart-stage", barChart(data, {
+    x: "gw", y: "type", z: "stage", horizontal: true, stack: STAGES, domain: order, padding: 0.3,
+    valueAxis: valueAxis({ label: "GW" }),
     color: { domain: STAGES, range: STAGE_COLOR, legend: colorLegend({ placement: "bottom" }) },
     margin: { left: 64 },
-    theme,
-    tooltip: { use: tooltip, format: (p) => `${p.datum.type}, ${p.datum.stage.toLowerCase()}: ${fmt.num(p.datum.gw, { digits: 1 })} GW` },
+    tip: tipText((d) => `${d.type}, ${d.stage.toLowerCase()}: ${fmt.num(d.gw, { digits: 1 })} GW`),
   }), { height: 280, label: "Queue capacity by type and stage reached" });
   const table = order.map((t) => ({ type: t, ...Object.fromEntries(STAGES.map((st) => [st, data.find((d) => d.type === t && d.stage === st).gw])) }));
-  const fig = document.getElementById("fig-stage");
-  fig.insertAdjacentHTML("beforeend", dataTable(table, [{ key: "type", label: "Type" }, ...STAGES.map((st) => ({ key: st, label: `${st}, GW`, numeric: true, format: (v) => fmt.num(v, { digits: 1 }) }))], { caption: "Capacity by stage" }));
-  figureTools(fig, { name: "ercot-queue-by-stage", rows: table });
+  figureData("fig-stage", table, [{ key: "type", label: "Type" }, ...STAGES.map((st) => ({ key: st, label: `${st}, GW`, numeric: true, format: (v) => fmt.num(v, { digits: 1 }) }))], { caption: "Capacity by stage", name: "ercot-queue-by-stage" });
 
   const share = (t, k) => sum(P.filter((p) => p.type === t && p.stage >= k)) / sum(P.filter((p) => p.type === t));
   const median = (t) => { const v = P.filter((p) => p.type === t).map((p) => p.mw).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
@@ -300,26 +263,19 @@ render(view.get());
 
 // ---------- Trend chart (static) ----------
 {
-  const rows = T.flatMap((t) => TYPES.map((k) => ({ id: `${t.month}-${k}`, x: +t.month.slice(0, 4) + (+t.month.slice(5) - 1) / 12, month: t.month, type: k, gw: t[k] / 1000 })));
-  chart("chart-trend", defineChart({
-    marks: [
-      lineY(rows, { x: "x", y: "gw", z: "type", strokeWidth: 2 }),
-      ...endLabels(rows, { x: "x", y: "gw", z: "type", focus: "Gas", gap: 9, format: (r) => `${r.type} ${fmt.num(r.gw)}` }),
-    ],
-    scales: {
-      x: { scale: scaleLinear().domain([2015.9, 2026.85]), axis: { ticks: { format: (v) => String(Math.round(v)), values: [2016, 2018, 2020, 2022, 2024, 2026] } } },
-      y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "GW in the queue" } },
-    },
-    color: focus(TYPES, "Gas"),
-    margin: { right: 96 },
-    focus: "group-x",
-    theme,
-    tooltip: { use: tooltip, format: (p) => `${fmt.month(p.datum.month)}, ${p.datum.type}: ${fmt.num(p.datum.gw, { digits: 1 })} GW` },
+  const rows = T.flatMap((t) => TYPES.map((k) => ({ id: `${t.month}-${k}`, x: monthPos(t.month), month: t.month, type: k, gw: t[k] / 1000 })));
+  chart("chart-trend", lineChart(rows, {
+    x: "x", y: "gw", z: "type", focus: "Gas", color: focus(TYPES, "Gas"),
+    labels: { gap: 9, format: (r) => `${r.type} ${fmt.num(r.gw)}` },
+    xAxis: yearAxis(2015.9, 2026.85, { values: [2016, 2018, 2020, 2022, 2024, 2026] }),
+    yAxis: valueAxis({ label: "GW in the queue" }),
+    tip: tipText((d) => `${fmt.month(d.month)}, ${d.type}: ${fmt.num(d.gw, { digits: 1 })} GW`),
   }), { height: 360, label: "Generation queue capacity by type, Dec 2015 to Nov 2026, with gas highlighted" });
   const table = T.filter((t) => t.month.endsWith("-12") || t === tLast).map((t) => ({ month: fmt.month(t.month), ...Object.fromEntries(TYPES.map((k) => [k, t[k] / 1000])), total: trendTotal(t) / 1000 }));
-  const fig = document.getElementById("fig-trend");
-  fig.insertAdjacentHTML("beforeend", dataTable(table, [{ key: "month", label: "Month" }, ...TYPES.map((k) => ({ key: k, label: `${k}, GW`, numeric: true, format: (v) => fmt.num(v, { digits: 1 }) })), { key: "total", label: "Total, GW", numeric: true, format: (v) => fmt.num(v, { digits: 0 }) }], { caption: "Queue capacity at each year's end" }));
-  figureTools(fig, { name: "ercot-queue-history", rows: T.map((t) => ({ month: t.month, ...Object.fromEntries(TYPES.map((k) => [k.toLowerCase() + "_mw", t[k]])), projects: t.projects })) });
+  figureData("fig-trend", table, [{ key: "month", label: "Month" }, ...TYPES.map((k) => ({ key: k, label: `${k}, GW`, numeric: true, format: (v) => fmt.num(v, { digits: 1 }) })), { key: "total", label: "Total, GW", numeric: true, format: (v) => fmt.num(v, { digits: 0 }) }], {
+    caption: "Queue capacity at each year's end", name: "ercot-queue-history",
+    csv: T.map((t) => ({ month: t.month, ...Object.fromEntries(TYPES.map((k) => [k.toLowerCase() + "_mw", t[k]])), projects: t.projects })),
+  });
 
   const g15 = T[0].Gas, gLow = T.reduce((a, b) => (b.Gas < a.Gas ? b : a));
   const gasRows = P.filter((p) => p.type === "Gas");
@@ -344,20 +300,17 @@ render(view.get());
 
   const R = LL.figures.filter((f) => f.group === "region").map((f) => ({ ...f, total: f.base + f.studied })).sort((a, b) => b.total - a.total);
   const data = R.flatMap((r) => [{ id: r.region + "-b", region: r.region, kind: "Base load", gw: r.base / 1000 }, { id: r.region + "-s", region: r.region, kind: "Studied load", gw: r.studied / 1000 }]);
-  chart("chart-region", defineChart({
-    marks: [barX(data, { x: "gw", y: "region", color: "kind", layout: stack({ order: ["Base load", "Studied load"] }), stroke: "var(--surface-raised)", strokeWidth: 1, radius: { end: 2 } })],
-    scales: {
-      x: { scale: scaleLinear, nice: true, grid: true, axis: { label: "GW in 2032" } },
-      y: { scale: () => scaleBand().domain(R.map((r) => r.region)).padding(0.3) },
-    },
+  chart("chart-region", barChart(data, {
+    x: "gw", y: "region", z: "kind", horizontal: true, stack: ["Base load", "Studied load"], domain: R.map((r) => r.region), padding: 0.3,
+    valueAxis: valueAxis({ label: "GW in 2032" }),
     color: { domain: ["Base load", "Studied load"], range: ["var(--chart-seq-6)", "var(--chart-seq-3)"], legend: colorLegend({ placement: "bottom" }) },
     margin: { left: 96 },
-    theme,
-    tooltip: { use: tooltip, format: (p) => `${p.datum.region}, ${p.datum.kind.toLowerCase()}: ${fmt.num(p.datum.gw, { digits: 1 })} GW` },
+    tip: tipText((d) => `${d.region}, ${d.kind.toLowerCase()}: ${fmt.num(d.gw, { digits: 1 })} GW`),
   }), { height: 300, label: "Batch Zero large loads by ERCOT region, base and studied, GW in 2032" });
-  const fig = document.getElementById("fig-region");
-  fig.insertAdjacentHTML("beforeend", dataTable(R, [{ key: "region", label: "Region" }, { key: "base", label: "Base, MW", numeric: true, format: (v) => fmt.num(v) }, { key: "studied", label: "Studied, MW", numeric: true, format: (v) => fmt.num(v) }, { key: "total", label: "Total, MW", numeric: true, format: (v) => fmt.num(v) }], { caption: "Batch Zero large loads by region, Sep 2026" }));
-  figureTools(fig, { name: "batch-zero-by-region", rows: R.map(({ region, base, studied }) => ({ region, base_mw: base, studied_mw: studied })) });
+  figureData("fig-region", R, [{ key: "region", label: "Region" }, { key: "base", label: "Base, MW", numeric: true, format: (v) => fmt.num(v) }, { key: "studied", label: "Studied, MW", numeric: true, format: (v) => fmt.num(v) }, { key: "total", label: "Total, MW", numeric: true, format: (v) => fmt.num(v) }], {
+    caption: "Batch Zero large loads by region, Sep 2026", name: "batch-zero-by-region",
+    csv: R.map(({ region, base, studied }) => ({ region, base_mw: base, studied_mw: studied })),
+  });
 
   const z = ["west", "south", "north", "houston"].map((k) => FIG["dc-zone-" + k]);
   document.getElementById("dc-text").innerHTML = `In ERCOT's survey of data center developers, 429 facilities asked for <a class="bb-cite" href="#src-dc">${gw(FIG["dc-requested"].mw)}</a> of grid power, and want ${gw(FIG["dc-2028"].mw, 0)} of it switched on by the end of 2028. By load zone, ${z.map((f) => `${f.zone} ${gw(f.mw, 0)}`).join(", ")}. The same facilities plan ${gw(FIG["dc-onsite"].mw, 0)} of generators of their own, but ${gw(FIG["dc-diesel"].mw, 0)} of that is diesel backup, and only about ${gw(FIG["dc-primary"].mw, 0)} would run as a main power source. The rest has to come from the grid, and so from the queue above.`;

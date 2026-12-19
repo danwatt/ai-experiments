@@ -1,14 +1,11 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
    and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
 import { bins, choropleth, continuous, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
-import { fmt, heatStrip, segmented, sourceCells, table, themeToggle, tipHTML } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, heatStrip, kvHTML, segmented, sourceCells, table, themeToggle, tipHTML } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { barX, barY, defineChart, dot, stack } from "@tanstack/charts";
-import { scaleBand } from "@tanstack/charts/scales/band";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
-import { tooltip } from "@tanstack/charts/tooltip";
-import { theme as chartTheme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
-import { chart, gapLine, slots, zeroLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
+import { barY, defineChart, dot, stack } from "@tanstack/charts";
+import { robustDomain, theme as chartTheme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
+import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxis, zeroLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 
 (function () {
   const D = window.HOSP;
@@ -145,11 +142,10 @@ import { chart, gapLine, slots, zeroLine } from "../../design/bluebonnet-design-
   // ---------- chart helpers (TanStack Charts with the Bluebonnet theme) ----------
   const COL = { c1: "var(--c-1)", c2: "var(--c-2)", c3: "var(--c-3)", n: "var(--c-n)", ink: "var(--ink)", raised: "var(--surface-raised)" };
   const tick = v => fmt.tick(v, { unit: "$" });
-  const yMoney = (opts = {}) => ({ scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: tick, count: opts.count || 5 } } });
+  const yMoney = (opts = {}) => valueAxis({ format: tick, count: opts.count || 5 });
   const fyLabel = fy => "FY" + fy, shortLabel = fy => "'" + String(fy).slice(2);
   // Every year keeps its slot on the x axis, even one with no report.
   const xBand = (label, padding = 0.25) => slots(YEARS.map(label), { padding });
-  const yearOfPoints = points => points.length ? points[0].datum.year : null;
   function fyTitle(h, fy) {
     const y = yearOf(h, fy);
     if (!y) return "FY" + fy;
@@ -189,13 +185,10 @@ import { chart, gapLine, slots, zeroLine } from "../../design/bluebonnet-design-
         <h3 class="text-h3">${esc(h.name)}</h3>
         <p class="bb-panel__dek">${esc(h.owner)}</p>
         <div class="bb-chart__plot" style="--bb-plot-h: 180px" id="m${id}" data-label="${esc(h.name)} revenue, expenses and property tax levy, FY${D.first} to FY${D.last}"></div>
-        <dl class="bb-kv bb-kv--ruled">
-          <div><dt>FY${y.fy} revenue</dt><dd>${money(y.rev)}</dd></div>
-          <div><dt>Margin</dt><dd>${pct(margin(y))}</dd></div>
-          <div><dt>10-year growth</dt><dd>${pct(grow)}</dd></div>
-          <div><dt>Tax share</dt><dd>${pct(taxShare(y))}</dd></div>
-          ${auditYear(h, D.last) ? `<div><dt>Audited operating result</dt><dd class="${auditYear(h, D.last).opInc < 0 ? "bb-neg" : ""}">${money(auditYear(h, D.last).opInc)}</dd></div>` : ""}
-        </dl>
+        ${kvHTML([
+          [`FY${y.fy} revenue`, money(y.rev)], ["Margin", pct(margin(y))], ["10-year growth", pct(grow)], ["Tax share", pct(taxShare(y))],
+          auditYear(h, D.last) && { label: "Audited operating result", value: money(auditYear(h, D.last).opInc), cls: auditYear(h, D.last).opInc < 0 ? "bb-neg" : "" },
+        ], { ruled: true })}
         <button class="bb-btn bb-btn--quiet bb-btn--sm" data-open="${id}">See year by year</button>
       </div>`;
     }).join("");
@@ -208,22 +201,12 @@ import { chart, gapLine, slots, zeroLine } from "../../design/bluebonnet-design-
       // Short (transition) years would read as a collapse; leave them out and dash across the gap.
       const pts = MINI.flatMap(([s, f]) => YEARS.map(fy => { const y = yearOf(h, fy), v = y && !partial(y) ? f(y) : null; return v == null ? null : { s, year: fy, v }; }).filter(Boolean));
       const top = Math.max(0, ...pts.map(p => p.v));
-      chart("m" + id, defineChart({
-        marks: gapLine(pts, { id: "line", x: "year", y: "v", z: "s", color: "s", strokeWidth: 2 }),
-        scales: {
-          x: { scale: scaleLinear().domain([D.first - 0.4, D.last + 0.4]), axis: { ticks: { values: YEARS, format: shortLabel } } },
-          y: { scale: scaleLinear().domain([0, top * 1.04]).nice(4), grid: true, axis: { ticks: { format: tick, count: 4 } } },
-        },
+      chart("m" + id, lineChart(pts, {
+        x: "year", y: "v", z: "s", gaps: true,
+        xAxis: yearAxis(D.first, D.last, { pad: 0.4, values: YEARS, format: shortLabel }),
+        yAxis: valueAxis({ domain: [0, top * 1.04], nice: 4, count: 4, format: tick }),
         color: { domain: MINI.map(m => m[0]), range: MINI.map(m => m[2]) },
-        focus: "group-x",
-        theme: chartTheme,
-        tooltip: {
-          use: tooltip,
-          content: points => {
-            const fy = yearOfPoints(points), y = yearOf(h, fy);
-            return { title: fyTitle(h, fy), rows: MINI.map(([s, f, c]) => row(s, y ? f(y) : null, c)) };
-          },
-        },
+        tip: tipRows(d => { const y = yearOf(h, d.year); return { title: fyTitle(h, d.year), rows: MINI.map(([s, f, c]) => row(s, y ? f(y) : null, c)) }; }),
       }));
     });
   }
@@ -290,26 +273,20 @@ import { chart, gapLine, slots, zeroLine } from "../../design/bluebonnet-design-
       color: { domain: MAIN.map(m => m[0]), range: MAIN.map(m => m[1]) },
       focus: "group-x",
       theme: chartTheme,
-      tooltip: {
-        use: tooltip,
-        content: points => {
-          const fy = yearOfPoints(points), y = yearOf(h, fy);
-          if (!y) return { title: "FY" + fy, rows: [note("No cost report")] };
-          const rows = MAIN.filter(([s]) => val[s](y) != null).map(([s, c]) => row(s, val[s](y), c));
-          rows.push(row("Total expenses", y.exp, COL.c2), note("Net income " + money(y.net) + " · margin " + pct(margin(y))));
-          if (y.tax != null) rows.push(note("Tax year " + taxYearOf(h, y) + " levy, " + pct(taxShare(y)) + " of revenue"));
-          if (y.tax != null && otherEx(y) < 0) rows.push(note("Levy exceeds reported other income; part of the tax is booked elsewhere"));
-          return { title: fyTitle(h, fy), rows };
-        },
-      },
+      tooltip: tipRows(({ year: fy }) => {
+        const y = yearOf(h, fy);
+        if (!y) return { title: "FY" + fy, rows: [note("No cost report")] };
+        const rows = MAIN.filter(([s]) => val[s](y) != null).map(([s, c]) => row(s, val[s](y), c));
+        rows.push(row("Total expenses", y.exp, COL.c2), note("Net income " + money(y.net) + " · margin " + pct(margin(y))));
+        if (y.tax != null) rows.push(note("Tax year " + taxYearOf(h, y) + " levy, " + pct(taxShare(y)) + " of revenue"));
+        if (y.tax != null && otherEx(y) < 0) rows.push(note("Levy exceeds reported other income; part of the tax is booked elsewhere"));
+        return { title: fyTitle(h, fy), rows };
+      }),
     }));
 
-    const small = (id, rows, fill, rowsFor) => chart(id, defineChart({
-      marks: [...zeroLine(), barY(rows, { x: "fx", y: "v", fill, radius: { end: 3 } })],
-      scales: { x: xBand(shortLabel, 0.3), y: yMoney({ count: 4 }) },
-      focus: "nearest-x",
-      theme: chartTheme,
-      tooltip: { use: tooltip, content: points => { const fy = yearOfPoints(points); return { title: fyTitle(h, fy), rows: rowsFor(yearOf(h, fy)) }; } },
+    const small = (id, rows, fill, rowsFor) => chart(id, barChart(rows, {
+      x: "fx", y: "v", fill, radius: 3, zero: true, domain: YEARS.map(shortLabel), padding: 0.3, valueAxis: yMoney({ count: 4 }),
+      tip: tipRows(d => ({ title: fyTitle(h, d.year), rows: rowsFor(yearOf(h, d.year)) })),
     }));
     const per = f => ys.filter(y => f(y) != null).map(y => ({ year: y.fy, fx: shortLabel(y.fy), v: f(y) }));
     small("cNet", per(y => y.net), d => d.v < 0 ? COL.c2 : COL.c1,
@@ -397,17 +374,14 @@ import { chart, gapLine, slots, zeroLine } from "../../design/bluebonnet-design-
       color: { domain: AUD.map(m => m[0]), range: AUD.map(m => m[2]) },
       focus: "group-x",
       theme: chartTheme,
-      tooltip: {
-        use: tooltip,
-        content: points => {
-          const fy = yearOfPoints(points), a = auditYear(h, fy);
-          if (!a) return { title: "FY" + fy, rows: [note("No audited statement")] };
-          const rows = AUD.filter(([, f]) => f(a) != null).map(([s, f, c]) => row(s, f(a), c));
-          rows.push(row("Change in net position", a.chg, COL.ink));
-          if (a.capex != null) rows.push(note("Capital spending " + money(a.capex)));
-          return { title: "FY" + fy + (a.months ? " (" + a.months + " months)" : "") + ", audited", rows };
-        },
-      },
+      tooltip: tipRows(({ year: fy }) => {
+        const a = auditYear(h, fy);
+        if (!a) return { title: "FY" + fy, rows: [note("No audited statement")] };
+        const rows = AUD.filter(([, f]) => f(a) != null).map(([s, f, c]) => row(s, f(a), c));
+        rows.push(row("Change in net position", a.chg, COL.ink));
+        if (a.capex != null) rows.push(note("Capital spending " + money(a.capex)));
+        return { title: "FY" + fy + (a.months ? " (" + a.months + " months)" : "") + ", audited", rows };
+      }),
     }));
   }
   // ---------- Sankey: one audited year, sources -> system -> uses ----------
@@ -543,8 +517,7 @@ import { chart, gapLine, slots, zeroLine } from "../../design/bluebonnet-design-
     const fys = []; for (let fy = first; fy <= D.last; fy++) fys.push(fy);
     const rows = sys.map(h => ({ key: h.id, label: SHORT[h.name] || h.name, h,
       values: fys.map(fy => { const a = h.audit.years[fy]; return a && a.opRev ? M.f(a) : null; }) }));
-    const mags = rows.flatMap(r => r.values).filter(v => v != null).map(Math.abs).sort((a, b) => a - b);
-    const lim = Math.max(0.1, Math.ceil(mags[Math.floor(mags.length * 0.95)] * 10) / 10);
+    const [, lim] = robustDomain(rows.flatMap(r => r.values).filter(v => v != null), { symmetric: true, clip: 0.95, step: 0.1, min: 0.1 });
     const ramp = continuous([-lim, lim], { scheme: "diverging" });  // losses red, gains blue
     document.getElementById("auditStripTitle").textContent = `${M.title}, FY${first}–FY${D.last}`;
     heatStrip(document.getElementById("auditStrip"), {
@@ -675,20 +648,23 @@ import { chart, gapLine, slots, zeroLine } from "../../design/bluebonnet-design-
   }
   function sideHTML() {
     const { m, fy, G } = mapState;
-    const hospRow = (h, right) => `<div data-open="${h.id}" tabindex="0" role="button"><dt>${esc(h.name)}</dt><dd>${right}</dd></div>`;
+    const hospRow = (h, right) => ({ key: h.id, data: { open: h.id }, label: esc(h.name), value: right });
     let html;
     if (mapSel) {
       const g = G[mapSel], v = m.val(g);
       html = `<h3 class="bb-mapgrid__title">${esc(countyName(mapSel))}</h3>` +
         `<p class="bb-chart__note">FY${fy} · ${m.label}: ${v == null ? "–" : m.fmt(v)} · revenue ${money(g.rev)} · net ${money(g.net)}</p>` +
-        `<p class="bb-kv__title">Margin · select a hospital to open it below</p><dl class="bb-kv bb-kv--ruled bb-kv--interactive">` +
-        g.hosp.map(({ h, y }) => hospRow(h, `<span class="${y.net < 0 ? "bb-neg" : ""}">${pct(margin(y))}</span>`)).join("") + "</dl>" +
+        kvHTML(g.hosp.map(({ h, y }) => hospRow(h, `<span class="${y.net < 0 ? "bb-neg" : ""}">${pct(margin(y))}</span>`)),
+          { title: "Margin · select a hospital to open it below", ruled: true, interactive: true }) +
         `<button class="bb-btn bb-btn--quiet bb-btn--sm" data-clear="1">Back to the county ranking</button>`;
     } else {
       const rows = Object.entries(G).map(([f, g]) => [f, g, m.val(g)]).filter(r => r[2] != null).sort((a, b) => m.low ? a[2] - b[2] : b[2] - a[2]).slice(0, 10);
       html = `<h3 class="bb-mapgrid__title">${(m.low ? "Lowest " : "Highest ") + esc(m.label.toLowerCase())}</h3>` +
-        `<p class="bb-chart__note">FY${fy}, by county. Select a county on the map for its hospitals.</p><dl class="bb-kv bb-kv--ruled bb-kv--interactive">` +
-        rows.map(([f, g, v]) => `<div data-county="${f}" tabindex="0" role="button"><dt>${esc(countyName(f))}<span class="bb-subline">${esc(g.hosp[0].h.name)}${g.hosp.length > 1 ? " and " + (g.hosp.length - 1) + " more" : ""}</span></dt><dd class="${m.kind === "div" && v < 0 ? "bb-neg" : ""}">${m.fmt(v)}</dd></div>`).join("") + "</dl>";
+        `<p class="bb-chart__note">FY${fy}, by county. Select a county on the map for its hospitals.</p>` +
+        kvHTML(rows.map(([f, g, v]) => ({
+          key: f, data: { county: f }, label: esc(countyName(f)), value: m.fmt(v), cls: m.kind === "div" && v < 0 ? "bb-neg" : "",
+          sub: esc(g.hosp[0].h.name) + (g.hosp.length > 1 ? " and " + (g.hosp.length - 1) + " more" : ""),
+        })), { ruled: true, interactive: true });
     }
     return html;
   }
@@ -709,26 +685,17 @@ import { chart, gapLine, slots, zeroLine } from "../../design/bluebonnet-design-
     const top = D.districts.filter(d => d.levy[TY]).sort((a, b) => b.levy[TY] - a.levy[TY]).slice(0, 15);
     const short = n => n.replace(/ Hospital District$| HD$/, "").replace("R. E. Thomason General", "El Paso County (Thomason)").replace("University Health System", "Bexar County (University Health)").replace("Travis County Healthcare District", "Travis County (Central Health)");
     const rows = top.map(d => ({ d, name: short(d.name), v: d.levy[TY] }));
-    chart("cDist", defineChart({
-      marks: [barX(rows, { x: "v", y: "name", fill: r => r.d.hospital ? COL.c1 : COL.n, radius: { end: 3 } })],
-      scales: {
-        x: { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: tick, count: 5 } } },
-        y: { scale: () => scaleBand().domain(rows.map(r => r.name)).padding(0.25) },
-      },
-      focus: "nearest-y",
-      theme: chartTheme,
-      tooltip: {
-        use: tooltip,
-        content: points => {
-          const { d } = points[0].datum, r = d.rate[TY], old = d.levy[TY0];
-          return { title: d.name, rows: [
-            row("Tax year " + TY + " levy", d.levy[TY], d.hospital ? COL.c1 : COL.n),
-            ...(r ? [{ label: "Rate", value: (r * 100).toFixed(2) + "¢ per $100" }] : []),
-            ...(old ? [{ label: "Tax year " + TY0, value: money(old) }] : []),
-            note(d.hospital ? "Runs a hospital in this list" : "Runs no hospital of its own"),
-          ] };
-        },
-      },
+    chart("cDist", barChart(rows, {
+      x: "v", y: "name", horizontal: true, fill: r => r.d.hospital ? COL.c1 : COL.n, radius: 3, valueAxis: yMoney(),
+      tip: tipRows(({ d }) => {
+        const r = d.rate[TY], old = d.levy[TY0];
+        return { title: d.name, rows: [
+          row("Tax year " + TY + " levy", d.levy[TY], d.hospital ? COL.c1 : COL.n),
+          r && ["Rate", (r * 100).toFixed(2) + "¢ per $100"],
+          old && ["Tax year " + TY0, money(old)],
+          note(d.hospital ? "Runs a hospital in this list" : "Runs no hospital of its own"),
+        ] };
+      }),
     }));
     const all = D.districts.reduce((t, d) => t + (d.levy[TY] || 0), 0);
     const noHosp = D.districts.filter(d => !d.hospital && d.levy[TY]);
