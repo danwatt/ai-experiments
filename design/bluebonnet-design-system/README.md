@@ -235,6 +235,8 @@ rampLegend(document.getElementById("legend"), { title: "Capacity, MW", bins: b, 
 </script>
 ```
 
+A tip that lists several values uses rows: `<p class="bb-tip__kv"><span><i class="bb-tip__swatch" style="--bb-swatch:var(--chart-1)"></i>Local</span><b>$9,120</b></p>`, with `bb-tip__kv--total` on a sum row (a hairline above it) and `bb-tip__note` for a hint such as "Click to follow".
+
 - **Areas** carry `data-id` (the county FIPS). So does any mark you add with that attribute, so `tip` and `onPick` work on points too. `fill()` takes a function or an object of colors; `select()` outlines a county in `--bb-map-selected` (ink by default; set it to `var(--chart-focus)` when the map is on the sequential ramp and the pick is the story).
 - **Your marks** go in `map.under` (below the city labels: stations, dots) or `map.over` (above them: callouts you can click). Wrap them with `pin(x, y, svg)` so they keep their screen size; `map.project(lon, lat)` places them. Draw the inner SVG in screen pixels around 0,0.
 - **Bins.** `bins(values, { breaks })` for cut points that mean something (the same value gets the same color on every map); `{ n: 5 }` for quantiles rounded to two figures; `{ method: "equal", scheme: "diverging" }` for equal steps around `center`. Seven steps at most, one per ramp token. `continuous(domain, { scheme })` when steps would hide the gradient; its colors are `color-mix()` of the ramp tokens, so they follow the theme.
@@ -320,7 +322,7 @@ A report is an `<article class="bb-report">`. Every child sits in the reading co
 7. **Methods.** `.bb-methods`, folded.
 8. **Sources.** `.bb-sources`, numbered. `footnotes()` numbers the markers to match and adds back links.
 
-Data explorers add `.bb-controls` (segmented control, year range, search; `--grid` when there are more than four) and keep the view in the URL with `urlState()`, so a link reopens the same filters. Notes about the current view ("Gillespie County routes start in 2004") go under the controls in `.bb-notice`, and a selected row's details in a `dl.bb-facts`. Give them a "Copy link to this view" button (`copyLink`) and a CSV download for the rows on screen.
+Data explorers add `.bb-controls` (segmented control, year range, search; `--grid` when there are more than four; `--sticky` to keep them at the top while the charts scroll, static on phones) and keep the view in the URL with `urlState()`, so a link reopens the same filters. Notes about the current view ("Gillespie County routes start in 2004") go under the controls in `.bb-notice`, and a selected row's details in a `dl.bb-facts`. Give them a "Copy link to this view" button (`copyLink`) and a CSV download for the rows on screen.
 
 Printing: reports print in the light palette whatever the screen theme. Controls and tools drop out, figures don't split across pages, folded methods and data tables open (`printReady()`), and source links print their address. A brief (`templates/brief.html`) is laid out to fit one sheet.
 

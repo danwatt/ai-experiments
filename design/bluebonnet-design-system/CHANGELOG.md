@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2 schools additions · Dec 19, 2026
+
+- `.bb-tip__kv` rows (label left, value right, optional `.bb-tip__swatch`) and `--total`, for tips that list several values.
+- `.bb-controls--sticky`: controls that stay at the top of the viewport while the charts scroll; static under 640px.
+
 ## 1.2 fixes · Dec 19, 2026
 Fixes in `dist/1.2/`, from an audit of the CSS that pages carry on their own.
 
