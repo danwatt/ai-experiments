@@ -15,6 +15,11 @@
 //   every symbol.
 // * Idea 3. `lexicon: "packed"`: front-coded words in Huffman-coded letters,
 //   first-occurrence pointers as page and entry number.
+// * `joint`: the page distance's bucket is part of the link's symbol, so it is
+//   coded by the table of the entry before (as YLK1 codes its delta buckets)
+//   rather than by one distance table. A context table that lacks a symbol
+//   the layout needs gives an escape code, then the symbol from the page-start
+//   table, which has a code for every symbol.
 // * Idea 6. `caseFold`: one lexicon row per word regardless of case. Each
 //   row keeps its usual shape (lord, Israel, LORD); after a verse start or a
 //   full stop a lower-case word is predicted capitalised. An occurrence that
@@ -47,7 +52,7 @@ const buildHuff = (counts) => huffTable(huffLengths(counts), counts);
  * opt: stop, phrases, shortcutEvery (1000), pageBytes (256),
  * contexts ("auto": each previous symbol whose own table saves more than it
  * costs; or a number of most frequent symbols; Infinity for all),
- * lexicon ("packed" | "bytes"), caseFold (false).
+ * lexicon ("packed" | "bytes"), caseFold (false), joint (false).
  */
 export function encodePaged(corpus, opt) {
   const every = opt.shortcutEvery ?? 1000;
@@ -56,6 +61,7 @@ export function encodePaged(corpus, opt) {
   const maxN = 2 ** w - 1;
   const fold = !!opt.caseFold;
   const nCtx = opt.contexts ?? "auto";
+  const joint = !!opt.joint;
   const E = entries(corpus, { mode: "inline", stop: opt.stop, phrases: opt.phrases, markers: true });
   const M = E.master, N = M.length;
 
@@ -147,15 +153,23 @@ export function encodePaged(corpus, opt) {
   const pair = new Float64Array(S * S);
   for (let j = 1; j < N; j++) pair[sym[j - 1] * S + sym[j]]++;
   const byFreq = [...symCount.keys()].filter((s) => symCount[s] > 0).sort((a, b) => symCount[b] - symCount[a] || a - b);
-  const own = nCtx === "auto" ? chooseContexts(pair, S, symCount) : byFreq.slice(0, Math.min(nCtx, byFreq.length));
-  const ctxOf = new Int32Array(S).fill(1);
-  own.forEach((s, i) => (ctxOf[s] = 2 + i));
-  const C = 2 + own.length;
-  const counts = Array.from({ length: C }, () => new Float64Array(S));
-  counts[0].set(symCount);
-  for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) if (pair[a * S + b]) counts[ctxOf[a]][b] += pair[a * S + b];
-  const tables = counts.map((c) => buildHuff(c));
-  const lenOf = tables.map((t) => Float64Array.from({ length: S }, (_, s) => symLen(t, s)));
+  let own = nCtx === "auto" ? chooseContexts(pair, S, S, symCount) : byFreq.slice(0, Math.min(nCtx, byFreq.length));
+  const ctxOf = new Int32Array(S);
+  let C = 0, tables = null, lenOf = null;
+  function setContexts(list) {
+    own = list;
+    ctxOf.fill(1);
+    own.forEach((s, i) => (ctxOf[s] = 2 + i));
+    C = 2 + own.length;
+  }
+  setContexts(own);
+  {
+    const counts = Array.from({ length: C }, () => new Float64Array(S));
+    counts[0].set(symCount);
+    for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) if (pair[a * S + b]) counts[ctxOf[a]][b] += pair[a * S + b];
+    tables = counts.map((c) => buildHuff(c));
+    lenOf = tables.map((t) => Float64Array.from({ length: S }, (_, s) => symLen(t, s)));
+  }
 
   // ---- page layout. Sizes depend on the layout (page distances, entry
   // counts), so pack with each entry's size under the previous layout, keep a
@@ -182,14 +196,29 @@ export function encodePaged(corpus, opt) {
     return d === 0 ? [d, lidx[t] - lidx[j] - 1, nLin[page[j]] - lidx[j] - 1] : [d, lidx[t], nLin[page[t]]];
   };
   let distLen = null;
+  // joint codes: a linked symbol and its distance bucket are one code
+  let NB = 0, Sc = S, ESC = -1, jointOn = false;
+  const linkBase = new Int32Array(S).fill(-1);
+  let nLinkBase = 0;
+  for (let s = 0; s < S; s++) if (hasLink(s)) linkBase[s] = nLinkBase++;
+  const cidOf = (j) => (jointOn && hasLink(sym[j]) ? S + linkBase[sym[j]] * NB + bucketOf(page[tgt[j]] - page[j]) : sym[j]);
+  const ctxAt = (j) => (idx[j] === 0 ? 0 : ctxOf[sym[j - 1]]);
+  /** Bits of entry j's code: its own, or an escape and the page-start code. */
+  function codeLen(j) {
+    const c = cidOf(j), ctx = ctxAt(j), l = lenOf[ctx][c];
+    if (Number.isFinite(l) || !jointOn || ctx === 0) return l;
+    return lenOf[ctx][ESC] + lenOf[0][c];
+  }
+  let escapes = 0;
   function sizes(out) {
     for (let j = 0; j < N; j++) {
       const s = sym[j];
-      let b = lenOf[idx[j] === 0 ? 0 : ctxOf[sym[j - 1]]][s];
+      let b = codeLen(j);
+      if (!Number.isFinite(b)) throw new Error(`entry ${j}: symbol ${cidOf(j)} has no code`);
       if (hasRow(s)) b += rowBits;
       if (hasLink(s)) {
         const [d, v, range] = linkField(j), bk = bucketOf(d);
-        const dl = distLen ? distLen[bk] : 2 * bk + 1;
+        const dl = jointOn ? 0 : distLen ? distLen[bk] : 2 * bk + 1;
         if (!Number.isFinite(dl)) throw new Error(`page distance ${d} has no bucket code`);
         b += dl + bucketExtra(bk) + truncLen(v, range);
       }
@@ -217,21 +246,63 @@ export function encodePaged(corpus, opt) {
     }
     return used <= pageBits;
   };
-  let passes = 0, spare = 0, best = null, misses = 0, sinceBest = 0;
-  for (; passes < 200; passes++) {
-    pack(U, spare);
+  let passes = 0, spareUsed = 0;
+  function settle() {
+    let spare = 0, best = null, misses = 0, sinceBest = 0;
+    for (let pass = 0; pass < 200; pass++, passes++) {
+      pack(U, spare);
+      sizes(Sz);
+      if (fits()) {
+        if (!best || nPer.length < best.pages) { best = { pages: nPer.length, U: Float64Array.from(U), spare }; sinceBest = 0; } else sinceBest++;
+        misses = 0;
+        if (sinceBest >= 6) break;
+      } else if (++misses >= 3) { spare += 8; misses = 0; } // predictions keep missing: keep more spare bits
+      U.set(Sz);
+    }
+    if (!best) throw new Error("page layout did not settle");
+    spareUsed = best.spare;
+    pack(best.U, best.spare);
     sizes(Sz);
-    if (fits()) {
-      if (!best || nPer.length < best.pages) { best = { pages: nPer.length, U: Float64Array.from(U), spare }; sinceBest = 0; } else sinceBest++;
-      misses = 0;
-      if (sinceBest >= 6) break;
-    } else if (++misses >= 3) { spare += 8; misses = 0; } // predictions keep missing: keep more spare bits
-    U.set(Sz);
+    if (!fits()) throw new Error("best page layout no longer fits");
   }
-  if (!best) throw new Error("page layout did not settle");
-  pack(best.U, best.spare);
-  sizes(Sz);
-  if (!fits()) throw new Error("best page layout no longer fits");
+  settle();
+  if (joint) {
+    // Codes now depend on the layout and the layout on the codes: count the
+    // joint symbols under the current layout, rebuild the tables, settle the
+    // layout again, and repeat a few times. Escapes catch what still moves.
+    NB = bucketOf(Math.ceil(nPer.length * 1.5) + 16) + 1;
+    Sc = S + nLinkBase * NB + 1;
+    ESC = Sc - 1;
+    jointOn = true;
+    for (let round = 0; round < 3; round++) {
+      const symJ = new Float64Array(Sc), pairJ = new Float64Array(S * Sc);
+      for (let j = 0; j < N; j++) {
+        const c = cidOf(j);
+        symJ[c]++;
+        if (j) pairJ[sym[j - 1] * Sc + c]++;
+      }
+      if (round === 0 && nCtx === "auto") setContexts(chooseContexts(pairJ, S, Sc, symCount));
+      const counts = Array.from({ length: C }, () => new Float64Array(Sc));
+      counts[0].set(symJ);
+      // the page-start table has a code for every symbol the layout could need
+      for (let s = 0; s < S; s++) {
+        if (!symCount[s]) continue;
+        if (hasLink(s)) for (let bk = 0; bk < NB; bk++) counts[0][S + linkBase[s] * NB + bk] += 0.5;
+        else counts[0][s] += 0.5;
+      }
+      for (let a = 0; a < S; a++) {
+        const r = pairJ.subarray(a * Sc, a * Sc + Sc), t = counts[ctxOf[a]];
+        for (let c = 0; c < Sc; c++) if (r[c]) t[c] += r[c];
+      }
+      for (let c = 1; c < C; c++) counts[c][ESC] = 1;
+      tables = counts.map((c) => buildHuff(c));
+      lenOf = tables.map((t) => Float64Array.from({ length: Sc }, (_, s) => symLen(t, s)));
+      sizes(Sz);
+      U.set(Sz);
+      settle();
+    }
+    for (let j = 0; j < N; j++) if (idx[j] && !Number.isFinite(lenOf[ctxAt(j)][cidOf(j)])) escapes++;
+  }
   const pages = nPer.length;
   const stride = 2 ** w;
   const gid = (j) => page[j] * stride + idx[j];
@@ -247,12 +318,13 @@ export function encodePaged(corpus, opt) {
       bw.write(nPer[curPage], w);
       bw.write(nLin[curPage], w);
     }
-    const start = bw.len, s = sym[j];
-    writeSym(bw, tables[idx[j] === 0 ? 0 : ctxOf[sym[j - 1]]], s);
+    const start = bw.len, s = sym[j], c = cidOf(j), ctx = ctxAt(j);
+    if (jointOn && ctx && !Number.isFinite(lenOf[ctx][c])) { writeSym(bw, tables[ctx], ESC); writeSym(bw, tables[0], c); }
+    else writeSym(bw, tables[ctx], c);
     if (hasRow(s)) bw.write(row[j], rowBits);
     if (hasLink(s)) {
       const [d, v, range] = linkField(j), bk = bucketOf(d);
-      writeSym(bw, distTable, bk);
+      if (!jointOn) writeSym(bw, distTable, bk);
       bw.write(d - bucketBase(bk), bucketExtra(bk));
       writeTrunc(bw, v, range);
     }
@@ -265,7 +337,8 @@ export function encodePaged(corpus, opt) {
   const enc = new TextEncoder();
   const pw = bitsFor(pages);
   const params = new BitWriter();
-  [[1, 8], [fold ? 1 : 0, 8], [opt.lexicon === "bytes" ? 0 : 1, 8], [pageBytes, 16], [w, 8], [rows.length, 24], [pages, 24], [D, 16], [C, 16], [corpus.books.length, 8], [wl, 8]]
+  // version 1; version 2 adds the bucket count of joint codes
+  [[jointOn ? 2 : 1, 8], [fold ? 1 : 0, 8], [opt.lexicon === "bytes" ? 0 : 1, 8], [pageBytes, 16], [w, 8], [rows.length, 24], [pages, 24], [D, 16], [C, 16], [corpus.books.length, 8], [wl, 8], ...(jointOn ? [[NB, 8]] : [])]
     .forEach(([v, k]) => params.write(v, k));
   const directSec = [];
   for (const t of direct) {
@@ -275,8 +348,8 @@ export function encodePaged(corpus, opt) {
   const ctxSec = new BitWriter();
   for (const s of own) ctxSec.write(s, 16);
   const tabSec = new BitWriter();
-  for (const t of tables) writeHuff(tabSec, t, S);
-  writeHuff(tabSec, distTable, BUCKETS);
+  for (const t of tables) writeHuff(tabSec, t, Sc);
+  if (!jointOn) writeHuff(tabSec, distTable, BUCKETS);
   // first occurrence: page, and number among that page's linked entries
   const firstOf = rows.map((r) => { const j = slotAt[r.cs[0]]; return page[j] * 2 ** wl + lidx[j]; });
   const lex = opt.lexicon === "bytes" ? lexiconBytes(rows, firstOf) : lexiconPacked(rows, firstOf, fold, pw, wl);
@@ -322,7 +395,7 @@ export function encodePaged(corpus, opt) {
     else { rowEntryBits += Sz[j]; if (hasLink(s)) links++; }
     if (hasLink(s)) {
       const [d, v, range] = linkField(j), bk = bucketOf(d);
-      const b = distLen[bk] + bucketExtra(bk) + truncLen(v, range);
+      const b = (jointOn ? 0 : distLen[bk]) + bucketExtra(bk) + truncLen(v, range);
       linkBits += b;
       if (d === 0) { same++; sameBits += b; }
     }
@@ -345,25 +418,26 @@ export function encodePaged(corpus, opt) {
       bitsPerDirect: directBits / directN, bitsPerLinkedEntry: rowEntryBits / (N - directN), bitsPerLinkField: linkBits / links,
       padBytes: Math.round(padBits / 8), headerBytes: Math.round((pages * hdr) / 8), layoutPasses: passes,
       linksSamePage: same / links, bitsPerSamePageLink: sameBits / same, contextTables: own.length,
+      joint: jointOn, escapes, symbols: Sc, spareBits: spareUsed,
       avgHops: hops / linked,
     },
   };
 }
 
 /** Previous symbols whose own code table saves more bits than storing it costs. */
-function chooseContexts(pair, S, symCount) {
-  const sb = bitsFor(S + 1), ib = bitsFor(S);
-  const tableBits = (L) => { let n = 0; for (const l of L) if (l) n++; return sb + 1 + Math.min(S * 5, Math.max(n, 1) * (ib + 5)); };
-  const cost = (c, L) => { let b = 0; for (let s = 0; s < S; s++) if (c[s]) b += c[s] * L[s]; return b; };
+function chooseContexts(pair, S, Sc, symCount) {
+  const sb = bitsFor(Sc + 1), ib = bitsFor(Sc);
+  const tableBits = (L) => { let n = 0; for (const l of L) if (l) n++; return sb + 1 + Math.min(Sc * 5, Math.max(n, 1) * (ib + 5)); };
+  const cost = (c, L) => { let b = 0; for (let s = 0; s < Sc; s++) if (c[s]) b += c[s] * L[s]; return b; };
   const cands = [];
   for (let a = 0; a < S; a++) if (symCount[a] > 0) cands.push(a);
-  const own = cands.map((a) => { const r = pair.subarray(a * S, a * S + S); return { a, r, L: huffLengths(r) }; });
+  const own = cands.map((a) => { const r = pair.subarray(a * Sc, a * Sc + Sc); return { a, r, L: huffLengths(r) }; });
   let pick = new Set();
   for (let it = 0; it < 6; it++) {
     // the shared table: successors of every symbol without its own table
-    const shared = new Float64Array(S);
-    for (const { a, r } of own) if (!pick.has(a)) for (let s = 0; s < S; s++) shared[s] += r[s];
-    for (let s = 0; s < S; s++) if (symCount[s] > 0) shared[s] += 0.25; // keep a code for anything
+    const shared = new Float64Array(Sc);
+    for (const { a, r } of own) if (!pick.has(a)) for (let s = 0; s < Sc; s++) shared[s] += r[s];
+    for (let s = 0; s < Sc; s++) if (Sc === S ? symCount[s] > 0 : shared[s] > 0) shared[s] += 0.25; // keep a code for anything
     const LS = huffLengths(shared);
     const next = new Set(own.filter(({ r, L }) => cost(r, LS) - cost(r, L) - tableBits(L) > 0).map((x) => x.a));
     const same = next.size === pick.size && [...next].every((a) => pick.has(a));

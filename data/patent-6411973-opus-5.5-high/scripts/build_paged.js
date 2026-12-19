@@ -140,6 +140,9 @@ async function main() {
   const TUNED = { ...FINAL, pageBytes: bestPages };
   const ctx = [0, 16, 64, Infinity, "auto"].map((n) => submit(`contexts ${n}`, { ...TUNED, contexts: n })
     .then((r) => ({ contexts: n === Infinity ? "all" : n, own: r.stats.contextTables, total: r.total, tables: r.sizes.tables, text: r.sizes.text })));
+  // the page distance's bucket coded inside the symbol, by the entry before (as YLK1 does)
+  const jointRun = submit("joint distance codes", { ...TUNED, joint: true })
+    .then((r) => ({ total: r.total, tables: r.sizes.tables, text: r.sizes.text, lexicon: r.sizes.lexicon, padBytes: r.stats.padBytes, contexts: r.stats.contextTables, escapes: r.stats.escapes, bitsPerLinkedEntry: r.stats.bitsPerLinkedEntry, bitsPerDirect: r.stats.bitsPerDirect }));
   const phr = [0, 16, 64, 256].map((n) => submit(`${n} phrases`, { ...TUNED, phrases: phrasesFor("fn", STOP, n) }).then((r) => ({ phrases: n, total: r.total })));
 
   // ---- idea 5: the stop list again, now that direct words cost bits
@@ -159,6 +162,7 @@ async function main() {
   out.steps = await Promise.all(steps);
   out.sweeps.contexts = await Promise.all(ctx);
   out.sweeps.phrases = await Promise.all(phr);
+  out.sweeps.joint = await jointRun;
   out.sweeps.stop = await Promise.all(stop);
   out.extraStop = EXTRA;
 

@@ -228,6 +228,20 @@ and locates every verse:
   searched. Adding 17 frequent words nobody searches for (thereof, away,
   forth, according, again ...) saves only 4 KB, so the page keeps the
   function words.
+- **Distance inside the symbol** (`joint: true`). YLK1, an earlier
+  rebuild of the same patent, codes a link's distance bucket as part of the
+  symbol, in the table chosen by the entry before. Done here, with an escape
+  to the page-start table for codes a context lacks, a searchable word costs
+  12.8 bits instead of 13.3, but the tables grow from 18.8 to 22.3 KB, fewer
+  previous symbols earn a table of their own (206), and because a link's
+  code now depends on the layout, pages settle with more spare bits (empty
+  page ends 13.7 KB instead of 6.9). Net: 991,391 bytes, 1.6 KB smaller, for
+  three times the encode time. Not used.
+- **What the pages cost.** Page headers (4.4 KB) and empty page ends
+  (6.9 KB) are 11.3 KB. Counting links in linked entries instead of naming a
+  page and an entry number would save about 11 KB more, but then a reader
+  could not jump to a page. The pages stay: a reader decodes one page per
+  hop, from its start, as a ROM reader would.
 - **Phrases** matter less once codes depend on the previous symbol: 0
   phrases 995,132, 16 phrases 992,818, 64 phrases 992,975.
 

@@ -34,6 +34,7 @@ for (const [name, opt] of [
   ["order 0, byte lexicon", { contexts: 0, lexicon: "bytes" }],
   ["contexts, packed lexicon", { contexts: Infinity, lexicon: "packed" }],
   ["case folding, tiny pages", { contexts: 8, lexicon: "packed", caseFold: true, pageBytes: 16 }],
+  ["joint distance codes, tiny pages", { contexts: "auto", lexicon: "packed", caseFold: true, pageBytes: 16, joint: true }],
 ]) {
   test(`paged: ${name}`, () => {
     const corpus = parseVPL(VPL);

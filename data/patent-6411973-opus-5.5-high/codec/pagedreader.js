@@ -23,9 +23,15 @@ export class PagedText {
     this.sizes = { header: 8 + u8[6] * 9 };
     for (const k in sec) this.sizes[names[k]] = sec[k].length;
     const pr = new BitReader(sec[1]);
-    const [, fold, packed, pageBytes, w, nRows, pages, D, C, nBooks, wl] = [8, 8, 8, 16, 8, 24, 24, 16, 16, 8, 8].map((k) => pr.read(k));
-    Object.assign(this, { fold: !!fold, packed: !!packed, pageBytes, pageBits: pageBytes * 8, w, wl, stride: 2 ** w, pages, D, markers: true, mode: "paged" });
+    const [ver, fold, packed, pageBytes, w, nRows, pages, D, C, nBooks, wl] = [8, 8, 8, 16, 8, 24, 24, 16, 16, 8, 8].map((k) => pr.read(k));
+    const joint = ver === 2, NB = joint ? pr.read(8) : 0;
+    Object.assign(this, { fold: !!fold, packed: !!packed, pageBytes, pageBits: pageBytes * 8, w, wl, stride: 2 ** w, pages, D, joint: !!joint, NB, markers: true, mode: "paged" });
     this.S = D + 13;
+    // joint files: a linked symbol carries its distance bucket; the last symbol is the escape
+    this.linkBases = [];
+    for (let s = D; s < this.S; s++) if (this.hasLink(s)) this.linkBases.push(s);
+    this.Sc = this.joint ? this.S + this.linkBases.length * NB + 1 : this.S;
+    this.ESC = this.joint ? this.Sc - 1 : -1;
     this.rowBits = bitsFor(nRows);
     this.text = sec[7];
     this.endId = pages * this.stride;
@@ -35,8 +41,8 @@ export class PagedText {
     const cr = new BitReader(sec[3]);
     for (let i = 0; i < C - 2; i++) this.ctxOf[cr.read(16)] = 2 + i;
     const tr = new BitReader(sec[4]);
-    this.tables = Array.from({ length: C }, () => readHuff(tr, this.S));
-    this.distTable = readHuff(tr, BUCKETS);
+    this.tables = Array.from({ length: C }, () => readHuff(tr, this.Sc));
+    if (!this.joint) this.distTable = readHuff(tr, BUCKETS);
     this.#lexicon(sec[5], nRows);
     this.#books(sec[6], nBooks);
     this.cache = new Map();
@@ -123,14 +129,16 @@ export class PagedText {
     pg = { n, nL, sym: new Int16Array(n), row: new Int32Array(n).fill(-1), tp: new Int32Array(n).fill(-1), tm: new Int32Array(n), addr: [] };
     let prev = -1;
     for (let k = 0; k < n; k++) {
-      const s = readSym(r, this.tables[k === 0 ? 0 : this.ctxOf[prev]]);
+      let s = readSym(r, this.tables[k === 0 ? 0 : this.ctxOf[prev]]), bk = -1;
+      if (s === this.ESC) s = readSym(r, this.tables[0]);
+      if (this.joint && s >= this.S) { const x = s - this.S; s = this.linkBases[Math.floor(x / this.NB)]; bk = x % this.NB; }
       pg.sym[k] = s;
       const kind = this.kindOf(s);
       const my = pg.addr.length;
       if (kind !== KIND.direct) pg.addr.push(k);
       if (kind === KIND.end || kind === KIND.short) pg.row[k] = r.read(this.rowBits);
       if (kind === KIND.link || kind === KIND.short || kind === KIND.chapter) {
-        const bk = readSym(r, this.distTable);
+        if (!this.joint) bk = readSym(r, this.distTable);
         const d = bucketBase(bk) + r.read(bucketExtra(bk));
         pg.tp[k] = p + d;
         pg.tm[k] = d === 0 ? my + 1 + readTrunc(r, nL - my - 1) : readTrunc(r, this.linkedOn(p + d));
@@ -141,6 +149,8 @@ export class PagedText {
     this.cache.set(p, pg);
     return pg;
   }
+
+  hasLink(s) { const k = this.kindOf(s); return k === KIND.link || k === KIND.short || k === KIND.chapter; }
 
   kindOf(s) { return s < this.D ? KIND.direct : s === this.D ? KIND.chapter : [KIND.link, KIND.end, KIND.short][Math.floor((s - this.D - 1) / 4)]; }
 
