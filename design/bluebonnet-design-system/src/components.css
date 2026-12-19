@@ -5,6 +5,13 @@
    Two voices: Source Serif 4 for reading (body, headings), IBM Plex Sans Condensed for
    anything you operate or compare (controls, tables, charts, figures). */
 :where(html) { -webkit-text-size-adjust: 100%; }
+/* Widths include padding and border, so width: 100% plus padding never overflows. */
+:where(*, *::before, *::after) { box-sizing: border-box; }
+/* Readers who ask for less motion get none: transitions and animations finish at once (their
+   end events still fire), and smooth scrolling jumps. Script-driven animation has to check too. */
+@media (prefers-reduced-motion: reduce) {
+  :where(*, *::before, *::after) { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
 :where(body) {
   margin: 0;
   background: var(--surface);
@@ -345,7 +352,9 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-controls__more > :not(summary) { margin: 0 0 var(--space-2); max-width: var(--measure-text); }
 .bb-control:has(> .bb-field__control:disabled) > .bb-control__label { opacity: .6; }
 /* Segmented control: buttons with aria-pressed, or radio inputs with a span after each. */
-.bb-seg { display: inline-flex; border: var(--border-control); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
+/* Wraps onto more rows when the row is too narrow (phones). Separators are 1px shadows on each item's
+   left and top; the ones on the outer edge are clipped, so a wrapped row keeps a full grid of hairlines. */
+.bb-seg { display: inline-flex; flex-wrap: wrap; max-width: 100%; border: var(--border-control); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
 .bb-seg > button, .bb-seg > label > span {
   appearance: none; border: 0; margin: 0; background: transparent; color: var(--ink); cursor: pointer;
   display: inline-flex; align-items: center; min-height: var(--control-h-md); padding: 0 var(--space-3);
@@ -353,7 +362,9 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 }
 .bb-seg > label { display: inline-flex; margin: 0; }
 .bb-seg > label > input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
-.bb-seg > :is(button, label) + :is(button, label) { border-left: var(--rule-hair); }
+.bb-seg > :is(button, label) { flex: 1 1 auto; box-shadow: -1px 0 0 var(--line), 0 -1px 0 var(--line); }
+.bb-seg > button, .bb-seg > label > span { justify-content: center; }
+.bb-seg > label > span { flex: 1; }
 .bb-seg > button:is(:hover, .is-hover):not([aria-pressed="true"]), .bb-seg > label:hover > input:not(:checked) + span { background: var(--bluebonnet-soft); }
 .bb-seg > button[aria-pressed="true"], .bb-seg > label > input:checked + span { background: var(--bluebonnet); color: var(--on-bluebonnet); font-weight: 600; }
 .bb-seg > button:focus-visible, .bb-seg > label > input:focus-visible + span { outline: var(--focus-ring); outline-offset: -4px; }
@@ -796,8 +807,10 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-margin { display: block; margin: var(--space-2) 0 var(--space-3); padding-left: var(--space-3); border-left: 2px solid var(--line); font: var(--text-small); color: var(--ink-muted); }
 .bb-margin b, .bb-margin strong { color: var(--ink); }
 @media (min-width: 72rem) {
-  /* Absolute, not floated: grid items contain their floats, which would stretch the paragraph. */
-  .bb-report > :has(> .bb-margin) { position: relative; }
+  /* Absolute, not floated: grid items contain their floats, which would stretch the paragraph.
+     The note anchors to its own paragraph at any depth (text filled in by script into a wrapper,
+     a section), as long as that paragraph is text-column wide. */
+  .bb-report :has(> .bb-margin) { position: relative; }
   .bb-report .bb-margin {
     position: absolute; top: 0; left: calc(100% + var(--space-8)); width: calc(var(--bb-margin) - var(--space-8));
     margin: 4px 0 0; padding: 0; border: 0;

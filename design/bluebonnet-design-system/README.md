@@ -349,7 +349,7 @@ Set `font-weight` after the shorthand when you need a different weight. Styles w
 
 ## Space, shape and depth
 
-- Spacing runs on a 4px base: `space-1` 4, `space-2` 8, `space-3` 12, `space-4` 16, `space-6` 24, `space-8` 32, `space-12` 48. Lay out groups with flex or grid `gap` using these steps instead of margins.
+- Spacing runs on a 4px base: `space-1` 4, `space-2` 8, `space-3` 12, `space-4` 16, `space-5` 20, `space-6` 24, `space-8` 32, `space-10` 40, `space-12` 48, `space-16` 64. Lay out groups with flex or grid `gap` using these steps instead of margins.
 - Page gutters are at least `space-4` on phones and `space-6` from tablet width up.
 - Corners are nearly square: `radius-sm` (2px) for checkboxes, badges and bars; `radius-md` (3px) for buttons, inputs and alerts; `radius-lg` (4px) for dialogs and popovers; `radius-pill` for radios and dots.
 - Separate things with rules, not boxes, and use the rule tokens rather than writing borders: `--rule-heavy` (2px ink) opens a table, a stat strip, a takeaway or a figure group; `--rule-thin` (1px ink) closes a table header and a table; `--rule-hair` (1px line) separates rows; `--rule-double` closes a report header. `--border-control` is the edge of anything a person operates.

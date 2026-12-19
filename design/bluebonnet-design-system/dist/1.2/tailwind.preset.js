@@ -88,6 +88,7 @@ module.exports = {
         "bb-2": "var(--space-2)",
         "bb-3": "var(--space-3)",
         "bb-4": "var(--space-4)",
+        "bb-5": "var(--space-5)",
         "bb-6": "var(--space-6)",
         "bb-8": "var(--space-8)",
         "bb-10": "var(--space-10)",
