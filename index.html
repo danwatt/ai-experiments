@@ -5,132 +5,113 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>AI Experiments</title>
   <link rel="stylesheet" href="design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
-  <script>try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}</script>
   <style>
-    /* Page aliases onto Bluebonnet tokens (design/bluebonnet-design-system/). Theme follows the OS. */
-    :root {
-      --paper: var(--surface); --paper-2: var(--surface-sunken); --ink-2: var(--ink-muted); --rule: var(--line);
-      --accent: var(--bluebonnet); --card: var(--surface-raised);
-      --opus: var(--firewheel); --sonnet: var(--winecup); --haiku: var(--success); --gpt: var(--bluebonnet); --astra: var(--paintbrush); --other: var(--line-strong);
-      --mono: var(--font-mono); --display: var(--font-display);
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 var(--font-body); }
-    a, a:visited { color: inherit; }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
-    @media (max-width: 600px) { .wrap { padding: 0 16px; } }
+    /* Landing page on Bluebonnet 1.2 (design/bluebonnet-design-system/): tokens, base layer, bb-container,
+       bb-controls, bb-chips, bb-badge, bb-seg and bb-head__tools. What's left here is the page's own look. */
+    :root { --opus: var(--firewheel); --sonnet: var(--winecup); --haiku: var(--success); --gpt: var(--bluebonnet); --astra: var(--paintbrush); --other: var(--line-strong); }
+    img { height: auto; }
+    /* bb-container's bottom padding is for the end of a page; the masthead and filter bar sit above more content */
+    .mast > .bb-container, .filters > .bb-container { padding-bottom: 0; }
 
     /* Masthead */
-    .mast { border-bottom: 3px double var(--rule); padding: 56px 0 28px; }
-    .kicker { font: 600 12px/16px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
-    h1 { font: 700 clamp(44px, 8vw, 96px)/.95 var(--display); letter-spacing: -.035em; margin: 14px 0 18px; }
-    h1 em { font-style: normal; font-weight: 400; color: var(--accent); }
-    .lede { max-width: 620px; font-size: 18px; color: var(--ink-2); margin: 0; }
-    .stats { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 28px; font: 500 13px var(--mono); color: var(--ink-2); }
-    .stats b { display: block; font: 700 28px/1.2 var(--display); color: var(--ink); }
+    .mast { border-bottom: 3px double var(--line); padding: 56px 0 28px; margin-bottom: var(--space-6); }
+    .kicker { font: 600 12px/16px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--bluebonnet); }
+    h1 { font: 700 clamp(44px, 8vw, 96px)/.95 var(--font-display); letter-spacing: -.035em; margin: 14px 0 18px; }
+    h1 em { font-style: normal; font-weight: 400; color: var(--bluebonnet); }
+    .lede { max-width: 620px; font-size: 18px; color: var(--ink-muted); margin: 0; }
+    .stats { display: flex; gap: 32px; flex-wrap: wrap; margin-top: 28px; font: 500 13px var(--font-mono); color: var(--ink-muted); }
+    .stats b { display: block; font: 700 28px/1.2 var(--font-display); color: var(--ink); }
+    /* two switches don't fit beside the kicker on a phone: give them their own line instead of an indented float */
+    @media (max-width: 600px) { .mast .bb-head__tools { float: none; margin: 0 0 var(--space-6); } }
 
-    img { height: auto; }
-
-    /* Filters */
-    .filters { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(6px); border-block: 1px solid var(--rule); padding: 12px 0; margin-top: 24px; }
-    .filters .wrap + .wrap { margin-top: 8px; }
-    .filters .wrap { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .filters span { font: 500 12px var(--mono); color: var(--ink-2); margin-right: 4px; }
-    .chip { font: 500 13px var(--font-ui); transition: background-color .12s, color .12s, border-color .12s; border: 1px solid var(--rule); background: var(--card); color: var(--ink); padding: 5px 12px; border-radius: 999px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
-    .chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--other)); }
-    .chip:hover { border-color: var(--line-strong); }
-    .chip[aria-pressed="true"] { background: var(--bluebonnet); color: var(--on-bluebonnet); border-color: var(--bluebonnet); }
-    .chip[aria-pressed="true"] i { box-shadow: 0 0 0 1.5px var(--on-bluebonnet); }
+    /* Filters: the model dot stays visible on the pressed (bluebonnet) chip */
+    .bb-chip[aria-pressed="true"] .bb-chip__dot { box-shadow: 0 0 0 1.5px var(--on-bluebonnet); }
 
     /* Sections */
-    section.chapter { display: grid; grid-template-columns: 200px 1fr; gap: 32px; padding: 44px 0; border-bottom: 1px solid var(--rule); }
+    section.chapter { display: grid; grid-template-columns: 200px 1fr; gap: 32px; padding: 44px 0; border-bottom: 1px solid var(--line); }
     @media (max-width: 820px) { section.chapter { grid-template-columns: 1fr; gap: 16px; } }
-    .chapter-head { position: sticky; top: 104px; align-self: start; padding: 14px 16px 16px; margin: 0 -16px; border-radius: var(--radius-md);
-      background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: blur(8px) saturate(.8); backdrop-filter: blur(8px) saturate(.8); }
+    .chapter-head { position: sticky; top: calc(var(--filters-h, 104px) + var(--space-2)); align-self: start; padding: 14px 16px 16px; margin: 0 -16px; border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(8px) saturate(.8); backdrop-filter: blur(8px) saturate(.8); }
     @media (max-width: 820px) { .chapter-head { position: static; } }
-    .num { font: 500 13px var(--mono); color: var(--paintbrush); }
-    .chapter h2 { font: 700 26px/1.15 var(--display); margin: 6px 0 8px; }
-    .chapter-head p { margin: 0; text-wrap: pretty; font-size: 14px; color: var(--ink-2); }
+    .num { font: 500 13px var(--font-mono); color: var(--paintbrush); }
+    .chapter h2 { font: 700 26px/1.15 var(--font-display); margin: 6px 0 8px; }
+    .chapter-head p { margin: 0; text-wrap: pretty; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
-    .card { position: relative; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-1); transition: border-color .12s; }
+    .card { position: relative; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-1); transition: border-color .12s; }
     .card:hover { border-color: var(--bluebonnet); }
-    .card img, .card .noimg { width: 100%; aspect-ratio: 8/5; object-fit: cover; display: block; background: var(--paper-2); border-bottom: 1px solid var(--rule); }
-    .noimg { display: grid; place-items: center; font: 700 28px var(--display); color: var(--ink-2); }
+    .card img, .card .noimg { width: 100%; aspect-ratio: 8/5; object-fit: cover; display: block; background: var(--surface-sunken); border-bottom: 1px solid var(--line); }
+    .noimg { display: grid; place-items: center; font: 700 28px var(--font-display); color: var(--ink-muted); }
     .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .card h3 { font: 600 19px/1.25 var(--display); margin: 0; }
-    .card h3 a { text-decoration: none; }
+    .card h3 { font: 600 19px/1.25 var(--font-display); margin: 0; }
+    .card h3 a, .card h3 a:visited { color: inherit; text-decoration: none; }
     .card h3 a::after { content: ""; position: absolute; inset: 0; }
-    .card p { margin: 0; font-size: 14px; color: var(--ink-2); }
+    .card p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
     .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
-    .tag { font: 500 11px var(--mono); padding: 2px 8px; border-radius: var(--radius-sm); background: var(--surface-sunken); color: var(--ink-muted); display: inline-flex; gap: 5px; align-items: center; }
-    .tag i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
-    .links { font: 12px var(--mono); display: flex; gap: 12px; flex-wrap: wrap; }
-    .links a { position: relative; z-index: 1; color: var(--accent); text-decoration: none; }
-    .links a:hover { text-decoration: underline; color: var(--bluebonnet-deep); }
-    .links a:visited { color: var(--link-visited); }
+    .links { font: 12px var(--font-mono); display: flex; gap: 12px; flex-wrap: wrap; }
+    .links a { position: relative; z-index: 1; text-decoration: none; }
+    .links a:hover { text-decoration: underline; }
     .card[hidden], .chapter[hidden] { display: none; }
 
     #field-bg, #grid-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
     #field-bg[hidden], #grid-bg[hidden] { display: none; }
     #grid-bg { opacity: .3; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 100%); }
-    .mast .wrap { position: relative; }
-    .prefs { position: absolute; top: 0; right: 24px; display: grid; grid-template-columns: auto auto; gap: 8px 10px; align-items: center; justify-items: start; }
-    .prefs > div { display: flex; gap: 6px; }
-    .prefs span { font: 500 12px var(--mono); color: var(--ink-2); justify-self: end; }
-    @media (max-width: 700px) { .prefs { position: static; margin-top: 24px; } .prefs span { justify-self: start; } }
-    footer { padding: 40px 0 64px; font-size: 13px; color: var(--ink-2); }
-    footer p { display: inline-block; margin: 0; padding: 8px 14px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--paper) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-    code { font-family: var(--mono); font-size: .9em; }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    footer { font-size: 13px; line-height: 1.6; color: var(--ink-muted); }
+    footer p { display: inline-block; margin: 0; padding: 8px 14px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   </style>
 </head>
 <body>
   <canvas id="field-bg" aria-hidden="true" hidden></canvas>
   <canvas id="grid-bg" aria-hidden="true" hidden></canvas>
   <header class="mast">
-    <div class="wrap">
+    <div class="bb-container">
+      <div class="bb-head__tools">
+        <div class="bb-seg" id="bg-pick" role="group" aria-label="Background"><button type="button" data-value="flowers" aria-pressed="true">Wildflowers</button><button type="button" data-value="grid" aria-pressed="false">City grid</button></div>
+        <div id="theme-pick" data-bb-theme-key="theme"></div>
+        <script src="design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
+      </div>
       <div class="kicker">Lab notebook · one prompt at a time</div>
       <h1>AI <em>Experiments</em></h1>
       <p class="lede">Small projects built with different models and effort levels. Most are a single static page; many come with the full prompt that made them.</p>
       <div class="stats" id="stats"></div>
-      <div class="prefs">
-        <span id="bg-label">Background</span><div class="backdrop-pick" role="group" aria-labelledby="bg-label"><button class="chip" data-bg="flowers">Wildflowers</button><button class="chip" data-bg="grid">City grid</button></div>
-        <span id="theme-label">Theme</span><div class="theme-pick" role="group" aria-labelledby="theme-label"><button class="chip" data-theme-pick="auto">Auto</button><button class="chip" data-theme-pick="light">Light</button><button class="chip" data-theme-pick="dark">Dark</button></div>
-      </div>
     </div>
   </header>
 
-  <nav class="filters" aria-label="Filters"><div class="wrap" id="filters"><span>Model</span></div><div class="wrap" id="turn-filters"><span>Turns</span></div></nav>
+  <nav class="filters bb-controls bb-controls--sticky" aria-label="Filters">
+    <div class="bb-container bb-controls__row">
+      <div class="bb-control"><span class="bb-control__label" id="model-label">Model</span><div class="bb-chips bb-chips--pill" id="filters" role="group" aria-labelledby="model-label"></div></div>
+      <div class="bb-control"><span class="bb-control__label" id="turns-label">Turns</span><div class="bb-chips bb-chips--pill" id="turn-filters" role="group" aria-labelledby="turns-label"></div></div>
+    </div>
+  </nav>
 
-  <main class="wrap" id="chapters"></main>
+  <main class="bb-container" id="chapters"></main>
 
-  <footer class="wrap"><p>Demos are grouped into one folder per section. Prompt and README pages are rendered from Markdown by the Pages build (<code>scripts/render-md.sh</code>).</p></footer>
+  <footer class="bb-container"><p>Demos are grouped into one folder per section. Prompt and README pages are rendered from Markdown by the Pages build (<code>scripts/render-md.sh</code>).</p></footer>
 
   <script src="wildflower-bg.js"></script>
   <script src="grid-bg.js"></script>
   <script src="demos.js"></script>
-  <script>
+  <script type="module">
+    import { segmented, themeToggle } from "./design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+
     // Background: wildflower field or wireframe city grid, remembered per browser.
-    const pickBackdrop = name => {
-      if (!BACKDROPS[name]) name = "flowers";
+    const showBackdrop = name => {
       for (const [k, b] of Object.entries(BACKDROPS)) { b.canvas.hidden = k !== name; k === name ? b.start() : b.stop(); }
-      document.querySelectorAll(".backdrop-pick .chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.bg === name));
       try { localStorage.setItem("backdrop", name); } catch {}
     };
-    document.querySelectorAll(".backdrop-pick .chip").forEach(b => b.onclick = () => pickBackdrop(b.dataset.bg));
     let savedBackdrop = null; try { savedBackdrop = localStorage.getItem("backdrop"); } catch {}
-    pickBackdrop(savedBackdrop || "flowers");
+    if (!BACKDROPS[savedBackdrop]) savedBackdrop = "flowers";
+    segmented(document.getElementById("bg-pick"), { value: savedBackdrop, onChange: showBackdrop });
+    showBackdrop(savedBackdrop);
 
     // Theme: Auto follows the OS; Light and Dark set data-theme, which the Bluebonnet tokens honor.
-    const pickTheme = name => {
-      const root = document.documentElement;
-      if (name === "light" || name === "dark") root.dataset.theme = name; else { name = "auto"; delete root.dataset.theme; }
-      document.querySelectorAll(".theme-pick .chip").forEach(x => x.setAttribute("aria-pressed", x.dataset.themePick === name));
-      try { name === "auto" ? localStorage.removeItem("theme") : localStorage.setItem("theme", name); } catch {}
+    // bluebonnet-theme.js drew the switch and applied the saved choice; themeToggle takes it over.
+    themeToggle(document.getElementById("theme-pick"), { key: "theme", onChange: () => {
       for (const b of Object.values(BACKDROPS)) if (!b.canvas.hidden) b.start(); // re-read colors
-    };
-    document.querySelectorAll(".theme-pick .chip").forEach(b => b.onclick = () => pickTheme(b.dataset.themePick));
-    pickTheme(document.documentElement.dataset.theme);
+    } });
+
+    // Chapter heads stick just under the filter bar, however many rows its chips wrap to.
+    const filters = document.querySelector(".filters");
+    new ResizeObserver(() => document.documentElement.style.setProperty("--filters-h", filters.offsetHeight + "px")).observe(filters);
 
     const COLOR = { "Opus 5.5": "--opus", "Sonnet 5.5": "--sonnet", "Haiku 5.5": "--haiku", "GPT 6.1 Sol": "--gpt", "Astra 6": "--astra" };
     const c = m => `var(${COLOR[m] || "--other"})`;
@@ -159,13 +140,13 @@
     };
     const addChips = (box, labels, onPick, html) => labels.forEach((l, i) => {
       const b = document.createElement("button");
-      b.className = "chip"; b.setAttribute("aria-pressed", i === 0);
+      b.type = "button"; b.className = "bb-chip"; b.setAttribute("aria-pressed", i === 0);
       b.innerHTML = html(l, i);
-      b.onclick = () => { box.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); onPick(l, i); applyFilters(); };
+      b.onclick = () => { box.querySelectorAll(".bb-chip").forEach(x => x.setAttribute("aria-pressed", x === b)); onPick(l, i); applyFilters(); };
       box.appendChild(b);
     });
     addChips(document.getElementById("filters"), ["All", ...models], m => sel.model = m,
-      m => (m === "All" ? "" : `<i style="--c:${c(m)}"></i>`) + esc(m));
+      m => (m === "All" ? "" : `<i class="bb-chip__dot" style="--bb-swatch:${c(m)}"></i>`) + esc(m));
     addChips(document.getElementById("turn-filters"), BUCKETS.map(b => b[0]), (_, i) => sel.bucket = i, esc);
 
     document.getElementById("chapters").innerHTML = Object.entries(SECTIONS).map(([key, sec], i) => `
@@ -182,7 +163,7 @@
               <h3><a href="${d.href}">${esc(d.t)}</a></h3>
               <p>${esc(d.d)}</p>
               ${d.links ? `<div class="links">${d.links.map(([l, h]) => `<a href="${h}">${esc(l)}</a>`).join("")}</div>` : ""}
-              <div class="tags">${d.model ? `<span class="tag" style="--c:${c(d.model)}"><i></i>${esc(d.model)}</span>` : ""}${d.effort ? `<span class="tag">${esc(d.effort)}</span>` : ""}${d.turns ? `<span class="tag">${d.turns} ${d.turns === 1 ? "turn" : "turns"}</span>` : ""}</div>
+              <div class="tags">${d.model ? `<span class="bb-badge bb-badge--neutral"><i class="bb-badge__dot" style="background:${c(d.model)}"></i>${esc(d.model)}</span>` : ""}${d.effort ? `<span class="bb-badge bb-badge--neutral">${esc(d.effort)}</span>` : ""}${d.turns ? `<span class="bb-badge bb-badge--neutral">${d.turns} ${d.turns === 1 ? "turn" : "turns"}</span>` : ""}</div>
             </div>
           </article>`).join("")}
         </div>
