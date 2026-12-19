@@ -69,6 +69,10 @@
     .stack { display: grid; gap: var(--space-4); }
     .note { font-size: 14px; line-height: 22px; color: var(--ink-muted); margin: var(--space-3) 0 0; }
     .flag { margin-bottom: var(--space-4); }
+    /* Audit summary: ten columns. Headers wrap, the system column keeps its width and stays put while the figures scroll. */
+    .audit-table { --bb-table-bg: var(--surface-raised); }
+    .bb-table.audit-table th.n { white-space: normal; min-width: 5rem; }
+    .audit-table :is(td, th):first-child { min-width: 11rem; }
     .map-panel { --bb-mapgrid-side: 19rem; }
     .map-panel .bb-mapgrid { margin-top: 0; }
     .map-side .meta { margin-bottom: var(--space-3); }

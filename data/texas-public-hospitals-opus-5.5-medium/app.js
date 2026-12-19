@@ -583,13 +583,13 @@ import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
     const sum = (h, k) => Object.values(h.audit.years).reduce((t, a) => t + (a[k] || 0), 0);
     const yrs = h => Object.keys(h.audit.years).sort();
     const cell = (v, spec) => td(`<span class="${v < 0 ? "neg" : ""}">${money(v)}</span>`, spec);
-    const head = `<tr><th scope="col">System</th><th scope="col" class="n">Operating result</th><th scope="col" class="n">Property tax</th><th scope="col" class="n">Investment return</th><th scope="col" class="n">Change in net position</th><th scope="col" class="n">Capital spending</th><th scope="col" class="n">Years</th><th scope="col" class="n">Total operating result</th><th scope="col" class="n">Total property tax</th><th scope="col" class="n">Total change in net position</th></tr>`;
+    const head = `<tr><th scope="col">System</th><th scope="col" class="n">Operating result</th><th scope="col" class="n">Property tax</th><th scope="col" class="n">Investment return</th><th scope="col" class="n">Change in net position</th><th scope="col" class="n">Capital spending</th><th scope="col" class="n">Years</th><th scope="col" class="n">Operating result</th><th scope="col" class="n">Property tax</th><th scope="col" class="n">Change in net position</th></tr>`;
     const body = sys.map(h => {
       const a = auditYear(h, D.last) || {}, y = yrs(h);
       return `<tr data-id="${h.id}" tabindex="0"><td><b>${esc(h.name)}</b><span class="sub">${esc(h.audit.entity.split(" d/b/a")[0])}</span></td>${["opInc", "tax", "invest", "chg", "capex"].map(k => cell(a[k], auditSrc(h, D.last, k))).join("")}<td class="n">FY${y[0].slice(2)}–${y[y.length - 1].slice(2)}</td>${["opInc", "tax", "chg"].map(k => cell(sum(h, k), auditSrc(h, y, k))).join("")}</tr>`;
     }).join("");
     const el = document.getElementById("auditSummary");
-    el.innerHTML = `<table class="bb-table"><thead><tr><th></th><th colspan="5" scope="colgroup" class="n">FY${D.last}</th><th colspan="4" scope="colgroup" class="n">All audited years</th></tr>${head}</thead><tbody>${body}</tbody></table>`;
+    el.innerHTML = `<table class="bb-table bb-table--sticky audit-table"><thead><tr><th></th><th colspan="5" scope="colgroup" class="n">FY${D.last}</th><th colspan="4" scope="colgroup" class="n">All audited years</th></tr>${head}</thead><tbody>${body}</tbody></table>`;
     el.querySelectorAll("tbody tr").forEach(tr => {
       tr.style.cursor = "pointer";
       tr.addEventListener("click", () => openDetail(tr.dataset.id, true));
