@@ -26,6 +26,10 @@ DEFAULTS = {
     "transit_exclude": [],
     "sources": [],
     "out": "index.html",
+    # "link": a <link> to the repo's versioned Bluebonnet stylesheet (dist/<version>/bluebonnet.css), so
+    # Bluebonnet fixes reach the page without a rebuild. "inline": copy it in, for a page that has to
+    # stand alone outside this repo. Any other value is used as the stylesheet's href.
+    "bluebonnet_css": "link",
     "walk_speed": None,  # in units per hour; default 3 mph / 4.8 km/h
     "walk_max_to_start": None,  # minutes: optional; lots farther than this from the start are left off
     "walk_max_to_course": 5,  # minutes: ...or farther than this from the course

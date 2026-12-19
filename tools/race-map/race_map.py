@@ -129,6 +129,7 @@ EXAMPLES = """
 #   - [Race page, https://example.com/race]
 # home: ../../                 # link back from the kicker line
 # out: index.html
+# bluebonnet_css: link        # link (default) the repo's dist/1.2 stylesheet, or inline it for a standalone page
 """
 
 
@@ -161,21 +162,29 @@ def cmd_build(args):
     write_page(cfg, data, args)
 
 
-def write_page(cfg, data, args):
-    css = ""
-    for p in BLUEBONNET_CANDIDATES:
-        if p and os.path.exists(p):
-            css = open(p).read()
-            break
-    if not css:
+def bluebonnet_css(cfg):
+    """The stylesheet as a <link> (default) or an inlined <style>; see bluebonnet_css in the config."""
+    mode = str(cfg.get("bluebonnet_css") or "link")
+    if mode not in ("link", "inline"):
+        return f'<link rel="stylesheet" href="{mode}">'
+    path = next((p for p in BLUEBONNET_CANDIDATES if p and os.path.exists(p)), "")
+    if not path:
         print("Bluebonnet CSS not found; set BLUEBONNET_CSS. The page will be unstyled.", file=sys.stderr)
+        return ""
+    if mode == "inline":
+        return "<style>\n" + open(path).read() + "\n</style>"
+    href = os.path.relpath(os.path.abspath(path), os.path.dirname(os.path.abspath(cfg["out_path"])))
+    return f'<link rel="stylesheet" href="{href.replace(os.sep, "/")}">'
+
+
+def write_page(cfg, data, args):
     tpl = open(os.path.join(HERE, "page", "template.html")).read()
     app = open(os.path.join(HERE, "page", "app.js")).read()
     blob = json.dumps(data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     title = f"{cfg['name']} · course, closures and parking"
     html = (tpl.replace("{{TITLE}}", title.replace("<", "&lt;"))
                .replace("{{BUILT}}", datetime.date.today().isoformat())
-               .replace("{{BLUEBONNET_CSS}}", css)
+               .replace("{{BLUEBONNET_CSS}}", bluebonnet_css(cfg))
                .replace("{{BLUEBONNET_TILES}}", tiles_module())
                .replace("{{APP}}", app)
                .replace("{{DATA}}", blob))

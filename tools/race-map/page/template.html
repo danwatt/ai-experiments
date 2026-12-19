@@ -4,12 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
-<!-- Built by tools/race-map ({{BUILT}}). Data, styles and script (with Bluebonnet's tile colors) are inlined; MapLibre and the base map load from the web. -->
+<!-- Built by tools/race-map ({{BUILT}}). Data, page styles and script (with Bluebonnet's tile colors) are inlined; Bluebonnet's stylesheet (linked, or inlined with bluebonnet_css: inline), MapLibre and the base map load separately. -->
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
-<style>
 {{BLUEBONNET_CSS}}
-</style>
 <style>
   .bb-head__title { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem); }
   .stage { position: relative; height: min(74vh, 780px); min-height: 420px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
