@@ -33,9 +33,6 @@ p { margin: 0 0 var(--space-3); }
 .lede { color: var(--ink-muted); max-width: 75ch; }
 .muted { color: var(--ink-muted); }
 .small { font-size: 14px; line-height: 22px; }
-.card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-6); margin: var(--space-4) 0; }
-.card { --bb-bars-surface: var(--surface-raised); } /* gaps between stacked-bar parts match the card */
-.card > .sub { color: var(--ink-muted); margin-bottom: var(--space-3); max-width: 75ch; font-size: 15px; line-height: 24px; }
 .bb-stats { --bb-stat-min: 10.5rem; margin: var(--space-4) 0 var(--space-2); }
 /* Bluebonnet 1.2: serif for reading (intro, subtitles, callouts); the condensed UI sans for anything you
    operate or compare: controls, figures, legends, bar charts, tables, the school panel and tips. */
@@ -75,7 +72,6 @@ p { margin: 0 0 var(--space-3); }
 .bb-table tr.all td { font-style: italic; }
 .bb-table-wrap + .note, .bb-table-wrap { margin-top: var(--space-1); }
 .bb-table-wrap--scroll { max-height: 560px; }
-.card .bb-table { --bb-table-bg: var(--surface-raised); } /* sticky header and first column match the card */
 .heat td.h { color: var(--ink); }
 .heat td.h.inv { color: var(--on-bluebonnet); }
 .heat { font-size: 13px; }
@@ -88,7 +84,6 @@ p { margin: 0 0 var(--space-3); }
 .theme-toggle { float: right; margin: 0 0 8px 12px; }
 .theme-toggle > button { min-height: 32px; }
 @media (max-width: 640px) {
-  .card { padding: var(--space-4); }
   #s-tableFilter { width: 100%; }
   .tag { display: none; }
 }
@@ -117,7 +112,6 @@ p { margin: 0 0 var(--space-3); }
 .maplegend__color { min-width: 14rem; max-width: 18rem; flex: 1 1 14rem; }
 .maplegend .bb-ramp__nodata-swatch { background: var(--neutral); border: 0; border-radius: 50%; width: 10px; height: 10px; }
 .maplegend__dists { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); font-size: 13px; line-height: 18px; color: var(--ink-muted); }
-.panel { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4); background: var(--surface-raised); max-height: 620px; overflow-y: auto; }
 .panel h3 { font-size: 19px; line-height: 26px; margin: 0 0 2px; }
 .panel .meta { font-size: 13px; line-height: 18px; color: var(--ink-muted); margin-bottom: var(--space-3); }
 .panel h4 { font: 600 12px/16px var(--font-ui); letter-spacing: .06em; text-transform: uppercase; margin: var(--space-3) 0 var(--space-1); color: var(--ink-muted); }
@@ -183,9 +177,9 @@ p { margin: 0 0 var(--space-3); }
 <!-- ============================================================ county view -->
 <div class="view" id="view-county">
 <div class="bb-stats" id="c-tiles"></div>
-<section class="card" id="c-rev">
+<section class="bb-panel" id="c-rev">
   <h2>Revenue by level of government</h2>
-  <div class="sub" id="c-revSub"></div>
+  <div class="bb-panel__dek" id="c-revSub"></div>
   <div class="row small" style="margin-bottom:6px">
     <div class="bb-seg" id="c-revView">
       <button data-v="dollars" aria-pressed="true">Dollars</button>
@@ -201,9 +195,9 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-alert bb-alert--plain" id="c-revCallout"></div>
 </section>
 
-<section class="card" id="c-fedtrend">
+<section class="bb-panel" id="c-fedtrend">
   <h2>How much each district leans on federal money</h2>
-  <div class="sub">Federal revenue as a share of all revenue, every fund. Gray lines are the other districts; hover to pick one out, click to follow it.</div>
+  <div class="bb-panel__dek">Federal revenue as a share of all revenue, every fund. Gray lines are the other districts; hover to pick one out, click to follow it.</div>
   <div class="bb-legend bb-legend--inline" id="c-fedShareLegend"></div>
   <div class="fedgrid">
     <div class="chart" id="c-fedShare"></div>
@@ -216,17 +210,17 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-alert bb-alert--plain bb-alert--paintbrush" id="c-fedShareCallout"></div>
 </section>
 
-<section class="card" id="c-fedprog">
+<section class="bb-panel" id="c-fedprog">
   <h2>Federal money by program</h2>
-  <div class="sub" id="c-fedSub"></div>
+  <div class="bb-panel__dek" id="c-fedSub"></div>
   <div class="bb-legend bb-legend--inline" id="c-fedLegend"></div>
   <div id="c-fedBars"></div>
   <div class="bb-alert bb-alert--plain bb-alert--paintbrush" id="c-covidCallout"></div>
 </section>
 
-<section class="card" id="c-meals">
+<section class="bb-panel" id="c-meals">
   <h2>School meals and the SNAP connection</h2>
-  <div class="sub">USDA pays districts a set amount for every meal served, at a free, reduced-price or paid rate. Under the Community Eligibility Provision (CEP), a school serves everyone free and claims a share of meals at the free rate equal to its identified-student percentage (ISP) × 1.6. The ISP is mostly students matched to SNAP. Districts not on CEP claim students who qualify through SNAP matching or a family application. Either way, fewer SNAP households means fewer meals reimbursed at the free rate.</div>
+  <div class="bb-panel__dek">USDA pays districts a set amount for every meal served, at a free, reduced-price or paid rate. Under the Community Eligibility Provision (CEP), a school serves everyone free and claims a share of meals at the free rate equal to its identified-student percentage (ISP) × 1.6. The ISP is mostly students matched to SNAP. Districts not on CEP claim students who qualify through SNAP matching or a family application. Either way, fewer SNAP households means fewer meals reimbursed at the free rate.</div>
   <div class="bb-split" style="--bb-split-min: 24rem">
     <div>
       <h3>Share of students claimed at the free rate: 2024-25 → 2025-26</h3>
@@ -257,23 +251,23 @@ p { margin: 0 0 var(--space-3); }
   </div>
 </section>
 
-<section class="card" id="c-spend">
+<section class="bb-panel" id="c-spend">
   <h2>Spending by function</h2>
-  <div class="sub" id="c-spendSub"></div>
+  <div class="bb-panel__dek" id="c-spendSub"></div>
   <div class="bb-table-wrap" id="c-heat"></div>
   <p class="note">Shading compares districts within each column (stronger blue = higher). Debt and construction swing with bond programs; recapture is what property-wealthy districts pay the state under Texas school finance.</p>
 </section>
 
-<section class="card" id="c-enroll">
+<section class="bb-panel" id="c-enroll">
   <h2>Enrollment</h2>
-  <div class="sub">Fall enrollment indexed to FY2011 = 100. Per-student numbers above divide by this enrollment, so a shrinking district's per-student figures rise even when its budget doesn't.</div>
+  <div class="bb-panel__dek">Fall enrollment indexed to FY2011 = 100. Per-student numbers above divide by this enrollment, so a shrinking district's per-student figures rise even when its budget doesn't.</div>
   <div class="bb-legend bb-legend--inline" id="c-enrLegend"></div>
   <div class="chart" id="c-enrTrend"></div>
 </section>
 
-<section class="card">
+<section class="bb-panel">
   <h2>Data table</h2>
-  <div class="sub" id="c-tableSub"></div>
+  <div class="bb-panel__dek" id="c-tableSub"></div>
   <div class="bb-table-wrap" id="c-table"></div>
 </section>
 </div>
@@ -290,9 +284,9 @@ p { margin: 0 0 var(--space-3); }
   <button class="bb-btn bb-btn--quiet bb-btn--sm" id="d-toSchools"></button>
   <button class="bb-btn bb-btn--quiet bb-btn--sm" id="d-toCounty">Compare with the other 15 districts →</button>
 </div>
-<section class="card" id="d-flow">
+<section class="bb-panel" id="d-flow">
   <h2 id="d-sankeyTitle">Money flow</h2>
-  <div class="sub" id="d-sankeySub"></div>
+  <div class="bb-panel__dek" id="d-sankeySub"></div>
   <div class="bb-legend bb-legend--inline">
     <ul class="bb-legend__items">
       <li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch:var(--local); background:var(--local)"></span>Local</li>
@@ -310,30 +304,30 @@ p { margin: 0 0 var(--space-3); }
   <div class="changes" id="d-changes"></div>
 </section>
 
-<section class="card">
+<section class="bb-panel">
   <h2>Revenue by level of government</h2>
-  <div class="sub" id="d-revSub">Click a bar to move the Sankey to that year.</div>
+  <div class="bb-panel__dek" id="d-revSub">Click a bar to move the Sankey to that year.</div>
   <div class="bb-legend bb-legend--inline" id="d-revLegend"></div>
   <div class="chart" id="d-revChart"></div>
 </section>
 
-<section class="card">
+<section class="bb-panel">
   <h2>Federal money by program</h2>
-  <div class="sub" id="d-fedSub"></div>
+  <div class="bb-panel__dek" id="d-fedSub"></div>
   <div class="bb-legend bb-legend--inline" id="d-fedLegend"></div>
   <div class="chart" id="d-fedChart"></div>
   <div class="bb-alert bb-alert--plain bb-alert--paintbrush small" id="d-fedCallout"></div>
 </section>
 
-<section class="card">
+<section class="bb-panel">
   <h2>Spending by function</h2>
-  <div class="sub">Each panel has its own scale. The dot marks the selected year; the percentage compares the last year shown with the first.</div>
+  <div class="bb-panel__dek">Each panel has its own scale. The dot marks the selected year; the percentage compares the last year shown with the first.</div>
   <div class="multiples" id="d-multiples"></div>
 </section>
 
-<section class="card" id="d-meals">
+<section class="bb-panel" id="d-meals">
   <h2>School meals and the SNAP connection</h2>
-  <div class="sub">USDA pays a district a set amount for every meal served, at a free, reduced-price or paid rate. Under the Community Eligibility Provision (CEP) a school serves everyone free and claims a share of meals at the free rate equal to its identified-student percentage (ISP) × 1.6. The ISP is mostly students <em>directly certified</em> through SNAP, TANF, foster care, homeless or migrant records instead of a paper application. Fewer SNAP households means fewer directly certified students, and that lowers the reimbursement for the same meal.</div>
+  <div class="bb-panel__dek">USDA pays a district a set amount for every meal served, at a free, reduced-price or paid rate. Under the Community Eligibility Provision (CEP) a school serves everyone free and claims a share of meals at the free rate equal to its identified-student percentage (ISP) × 1.6. The ISP is mostly students <em>directly certified</em> through SNAP, TANF, foster care, homeless or migrant records instead of a paper application. Fewer SNAP households means fewer directly certified students, and that lowers the reimbursement for the same meal.</div>
   <p class="bb-alert bb-alert--plain" id="d-mealNone" hidden></p>
   <div id="d-mealBody">
   <div class="bb-stats" id="d-mealTiles"></div>
@@ -377,9 +371,9 @@ p { margin: 0 0 var(--space-3); }
   </div>
 </section>
 
-<section class="card">
+<section class="bb-panel">
   <h2>Data table</h2>
-  <div class="sub">Values in the units selected above.</div>
+  <div class="bb-panel__dek">Values in the units selected above.</div>
   <div class="bb-table-wrap bb-table-wrap--scroll" id="d-table"></div>
 </section>
 </div>
@@ -403,9 +397,9 @@ p { margin: 0 0 var(--space-3); }
     </span></span>
   <button class="bb-btn bb-btn--quiet bb-btn--sm" id="s-toDistrict"></button>
 </div>
-<section class="card" id="s-mapcard">
+<section class="bb-panel" id="s-mapcard">
   <h2 id="s-mapTitle">Map</h2>
-  <div class="sub" id="s-mapSub"></div>
+  <div class="bb-panel__dek" id="s-mapSub"></div>
   <div class="row small" style="margin-bottom:8px">
     <label class="bb-control__label" for="s-metric">Color schools by</label>
     <select class="bb-field__control bb-select" id="s-metric">
@@ -426,13 +420,13 @@ p { margin: 0 0 var(--space-3); }
       <div id="s-map" class="bb-tilemap"></div>
       <div class="maplegend" id="s-mapLegend"></div>
     </div>
-    <div class="panel" id="s-panel"></div>
+    <div class="bb-panel bb-panel--compact bb-panel--scroll panel" id="s-panel"></div>
   </div>
 </section>
 
-<section class="card" id="s-rank">
+<section class="bb-panel" id="s-rank">
   <h2 id="s-rankTitle">Spending per student, school by school</h2>
-  <div class="sub" id="s-rankSub"></div>
+  <div class="bb-panel__dek" id="s-rankSub"></div>
   <div class="row small" style="margin-bottom:6px">
     <div class="bb-seg" id="s-rankView">
       <button data-v="fund" aria-pressed="true">By funding source</button>
@@ -445,24 +439,24 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-alert bb-alert--plain" id="s-rankCallout"></div>
 </section>
 
-<section class="card" id="s-trend">
+<section class="bb-panel" id="s-trend">
   <h2 id="s-trendTitle">Over time</h2>
-  <div class="sub" id="s-trendSub"></div>
+  <div class="bb-panel__dek" id="s-trendSub"></div>
   <div class="bb-legend bb-legend--inline" id="s-trendLegend"></div>
   <div class="chart" id="s-trendChart"></div>
 </section>
 
-<section class="card" id="s-meals">
+<section class="bb-panel" id="s-meals">
   <h2>School meals by school</h2>
-  <div class="sub" id="s-mealSub"></div>
+  <div class="bb-panel__dek" id="s-mealSub"></div>
   <div class="bb-alert bb-alert--plain bb-alert--neutral" id="s-mealCallout"></div>
   <div class="bb-table-wrap bb-table-wrap--scroll" id="s-mealTable" style="margin-top:12px"></div>
   <p class="note">From Texas Department of Agriculture claims. Enrollment and free share are October counts in the claim. Participation is average daily lunches (or breakfasts) ÷ that enrollment. Reimbursement compares only months the school claimed in both years. Fort Worth claims CEP as one district-wide group, so every Fort Worth school shows the same free share.</p>
 </section>
 
-<section class="card">
+<section class="bb-panel">
   <h2>All schools</h2>
-  <div class="sub" id="s-tableSub"></div>
+  <div class="bb-panel__dek" id="s-tableSub"></div>
   <div class="row small" style="margin-bottom:8px">
     <input type="search" class="bb-field__control bb-search" id="s-tableFilter" placeholder="Filter by school name">
     <span class="muted" id="s-tableCount"></span>
@@ -471,7 +465,7 @@ p { margin: 0 0 var(--space-3); }
 </section>
 </div>
 
-<section class="card small">
+<section class="bb-panel small">
   <h2>Sources and method</h2>
   <ul class="sources">
     <li><b>Revenue and spending FY2011–FY2025:</b> Texas Education Agency, <a href="https://tea.texas.gov/about-tea/state-funding/state-funding-reports-and-data/peims-single-file-financial-data-downloads">PEIMS district actual financial data</a> (audited, every fund, function, object and organization code), for TEA district numbers 220901–220920. "All funds" means the General Fund, food service, federal and state/local grant funds, Debt Service and Capital Projects. Internal-service and fiduciary funds are left out so money isn't counted twice. Bond proceeds, refundings and transfers between funds aren't revenue; in the money-flow chart they show up only as the balancing node "Fund balance, bonds &amp; transfers". Charter schools in the county aren't included.</li>
