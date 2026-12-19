@@ -82,8 +82,6 @@ p { margin: 0 0 10px; }
 .bb-table-wrap--scroll { max-height: 560px; }
 .axis text { font-size: 11px; fill: var(--text-3); }
 .sources li { margin-bottom: 6px; }
-.theme-toggle { float: right; margin: 0 0 8px 12px; }
-.theme-toggle > button { min-height: 32px; }
 @media (max-width: 900px) {
   .mapgrid { grid-template-columns: 1fr; }
   #map { height: 460px; }
@@ -99,7 +97,7 @@ p { margin: 0 0 10px; }
 <div id="tip" class="bb-tip" role="tooltip" hidden></div>
 <div class="bb-container" style="--bb-container: 1240px">
 <header>
-  <div class="bb-seg theme-toggle" id="themeSeg" aria-label="Color theme"></div>
+  <div class="bb-seg bb-head__tools" id="themeSeg" aria-label="Color theme"></div>
   <h1>Fort Worth area schools, one by one</h1>
   <p class="lede">What each school in Fort Worth, Eagle Mountain-Saginaw, Lake Worth and Castleberry ISDs spends, how much of it is federal money, and how its school meals are paid for, fiscal 2011 through 2025. Pick a district or see all four together; click a school on the map for its history. Part of the <a href="../fwisd-budget-opus-5.5-high/">Fort Worth ISD</a>, <a href="../tarrant-isd-compare-opus-5.5-high/">Tarrant County</a> and <a href="../texas-isd-statewide-opus-5.5-high/">Texas</a> explorers.</p>
   <div class="bb-stats" id="tiles"></div>
