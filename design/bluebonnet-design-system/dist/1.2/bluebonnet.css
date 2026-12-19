@@ -755,6 +755,15 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-range__track .bb-slider::-webkit-slider-thumb { pointer-events: auto; }
 .bb-range__track .bb-slider::-moz-range-thumb { pointer-events: auto; }
 .bb-range__out { font: var(--text-control); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+/* yearRange({ play: true }): a square play/pause button left of the track. */
+.bb-range--play { min-width: 15rem; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
+.bb-range--play .bb-range__out, .bb-range--play .bb-range__track { grid-column: 2; }
+.bb-range__play { grid-column: 1; grid-row: 1 / span 2; align-self: end; width: var(--control-h-sm); padding: 0; border-color: var(--line-strong); background: var(--surface); color: var(--ink); }
+.bb-range__play:hover { border-color: var(--bluebonnet); color: var(--bluebonnet); }
+.bb-range__play svg { width: 14px; height: 14px; fill: currentColor; }
+.bb-range__icon-pause, .bb-range.is-playing .bb-range__icon-play { display: none; }
+.bb-range.is-playing .bb-range__icon-pause { display: inline; }
+.bb-range.is-playing .bb-range__play { background: var(--bluebonnet); border-color: var(--bluebonnet); color: var(--on-bluebonnet); }
 /* Search field: a magnifier inside the field. Use it with .bb-combobox for suggestions (or a datalist). */
 .bb-search { padding-left: 34px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2377798c' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 11px 50%; }
 .bb-search::-webkit-calendar-picker-indicator { opacity: .6; }
@@ -980,7 +989,44 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-ramp__ticks span.is-end { transform: translateX(-100%); }
 .bb-ramp__ticks span:is(.is-start, .is-end)::before { display: none; }
 .bb-ramp__nodata { margin: 0; color: var(--ink-muted); }
+/* markerLegend(): point markers drawn as the map draws them. Color items stack in a column (side panels);
+   .bb-markerlegend--row lays them out in a row. Sizes are nested circles with leaders to their values. */
+.bb-markerlegend__items { display: grid; gap: var(--space-1); }
+.bb-markerlegend--row .bb-markerlegend__items { display: flex; }
+.bb-markerlegend__dot { flex: none; display: block; overflow: visible; }
+.bb-markerlegend__mark { stroke: var(--surface); stroke-width: 1px; }
+.bb-markerlegend__size { fill-opacity: .22; stroke-width: 1.25px; }
+.bb-markerlegend__mark--hollow { fill: color-mix(in srgb, var(--ink) 6%, transparent); fill-opacity: 1; stroke: var(--ink-muted); }
+.bb-markerlegend__sizes { display: grid; gap: var(--space-1); }
+.bb-markerlegend__sizes svg { display: block; overflow: visible; }
+.bb-markerlegend__subtitle { margin: 0; color: var(--ink-muted); }
+.bb-markerlegend__leader { fill: none; stroke: var(--ink-muted); stroke-width: 1px; stroke-dasharray: 2 2; }
+.bb-markerlegend__value { font: var(--text-label); font-weight: 400; fill: var(--ink-muted); font-variant-numeric: tabular-nums; }
 .bb-ramp__nodata-swatch { background: var(--map-land); border-color: var(--map-boundary); }
+
+/* ---------- Heat strip ----------
+   heatStrip() in bluebonnet-report.js: rows of cells, one per period, on a shared time axis. Cells are
+   SVG rects stretched to the row (crisp edges), so a century fits a phone. Labels pick a row. */
+.bb-heatstrip { --bb-heatstrip-label: 6rem; margin: var(--space-3) 0 var(--space-4); font-family: var(--font-ui); }
+.bb-heatstrip__rows { display: grid; gap: 3px; }
+.bb-heatstrip__row { display: grid; grid-template-columns: var(--bb-heatstrip-label) minmax(0, 1fr); align-items: center; }
+.bb-heatstrip__row--lg { margin-bottom: var(--space-2); }
+.bb-heatstrip__row--gap { margin-top: var(--space-2); }
+.bb-heatstrip__label { all: unset; font: var(--text-caption); font-family: var(--font-ui); font-weight: 600; color: var(--ink-muted); padding: 2px 0; }
+button.bb-heatstrip__label { cursor: pointer; }
+button.bb-heatstrip__label:hover { color: var(--ink); text-decoration: underline; }
+button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.bb-heatstrip__label.is-on { color: var(--ink); font-weight: 700; }
+.bb-heatstrip__cells { display: block; width: 100%; height: 30px; shape-rendering: crispEdges; cursor: crosshair; background: var(--surface-sunken); }
+.bb-heatstrip__row--lg .bb-heatstrip__cells { height: 38px; }
+.bb-heatstrip__sel { fill: none; stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; pointer-events: none; }
+.bb-heatstrip__axis { position: relative; height: 18px; margin-left: var(--bb-heatstrip-label); font: var(--text-caption); font-family: var(--font-ui); font-size: 11px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+.bb-heatstrip__axis span { position: absolute; top: 5px; transform: translateX(-50%); }
+@media (max-width: 40rem) {
+  .bb-heatstrip { --bb-heatstrip-label: 4.25rem; }
+  .bb-heatstrip__cells { height: 26px; }
+  .bb-heatstrip__row--lg .bb-heatstrip__cells { height: 32px; }
+}
 
 /* ---------- Maps ----------
    basemap() in bluebonnet-map.js draws areas, outline, roads, marks and city labels into .bb-map.

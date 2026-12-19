@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2 report and map additions · Dec 18, 2026
+Added inside `dist/1.2/`; nothing that was there changes.
+
+- **`heatStrip()`** in `bluebonnet-report.js`: rows of colored cells, one per year, on a shared axis, with a tip per cell and row labels that pick a row. `.bb-heatstrip` in `bluebonnet.css`.
+- **Play.** `yearRange({ play: true })` adds a play button that slides the range to the last year; the api gains `play()`, `stop()` and `playing`. `.bb-range--play`.
+- **`markerLegend()`** in `bluebonnet-map.js`: color dots and nested size circles with leaders, drawn like the map's markers. `.bb-markerlegend`.
+- **Specimen page.** A heat strip, a playable year range and marker legends.
+
 ## 1.2 maps add-on · Dec 18, 2026
 Added inside `dist/1.2/`; `bluebonnet.css` gains the new classes and nothing that was there changes, except that `.bb-tip` paragraphs lose their margins.
 

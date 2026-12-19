@@ -224,13 +224,19 @@ export function segmented(root, { onChange, value } = {}) {
 /**
  * A from–to year range on one track. Builds the markup inside root (a .bb-range).
  *   yearRange(el, { min: 2000, max: 2025, from: 2010, to: 2025, label: "Years", onChange: ([a, b]) => … })
+ * play: true adds a play button that slides the range a step at a time to max, keeping its width (a single
+ * year when from equals to), every interval ms. From the end it starts over at min. Moving either thumb, or
+ * pressing the button again, stops it. The returned api also has play(), stop() and playing.
  */
-export function yearRange(root, { min, max, from = min, to = max, step = 1, label = "Years", onChange } = {}) {
+export function yearRange(root, { min, max, from = min, to = max, step = 1, label = "Years", onChange, play = false, interval = 700 } = {}) {
   root.classList.add("bb-range");
+  root.classList.toggle("bb-range--play", !!play);
   root.innerHTML = `<output class="bb-range__out" aria-live="polite"></output><div class="bb-range__track"><span class="bb-range__fill"></span>
     <input class="bb-slider" type="range" min="${min}" max="${max}" step="${step}" value="${from}" aria-label="${esc(label)}, from">
-    <input class="bb-slider" type="range" min="${min}" max="${max}" step="${step}" value="${to}" aria-label="${esc(label)}, to"></div>`;
+    <input class="bb-slider" type="range" min="${min}" max="${max}" step="${step}" value="${to}" aria-label="${esc(label)}, to"></div>` +
+    (play ? `<button type="button" class="bb-btn bb-btn--sm bb-range__play" aria-label="Play through the years"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="bb-range__icon-play" d="M4 2.5v11l9-5.5z"/><path class="bb-range__icon-pause" d="M3.5 2.5h3v11h-3zM9.5 2.5h3v11h-3z"/></svg></button>` : "");
   const [a, b] = root.querySelectorAll("input"), out = root.querySelector("output"), track = root.querySelector(".bb-range__track");
+  const btn = root.querySelector(".bb-range__play");
   const sync = (moved) => {
     if (+a.value > +b.value) { if (moved === a) b.value = a.value; else a.value = b.value; }
     const span = max - min || 1;
@@ -238,10 +244,34 @@ export function yearRange(root, { min, max, from = min, to = max, step = 1, labe
     track.style.setProperty("--to", (b.value - min) / span);
     out.textContent = a.value === b.value ? a.value : a.value + dash + b.value;
   };
-  const fire = (e) => { sync(e.target); onChange?.([+a.value, +b.value]); };
+  let timer = null;
+  const emit = () => onChange?.([+a.value, +b.value]);
+  const stop = () => {
+    if (!timer) return;
+    clearInterval(timer); timer = null;
+    root.classList.remove("is-playing"); out.setAttribute("aria-live", "polite");
+    btn?.setAttribute("aria-label", "Play through the years");
+  };
+  const tick = () => {
+    if (+b.value + step > max) return stop();
+    a.value = +a.value + step; b.value = +b.value + step; sync(); emit();
+    if (+b.value + step > max) stop();
+  };
+  const start = () => {
+    if (timer || max - min < step) return;
+    if (+b.value + step > max) { const w = +b.value - +a.value; a.value = min; b.value = min + w; sync(); emit(); }
+    root.classList.add("is-playing"); out.setAttribute("aria-live", "off");  // don't read out every step
+    btn?.setAttribute("aria-label", "Pause");
+    timer = setInterval(tick, interval);
+  };
+  const fire = (e) => { stop(); sync(e.target); emit(); };
   a.addEventListener("input", fire); b.addEventListener("input", fire);
+  btn?.addEventListener("click", () => (timer ? stop() : start()));
   sync();
-  return { get: () => [+a.value, +b.value], set([x, y]) { a.value = x; b.value = y; sync(); } };
+  return {
+    get: () => [+a.value, +b.value], set([x, y]) { a.value = x; b.value = y; sync(); },
+    play: start, stop, get playing() { return !!timer; },
+  };
 }
 
 /**
@@ -297,6 +327,52 @@ export function floatingTip({ offset = 14, margin = 8 } = {}) {
   const hide = () => { el.hidden = true; };
   addEventListener("scroll", hide, { passive: true });
   return { el, show, showFor, hide };
+}
+
+/**
+ * A heat strip: rows of colored cells, one per period (a year, a month), sharing one time axis. Use it for
+ * a long run of one measure split a few ways (the whole year and each season, each month), where a line
+ * chart would be a tangle. Builds the markup inside el (a .bb-heatstrip) and re-renders on each call.
+ *   heatStrip(el, {
+ *     start: 1895, ticks: [1900, 1950, 2000],                       // values[0] is 1895
+ *     rows: [{ key: "year", label: "Whole year", values, size: "lg" }, { key: "summer", label: "Summer", values }],
+ *     color: (v, row) => ramp.color(v - row.base),                  // null leaves the cell empty
+ *     tip: (row, i) => `<p class="bb-tip__title">${row.label} ${1895 + i}</p>…`,
+ *     selected: "summer", onSelect: (key) => view.set({ season: key }), label: "Texas temperature by season, 1895–2025",
+ *   });
+ * Row labels are buttons when onSelect is given (aria-pressed on the selected row), so the strip doubles as
+ * a picker. Rows take size "lg" (a taller summary row) and gap: true (space above). Cells aren't keyboard
+ * stops: give the same values in a table or a chart.
+ */
+export function heatStrip(el, { rows = [], start = 0, ticks = [], color = () => null, tip, selected, onSelect, label = "" } = {}) {
+  const n = Math.max(0, ...rows.map((r) => r.values.length));
+  el.classList.add("bb-heatstrip");
+  el.innerHTML = `<div class="bb-heatstrip__rows" role="group" aria-label="${esc(label)}">${rows.map((r) => {
+    const cls = `bb-heatstrip__row${r.size === "lg" ? " bb-heatstrip__row--lg" : ""}${r.gap ? " bb-heatstrip__row--gap" : ""}`;
+    const on = r.key === selected;
+    const head = onSelect
+      ? `<button type="button" class="bb-heatstrip__label${on ? " is-on" : ""}" data-key="${esc(r.key)}" aria-pressed="${on}">${esc(r.label)}</button>`
+      : `<span class="bb-heatstrip__label">${esc(r.label)}</span>`;
+    const cells = r.values.map((v, i) => { const c = v == null ? null : color(v, r, i); return c ? `<rect x="${i}" y="0" width="1.04" height="1" fill="${c}"/>` : ""; }).join("");
+    return `<div class="${cls}">${head}<svg class="bb-heatstrip__cells" data-key="${esc(r.key)}" viewBox="0 0 ${n} 1" preserveAspectRatio="none" aria-hidden="true">${cells}${on ? `<rect class="bb-heatstrip__sel" width="${n}" height="1"/>` : ""}</svg></div>`;
+  }).join("")}</div>
+  <div class="bb-heatstrip__axis" aria-hidden="true">${ticks.map((t) => `<span style="left:${((t - start + 0.5) / n) * 100}%">${esc(String(t))}</span>`).join("")}</div>`;
+  const state = el._bbHeat || (el._bbHeat = {});
+  Object.assign(state, { rows: Object.fromEntries(rows.map((r) => [r.key, r])), n, tip, onSelect });
+  if (!state.wired) {
+    state.wired = true;
+    const ft = floatingTip();
+    el.addEventListener("pointermove", (e) => {
+      const svg = e.target.closest(".bb-heatstrip__cells");
+      if (!svg || !state.tip) return ft.hide();
+      const box = svg.getBoundingClientRect(), i = Math.floor(((e.clientX - box.left) / box.width) * state.n);
+      const html = i >= 0 && i < state.n ? state.tip(state.rows[svg.dataset.key], i) : "";
+      html ? ft.show(html, e.clientX, e.clientY) : ft.hide();
+    });
+    el.addEventListener("pointerleave", () => ft.hide());
+    el.addEventListener("click", (e) => { const b = e.target.closest("button[data-key]"); if (b) state.onSelect?.(b.dataset.key); });
+  }
+  return el;
 }
 
 let comboboxCount = 0;

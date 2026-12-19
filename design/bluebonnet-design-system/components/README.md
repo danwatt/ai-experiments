@@ -199,6 +199,18 @@ A frame for a TanStack Charts plot: `figure.bb-chart` with `bb-chart__title`, `b
 - `dl.bb-facts` lists labeled values for one selected thing: a `<div>` per fact with `dt` and `dd`, and `dd.bb-facts__note` for a qualifier under the value.
 - `.bb-tip` is a floating tip for hand-drawn SVG charts, styled like the TanStack tooltip: `.bb-tip__title`, `.bb-tip__value`, `.bb-tip__row`, `.bb-tip__note`. `floatingTip()` in `bluebonnet-report.js` creates one and returns `show(html, x, y)`, `showFor(el, html)` for keyboard focus, and `hide()`.
 
+## Heat strip (1.2, CSS and `heatStrip()`)
+
+Rows of colored cells, one per year (or month), on one time axis. Use it for a long run of one measure split a few ways, such as the whole year and each season, where a line chart would be a tangle. A row per place works too, up to about a dozen.
+
+- Color the cells with `continuous()` or `bins()`, against a baseline that means something (each row's own 20th-century average), and put a `rampLegend()` under it.
+- The first row can be the summary (`size: "lg"`); `gap: true` sets a row apart. With `onSelect`, row labels are buttons (`aria-pressed`) that pick what the chart below shows.
+- Every cell gets a tip; cells aren't keyboard stops, so give the same values in a chart or a table.
+
+## Play (1.2, `yearRange({ play: true })`)
+
+A play button left of the year range that slides it a step at a time to the last year, keeping its width; a single year steps year by year. From the end it starts over. Dragging a thumb or pressing the button stops it. Use it where each step redraws quickly (a map, a filtered count) and change over time is the point; the range still works without it. The output stops announcing while it plays.
+
 ## Combobox (1.2, CSS and `combobox()`)
 
 A search field with its own suggestion list, for picking one thing from many: a county, a district, a school. Use it instead of a `<datalist>`, which many browsers never show and which can't order matches or show a second column. For six options or fewer use `Segmented`; for a short fixed list a reader scans, use `Select`.
@@ -230,6 +242,7 @@ A county map of Texas in plain SVG, for showing where. Use it when place is the 
 
 - `basemap(el, texas, opts)` draws `.bb-map`: areas, outline, roads, city labels. Give it `labelledby` (the figure title), a `tip` and an `onPick`. Fill with `bins()` steps on `chart-seq` for magnitude, or `chart-div` (odd `n`, or `continuous()`) for change around a real center. Missing values stay `map-land`; say what they mean in the legend's `noData` ("Not surveyed", "No projects"), not "No data" when you know why.
 - `rampLegend()` goes beside every choropleth, titled with the measure and units. Prefer cut points that mean something and round numbers over raw quantiles.
+- `markerLegend()` goes beside a map of point markers: `items` for what each color means (pass the map's radius as `r` so the dots match), `sizes` for sized markers (three values, smallest to largest, with the same `r(value)` the map uses). Not for areas: that's `rampLegend()`.
 - `.bb-mapgrid` holds the map and `.bb-mapgrid__side` (legend, toggles, details). `mapPanel()` on the details: `show()` the statewide summary, `open()` a picked county. On phones that becomes a bottom sheet; its close button and Escape call `onClose`, which should clear the pick.
 - Areas aren't keyboard stops (254 tab stops is no help). Pair the map with a county `combobox` and a table, so every value is reachable without a pointer and without reading color.
 - Marks you add (`pin()`) carry `data-id` to share the tip and pick. Keep them few: a map with a choropleth and more than one kind of mark needs a legend item for each.

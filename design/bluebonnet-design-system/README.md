@@ -66,8 +66,8 @@ import { theme, focus } from "./dist/1.2/bluebonnet-charts.js";
 | `dist/1.2/bluebonnet.js`, `bluebonnet.d.ts` | React components and their prop types: the 1.1 set plus `StatStrip`, `Sparkline`, `ReportHeader`, `Takeaway`, `Caveat`, `Update`, `Methods`, `Sources`, `Cite`, `Segmented` and `Bars`. |
 | `dist/1.2/bluebonnet-charts.js` | Chart colors for TanStack Charts: `palette`, `extendedPalette`, `theme`, `categorical()`, `focus()`, `story`, `dash`, `sequential`, `diverging`. |
 | `dist/1.2/bluebonnet-marks.js` | Annotations and recipes for TanStack Charts: `refLine`, `span`, `callout`, `endLabels`, `uncertainty`, `hatch`, `slopeChart`, `dumbbellChart`, `figureTools`, `figurePNG`. |
-| `dist/1.2/bluebonnet-report.js` | No dependencies: `fmt`, `sparkline`, `bars`, `dataTable`, `toCSV`, `downloadCSV`, `urlState`, `copyLink`, `segmented`, `yearRange`, `combobox`, `footnotes`, `printReady`. Types in `bluebonnet-report.d.ts`. |
-| `dist/1.2/bluebonnet-map.js` | Maps, no chart library: `basemap`, `project`, `pin`, `bins`, `continuous`, `rampLegend`, `mapPanel`. Types in `bluebonnet-map.d.ts`. |
+| `dist/1.2/bluebonnet-report.js` | No dependencies: `fmt`, `sparkline`, `bars`, `dataTable`, `toCSV`, `downloadCSV`, `urlState`, `copyLink`, `segmented`, `yearRange` (with `play`), `combobox`, `heatStrip`, `floatingTip`, `footnotes`, `printReady`. Types in `bluebonnet-report.d.ts`. |
+| `dist/1.2/bluebonnet-map.js` | Maps, no chart library: `basemap`, `project`, `pin`, `bins`, `continuous`, `rampLegend`, `markerLegend`, `mapPanel`. Types in `bluebonnet-map.d.ts`. |
 | `dist/1.2/maps/texas.js` | The Texas base map: 254 counties, the state outline, Interstates, U.S. highways, the Gulf, lakes, rivers and cities, in page pixels. Built by `maps/build_texas.py`. |
 | `dist/1.2/maps/tarrant.js` | Tarrant County: 21 school districts (Census GEOID), highways, lakes, the Trinity and cities. Built by `maps/build_tarrant.py`. |
 | `dist/1.2/bluebonnet-tiles.js` | Street maps: `maplibreStyle` and `followTheme` (OpenFreeMap tiles in the `map-*` tokens), `leafletTiles` (gray raster tiles by theme), `tileColors`. Types in `bluebonnet-tiles.d.ts`. |

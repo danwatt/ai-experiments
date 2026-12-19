@@ -67,10 +67,14 @@ export declare function segmented(root: HTMLElement, opts?: { onChange?: (value:
   set(value: string, fire?: boolean): void;
 };
 
-/** A from–to year range on one track, built inside root. */
+/** A from–to year range on one track, built inside root. play adds a button that slides the range to max. */
 export declare function yearRange(root: HTMLElement, opts: {
   min: number; max: number; from?: number; to?: number; step?: number; label?: string; onChange?: (range: [number, number]) => void;
-}): { get(): [number, number]; set(range: [number, number]): void };
+  /** Add a play button that steps the range, keeping its width, to max. */
+  play?: boolean;
+  /** Milliseconds between steps while playing. Default 700. */
+  interval?: number;
+}): { get(): [number, number]; set(range: [number, number]): void; play(): void; stop(): void; readonly playing: boolean };
 
 /** Number .bb-fn footnote markers by the source they point to. */
 export declare function footnotes(root?: ParentNode): void;
@@ -126,3 +130,32 @@ export interface Combobox<T> {
  * matched part bolded, up/down/Enter/Escape, role=combobox with aria-activedescendant, and a clear button.
  */
 export declare function combobox<T>(input: HTMLInputElement, opts?: ComboboxOptions<T>): Combobox<T>;
+
+/** One row of a heat strip. */
+export interface HeatStripRow {
+  key: string;
+  label: string;
+  /** One value per period, starting at `start`; null for none. */
+  values: (number | null)[];
+  /** "lg" for a taller summary row. */
+  size?: "lg";
+  /** Space above this row. */
+  gap?: boolean;
+  [extra: string]: unknown;
+}
+/** Rows of colored cells, one per period, on one time axis. Labels are buttons when onSelect is given. */
+export declare function heatStrip(el: HTMLElement, opts: {
+  rows: HeatStripRow[];
+  /** The period of values[0], e.g. the first year. */
+  start?: number;
+  /** Axis labels, in the same units as start. */
+  ticks?: number[];
+  /** Cell color; null leaves it empty. */
+  color: (value: number, row: HeatStripRow, index: number) => string | null;
+  /** HTML for the floating tip over a cell; "" for none. */
+  tip?: (row: HeatStripRow, index: number) => string;
+  selected?: string;
+  onSelect?: (key: string) => void;
+  /** Accessible name for the group. */
+  label?: string;
+}): HTMLElement;

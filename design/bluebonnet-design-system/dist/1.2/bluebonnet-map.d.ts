@@ -143,6 +143,28 @@ export interface RampLegendOptions {
 /** Render a ramp legend (.bb-legend.bb-ramp) into el. */
 export declare function rampLegend(el: HTMLElement, opts?: RampLegendOptions): HTMLElement;
 
+export interface MarkerLegendOptions {
+  title?: string;
+  /** One dot per color. */
+  items?: { label: string; color: string; r?: number }[];
+  /** Radius of the item dots, in px. Default 5. */
+  r?: number;
+  /** Nested circles for a sized marker. */
+  sizes?: {
+    title?: string;
+    values: number[];
+    /** The radius the map gives a value, in px. */
+    r: (value: number) => number;
+    format?: (value: number) => string;
+    /** Fill for the circles; omitted, they are outlines. */
+    color?: string;
+  };
+  /** Lay the color items out in a row instead of a column. */
+  row?: boolean;
+}
+/** A legend for point markers: colors as dots, sizes as nested circles with leaders. */
+export declare function markerLegend(el: HTMLElement, opts?: MarkerLegendOptions): HTMLElement;
+
 export interface MapPanel {
   el: HTMLElement;
   body: HTMLElement;

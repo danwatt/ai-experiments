@@ -315,6 +315,14 @@
         </div>
       </div>
 
+      <div class="part part--wide"><h3>Heat strip</h3>
+        <div class="part__demo">
+          <div id="spec-heat"></div>
+          <div id="spec-heat-legend" style="max-width: 16rem"></div>
+          <p style="margin-top: var(--space-3)"><code>heatStrip()</code> in <code>report.js</code>: one cell per year, a row per measure, a tip on each cell. Row labels pick a row. Color it with <code>continuous()</code> and label it with <code>rampLegend()</code>.</p>
+        </div>
+      </div>
+
       <div class="part"><h3>Floating chart tip</h3>
         <div class="part__demo">
           <div class="bb-tip" style="position: static; display: inline-block"><span class="bb-tip__title">Kendall County, 2026 <span class="bb-badge bb-badge--prelim">Preliminary</span></span><div><span class="bb-tip__value">Mar 29</span> peak bloom</div><div class="bb-tip__row">Hill Country · 58 reports</div><div class="bb-tip__note">Late reports still being checked.</div></div>
@@ -366,6 +374,8 @@
             <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square"></span>Photo submission</li>
             <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot bb-legend__swatch--hollow"></span>Late report, estimated</li>
           </ul></div>
+          <div class="spec-markers" style="display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-4)"><div id="spec-markers"></div><div id="spec-sizes"></div></div>
+          <p style="margin-top: var(--space-2)"><code>markerLegend()</code> in <code>map.js</code> draws what a map's point markers mean: dots for color, nested circles for size.</p>
           <p style="margin-top: var(--space-4)">Inline sparkline: Llano reports, 2022–26 <span style="color:var(--chart-1)" class="spark-inline" data-values="118,131,126,150,164"></span> 164</p>
         </div>
       </div>
@@ -802,15 +812,36 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
 })();
 </script>
 <script type="module">
-import { sparkline, segmented, yearRange, footnotes, combobox, fmt } from "./dist/1.2/bluebonnet-report.js";
-import { basemap, bins, continuous, rampLegend, mapPanel } from "./dist/1.2/bluebonnet-map.js";
+import { sparkline, segmented, yearRange, footnotes, combobox, fmt, heatStrip } from "./dist/1.2/bluebonnet-report.js";
+import { basemap, bins, continuous, rampLegend, mapPanel, markerLegend } from "./dist/1.2/bluebonnet-map.js";
 import texas from "./dist/1.2/maps/texas.js";
 import { COUNTIES } from "./templates/sample-data.js";
 // Capture each demo's markup before the helpers fill it in, for the code under each part.
 const SOURCE = new Map([...document.querySelectorAll(".part__demo")].map((d) => [d, d.innerHTML]));
 document.querySelectorAll(".spark-cell, .spark-inline").forEach((el) => { el.innerHTML = sparkline(el.dataset.values.split(",").map(Number), { label: "Trend, 2022 to 2026" }); });
 segmented(document.getElementById("spec-seg"));
-yearRange(document.getElementById("spec-range"), { min: 2000, max: 2026, from: 2010, to: 2026 });
+yearRange(document.getElementById("spec-range"), { min: 2000, max: 2026, from: 2010, to: 2026, play: true });
+{
+  // Heat strip: peak bloom against the 1991–2020 average, made-up but steady (a seeded random walk on a trend).
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+  const Y0 = 1990, years = 37, shift = (k) => Array.from({ length: years }, (_, i) => Math.round((5 - i * 0.28 + rnd() * 9 + k) * 10) / 10);
+  const regions = [["hill", "Hill Country", 0], ["brazos", "Brazos", 1.5], ["blackland", "Blackland", 3]].map(([key, label, k]) => ({ key, label, values: shift(k) }));
+  const all = { key: "all", label: "Statewide", size: "lg", values: regions[0].values.map((_, i) => Math.round(regions.reduce((t, r) => t + r.values[i], 0) / 3 * 10) / 10) };
+  const days = (v) => (v === 0 ? "On average" : `${Math.abs(v)} days ${v < 0 ? "early" : "late"}`);
+  const ramp = continuous([-12, 12], { scheme: "diverging" });  // early (warm springs) in red
+  let picked = "all";
+  const draw = () => heatStrip(document.getElementById("spec-heat"), {
+    rows: [all, ...regions], start: Y0, ticks: [1990, 2000, 2010, 2020],
+    color: (v) => ramp.color(v), selected: picked, onSelect: (k) => { picked = k; draw(); },
+    tip: (r, i) => `<p class="bb-tip__title">${r.label}, ${Y0 + i}</p><p class="bb-tip__value">${days(r.values[i])}</p>`,
+    label: "Peak bloom against the 1991–2020 average, by region, 1990 to 2026",
+  });
+  draw();
+  rampLegend(document.getElementById("spec-heat-legend"), { title: "Peak bloom, days from average", continuous: ramp, ticks: [-12, 0, 12], format: (v) => (v === 0 ? "0" : v < 0 ? `${-v} early` : `${v} late`), noData: false });
+  markerLegend(document.getElementById("spec-markers"), { title: "Report from", r: 5, items: [
+    { label: "Volunteer", color: "var(--chart-1)" }, { label: "Park ranger", color: "var(--chart-2)" }, { label: "Photo", color: "var(--chart-3)" } ] });
+  markerLegend(document.getElementById("spec-sizes"), { title: "Reports at the site", sizes: { values: [10, 50, 200], r: (v) => 2 + Math.sqrt(v) * 1.4, format: fmt.num, color: "var(--chart-1)" } });
+}
 footnotes(document.querySelector(".spec-report"));
 const comboOut = document.getElementById("spec-combo-out");
 combobox(document.getElementById("spec-combo"), {

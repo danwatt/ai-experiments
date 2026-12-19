@@ -275,6 +275,53 @@ export function rampLegend(el, { title, bins: b, continuous: c, format = String,
   return el;
 }
 
+/**
+ * A marker legend: what a point marker's color and size mean, drawn with the same circles the map uses.
+ *
+ *   markerLegend(el, { title: "Years with records", r: 4,
+ *                      items: [{ label: "10–24 years", color: "var(--chart-seq-2)" }, …] });
+ *   markerLegend(el, { title: "Beds", sizes: { values: [50, 250, 1000], r: (v) => Math.sqrt(v) / 2, format: fmt.num } });
+ *
+ * items lists one dot per color (r sets their radius, default 5; an item's own r wins). sizes draws nested
+ * circles, largest behind, each with a leader to its value; color defaults to an outline. Give both for a
+ * map that sizes and colors its markers. Marks take .bb-markerlegend__mark, so a page can match its map's
+ * stroke. The list reads to screen readers as text.
+ */
+export function markerLegend(el, { title, items = [], r = 5, sizes, row = false } = {}) {
+  const dot = (rad, color) => {
+    const w = 2 * rad + 2;
+    return `<svg class="bb-markerlegend__dot" width="${w}" height="${w}" viewBox="0 0 ${w} ${w}" aria-hidden="true"><circle class="bb-markerlegend__mark" cx="${w / 2}" cy="${w / 2}" r="${rad}" style="fill:${color}"/></svg>`;
+  };
+  let sizeHTML = "", sizeWords = "";
+  if (sizes && sizes.values?.length) {
+    const fmtV = sizes.format || String;
+    const vals = [...sizes.values].sort((a, b) => b - a), radii = vals.map((v) => sizes.r(v)), R = radii[0];
+    const labels = vals.map((v) => String(fmtV(v)));
+    const pad = 1, base = 2 * R + pad, gap = 8, textW = Math.max(...labels.map((t) => t.length)) * 7 + 4;
+    // Leaders run from each circle's top to its label; labels keep 12px apart, pushed up from the smallest.
+    const tops = radii.map((rad) => base - 2 * rad), ly = tops.slice();
+    for (let i = ly.length - 2; i >= 0; i--) ly[i] = Math.min(ly[i], ly[i + 1] - 12);
+    const shiftUp = Math.max(0, -Math.min(...ly) + 6);
+    const lx = 2 * R + pad + gap;
+    const style = sizes.color ? `fill:${sizes.color};stroke:${sizes.color}` : "";
+    const circles = vals.map((v, i) => {
+      const rad = radii[i], cy = base - rad;
+      return `<circle class="bb-markerlegend__size${sizes.color ? "" : " bb-markerlegend__mark--hollow"}" cx="${R + pad}" cy="${cy + shiftUp}" r="${rad}" style="${style}"/>` +
+        `<polyline class="bb-markerlegend__leader" points="${R + pad},${tops[i] + shiftUp} ${lx - 4},${tops[i] + shiftUp} ${lx},${ly[i] + shiftUp}"/>` +
+        `<text class="bb-markerlegend__value" x="${lx + 3}" y="${ly[i] + shiftUp}" dy="0.35em">${esc(labels[i])}</text>`;
+    }).join("");
+    const W = lx + 3 + textW + pad, H = base + pad + shiftUp;
+    sizeHTML = `<div class="bb-markerlegend__sizes">${sizes.title ? `<p class="bb-markerlegend__subtitle">${esc(sizes.title)}</p>` : ""}<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${circles}</svg></div>`;
+    sizeWords = `${sizes.title ? sizes.title + ": " : ""}larger circles are bigger; circles shown for ${labels.slice().reverse().join(", ")}.`;
+  }
+  el.classList.add("bb-legend", "bb-markerlegend");
+  el.classList.toggle("bb-markerlegend--row", !!row);
+  el.innerHTML = `${title ? `<p class="bb-legend__title">${esc(title)}</p>` : ""}` +
+    (items.length ? `<ul class="bb-legend__items bb-markerlegend__items">${items.map((it) => `<li class="bb-legend__item">${dot(it.r ?? r, it.color)}${esc(it.label)}</li>`).join("")}</ul>` : "") +
+    (sizeHTML ? (sizeWords ? `<p class="bb-sr-only">${esc(sizeWords)}</p>` : "") + sizeHTML : "");
+  return el;
+}
+
 // ---------- Side panel ----------
 
 /**
