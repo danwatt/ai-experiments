@@ -28,6 +28,7 @@ Fixes in `dist/1.2/`, from an audit of the CSS that pages carry on their own.
 - **`space-5` (20px)** added to the spacing scale. `.bb-mapgrid__side` and three pages already used it, so their gaps were falling back to zero.
 - **`.bb-seg` wraps** onto more rows when it doesn't fit, as on phones. The separators are now hairlines on each item's left and top edges, so wrapped rows keep a full grid. Items stretch to fill each row.
 - **Margin notes** anchor to their own paragraph at any depth inside `.bb-report`, not only to its direct children. Text a script fills into a wrapper no longer needs a page rule.
+- **Sticky table headers** no longer leave a sliver above them where scrolled rows show through, and the rule under the header now stays with it. `.bb-table--sticky` uses separate borders (spacing 0) instead of collapsed ones.
 - **Base layer:** `box-sizing: border-box` on every element, and transitions and animations finish at once when the reader asks for reduced motion. Elements with padding and a set width or height are now that size in total; on the specimen page, the flower swatches and code blocks were adjusted to keep their size.
 
 ## 1.2 chart helpers · Dec 19, 2026
