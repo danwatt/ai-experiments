@@ -151,10 +151,13 @@ map.over.innerHTML = `<g class="q-dc" id="dc">${Object.entries(DC).map(([f, d]) 
 const panel = mapPanel(document.getElementById("detail"), { onClose: () => view.set({ county: "" }) });
 
 // ---------- Charts ----------
+// Redraws destroy the old host first: clearing the element alone leaves its pointer listeners and tooltip alive.
+const hosts = {};
 function mount(id, definition, height, ariaLabel) {
   const el = document.getElementById(id);
+  hosts[id]?.destroy();
   el.textContent = "";
-  mountChart(el, { definition, height, ariaLabel, idPrefix: id });
+  hosts[id] = mountChart(el, { definition, height, ariaLabel, idPrefix: id });
 }
 function replaceTable(fig, html) {
   fig.querySelector(".bb-chart__table")?.remove();
