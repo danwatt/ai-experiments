@@ -151,6 +151,12 @@ export function leafletTiles(L, map, { labels = true, maxZoom = 16, el = documen
     }
     ref = L.tileLayer(url("Reference"), { pane: "bbLabels", maxZoom }).addTo(map);
   }
-  const stop = onThemeChange(() => { base.setUrl(url("Base")); ref?.setUrl(url("Reference")); });
+  // setUrl() alone redraws at the map's raw zoom, so at a fractional zoom (zoomSnap < 1) Leaflet 1.9 asks for
+  // tiles like z=10.75, which come back blank. Re-adding the layer makes it pick a whole tile zoom.
+  const swap = (layer, u) => {
+    layer.setUrl(u, true);
+    if (map.hasLayer(layer)) { map.removeLayer(layer); layer.addTo(map); }
+  };
+  const stop = onThemeChange(() => { swap(base, url("Base")); base.bringToBack(); if (ref) swap(ref, url("Reference")); });
   return { base, labels: ref, stop };
 }
