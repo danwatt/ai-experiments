@@ -1,0 +1,12 @@
+# The repo is mounted read-only so build_data.py can read Bluebonnet's Texas map for county FIPS codes;
+# only this folder is writable.
+services:
+  build:
+    build: .
+    volumes:
+      - ../..:/repo:ro
+      - .:/repo/data/tx-justice-opus-5.5-low
+    working_dir: /repo/data/tx-justice-opus-5.5-low
+    environment:
+      - FBI_API_KEY
+    command: sh build.sh

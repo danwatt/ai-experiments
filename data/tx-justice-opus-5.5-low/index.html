@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Texas jails, prisons and city crime</title>
+  <meta name="description" content="Who is in Texas county jails, how the state prison population grew and shrank since 1970, what a day in jail or prison costs, and violent crime in the six largest cities since 1985.">
+  <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+      "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+      "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+      "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+      "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+      "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+      "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+      "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+      "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+      "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+    }
+  }
+  </script>
+</head>
+<body>
+<div class="bb-container">
+  <header class="bb-head bb-head--compact">
+    <div class="bb-head__tools" id="themeSeg" data-bb-theme-key="txj-theme"></div>
+    <script src="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
+    <p class="bb-head__kicker">Texas criminal justice · county jails, state prisons, costs, big-city crime</p>
+    <h1 class="bb-head__title" id="headline">Most people in Texas county jails haven't been convicted</h1>
+    <p class="bb-head__dek" id="dek"></p>
+  </header>
+
+  <div class="bb-stats" id="tiles" style="--bb-stat-min:13rem"></div>
+
+  <section class="bb-section" id="jails">
+    <h2 class="text-h2">County jails, county by county</h2>
+    <p class="bb-section__dek" id="jailDek"></p>
+    <div class="bb-controls">
+      <div class="bb-control">
+        <span class="bb-control__label" id="metricLabel">Shade by</span>
+        <div class="bb-seg" id="metricSeg" aria-labelledby="metricLabel">
+          <button data-value="rate" aria-pressed="true">Per 1,000 residents</button>
+          <button data-value="pre" aria-pressed="false">Share pretrial</button>
+          <button data-value="cap" aria-pressed="false">Beds in use</button>
+          <button data-value="cost" aria-pressed="false">Cost per day</button>
+        </div>
+      </div>
+      <div class="bb-control bb-control--grow">
+        <label class="bb-control__label" for="countySearch">Find a county</label>
+        <input class="bb-field__control bb-search" id="countySearch" type="search" placeholder="Harris, Tarrant, Lubbock…" autocomplete="off">
+      </div>
+    </div>
+    <div class="bb-panel bb-panel--compact" style="--bb-mapgrid-side:19rem">
+      <p class="bb-sr-only" id="mapTitle">Texas counties shaded by the selected jail measure</p>
+      <div class="bb-mapgrid">
+        <div id="txmap"></div>
+        <div class="bb-mapgrid__side">
+          <div id="mapLegend"></div>
+          <div id="mapSide"></div>
+        </div>
+      </div>
+    </div>
+    <p class="bb-chart__note" id="mapNote"></p>
+
+    <figure class="bb-chart" style="margin-top:var(--space-10)">
+      <h3 class="bb-chart__title" id="mixTitle"></h3>
+      <p class="bb-chart__note">People each county is jailing on the first of the month, statewide, by legal status. Stacked.</p>
+      <div class="bb-legend" id="mixLegend"></div>
+      <div class="bb-chart__plot" style="--bb-plot-h:300px; --bb-plot-h-sm:240px" id="mixChart" data-label="Texas county jail population by legal status, monthly"></div>
+      <p class="bb-chart__source">Source: Texas Commission on Jail Standards, monthly population reports.</p>
+      <details class="bb-chart__table"><summary>Data table</summary><div class="bb-table-wrap" id="mixTable"></div></details>
+    </figure>
+  </section>
+
+  <section class="bb-section" id="prisons">
+    <h2 class="text-h2">State prisons since 1970</h2>
+    <p class="bb-section__dek" id="prisonDek"></p>
+    <figure class="bb-chart">
+      <h3 class="bb-chart__title" id="prisonTitle"></h3>
+      <p class="bb-chart__note">People in state prison (under TDCJ's jurisdiction at year end) and in county jails (midyear), Texas.</p>
+      <div class="bb-legend" id="prisonLegend"></div>
+      <div class="bb-chart__plot" style="--bb-plot-h:380px; --bb-plot-h-sm:300px" id="prisonChart" data-label="Texas prison and jail population by year, 1970 to 2024"></div>
+      <p class="bb-chart__source">Source: Vera Institute of Justice, Incarceration Trends, from the Bureau of Justice Statistics' National Prisoner Statistics and jail surveys. Rate uses FBI population estimates (1985 on).</p>
+      <details class="bb-chart__table"><summary>Data table</summary><div class="bb-table-wrap" id="prisonTable"></div></details>
+    </figure>
+  </section>
+
+  <section class="bb-section" id="costs">
+    <h2 class="text-h2">What a day behind bars costs</h2>
+    <p class="bb-section__dek" id="costDek"></p>
+    <figure class="bb-chart">
+      <h3 class="bb-chart__title" id="costTitle"></h3>
+      <p class="bb-chart__note">Cost per person per day, fiscal 2022. County jail is what counties spent running their jails divided by the people in them; the rest are the state's own figures, including overhead.</p>
+      <ol class="bb-bars" id="costBars"></ol>
+      <p class="bb-chart__source">Sources: Legislative Budget Board, Criminal and Juvenile Justice Uniform Cost Report, February 2023; US Census Bureau government finances and Vera Institute jail counts for county jails.</p>
+      <details class="bb-chart__table"><summary>Data table</summary><div class="bb-table-wrap" id="costTable"></div></details>
+    </figure>
+    <div class="bb-caveat"><p><b>Not quite the same thing.</b> County jail spending includes juvenile detention in counties that run it, and leaves out what the sheriff's office books outside the jail line. The state's figures include agency overhead. The probation figure includes state and local money, much of the local share coming from fees paid by the people supervised. Parole and probation are far cheaper per day, but they also hold different people: most of a county jail is people waiting for trial.</p></div>
+    <figure class="bb-chart" style="margin-top:var(--space-10)">
+      <h3 class="bb-chart__title" id="costTrendTitle"></h3>
+      <p class="bb-chart__note" id="costTrendNote"></p>
+      <div class="bb-legend" id="costTrendLegend"></div>
+      <div class="bb-chart__plot" style="--bb-plot-h:320px; --bb-plot-h-sm:260px" id="costTrendChart" data-label="Texas state prison cost per person per day by fiscal year"></div>
+      <p class="bb-chart__source">Source: Legislative Budget Board, Criminal Justice Uniform Cost Reports, 2005 to 2023 editions (each year from the newest edition that covers it). Inflation: Bureau of Labor Statistics CPI-U. The February 2023 edition (fiscal 2021 and 2022) is the newest found on the Board's site.</p>
+      <details class="bb-chart__table"><summary>Data table</summary><div class="bb-table-wrap" id="costTrendTable"></div></details>
+    </figure>
+  </section>
+
+  <section class="bb-section" id="cities">
+    <h2 class="text-h2">Violent crime in the six biggest cities</h2>
+    <p class="bb-section__dek" id="cityDek"></p>
+    <div class="bb-controls">
+      <div class="bb-control">
+        <span class="bb-control__label" id="crimeLabel">Measure</span>
+        <div class="bb-seg" id="crimeSeg" aria-labelledby="crimeLabel">
+          <button data-value="violent" aria-pressed="true">Violent crime</button>
+          <button data-value="homicide" aria-pressed="false">Murder</button>
+        </div>
+      </div>
+      <div class="bb-control bb-control--grow">
+        <span class="bb-control__label" id="cityLabel">Highlight</span>
+        <div class="bb-chips bb-chips--scroll" id="cityChips" role="group" aria-labelledby="cityLabel"></div>
+      </div>
+    </div>
+    <figure class="bb-chart">
+      <h3 class="bb-chart__title" id="cityTitle"></h3>
+      <p class="bb-chart__note" id="cityNote"></p>
+      <div class="bb-legend" id="cityLegend"></div>
+      <div class="bb-chart__plot" style="--bb-plot-h:400px; --bb-plot-h-sm:320px" id="cityChart" data-label="Violent crime rate by city and year"></div>
+      <p class="bb-chart__source">Source: FBI Crime Data Explorer, offenses reported by each city's police department.</p>
+      <details class="bb-chart__table"><summary>Data table</summary><div class="bb-table-wrap" id="cityTable"></div></details>
+    </figure>
+    <div class="bb-caveat" id="cityCaveat"></div>
+  </section>
+
+  <section class="bb-section" id="notes">
+    <h2 class="text-h2">About the data</h2>
+    <details class="bb-methods">
+      <summary>How the numbers are put together</summary>
+      <div class="bb-methods__body"><ul>
+        <li><b>Jail counts</b> come from the report each county sheriff files with the Texas Commission on Jail Standards on the first of every month. A county's count here is the people it is jailing on its own charges: those in its own jail plus those it pays another county or a private jail to hold. People a jail holds under contract for other counties, and federal inmates, are left out, so each person is counted once, in the county that put them there. A few privately run jails that hold mostly other agencies' inmates are left out for the same reason.</li>
+        <li><b>Pretrial</b> means the four pretrial categories on the report: Class C and Class A and B misdemeanors, felonies and state jail felonies. People held on a parole warrant, convicted people waiting to be moved to a state prison or state jail, and people serving a county jail sentence are counted separately. Someone held on a parole warrant with a new charge is in the parole group, though they have also not been tried on the new charge.</li>
+        <li><b>Residents</b> are the county populations the Commission uses for its own incarceration rates. Counties with a few thousand people can swing a lot from one month to the next; the map's top step lumps them together.</li>
+        <li><b>Beds in use</b> is everyone in the county's jail on the report date (its own inmates, those held for other counties and federal inmates) divided by the jail's rated capacity. Counties with no jail show as no data.</li>
+        <li><b>Prison counts</b> are the Bureau of Justice Statistics' year-end counts of people under the state's jurisdiction, as compiled by the Vera Institute. They include state jails and people held in county jails for TDCJ. Jail counts in that chart are Vera's midyear estimates from federal jail surveys and Commission reports.</li>
+        <li><b>County jail cost</b> is each county's 2022 spending on correctional institutions (current operations, item E04) in the Census Bureau's survey of government finances, divided by Vera's average daily jail population for 2022 and by 365. Construction is left out. The Census Bureau counts juvenile detention centers in the same line, so counties that run one look somewhat more expensive. Figures the Census Bureau imputed for counties that did not report are left off the map, as are counties under $25 a day (they record most jail spending under the sheriff) and counties averaging fewer than 10 people in jail. The statewide figure is total spending over total jail population for the counties on the map.</li>
+        <li><b>State costs per day</b> come from the Legislative Budget Board's Uniform Cost Reports: total spending (direct and indirect) on each population divided by its average daily population and the days in the fiscal year. Each report revises the years before it, so each year uses the newest report that covers it. The 2005 report also lists 2001 and 2002 figures computed by an earlier agency with a different method; those are left out. The systemwide figure covers state-run units; privately run units are cheaper per day and reported separately. Inflation is adjusted with the annual average CPI-U; BLS published no October 2025 index, so 2025 averages the eleven months it did publish.</li>
+        <li><b>City crime</b> is offenses reported by each city's police department to the FBI, summed over the twelve months of each calendar year and divided by the FBI's population for that department. Years with a missing month are left out, and so is the current year.</li>
+      </ul></div>
+    </details>
+  </section>
+
+  <footer>
+    <ol class="bb-sources" id="sources"></ol>
+    <p class="bb-chart__source">Built by <code>fetch.py</code> and <code>build_data.py</code> in this folder. Base map: US Census county outlines and Natural Earth roads, cities and water. Styled with the Bluebonnet design system.</p>
+  </footer>
+</div>
+
+<script src="data.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
