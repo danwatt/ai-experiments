@@ -201,8 +201,11 @@ line counts are estimates from a read-through. Retirement pages left out (moved 
   Bluebonnet user: `copyText` (docs only), `dialog`/`toast` (hospitals' source dialog is its own), `downloadBlob`
   (judicial rolloff doesn't load Bluebonnet), `fill()` (patent's one-line `setK`), `figureData({ pivot })` and
   `swatchHTML` (legends are static markup).
-- Also: tarrant-county's schools view (~340 lines) is a near copy of fort-worth; after 22–26 a shared
-  schools-explorer module would remove the rest. Items 14 and 15 (3D, canvas) are ~600 and ~250 lines.
+- [x] Also: tarrant-county's schools view (~340 lines) was a near copy of fort-worth's.
+  Done: `schools/shared/schools-explorer.js` (`schoolsExplorer({ data, state, district, names, short, colors,
+  prefix, controls, onRender, ... })`) owns the values, map, panel, ranks, trend, meals and schools tables and
+  tiles. It sits with the schools pages, not in Bluebonnet, because it knows their data shape. Fort Worth's
+  page went from 504 to 208 lines; Tarrant's Schools view from ~305 lines to ~20.
 
 ## Out of scope
 
