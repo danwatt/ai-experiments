@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2 scroll boxes show that they scroll · Dec 19, 2026
+
+- `.bb-table-wrap--scroll` shows that it scrolls on its own, with no scroll bar: while rows are hidden below, the
+  last visible rows fade over a closing rule with a "Scroll the table for more ↓" line (`--bb-scroll-label` rewords
+  it); rows under the sticky head give the head a shadow; hidden columns shade the side they are on, along the
+  sticky first column. The cues come from scroll-driven animations, so they appear only when the box really
+  overflows, and not at all in browsers without them. The fade uses `--bb-table-bg`, so it matches a card.
+- Scrolling past either end of the box carries on to the page (`overscroll-behavior: contain` is gone).
+
 ## 1.2 3D stage kit, canvas shapes, the last raw charts · Dec 19, 2026
 
 - `bluebonnet-3d.js` gains `mapStage()` (renderer, lights, z-up camera, orbit controls, resize), `stageColors()`,

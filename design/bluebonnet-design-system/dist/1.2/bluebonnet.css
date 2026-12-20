@@ -664,7 +664,42 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 :is(.bb-table--compact, [data-density="compact"] .bb-table) :is(th, td):last-child { padding-right: 0; }
 /* Sticky header and first column: put the table in .bb-table-wrap--scroll so it scrolls inside a fixed height. */
 /* Set --bb-table-max-h on the wrap for a shorter or taller box. */
-.bb-table-wrap--scroll { max-height: var(--bb-table-max-h, min(70vh, 36rem)); overflow: auto; overscroll-behavior: contain; }
+/* The box shows that it scrolls, without a scroll bar: while rows are hidden below, the last visible rows fade out over
+   a rule with a "scroll for more" line (set --bb-scroll-label to reword it); once rows have gone under the sticky head,
+   the head casts a shadow; columns hidden to the side shade that edge. All of it shows only when the box really scrolls
+   (a scroll-driven animation; older browsers get no cues). Scrolling past either end carries on to the page. */
+.bb-table-wrap--scroll { max-height: var(--bb-table-max-h, min(70vh, 36rem)); overflow: auto; }
+@property --bb-more-top { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --bb-more-bottom { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --bb-more-left { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --bb-more-right { syntax: "<number>"; inherits: true; initial-value: 0; }
+@keyframes bb-more-y { 0% { --bb-more-top: 0; --bb-more-bottom: 1; } 3% { --bb-more-top: 1; } 97% { --bb-more-bottom: 1; } 100% { --bb-more-top: 1; --bb-more-bottom: 0; } }
+@keyframes bb-more-x { 0% { --bb-more-left: 0; --bb-more-right: 1; } 3% { --bb-more-left: 1; } 97% { --bb-more-right: 1; } 100% { --bb-more-left: 1; --bb-more-right: 0; } }
+@supports (animation-timeline: scroll()) {
+  .bb-table-wrap--scroll {
+    --bb-more-shade: light-dark(rgb(27 33 64 / .3), rgb(0 0 0 / .75));
+    animation: bb-more-y linear both, bb-more-x linear both;
+    animation-timeline: scroll(self block), scroll(self inline);
+    box-shadow: inset calc(var(--bb-more-right) * -10px) 0 10px -10px var(--bb-more-shade);
+  }
+  .bb-table-wrap--scroll::after {
+    content: var(--bb-scroll-label, "Scroll the table for more ↓") / "";
+    position: sticky; bottom: 0; left: 0; z-index: 4; display: flex; align-items: flex-end; justify-content: center;
+    height: 3.5rem; margin-top: -3.5rem; padding-bottom: var(--space-1); pointer-events: none;
+    font: var(--text-caption); font-family: var(--font-ui); color: var(--ink-muted);
+    background: linear-gradient(to bottom, transparent, var(--bb-table-bg, var(--surface)) 70%);
+    border-bottom: var(--rule-thin);
+    opacity: var(--bb-more-bottom);
+  }
+  .bb-table-wrap--scroll .bb-table--sticky thead th { box-shadow: 0 calc(var(--bb-more-top) * 10px) 10px -8px var(--bb-more-shade); }
+  /* The first column's shadow fades in with --bb-more-left and is clipped to the cell's right side, so the shadows of
+     stacked cells join into one line down the column. */
+  .bb-table-wrap--scroll .bb-table--sticky :is(td, th):first-child {
+    --bb-more-side: 6px 0 8px color-mix(in srgb, var(--bb-more-shade) calc(var(--bb-more-left) * 100%), transparent);
+    box-shadow: var(--bb-more-side); clip-path: inset(0 -16px 0 0);
+  }
+  .bb-table-wrap--scroll .bb-table--sticky thead th:first-child { box-shadow: var(--bb-more-side), 0 calc(var(--bb-more-top) * 10px) 10px -8px var(--bb-more-shade); clip-path: inset(0 -16px -16px 0); }
+}
 /* Separate borders: collapsed ones are painted by the table, so they stay put while sticky cells move,
    leaving a sliver above the header where rows show through and dropping the rule under it. */
 .bb-table--sticky { border-collapse: separate; border-spacing: 0; }
