@@ -154,6 +154,10 @@ Bluebonnet in other colors: same tokens, same components. Link the palette after
 | Pecan | `pecan` | Hill Country ranch: pecan brown, denim, hay gold. History, agriculture, county pages. |
 | Marfa | `marfa` | Night sky, dark-first: indigo and star gold. Maps and 3D. |
 | Ballot | `ballot` | Graphite and bronze, so party colors are the only saturated hues. Series keep blues and reds out of the first eight. |
+| Capitol | `capitol` | Capitol-granite red on limestone, statehouse navy accent, brass highlight. The legislature, agencies, budgets. From Texas Lege. |
+| Homecoming | `homecoming` | Purple and gold with a mum-ribbon rose. School districts and campus report cards. From the Texas schools pages. |
+| Piney Woods | `piney-woods` | Deep loblolly green (not sage), rust and creek blue on warm paper. Parks, trails, water, land use. |
+| Marquee | `marquee` | Dark-first neon: hot pink, electric cyan, bulb yellow on a black stage. Music, events, games. |
 | Print | `print` | Black, white and grays for handouts. Series 1–4 are grays; past that, use patterns. |
 | Bluebonnet | `bluebonnet` | The default. Only needed to bring a section of a themed page back to it. |
 

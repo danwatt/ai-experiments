@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2 four more palettes · Dec 20, 2026
+
+- New palettes: Capitol (granite red, statehouse navy, brass), Homecoming (purple and gold), Piney Woods
+  (loblolly green, rust, creek blue) and Marquee (dark-first neon pink and cyan). Each passes the same
+  `palettes.py` checks as the first ten and gets the same editor themes: 30 in all, in the IntelliJ plugin
+  (1.2.4) and the VS Code extension (1.2.2).
+- The plugin and extension descriptions list the palettes from `tokens.json` instead of by hand.
+
 ## 1.2 palettes in the editor themes · Dec 20, 2026
 
 - Every palette builds into the highlight.js themes, IntelliJ schemes, iTerm2 presets, the IntelliJ plugin

@@ -1,0 +1,111 @@
+/*!
+  Theme: Bluebonnet Capitol Light
+  Description: Light theme in the Capitol palette of the Bluebonnet design system. Every color is at least 4.5:1 on the background.
+  Author: Dan Watt (https://github.com/danwatt)
+  Maintainer: @danwatt
+  Website: https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/syntax.html
+*/
+
+.hljs {
+  color: #241a17;
+  background: #ebe4dc;
+}
+
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-section,
+.hljs-selector-pseudo {
+  color: #9a3a2c;
+  font-weight: 600;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-meta .hljs-string,
+.hljs-selector-attr,
+.hljs-code {
+  color: #2c6e2f;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-variable.constant_,
+.hljs-bullet,
+.hljs-char.escape_,
+.hljs-formula {
+  color: #8e2a6b;
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta.shebang_ {
+  color: #685b53;
+  font-style: italic;
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.function_.invoke__,
+.hljs-attr,
+.hljs-attribute,
+.hljs-template-variable,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: #22406e;
+}
+
+.hljs-type,
+.hljs-built_in,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-class .hljs-title,
+.hljs-name,
+.hljs-selector-tag,
+.hljs-meta {
+  color: #7f5f01;
+}
+
+.hljs-subst,
+.hljs-variable,
+.hljs-variable.language_,
+.hljs-params,
+.hljs-property,
+.hljs-operator,
+.hljs-punctuation,
+.hljs-tag {
+  color: #241a17;
+}
+
+.hljs-meta.prompt_ {
+  color: #5c4f48;
+  user-select: none;
+}
+
+.hljs-doctag {
+  font-weight: 600;
+}
+
+.hljs-addition {
+  color: #2f6b36;
+  background-color: #e2f0df;
+}
+
+.hljs-deletion {
+  color: #b3261e;
+  background-color: #fbe4e0;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+.hljs-link {
+  color: #9a3a2c;
+  text-decoration: underline;
+}

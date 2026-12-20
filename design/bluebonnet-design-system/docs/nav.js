@@ -37,6 +37,10 @@
     ["pecan", "Pecan"],
     ["marfa", "Marfa"],
     ["ballot", "Ballot"],
+    ["capitol", "Capitol"],
+    ["homecoming", "Homecoming"],
+    ["piney-woods", "Piney Woods"],
+    ["marquee", "Marquee"],
     ["print", "Print"]
   ];
   var pal = "";

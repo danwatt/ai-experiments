@@ -487,7 +487,7 @@ def ui_theme(theme, title, hexof, scheme_path):
 
 # The plugin's version is the design-system version plus this number. Bump it when the themes change,
 # so IDEs that added updatePlugins.xml as a custom plugin repository offer the update.
-PLUGIN_PATCH = 3
+PLUGIN_PATCH = 4
 BASE = PAGE.rsplit("/", 1)[0]
 REPO_URL = f"{BASE}/themes/intellij/updatePlugins.xml"
 JAR_URL = f"{BASE}/themes/intellij/bluebonnet-intellij.jar"
@@ -514,7 +514,7 @@ PLUGIN_XML = """<idea-plugin>
     Light and dark themes in the colors of the Bluebonnet design system: bluebonnet blue keywords,
     live oak strings, winecup numbers, agave functions and verbena types, every one at least 4.5:1
     on the editor background. Built on Islands Light and Islands Dark. Also every Bluebonnet palette
-    (Crude, Grid, Docket, Newsprint, Blueprint, Chisos, Pecan, Marfa, Ballot, Print), light and dark.
+    ({names}), light and dark.
     <a href="{page}">Specimen and source</a>.
   ]]></description>
   <idea-version since-build="253"/>
@@ -732,14 +732,13 @@ def vscode_theme(theme, title, hexof):
     }
 
 
-VSCODE_PATCH = 1
+VSCODE_PATCH = 2
 VSIX_URL = f"{BASE}/themes/vscode/bluebonnet-theme.vsix"
 VSC_README = """# Bluebonnet Theme
 
 Light and dark color themes from the Bluebonnet design system: the same code colors as its syntax
 highlighting page, highlight.js themes and IntelliJ schemes, with Bluebonnet grounds and chrome.
-Every Bluebonnet palette (Crude, Grid, Docket, Newsprint, Blueprint, Chisos, Pecan, Marfa, Ballot,
-Print) comes in light and dark too.
+Every Bluebonnet palette ({names}) comes in light and dark too.
 
 Built from `tokens.json` by `code_themes.py`. See {page}
 """
@@ -775,6 +774,10 @@ VSIX_MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
   </Assets>
 </PackageManifest>
 """
+
+
+def NAMES(tokens):
+    return ", ".join(p["name"] for p in tokens["palettes"]["list"])
 
 
 def vscode_package(version, variants):
@@ -877,7 +880,7 @@ def build(tokens, resolve, out_dir, root):
         files[f"themes/{slug}.theme.json"] = theme_json
         providers.append(f'    <themeProvider id="org.danwatt.{slug.replace("-", ".")}" path="/themes/{slug}.theme.json"/>')
     plugin_version = f"{version}.{PLUGIN_PATCH}"
-    files["META-INF/plugin.xml"] = PLUGIN_XML.format(version=plugin_version, page=PAGE, providers="\n".join(providers))
+    files["META-INF/plugin.xml"] = PLUGIN_XML.format(version=plugin_version, page=PAGE, providers="\n".join(providers), names=NAMES(tokens))
     (ij / "updatePlugins.xml").write_text(REPO_XML.format(jar=JAR_URL, version=plugin_version))
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -897,7 +900,7 @@ def build(tokens, resolve, out_dir, root):
     vs = root / "themes" / "vscode"
     (vs / "themes").mkdir(parents=True, exist_ok=True)
     pkg, manifest = vscode_package(f"{version}.{VSCODE_PATCH}", [(slug, title, t) for slug, title, t, _, _ in flat])
-    ext = {"package.json": json.dumps(pkg, indent=2) + "\n", "README.md": VSC_README.format(page=PAGE)}
+    ext = {"package.json": json.dumps(pkg, indent=2) + "\n", "README.md": VSC_README.format(page=PAGE, names=NAMES(tokens))}
     for slug, title, t, pname, hexof in flat:
         ext[f"themes/{slug}-color-theme.json"] = json.dumps(vscode_theme(t, title, hexof), indent=2) + "\n"
     for name, text in ext.items():
