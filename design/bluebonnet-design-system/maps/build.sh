@@ -6,3 +6,4 @@ cd "$(dirname "$0")"
 python3 -I fetch.py "$@"
 python3 -I build_texas.py
 python3 -I build_tarrant.py
+python3 -I build_dfw.py

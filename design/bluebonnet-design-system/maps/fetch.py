@@ -22,6 +22,11 @@ SOURCES = {
     "tl_2023_48439_roads.zip": "https://www2.census.gov/geo/tiger/TIGER2023/ROADS/tl_2023_48439_roads.zip",
     "tl_2023_48439_areawater.zip": "https://www2.census.gov/geo/tiger/TIGER2023/AREAWATER/tl_2023_48439_areawater.zip",
     "tl_2023_48439_linearwater.zip": "https://www2.census.gov/geo/tiger/TIGER2023/LINEARWATER/tl_2023_48439_linearwater.zip",
+    # Dallas–Fort Worth: TIGER/Line features for Dallas (48113), Denton (48121) and Collin (48085) beside Tarrant,
+    # and runway ends from OurAirports (public domain, compiled from FAA data).
+    **{f"tl_2023_{c}_{layer}.zip": f"https://www2.census.gov/geo/tiger/TIGER2023/{layer.upper()}/tl_2023_{c}_{layer}.zip"
+       for c in ("48113", "48121", "48085") for layer in ("roads", "areawater", "linearwater")},
+    "ourairports_runways.csv": "https://davidmegginson.github.io/ourairports-data/runways.csv",
 }
 
 os.makedirs(GEO, exist_ok=True)

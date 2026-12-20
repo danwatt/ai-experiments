@@ -30,6 +30,8 @@ export interface BaseMapData {
   water?: { gulf?: string; lakes?: string; rivers?: string };
   /** [name, x, y, population, tier, side]: tier 1 is labeled on phones, 2 on wider maps, 3 is a dot; side "w" labels left of the dot. population is null on tarrant.js. */
   cities: [string, number, number, number | null, 1 | 2 | 3, ("w" | undefined)?][];
+  /** dfw.js: [ICAO id, name, x, y, runways]; each runway is its two ends, [ident, x, y, ident, x, y], low-numbered end first. */
+  airports?: [string, string, number, number, [string, number, number, string, number, number][]][];
 }
 
 export interface BaseMapOptions {
