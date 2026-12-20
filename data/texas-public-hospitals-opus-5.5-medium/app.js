@@ -3,9 +3,8 @@
 import { bins, choropleth, continuous, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import { alertHTML, fmt, heatStrip, sankey, stats, tableHTML, urlState, kvHTML, segmented, sourceCells, table, themeToggle, tipHTML, esc } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { barY, defineChart, dot, stack } from "@tanstack/charts";
-import { robustDomain, theme as chartTheme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
-import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxis, zeroLine } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
+import { robustDomain } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
+import { barChart, chart, lineChart, pointLine, slots, tipRows, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 
 (function () {
   const D = window.HOSP;
@@ -252,17 +251,12 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
     };
     const bars = ys.flatMap(y => MAIN.map(([s]) => ({ s, year: y.fy, fx: fyLabel(y.fy), v: val[s](y) })).filter(b => b.v != null));
     const exp = ys.filter(y => y.exp != null).map(y => ({ year: y.fy, fx: fyLabel(y.fy), v: y.exp, short: partial(y) }));
-    chart("cMain", defineChart({
-      marks: [
-        barY(bars, { x: "fx", y: "v", color: "s", layout: stack({ order: MAIN.map(m => m[0]) }), stroke: COL.raised, strokeWidth: 1, radius: { end: 3 } }),
-        ...gapLine(exp, { id: "exp", x: "fx", y: "v", at: "year", bridge: false, stroke: COL.c2, strokeWidth: 2 }),
-        dot(exp, { id: "expdot", x: "fx", y: "v", r: d => d.short ? 5 : 3.5, fill: COL.c2, stroke: COL.raised, strokeWidth: 2 }),
-      ],
-      scales: { x: xBand(fyLabel), y: yMoney() },
-      color: { domain: MAIN.map(m => m[0]), range: MAIN.map(m => m[1]) },
-      focus: "group-x",
-      theme: chartTheme,
-      tooltip: tipRows(({ year: fy }) => {
+    // revenue stacked by source, expenses as a line over it (bigger dots on short years)
+    chart("cMain", barChart(bars, {
+      x: "fx", y: "v", z: "s", stack: MAIN.map(m => m[0]), color: { domain: MAIN.map(m => m[0]), range: MAIN.map(m => m[1]) },
+      radius: 3, bandAxis: xBand(fyLabel), valueAxis: yMoney(),
+      after: pointLine(exp, { id: "exp", x: "fx", y: "v", at: "year", stroke: COL.c2, r: d => d.short ? 5 : 3.5 }),
+      tip: tipRows(({ year: fy }) => {
         const y = yearOf(h, fy);
         if (!y) return { title: "FY" + fy, rows: [note("No cost report")] };
         const rows = MAIN.filter(([s]) => val[s](y) != null).map(([s, c]) => row(s, val[s](y), c));
@@ -352,18 +346,12 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
     const as = YEARS.map(fy => ({ fy, a: auditYear(h, fy) })).filter(r => r.a);
     const bars = as.flatMap(({ fy, a }) => AUD.map(([s, f]) => ({ s, year: fy, fx: fyLabel(fy), v: f(a) })).filter(b => b.v != null));
     const chg = as.filter(r => r.a.chg != null).map(({ fy, a }) => ({ year: fy, fx: fyLabel(fy), v: a.chg }));
-    chart("cAudit", defineChart({
-      marks: [
-        ...zeroLine(),
-        barY(bars, { x: "fx", y: "v", color: "s", layout: stack({ order: AUD.map(m => m[0]), offset: "diverging" }), stroke: COL.raised, strokeWidth: 1 }),
-        ...gapLine(chg, { id: "chg", x: "fx", y: "v", at: "year", bridge: false, stroke: COL.ink, strokeWidth: 2 }),
-        dot(chg, { id: "chgdot", x: "fx", y: "v", r: 4, fill: COL.ink, stroke: COL.raised, strokeWidth: 2 }),
-      ],
-      scales: { x: xBand(fyLabel), y: yMoney() },
-      color: { domain: AUD.map(m => m[0]), range: AUD.map(m => m[2]) },
-      focus: "group-x",
-      theme: chartTheme,
-      tooltip: tipRows(({ year: fy }) => {
+    // what moved net position, stacked above and below zero, with the change itself as a line
+    chart("cAudit", barChart(bars, {
+      x: "fx", y: "v", z: "s", stack: AUD.map(m => m[0]), offset: "diverging", color: { domain: AUD.map(m => m[0]), range: AUD.map(m => m[2]) },
+      radius: 0, zero: true, bandAxis: xBand(fyLabel), valueAxis: yMoney(),
+      after: pointLine(chg, { id: "chg", x: "fx", y: "v", at: "year", stroke: COL.ink }),
+      tip: tipRows(({ year: fy }) => {
         const a = auditYear(h, fy);
         if (!a) return { title: "FY" + fy, rows: [note("No audited statement")] };
         const rows = AUD.filter(([, f]) => f(a) != null).map(([s, f, c]) => row(s, f(a), c));

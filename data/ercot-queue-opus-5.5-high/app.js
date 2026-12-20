@@ -1,5 +1,4 @@
 // ERCOT interconnection queue report. Reads window.QUEUE (data.js) and Bluebonnet's Texas base map.
-import { colorLegend } from "@tanstack/charts";
 import { categorical, focus } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 import { barChart, chart, figureData, lineChart, monthPos, tipText, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 import { bins, choropleth, pointLayer } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
@@ -152,7 +151,7 @@ function drawCod(rows, s) {
   chart("chart-cod", barChart(data, {
     x: "year", y: "gw", z: "type", stack: TYPES, domain: years,
     valueAxis: valueAxis({ label: "GW" }),
-    color: { ...categorical(TYPES, { other: "Other" }), legend: colorLegend({ placement: "bottom" }) },
+    color: categorical(TYPES, { other: "Other" }), legend: true,
     tip: tipText((d) => `${d.year}, ${d.type}: ${fmt.num(d.gw, { digits: 1 })} GW`),
   }), { height: 300, label: "Capacity by projected online year and type" });
   const table = years.map((y) => ({ year: y, ...Object.fromEntries(types.map((t) => [t, data.find((d) => d.year === y && d.type === t)?.gw ?? 0])) }));
@@ -243,7 +242,7 @@ render(view.get());
   chart("chart-stage", barChart(data, {
     x: "gw", y: "type", z: "stage", horizontal: true, stack: STAGES, domain: order, padding: 0.3,
     valueAxis: valueAxis({ label: "GW" }),
-    color: { domain: STAGES, range: STAGE_COLOR, legend: colorLegend({ placement: "bottom" }) },
+    color: { domain: STAGES, range: STAGE_COLOR }, legend: true,
     margin: { left: 64 },
     tip: tipText((d) => `${d.type}, ${d.stage.toLowerCase()}: ${fmt.num(d.gw, { digits: 1 })} GW`),
   }), { height: 280, label: "Queue capacity by type and stage reached" });
@@ -297,7 +296,7 @@ render(view.get());
   chart("chart-region", barChart(data, {
     x: "gw", y: "region", z: "kind", horizontal: true, stack: ["Base load", "Studied load"], domain: R.map((r) => r.region), padding: 0.3,
     valueAxis: valueAxis({ label: "GW in 2032" }),
-    color: { domain: ["Base load", "Studied load"], range: ["var(--chart-seq-6)", "var(--chart-seq-3)"], legend: colorLegend({ placement: "bottom" }) },
+    color: { domain: ["Base load", "Studied load"], range: ["var(--chart-seq-6)", "var(--chart-seq-3)"] }, legend: true,
     margin: { left: 96 },
     tip: tipText((d) => `${d.region}, ${d.kind.toLowerCase()}: ${fmt.num(d.gw, { digits: 1 })} GW`),
   }), { height: 300, label: "Batch Zero large loads by ERCOT region, base and studied, GW in 2032" });

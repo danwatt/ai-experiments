@@ -1,7 +1,7 @@
 // Bluebonnet annotations and chart recipes for TanStack Charts (@tanstack/charts).
 //
 //   import { chart, valueAxis, yearAxis, yearTicks, monthPos, tipText, tipRows, refLine, span, callout, endLabels,
-//            zeroLine, gapLine, slots, capAbove, offScale, noteBadges, uncertainty, hatch, lineChart, barChart,
+//            zeroLine, gapLine, pointLine, slots, capAbove, offScale, noteBadges, uncertainty, hatch, lineChart, barChart,
 //            slopeChart, dumbbellChart, seriesRows, stackedColumns, seriesLines, scatterChart, scaleLog, scaleSqrt,
 //            figureTools, figureData }
 //            from "./bluebonnet-marks.js";
@@ -14,7 +14,7 @@
 // Needs an import map for "@tanstack/charts", its scales, "@tanstack/charts/tooltip",
 // "@tanstack/charts/export" and "@tanstack/charts/mark/decorative" (see templates/article.html).
 
-import { areaY, barX, barY, crosshair, dot, defineChart, group, link, lineY, mountChart, rect, ruleX, ruleY, stack, text } from "@tanstack/charts";
+import { areaY, barX, barY, colorLegend, crosshair, dot, defineChart, group, link, lineY, mountChart, rect, ruleX, ruleY, stack, text } from "@tanstack/charts";
 import { renderChartImage } from "@tanstack/charts/export";
 import { decorative } from "@tanstack/charts/mark/decorative";
 import { scaleBand } from "@tanstack/charts/scales/band";
@@ -165,15 +165,17 @@ const NOTE = { fontSize: 12, fill: story.annotation };
  * A reference line: a target, a threshold, an average. Dashed, in line-strong.
  *   refLine(4, { label: "Ramsey's 4%", at: 1930 })           horizontal, label at x = 1930
  *   refLine(2003, { axis: "x", label: "Book published", at: 11 })  vertical, label at y = 11
+ *   refLine(t, { axis: "x", label: "Aug 2026", at: top, dy: 10, strong: true })  the picked month: solid ink, bold label
  */
-export function refLine(value, { axis = "y", label, at, anchor = "start", dx = 4, dy = -6 } = {}) {
-  const id = nid("ref");
-  const rule = axis === "y"
-    ? ruleY([value], { id, stroke: story.reference, strokeDasharray: dash.reference, strokeWidth: 1 })
-    : ruleX([value], { id, stroke: story.reference, strokeDasharray: dash.reference, strokeWidth: 1 });
+export function refLine(value, { axis = "y", label, at, anchor = "start", dx = 4, dy = -6, strong = false } = {}) {
+  const id = strong ? `bb-mark-ref-${++n}` : nid("ref");  // not bb-annot-: annotations are set in italic
+  // strong: a solid ink rule with a bold ink label, for the picked month or year rather than a reference value
+  const look = strong ? { stroke: story.ink, strokeWidth: 1.5 } : { stroke: story.reference, strokeDasharray: dash.reference, strokeWidth: 1 };
+  const rule = (axis === "y" ? ruleY : ruleX)([value], { id, ...look });
   if (label == null || at == null) return [decorative(rule)];
   const d = axis === "y" ? { x: at, y: value, label } : { x: value, y: at, label };
-  return [rule, text([d], { id: id + "-label", x: "x", y: "y", text: "label", key: "label", anchor, dx, dy, ...NOTE })].map(decorative);
+  const font = strong ? { fontSize: 12, fontWeight: 600, fill: story.ink } : NOTE;
+  return [rule, text([d], { id: id + "-label", x: "x", y: "y", text: "label", key: "label", anchor, dx, dy, ...font })].map(decorative);
 }
 
 /**
@@ -278,13 +280,31 @@ export function gapLine(rows, { x, y, z, at = x, step = 1, bridge = true, id = n
 }
 
 /**
+ * A line with a dot on each point, over bars or on its own: expenses over a stacked revenue chart, a running
+ * total. Breaks where a value is missing (gapLine, no bridge unless asked). r: the dot radius, a number or a
+ * function of the row; 0 draws the line alone. dash: a stroke-dasharray for the line (a trend line).
+ *   after: pointLine(rows, { x: "fy", y: "exp", at: "year", stroke: "var(--chart-2)", r: (d) => (d.short ? 5 : 3.5) })
+ *   after: pointLine(trend, { x: "year", y: "t", stroke: "var(--chart-focus)", dash: "6 4", r: 0 })
+ *   after: pointLine([peak], { x: "week", y: "reports", r: 3.5, fill: "var(--chart-1)", line: false })   a marked point
+ */
+export function pointLine(rows, { x, y, at = x, stroke = story.ink, strokeWidth = 2, r = 4, fill = stroke, dash: dashes, bridge = false, line = true, id = nid("pointline") } = {}) {
+  const marks = !line ? []
+    : dashes  // a dashed line has no breaks to show: draw it straight through
+    ? [lineY(rows.filter((d) => Number.isFinite(typeof y === "function" ? y(d) : d[y])), tidy({ id, x, y, stroke, strokeWidth, strokeDasharray: dashes }))]
+    : gapLine(rows, { id, x, y, at, bridge, stroke, strokeWidth });
+  if (r) marks.push(dot(rows, { id: id + "-dots", x, y, r, fill, stroke: "var(--surface-raised)", strokeWidth: 2 }));
+  return marks;
+}
+
+/**
  * A band scale that keeps every category in its slot, even one with no data, for scales.x or
  * scales.y. (Passing the scaleBand factory instead lets the chart infer the domain from the data,
  * so a missing year would close up.)
  *   scales: { x: slots(years.map(String)), y: { scale: scaleLinear, nice: true } }
+ *   xAxis: slots(WEEKS, { point: true, padding: 0.05, axis: { ticks: { values } } })   points, for a line over categories
  */
-export function slots(domain, { padding = 0.25, ...rest } = {}) {
-  return { scale: scaleBand().domain(domain).padding(padding), ...rest };
+export function slots(domain, { padding = 0.25, point = false, ...rest } = {}) {
+  return { scale: (point ? scalePoint() : scaleBand()).domain(domain).padding(padding), ...rest };
 }
 
 /**
@@ -388,7 +408,9 @@ export function hatch(color = "var(--chart-1)", id = "bb-hatch") {
 
 const uniq = (rows, key) => [...new Set(rows.map((r) => (typeof key === "function" ? key(r) : r[key])))];
 const axisFor = (a, ctx) => (typeof a === "function" ? a(ctx) : a);
-function define({ marks, x, y, color, margin, th, focus: f, tip, rest }) {
+function define({ marks, x, y, color, margin, th, focus: f, tip, rest: { legend: key, ...rest } = {} }) {
+  // legend: true (below the plot) or colorLegend() options: the color key drawn inside the chart
+  if (key && color) color = { ...color, legend: colorLegend(key === true ? { placement: "bottom" } : key) };
   // marks, like the axes, may be a function of { width, height }, and so may any entry (before/after marks
   // that depend on the size), returning a mark or an array of marks
   const sized = (m) => typeof m === "function" && !m.type;
@@ -703,24 +725,31 @@ export const scaleSqrt = transformScale((v) => Math.sqrt(Math.max(0, v)), (v) =>
  *   chart("scatter", scatterChart(rows, { x: "wealth", y: "paid", id: "id", focus: S.focus, label: (r) => r.name,
  *     xAxis: { scale: scaleLog().domain([2e4, 5e7]), axis: { label: "…", ticks: { values, format } } }, tip }),
  *     { onPick: (r) => follow(r.id) })
- * fill: a color or a function of the row; focusFill when chart-focus would clash with it. r: dot radius. before/after: extra marks (refLine for a median).
+ * fill: a color or a function of the row; focusFill when chart-focus would clash with it. z with color ({ domain, range }):
+ * dots colored by a key (a temperature bin). r: dot radius (a number or a function of the row); stroke, strokeWidth,
+ * strokeOpacity ring each dot. chartFocus: the hover rule ("nearest-x" for a time series). before/after: extra marks.
  */
 export function scatterChart(rows, {
-  x = "x", y = "y", id = "id", focus: focusKey, fill = story.context, focusFill = story.focus, fillOpacity = 0.8, r = 3, label,
-  xAxis = { scale: scaleLinear, nice: true, grid: true }, yAxis = valueAxis(), tip = tooltip, before = [], after = [], margin, ...rest
+  x = "x", y = "y", z, color, id = "id", focus: focusKey, fill = story.context, focusFill = story.focus, fillOpacity = 0.8, r = 3, label,
+  stroke, strokeWidth, strokeOpacity, xAxis = { scale: scaleLinear, nice: true, grid: true }, yAxis = valueAxis(), tip = tooltip,
+  before = [], after = [], margin, chartFocus = "nearest", ...rest
 } = {}) {
   const key = typeof id === "function" ? id : (d) => d[id];
   const on = focusKey == null ? [] : rows.filter((d) => key(d) === focusKey);
   const off = focusKey == null ? rows : rows.filter((d) => key(d) !== focusKey);
-  // TanStack takes one fill per dot mark, so a fill function makes one mark per color
+  const ring = tidy({ stroke, strokeWidth, strokeOpacity });
+  // z colors the dots through the color scale ({ domain, range }); otherwise TanStack takes one fill per dot
+  // mark, so a fill function makes one mark per color
   const byFill = new Map();
-  off.forEach((d) => { const f = typeof fill === "function" ? fill(d) : fill; byFill.set(f, [...(byFill.get(f) ?? []), d]); });
-  const marks = [...byFill].map(([f, data]) => dot(data, tidy({ id: nid("dots"), x, y, r, fill: f, fillOpacity, key })));
+  if (!z) off.forEach((d) => { const f = typeof fill === "function" ? fill(d) : fill; byFill.set(f, [...(byFill.get(f) ?? []), d]); });
+  const marks = z
+    ? [dot(off, tidy({ id: nid("dots"), x, y, r, color: z, fillOpacity, key, ...ring }))]
+    : [...byFill].map(([f, data]) => dot(data, tidy({ id: nid("dots"), x, y, r, fill: f, fillOpacity, key, ...ring })));
   if (on.length) {
     marks.push(dot(on, { id: nid("focus"), x, y, r: r * 2, fill: focusFill, stroke: "var(--surface-raised)", strokeWidth: 2, key }));
     if (label) marks.push(decorative(text(on.map((d) => ({ ...d, _label: String(label(d)) })), { id: nid("focus-label"), x, y, text: "_label", key: () => "focus", anchor: "start", dx: 9, dy: -6, fontSize: 12, fontWeight: 700, fill: story.ink })));
   }
-  return define({ marks: [...[].concat(before), ...marks, ...[].concat(after)], x: xAxis, y: yAxis, margin, th: theme, focus: "nearest", tip, rest });
+  return define({ marks: [...[].concat(before), ...marks, ...[].concat(after)], x: xAxis, y: yAxis, color, margin, th: theme, focus: chartFocus, tip, rest });
 }
 
 /**

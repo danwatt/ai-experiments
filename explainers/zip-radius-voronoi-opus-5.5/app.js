@@ -1,8 +1,8 @@
 // Within 10 miles: narrated motion graphic on ZIP code radius search and Voronoi cells.
 // Every frame is drawn from the clock alone (render(t)), so seeking and scrubbing just work.
 // Scene timing comes from narration.js (sentence start/end times measured from the rendered audio).
-import { themeToggle, player, rng } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
-import { canvasColors, canvasFont, canvasStage, canvasText, clamp, easeInOut, easeOut, lerp, ramp, rgba, seekFromURL, span } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-canvas.js';
+import { insideRings, player, ringArea, rng, themeToggle } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+import { canvasCard, canvasColors, canvasFont, canvasLine, canvasPanel, canvasPath, canvasStage, canvasText, clamp, easeInOut, easeOut, lerp, ramp, rgba, seekFromURL, span } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-canvas.js';
 
 (() => {
   'use strict';
@@ -64,15 +64,7 @@ import { canvasColors, canvasFont, canvasStage, canvasText, clamp, easeInOut, ea
     t = Math.max(0, Math.min(1, t));
     return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
   }
-  function pip(p, poly) {
-    let c = false;
-    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-      const a = poly[i], b = poly[j];
-      if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
-    }
-    return c;
-  }
-  const polyArea = (poly) => { let s = 0; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; };
+  const pip = (p, poly) => insideRings([poly], p[0], p[1]);
   function touches(i, c, r) {
     const poly = cells[i];
     if (pip(c, poly)) return true;
@@ -210,44 +202,13 @@ import { canvasColors, canvasFont, canvasStage, canvasText, clamp, easeInOut, ea
   // Canvas text uses Bluebonnet's font tokens: labels in --font-ui, titles in --font-display.
   const font = (size, weight = 400, fam = 'body') => canvasFont(ctx, size * u, weight, fam);
   const text = (s, x, y, o = {}) => canvasText(ctx, s, x, y, { ...o, size: (o.size || 13) * u, haloWidth: 4 * u });
-  function polyPath(poly) {
-    ctx.beginPath();
-    poly.forEach((p, k) => (k ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))));
-    ctx.closePath();
-  }
+  // map units to stage pixels; u scales strokes and type
+  const P = (p) => [X(p[0]), Y(p[1])];
+  const polyPath = (poly) => canvasPath(ctx, poly, { closed: true, at: P });
   function circlePath(c, r) { ctx.beginPath(); ctx.arc(X(c[0]), Y(c[1]), Math.max(0, r * sc), 0, Math.PI * 2); }
-  function line(a, b, color, w, dash) {
-    ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(b[0]), Y(b[1]));
-    ctx.strokeStyle = color; ctx.lineWidth = w * u; ctx.setLineDash(dash ? dash.map((d) => d * u) : []); ctx.stroke(); ctx.setLineDash([]);
-  }
-
-  // rounded panel with stacked rows; returns its height. rows: {t, size, weight, fam, color, lh, a}
-  function panel(x, y, w, rows, alpha, opts = {}) {
-    if (alpha <= 0.001) return 0;
-    if (cw < 560 && !opts.always) return 0; // phones: captions carry the story, the map stays clear
-    const pad = 14 * u;
-    const h = pad * 2 + rows.reduce((s, r) => s + (r.lh || (r.size || 13) * 1.55) * u, 0);
-    ctx.save();
-    ctx.globalAlpha *= alpha;
-    ctx.shadowColor = C.dark ? 'rgba(0,0,0,.45)' : 'rgba(27,33,64,.14)';
-    ctx.shadowBlur = 18 * u; ctx.shadowOffsetY = 4 * u;
-    ctx.beginPath(); ctx.roundRect(x, y, w, h, 8 * u);
-    ctx.fillStyle = C.raised; ctx.fill();
-    ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = opts.border || C.line; ctx.lineWidth = 1 * u; ctx.stroke();
-    let yy = y + pad;
-    for (const r of rows) {
-      const lh = (r.lh || (r.size || 13) * 1.55) * u;
-      if (r.t && (r.a === undefined || r.a > 0)) {
-        ctx.globalAlpha = alpha * (r.a === undefined ? 1 : r.a);
-        text(r.t, x + pad + (r.indent || 0) * u, yy + lh * 0.72, { size: r.size || 13, weight: r.weight || 400, fam: r.fam || 'body', color: r.color || C.ink });
-        if (r.right) text(r.right, x + w - pad, yy + lh * 0.72, { size: r.size || 13, weight: r.rweight || 600, fam: r.rfam || r.fam || 'body', color: r.rcolor || r.color || C.ink, align: 'right' });
-      }
-      yy += lh;
-    }
-    ctx.restore();
-    return h;
-  }
+  const line = (a, b, color, w, dash) => canvasLine(ctx, P(a), P(b), { stroke: color, width: w * u, dash: dash?.map((d) => d * u) });
+  // a card of text rows (Bluebonnet's canvasPanel); returns its height. On phones the captions carry the story and the map stays clear.
+  const panel = (x, y, w, rows, alpha, opts = {}) => (cw < 560 && !opts.always ? 0 : canvasPanel(ctx, x, y, w, rows, { alpha, k: u, border: opts.border }));
   const PW = () => Math.min(330 * u, cw * 0.4);
   const rightX = () => cw - PW() - 16 * u;
 
@@ -348,9 +309,7 @@ import { canvasColors, canvasFont, canvasStage, canvasText, clamp, easeInOut, ea
     if (a <= 0) return;
     const x = 16 * u, y = 16 * u, w = 300 * u, h = 78 * u;
     ctx.save(); ctx.globalAlpha = a;
-    ctx.shadowColor = C.dark ? 'rgba(0,0,0,.45)' : 'rgba(27,33,64,.14)'; ctx.shadowBlur = 18 * u; ctx.shadowOffsetY = 4 * u;
-    ctx.beginPath(); ctx.roundRect(x, y, w, h, 8 * u); ctx.fillStyle = C.raised; ctx.fill(); ctx.shadowColor = 'transparent';
-    ctx.strokeStyle = C.line; ctx.lineWidth = u; ctx.stroke();
+    canvasCard(ctx, x, y, w, h, { k: u });
     text('Find a store', x + 14 * u, y + 22 * u, { size: 12, weight: 600, color: C.muted });
     // field
     const fx = x + 14 * u, fy = y + 32 * u, fw = 104 * u, fh = 32 * u;
@@ -579,7 +538,7 @@ import { canvasColors, canvasFont, canvasStage, canvasText, clamp, easeInOut, ea
   // a roomy interior cell left of the panels, for the "closest centroid" demo
   const probeCell = sites.map((p, i) => i)
     .filter((i) => sites[i][0] > 8 && sites[i][0] < 24 && sites[i][1] > 8 && sites[i][1] < 30)
-    .sort((a, b) => polyArea(cells[b]) - polyArea(cells[a]))[0] || 0;
+    .sort((a, b) => Math.abs(ringArea(cells[b])) - Math.abs(ringArea(cells[a])))[0] || 0;
   S.voronoi = (s, d, L, E) => {
     background();
     const outA = 1 - ep(s, 0, 0.8);

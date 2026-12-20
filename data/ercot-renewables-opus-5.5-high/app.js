@@ -1,9 +1,6 @@
 // Texas grid transition: charts are TanStack Charts on Bluebonnet 1.2 (import map in index.html).
-import { ruleX, text } from '@tanstack/charts';
-import { decorative } from '@tanstack/charts/mark/decorative';
-import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { legend, theme as chartTheme } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
-import { areaChart, barChart, capAbove, chart, lineChart, monthPos, noteBadges, offScale, span, tipRows, valueAxis, yearAxis, yearTicks, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
+import { areaChart, barChart, capAbove, chart, lineChart, monthPos, noteBadges, offScale, refLine, span, tipRows, valueAxis, yearAxis, yearTicks, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
 import { chartNotes, fmt, stats, table, downloadCSV, bindControls, themeToggle, isDark } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
 import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js';
 
@@ -131,10 +128,7 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const fi = idx.includes(state.focus) ? state.focus : -1;
     const ft = fi >= 0 ? monthPos(D.months[fi]) : null;
     const nearRight = ft != null && (ft - t0) / Math.max(1e-9, t1 - t0) > 0.85;
-    const focusMarks = ft == null ? [] : [
-      decorative(ruleX([ft], { id: 'focus-rule', stroke: cv('--ink'), strokeOpacity: 1, strokeWidth: 1.5 })),
-      decorative(text([{ x: ft, y: top, label: label(fi) }], { id: 'focus-label', x: 'x', y: 'y', text: 'label', anchor: nearRight ? 'end' : 'start', dx: nearRight ? -4 : 4, dy: 10, fontSize: 12, fontWeight: 600, fill: cv('--ink') })),
-    ];
+    const focusMarks = ft == null ? [] : refLine(ft, { axis: 'x', label: label(fi), at: top, anchor: nearRight ? 'end' : 'start', dx: nearRight ? -4 : 4, dy: 10, strong: true });
     chart('mix', areaChart(rows, {
       x: 't', y: 'v', z: 's', stack: MIX.map(s => s.label),
       color: { domain: MIX.map(s => s.label), range: MIX.map(s => cv(s.css)) },
@@ -302,14 +296,12 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const rows = series.flatMap(s => s.data.map((v, j) => ({ year: String(s.year), x: xs[j], v })));
     if (!rows.length) { chart(id, null); return; }
     const vals = rows.map(r => r.v);
-    const y = opts.fromZero
-      ? { scale: scaleLinear().domain([0, niceTop(Math.max(...vals))]), grid: true, axis: { ticks: { format: yTick } } }
-      : { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: yTick } } };
+    const y = valueAxis({ domain: opts.fromZero ? [0, niceTop(Math.max(...vals))] : undefined, nice: !opts.fromZero, format: yTick });
     const title = opts.title || (x => `${clock(x - 0.25)} – ${clock(x)}`);
     chart(id, lineChart(rows, {
       x: 'x', y: 'v', z: 'year', emphasis: newest, crosshair: true, labels: { dx: 8 },
       before: opts.zero ? zeroLine() : [],
-      xAxis: ({ width }) => ({ scale: scaleLinear().domain([0, 24]), axis: { ticks: { values: width < 560 ? [0, 6, 12, 18, 24] : [0, 3, 6, 9, 12, 15, 18, 21, 24], format: clock } } }),
+      xAxis: ({ width }) => valueAxis({ domain: [0, 24], nice: false, grid: false, values: width < 560 ? [0, 6, 12, 18, 24] : [0, 3, 6, 9, 12, 15, 18, 21, 24], format: clock }),
       yAxis: y,
       color: { domain: series.map(s => String(s.year)), range: series.map(s => yrVar(s.year)) },
       margin: { right: 44 },

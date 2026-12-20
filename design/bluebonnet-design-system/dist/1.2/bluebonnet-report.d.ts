@@ -276,8 +276,11 @@ export declare function isDark(): boolean;
 export declare function loadJSON<T = any>(url: string, opts?: { cache?: boolean }): Promise<T>;
 /** A seeded random number generator (mulberry32): the same sequence in [0, 1) for the same integer seed. */
 export declare function rng(seed: number): () => number;
-/** Is (x, y) inside these flat [x0, y0, x1, y1, …] rings? Even-odd, so holes stay out. */
-export declare function insideRings(rings: ArrayLike<number>[], x: number, y: number): boolean;
+/** Rings are flat [x0, y0, x1, y1, …] arrays or lists of [x, y] points. Even-odd. */
+export declare function insideRings(rings: (ArrayLike<number> | [number, number][])[], x: number, y: number): boolean;
+/** Signed shoelace area. */
+export declare function ringArea(ring: ArrayLike<number> | [number, number][]): number;
+export declare function ringCentroid(ring: ArrayLike<number> | [number, number][]): [number, number];
 /** A .bb-alert with its icon (info, warning, danger, success). title and body are HTML. */
 export declare function alertHTML(opts: { tone?: string; title?: string; body?: string; role?: string; className?: string }): string;
 export interface UrlState<S> {

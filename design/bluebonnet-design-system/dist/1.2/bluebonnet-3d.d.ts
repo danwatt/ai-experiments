@@ -1,4 +1,4 @@
-// Bluebonnet 1.2 · three.js helpers for 3D map stages. three is passed in; this module imports nothing.
+// Bluebonnet 1.2 · three.js helpers for 3D map stages. three and OrbitControls are passed in; this module imports only bluebonnet-report.js.
 
 /** Ease-out cubic, for tweens. */
 export declare const ease: (t: number) => number;
@@ -25,3 +25,34 @@ export declare function cameraRig(THREE: any, opts: {
 
 /** A round white sprite for THREE.PointsMaterial({ map, alphaTest: 0.5 }). */
 export declare function dotTexture(THREE: any, size?: number): any;
+
+/** Token colors as CSS strings: ground, line, ink, road and focus, plus the names given (key → custom property). */
+export declare function stageColors<K extends string>(names?: Record<K, string>): Record<K | "ground" | "line" | "ink" | "road" | "focus", string>;
+
+/** A renderer, lit scene, z-up camera and orbit controls, kept the stage's size. */
+export declare function mapStage(THREE: any, OrbitControls: any, opts: {
+  stage: HTMLElement; label?: string; fov?: number; near?: number; far?: number; minDistance?: number; maxDistance?: number; keys?: boolean;
+}): { renderer: any; scene: any; camera: any; controls: any; resize(): void };
+
+export interface LabelLayer<T> {
+  items: { d: T; el: HTMLElement; w: number }[];
+  /** anchor sets v to the label's point (false hides it); hidden(item, x, y) reports occlusion. */
+  place(anchor: (item: T, v: any) => boolean, hidden?: (item: T, x: number, y: number) => boolean): void;
+}
+/** Screen labels over 3D points, largest first; overlapping and off-screen labels hide. */
+export declare function labelLayer<T>(THREE: any, opts: { stage: HTMLElement; camera: any; items: T[]; text?: (d: T) => string; pin?: number }): LabelLayer<T>;
+
+export interface DotUnit { seed: number; x0: number; y0: number; x1: number; y1: number; area: number; rings: ArrayLike<number>[] }
+export interface DotGroup { n: number; color: string | any; weight: number | null }
+export interface DotField {
+  points: any;
+  readonly ppd: number;
+  reset(): void;
+  /** Rebuild if the step, key or view moved past the built area; true when it rebuilt. */
+  update(units: DotUnit[], opts: { key?: string; groups: (u: DotUnit) => DotGroup[] }): boolean;
+}
+/** A seeded, zoom-stable dot-density layer on the ground plane. */
+export declare function dotField(THREE: any, opts: {
+  scene: any; renderer: any; viewRect: CameraRig["viewRect"]; cell?: number; steps?: number[]; maxDots?: number; fill?: number; z?: number; buckets?: number;
+  onStep?: (ppd: number) => void;
+}): DotField;

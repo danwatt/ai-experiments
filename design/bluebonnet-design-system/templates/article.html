@@ -163,10 +163,8 @@
 </article>
 
 <script type="module">
-import { dot } from "@tanstack/charts";
-import { scalePoint } from "@tanstack/charts/scales/point";
 import { story } from "../dist/1.2/bluebonnet-charts.js";
-import { chart, refLine, span, callout, uncertainty, dumbbellChart, figureData, figureTools, lineChart, multiples, tipText, valueAxis } from "../dist/1.2/bluebonnet-marks.js";
+import { chart, refLine, span, callout, uncertainty, dumbbellChart, figureData, figureTools, lineChart, multiples, pointLine, slots, tipText, valueAxis } from "../dist/1.2/bluebonnet-marks.js";
 import { fmt, sparkline, stats, bars, downloadCSV, footnotes, printReady } from "../dist/1.2/bluebonnet-report.js";
 import { peakByYear, NORMAL_DOY, COUNTIES, REGIONS, WEEKS, weekly, doyLabel } from "./sample-data.js";
 
@@ -223,8 +221,8 @@ multiples("multiples", REGIONS, {
   label: (r) => `${r}: reports per week, peaking ${peakOf(r).week}`,
   definition: (region, k) => lineChart(weekly.filter((d) => d.region === region), {
     x: "week", y: "reports", stroke: k === 0 ? story.focus : "var(--chart-1)",
-    after: dot([peakOf(region)], { x: "week", y: "reports", r: 3.5, fill: k === 0 ? story.focus : "var(--chart-1)" }),
-    xAxis: { scale: () => scalePoint().domain(WEEKS).padding(0.05), axis: { ticks: { values: [WEEKS[0], WEEKS[5]] } } },
+    after: pointLine([peakOf(region)], { x: "week", y: "reports", r: 3.5, fill: k === 0 ? story.focus : "var(--chart-1)", line: false }),
+    xAxis: slots(WEEKS, { point: true, padding: 0.05, axis: { ticks: { values: [WEEKS[0], WEEKS[5]] } } }),
     yAxis: valueAxis({ domain: [0, 140], nice: false, values: [0, 70, 140] }),
     margin: { left: 32, right: 8, top: 8 },
   }),

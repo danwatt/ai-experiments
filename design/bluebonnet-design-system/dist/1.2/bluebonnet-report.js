@@ -755,14 +755,36 @@ export function rng(seed) {
   };
 }
 
-/** Is (x, y) inside these rings? Each ring is a flat [x0, y0, x1, y1, …] array; even-odd, so holes stay out. */
+// Rings are flat [x0, y0, x1, y1, …] arrays or lists of [x, y] points; flat() gives the flat form.
+const flatRing = (r) => (Array.isArray(r[0]) ? r.flat() : r);
+/** Is (x, y) inside these rings? Even-odd, so holes stay out. */
 export function insideRings(rings, x, y) {
   let c = false;
-  for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-    const yi = r[i + 1], yj = r[j + 1];
-    if ((yi > y) !== (yj > y) && x < ((r[j] - r[i]) * (y - yi)) / (yj - yi) + r[i]) c = !c;
+  for (const ring of rings) {
+    const r = flatRing(ring);
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      const yi = r[i + 1], yj = r[j + 1];
+      if ((yi > y) !== (yj > y) && x < ((r[j] - r[i]) * (y - yi)) / (yj - yi) + r[i]) c = !c;
+    }
   }
   return c;
+}
+/** A ring's signed area (shoelace): positive when its points run counterclockwise in y-up coordinates. */
+export function ringArea(ring) {
+  const r = flatRing(ring);
+  let s = 0;
+  for (let i = 0; i < r.length; i += 2) { const j = (i + 2) % r.length; s += r[i] * r[j + 1] - r[j] * r[i + 1]; }
+  return s / 2;
+}
+/** A ring's area centroid, as [x, y]. */
+export function ringCentroid(ring) {
+  const r = flatRing(ring);
+  let a = 0, x = 0, y = 0;
+  for (let i = 0; i < r.length; i += 2) {
+    const j = (i + 2) % r.length, f = r[i] * r[j + 1] - r[j] * r[i + 1];
+    a += f; x += (r[i] + r[j]) * f; y += (r[i + 1] + r[j + 1]) * f;
+  }
+  return [x / (3 * a), y / (3 * a)];
 }
 
 /** True when the page is dark: data-theme on <html>, or the OS setting when there is none (Auto). */

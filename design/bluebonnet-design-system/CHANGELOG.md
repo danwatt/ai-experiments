@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2 3D stage kit, canvas shapes, the last raw charts · Dec 19, 2026
+
+- `bluebonnet-3d.js` gains `mapStage()` (renderer, lights, z-up camera, orbit controls, resize), `stageColors()`,
+  `labelLayer()` (screen labels with overlap boxes, a top pin and page-supplied occlusion) and `dotField()` (the
+  seeded, zoom-stable dot-density layer). The governor and president 3D pages drop their own setup, palette,
+  resize, label placement and dot generation (governor 651 to 534 lines).
+- `bluebonnet-canvas.js` gains shapes (`canvasPath`, `canvasDot`, `canvasLine`, `canvasCard`, `canvasPanel`,
+  `canvasPill`) and views (`bounds`, `fitView`, `lerpView`, `project`). The topology and ZIP explainers use them.
+- `bluebonnet-report.js`: `insideRings` takes `[x, y]` point rings too; new `ringArea` and `ringCentroid`.
+- Marks: `pointLine()` (a line with dots, or dots alone), `refLine({ strong })`, `slots({ point })`,
+  `scatterChart({ z, color, stroke, chartFocus })` and a `legend` option on every recipe. Hospitals, temperature,
+  the ERCOT queue and renewables pages and the article template no longer build raw TanStack charts.
+
 ## 1.2 page JavaScript sweep: tables, URL state, controls, Sankey, 3D, canvas · Dec 19, 2026
 
 The rest of Tier 5 in `TASKS.md` (20, 21, 24, 25, 27–31) and Tier 4 items 14 and 15: pages keep their data

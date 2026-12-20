@@ -45,15 +45,18 @@ export declare function tipRows<D = any>(content: (d: D, points: unknown[]) => {
 
 // ---------- annotations (each returns marks to spread into marks: [...]) ----------
 
-export declare function refLine(value: number, opts?: { axis?: "x" | "y"; label?: string; at?: unknown; anchor?: "start" | "middle" | "end"; dx?: number; dy?: number }): Mark[];
+/** A reference rule with an italic label; strong: a solid ink rule with a bold label (a focus marker). */
+export declare function refLine(value: number, opts?: { axis?: "x" | "y"; label?: string; at?: unknown; anchor?: "start" | "middle" | "end"; dx?: number; dy?: number; strong?: boolean }): Mark[];
 export declare function span(from: unknown, to: unknown, opts?: { axis?: "x" | "y"; x?: [unknown, unknown]; y?: [unknown, unknown]; label?: string; labelAt?: unknown; fill?: string }): Mark[];
 export declare function callout<R>(datum: R, opts?: { x?: string; y?: string; text?: string; dx?: number; dy?: number; anchor?: "start" | "middle" | "end"; labelX?: unknown; labelY?: unknown }): Mark[];
 export declare function endLabels<R>(rows: R[], opts?: { x?: string; y?: string; z?: string; gap?: number; format?: (row: R) => string; focus?: string | string[]; fontSize?: number; dx?: number; anchor?: "start" | "end" }): Mark[];
 export declare function zeroLine(opts?: { axis?: "x" | "y" }): Mark[];
 /** A line dashed across missing x values. */
 export declare function gapLine<R>(rows: R[], opts?: { x?: string; y?: string; z?: string; at?: string; step?: number; bridge?: boolean; id?: string; strokeDasharray?: string; [option: string]: unknown }): Mark[];
-/** A band scale that keeps every category's slot. */
-export declare function slots(domain: string[], opts?: { padding?: number; [option: string]: unknown }): Scale;
+/** A line (gapLine, or straight through when dashed) with dots on its points; line: false gives the dots alone. */
+export declare function pointLine<R>(rows: R[], opts?: { x?: string; y?: string | ((d: R) => number); at?: string; stroke?: string; strokeWidth?: number; r?: number | ((d: R) => number); fill?: string; dash?: string; bridge?: boolean; line?: boolean; id?: string }): Mark[];
+/** A band scale that keeps every category's slot; point: true gives a point scale (centers, no bands). */
+export declare function slots(domain: string[], opts?: { padding?: number; point?: boolean; [option: string]: unknown }): Scale;
 /** A y cap above one extreme value, or null when there is none. */
 export declare function capAbove(values: number[], opts?: { ratio?: number; headroom?: number; round?: number }): number | null;
 /** Labels for points above a capped axis. */
@@ -199,8 +202,16 @@ export interface ScaleFn { (v: number): number | undefined; domain(d?: number[])
 export declare function scatterChart<R>(rows: R[], opts?: {
   x?: string; y?: string; id?: string | ((d: R) => unknown);
   focus?: unknown; label?: (d: R) => string;
-  fill?: string | ((d: R) => string); focusFill?: string; fillOpacity?: number; r?: number;
+  fill?: string | ((d: R) => string); focusFill?: string; fillOpacity?: number; r?: number | ((d: R) => number);
+  /** Color by a key through a color scale (one dot mark), as in barChart. */
+  z?: string; color?: { domain: unknown[]; range: string[] };
+  /** A ring on each dot. */
+  stroke?: string; strokeWidth?: number; strokeOpacity?: number;
+  /** The chart's focus mode for tooltips: nearest (default) or nearest-x. */
+  chartFocus?: string;
   xAxis?: Scale; yAxis?: Scale; tip?: unknown; before?: Mark[]; after?: Mark[]; margin?: Record<string, number>;
+  /** Any recipe: true (or colorLegend options) puts the color legend in the chart. */
+  legend?: boolean | Record<string, unknown>;
   [option: string]: unknown;
 }): Definition;
 

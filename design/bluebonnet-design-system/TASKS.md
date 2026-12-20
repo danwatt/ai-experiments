@@ -218,6 +218,18 @@ line counts are estimates from a read-through. Retirement pages left out (moved 
   tiles. It sits with the schools pages, not in Bluebonnet, because it knows their data shape. Fort Worth's
   page went from 504 to 208 lines; Tarrant's Schools view from ~305 lines to ~20.
 
+## Tier 6: second sweep (Dec 19, 2026)
+
+- [x] **32. 3D scene kit.** `mapStage`, `stageColors`, `labelLayer`, `dotField` in `bluebonnet-3d.js`; the
+  governor page's own `insideRing` gave way to `insideRings`. Both 3D pages use them.
+- [x] **33. Last raw TanStack charts.** Hospitals `cMain`/`cAudit` and temperature's main chart are recipes
+  (`barChart`, `scatterChart` with `pointLine`); the queue uses `legend: true`; renewables uses
+  `refLine({ strong })` and `valueAxis`; the article template uses `pointLine` and `slots({ point })`. Only the
+  docs page's own heatmap and range demos stay raw.
+- [x] **34. Canvas basics.** Paths, dots, lines, cards, text panels, status pills and fitted views in
+  `bluebonnet-canvas.js`; ring area and centroid in `bluebonnet-report.js`. The topology and ZIP explainers use
+  them (about 40 lines each).
+
 ## Out of scope
 
 - `schools/fwisd-budget-*` and `schools/tarrant-isd-compare-*` copy the schools SVG kit but don't load

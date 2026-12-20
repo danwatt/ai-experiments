@@ -1,8 +1,6 @@
 // Texas temperature since 1895. Reads window.TEMPS (data.js), Bluebonnet's Texas base map and counties/<fips>.json.
-import { defineChart, dot, lineY } from "@tanstack/charts";
-import { tooltip } from "@tanstack/charts/tooltip";
-import { quantile, robustDomain, theme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
-import { barChart, chart, figureData, figureTools, lineChart, refLine, tipText, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
+import { quantile, robustDomain } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
+import { barChart, chart, figureData, figureTools, lineChart, pointLine, refLine, scatterChart, tipRows, tipText, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 import { basemap, choropleth, continuous, mapPanel, markerLegend, pointLayer, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
 import { clickableRows, combobox, loadJSON, onThemeChange, copyLink, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, sparkline, stats, tipHTML, urlState, yearRange, esc, factsHTML, table } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
@@ -207,38 +205,33 @@ function drawMain(S, s) {
   const lo = Math.min(...rows.map((r) => r.t)), hi = Math.max(...rows.map((r) => r.t));
   const pad = (hi - lo) * 0.06;
   // a function of the chart's width: chart() builds it again when the layout narrows or widens
-  chart("chart-main", (w, narrow = w < 600) => defineChart({
-    marks: [
-      ...(narrow ? refLine(base, {}) : refLine(base, { label: "1901–2000 average", at: FIRST + 1, dy: hi - base < (hi - lo) * 0.12 ? 14 : -6 })),
-      dot(rows, { x: "year", y: "t", color: "bin", r: narrow ? 2.6 : 3.6, stroke: "var(--ink-muted)", strokeOpacity: 0.35, strokeWidth: 0.75 }),
-      lineY(rollRows, { x: "year", y: "t", stroke: "var(--ink)", strokeWidth: 2.25 }),
-      lineY(trRows, { x: "year", y: "t", stroke: "var(--chart-focus)", strokeWidth: 2, strokeDasharray: "6 4" }),
+  // one dot a year colored by its departure from the 1901–2000 average, the 10-year average and the trend line over them
+  chart("chart-main", (w, narrow = w < 600) => scatterChart(rows, {
+    x: "year", y: "t", z: "bin", color: { domain: BIN_DOMAIN, range: BIN_RANGE }, fillOpacity: 1, r: narrow ? 2.6 : 3.6,
+    stroke: "var(--ink-muted)", strokeOpacity: 0.35, strokeWidth: 0.75, chartFocus: "nearest-x",
+    before: narrow ? refLine(base, {}) : refLine(base, { label: "1901–2000 average", at: FIRST + 1, dy: hi - base < (hi - lo) * 0.12 ? 14 : -6 }),
+    after: [
+      ...pointLine(rollRows, { x: "year", y: "t", stroke: "var(--ink)", strokeWidth: 2.25, r: 0 }),
+      ...pointLine(trRows, { x: "year", y: "t", stroke: "var(--chart-focus)", dash: "6 4", r: 0 }),
     ],
-    scales: {
-      x: yearAxis(FIRST, LAST, { pad: 1, values: narrow ? [1900, 1940, 1980, 2020] : [1900, 1920, 1940, 1960, 1980, 2000, 2020] }),
-      y: valueAxis({ domain: [lo - pad, hi + pad], label: "°F", format: (v) => `${fmt.num(v)}°` }),
-    },
-    color: { domain: BIN_DOMAIN, range: BIN_RANGE },
-    focus: "nearest-x",
-    theme,
-    tooltip: {
-      use: tooltip,
+    xAxis: yearAxis(FIRST, LAST, { pad: 1, values: narrow ? [1900, 1940, 1980, 2020] : [1900, 1920, 1940, 1960, 1980, 2000, 2020] }),
+    yAxis: valueAxis({ domain: [lo - pad, hi + pad], label: "°F", format: (v) => `${fmt.num(v)}°` }),
+    // Whatever mark is nearest, show the year's value, its 10-year average and the trend line at that year.
+    tip: tipRows((d) => {
+      const y = Math.round(d.year), i = y - FIRST, v = vals[i], r = roll[i];
+      return { title: String(y), rows: [
+        { label: "That year", value: v == null ? "No data" : `${deg(v)} (${ddeg(v - base)})`, active: true },
+        [`10-year average, ${y - 9}–${y}`, r == null ? "Not enough years" : deg(r)],
+        [`Trend line since ${TREND_FROM}`, y < tr.from ? "Starts in " + tr.from : `${deg(tr.at(y))} (${fmt.change(tr.slope * 10, { digits: 2 })}°F a decade)`],
+      ] };
+    }, {
       // Pin the box to one line so it doesn't jump between dots: the trend line where it exists, else the 10-year average, else the dot.
       anchor: (points, { focus, scales }) => {
         const y = Math.round(focus.primary.datum.year), i = y - FIRST;
         const t = y >= tr.from ? tr.at(y) : roll[i] ?? vals[i];
         return t == null ? null : { x: scales.x.map(y), y: scales.y.map(t) };
       },
-      // Whatever mark is nearest, show the year's value, its 10-year average and the trend line at that year.
-      content: (points, ctx) => {
-        const y = Math.round((ctx.primaryPoint ?? points[0]).datum.year), i = y - FIRST;
-        const v = vals[i], r = roll[i];
-        const rows = [{ label: "That year", value: v == null ? "No data" : `${deg(v)} (${ddeg(v - base)})`, active: true }];
-        rows.push({ label: `10-year average, ${y - 9}–${y}`, value: r == null ? "Not enough years" : deg(r) });
-        rows.push({ label: `Trend line since ${TREND_FROM}`, value: y < tr.from ? "Starts in " + tr.from : `${deg(tr.at(y))} (${fmt.change(tr.slope * 10, { digits: 2 })}°F a decade)` });
-        return { title: String(y), rows };
-      },
-    },
+    }),
   }), { height: (w) => (w < 600 ? 300 : 380), label: `${word} in ${where} each year from ${FIRST} to ${lastY}, with a 10-year average and the trend since ${TREND_FROM}` });
 
   const table = YEARS.map((y, i) => ({ year: y, t: vals[i], anom: vals[i] == null ? null : vals[i] - base, roll: roll[i] })).filter((r) => r.t != null).reverse();

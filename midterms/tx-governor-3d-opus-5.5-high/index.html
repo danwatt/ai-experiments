@@ -117,9 +117,9 @@
 
 <script type="module">
 import * as THREE from "three";
-import { cameraRig, dotTexture, ease } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-3d.js";
+import { cameraRig, dotField, ease, labelLayer, mapStage, stageColors } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-3d.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { combobox, fmt, insideRings, rng, urlState, floatingTip, table, tipHTML, clickableRows, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { combobox, fmt, insideRings, ringArea, urlState, floatingTip, table, tipHTML, clickableRows, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import { legend as legendList } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 
 const data = await (await fetch("data/governor.json")).json();
@@ -136,12 +136,7 @@ const view = urlState({ view: "pop", base: "pop", scale: "linear", sel: null }, 
 const state = view.state, writeHash = view.write;
 
 // ---------- colors from Bluebonnet tokens
-const css = () => getComputedStyle(document.documentElement);
-const tok = (n) => css().getPropertyValue(n).trim();
-function palette() {
-  return { dem: tok("--chart-1"), rep: tok("--chart-2"), oth: tok("--chart-4"), none: tok("--chart-other"),
-           ground: tok("--surface-raised"), line: tok("--line-strong"), ink: tok("--ink"), road: tok("--line-strong"), focus: tok("--paintbrush") };
-}
+const palette = () => stageColors({ dem: "--chart-1", rep: "--chart-2", oth: "--chart-4", none: "--chart-other" });
 let pal = palette();
 
 // ---------- headline numbers
@@ -155,25 +150,9 @@ document.getElementById("src-updated").textContent = `Feed updated ${data.update
 
 // ---------- three.js scene
 const stage = document.getElementById("stage");
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, logarithmicDepthBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-stage.prepend(renderer.domElement);
-renderer.domElement.setAttribute("aria-label", "3D map of Texas counties; the table below has the same numbers");
-renderer.domElement.setAttribute("role", "img");
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(35, 1, 20, 20000);
-camera.up.set(0, 0, 1);
-const controls = new OrbitControls(camera, renderer.domElement);
-controls.enableDamping = true;
-controls.maxPolarAngle = Math.PI * 0.49;
-controls.minDistance = 120;
-controls.maxDistance = 5000;
-controls.screenSpacePanning = false;
-
-scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a8, 2.2));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-sun.position.set(-600, -900, 1400);
-scene.add(sun);
+const { renderer, scene, camera, controls } = mapStage(THREE, OrbitControls, {
+  stage, label: "3D map of Texas counties; the table below has the same numbers", near: 20, minDistance: 120,
+});
 
 // bounds and center
 let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
@@ -291,18 +270,11 @@ function update(animate = true) {
 }
 
 // ---------- city labels, sitting on top of the tower of the county they're in
-const insideRing = (x, y, r) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-  const xi = r[i] / 100 - CX, yi = r[i + 1] / 100 - CY, xj = r[j] / 100 - CX, yj = r[j + 1] / 100 - CY;
-  if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
 const cities = data.cities.map((ct) => {
   const x = ct.x - CX, y = ct.y - CY;
-  const home = counties.find((k) => k.c.polys.some((p) => insideRing(x, y, p[0])));
-  const el = document.createElement("div");
-  el.className = "bb-stage__label"; el.textContent = ct.name;
-  stage.append(el);
-  return { ...ct, pos: new THREE.Vector3(x, y, 0), home, el, big: ct.pop > 600000 };
+  return { ...ct, pos: new THREE.Vector3(x, y, 0), home: counties.find((k) => insideRings(dotSource(k).rings, x, y)) };
 });
-const v3 = new THREE.Vector3();
+const labels = labelLayer(THREE, { stage, camera, items: cities }); // largest first, so a smaller city yields when labels collide
 const labelRay = new THREE.Raycaster();
 let labelTick = 0;
 function occluded(ct) { // is another county's tower between the camera and this label?
@@ -315,20 +287,8 @@ function occluded(ct) { // is another county's tower between the camera and this
 }
 function placeLabels() {
   const recheck = labelTick++ % 8 === 0;
-  const w = stage.clientWidth, h = stage.clientHeight;
-  const boxes = [];
-  for (const ct of cities) { // largest first, so a smaller city yields when labels collide
-    v3.copy(ct.pos); v3.z = (ct.home ? ct.home.top : 0) + 2;
-    v3.project(camera);
-    const x = ((v3.x + 1) / 2) * w, y = ((1 - v3.y) / 2) * h;
-    ct.w ??= ct.el.offsetWidth || ct.name.length * 7;
-    const box = [x - ct.w / 2 - 3, y - 22, x + ct.w / 2 + 3, y + 2];
-    if (recheck) ct.hiddenBehind = occluded(ct);
-    const vis = v3.z < 1 && box[0] > 0 && box[2] < w && y > 20 && y < h && !ct.hiddenBehind && // the whole label on screen, not just its centre
-      !boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
-    ct.el.hidden = !vis;
-    if (vis) { boxes.push(box); ct.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; }
-  }
+  labels.place((ct, v) => { v.copy(ct.pos).setZ((ct.home ? ct.home.top : 0) + 2); return true; },
+    (ct) => (recheck ? (ct.behind = occluded(ct)) : ct.behind));
 }
 
 // ---------- camera presets
@@ -341,97 +301,28 @@ const CAMS = rig.presets, flyTo = rig.flyTo;
 // each with its own random sequence: cell dot j keeps its place at every zoom level, so zooming
 // in only adds dots, and only cells on screen are generated. A dot's group comes from a
 // golden-ratio sequence, so the dots of any cell split between the groups in the county's proportions.
-const STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
-const MAX_DOTS = 450000;
-const CELL = 4; // km
-const PHI = 0.6180339887498949;
-const DOT_Z = 0.1;
-const DOT_FILL = 0.12;
 const GREY_FADE = 0.45;
-const cellSeed = (f, ix, iy) => { let h = Math.imul(f, 374761393) ^ Math.imul(ix, 668265263) ^ Math.imul(iy, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return h ^ (h >>> 16); };
-function dotSource(k) {
+function dotSource(k) { // a county's rings in km, for dots and point-in-county tests
   if (k.dots) return k.dots;
   const rings = [];
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, area = 0;
   for (const p of k.c.polys) p.forEach((r, ri) => {
-    const a = new Float64Array(r.length);
-    let s = 0;
-    for (let i = 0; i < r.length; i += 2) {
-      a[i] = r[i] / 100 - CX; a[i + 1] = r[i + 1] / 100 - CY;
-      if (ri === 0) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); y0 = Math.min(y0, a[i + 1]); y1 = Math.max(y1, a[i + 1]); }
-    }
-    for (let i = 0; i < a.length; i += 2) { const j = (i + 2) % a.length; s += a[i] * a[j + 1] - a[j] * a[i + 1]; }
-    area += (ri === 0 ? 1 : -1) * Math.abs(s / 2);
+    const a = Float64Array.from(r, (v, i) => (i % 2 ? v / 100 - CY : v / 100 - CX));
+    if (ri === 0) for (let i = 0; i < a.length; i += 2) { x0 = Math.min(x0, a[i]); x1 = Math.max(x1, a[i]); y0 = Math.min(y0, a[i + 1]); y1 = Math.max(y1, a[i + 1]); }
+    area += (ri === 0 ? 1 : -1) * Math.abs(ringArea(a));
     rings.push(a);
   });
-  return (k.dots = { rings, x0, y0, x1, y1, area, fips: +k.c.fips });
+  return (k.dots = { rings, x0, y0, x1, y1, area, seed: +k.c.fips, k });
 }
-// one layer; dots at the same depth draw in buffer order, so later groups land on top
-const dotMat = new THREE.PointsMaterial({ vertexColors: true, map: dotTexture(THREE), alphaTest: 0.5, sizeAttenuation: false });
-const dotPts = new THREE.Points(new THREE.BufferGeometry(), dotMat);
-dotPts.frustumCulled = false;
-dotPts.renderOrder = -1; // before the ground and lines: the ground sits lower and fails the depth test, roads and borders draw on top
-const dotsGroup = new THREE.Group();
-dotsGroup.add(dotPts);
-dotsGroup.visible = false;
-scene.add(dotsGroup);
-let dotKey = "", dotPPD = 0;
-
-const viewRect = rig.viewRect;
-let built = null;
+const dotLayer = dotField(THREE, { scene, renderer, viewRect: rig.viewRect, cell: 4, onStep: () => { document.getElementById("note").textContent = noteText(); } });
+let dotCols = null;
 function updateDots() {
-  const r = viewRect(1), R = viewRect(1.8);
-  const overlap = (d, q) => Math.max(0, Math.min(d.x1, q.x1) - Math.max(d.x0, q.x0)) * Math.max(0, Math.min(d.y1, q.y1) - Math.max(d.y0, q.y0));
-  const share = (k, q) => overlap(dotSource(k), q) / ((k.dots.x1 - k.dots.x0) * (k.dots.y1 - k.dots.y0));
-  const vis = counties.filter((k) => overlap(dotSource(k), R) > 0);
-  // people per dot: aim for about DOT_FILL dots per screen pixel at the average density of the land on screen,
-  // so the map is about as full at every zoom (dense metros still fill in when the whole state is shown)
-  let people = 0, land = 0;
-  for (const k of vis) { const f = share(k, r); people += parts(k.c).total * f; land += k.dots.area * f; }
-  const want = land ? (people / land) * r.kmPerPx * r.kmPerPx / DOT_FILL : STEPS.at(-1);
-  let i = STEPS.findIndex((s) => s >= want);
-  if (i < 0) i = STEPS.length - 1;
-  const total = vis.reduce((a, k) => a + parts(k.c).total * share(k, R), 0);
-  while (i < STEPS.length - 1 && total / STEPS[i] > MAX_DOTS) i++;
-  const ppd = STEPS[i];
-  if (built && dotKey === `${ppd}|${state.base}` && r.x0 >= built.x0 && r.x1 <= built.x1 && r.y0 >= built.y0 && r.y1 <= built.y1) return;
-  dotKey = `${ppd}|${state.base}`;
-  built = R;
-  // draw order: no-vote dots at the back; each candidate dot then gets a random rank scaled by its
-  // candidate's share of the county's governor votes, so the winner is usually, not always, on top
-  const BUCKETS = 64;
-  const layers = Array.from({ length: BUCKETS + 1 }, () => ({ xyz: [], rgb: [] }));
-  const cols = Object.fromEntries(SEGS.map((s) => [s, new THREE.Color(pal[s])]));
-  cols.none.lerp(new THREE.Color(pal.ground), GREY_FADE); // non-voters recede toward the map ground
-  for (const k of vis) {
-    const d = k.dots, p = parts(k.c);
-    const perCell = (p.total / d.area / ppd) * CELL * CELL;
-    if (!perCell) continue;
-    const segs = order(k.c), cum = [];
-    let acc = 0;
-    for (const s of segs) { acc += p[s] / p.total; cum.push(acc); }
-    const voteShare = segs.map((s) => (s === "none" ? 0 : p[s] / p.voted));
-    const ix0 = Math.floor(Math.max(d.x0, R.x0) / CELL), ix1 = Math.floor(Math.min(d.x1, R.x1) / CELL);
-    const iy0 = Math.floor(Math.max(d.y0, R.y0) / CELL), iy1 = Math.floor(Math.min(d.y1, R.y1) / CELL);
-    for (let ix = ix0; ix <= ix1; ix++) for (let iy = iy0; iy <= iy1; iy++) {
-      const rand = rng(cellSeed(d.fips, ix, iy));
-      const m = Math.floor(perCell) + (rand() < perCell % 1 ? 1 : 0), phase = rand();
-      for (let q = 0; q < m; q++) {
-        const x = (ix + rand()) * CELL, y = (iy + rand()) * CELL, rank = rand();
-        if (!insideRings(d.rings, x, y)) continue;
-        const u = (phase + q * PHI) % 1;
-        let c = 0; while (c < 3 && u >= cum[c]) c++;
-        const cc = cols[segs[c]], L = layers[c === 3 ? 0 : 1 + Math.min(BUCKETS - 1, Math.floor(rank * voteShare[c] * BUCKETS))];
-        L.xyz.push(x, y, DOT_Z); L.rgb.push(cc.r, cc.g, cc.b);
-      }
-    }
-  }
-  const xyz = layers.flatMap((L) => L.xyz), rgb = layers.flatMap((L) => L.rgb);
-  dotPts.geometry.dispose();
-  dotPts.geometry = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(xyz, 3))
-    .setAttribute("color", new THREE.Float32BufferAttribute(rgb, 3));
-  dotMat.size = 2.8 * renderer.getPixelRatio();
-  if (ppd !== dotPPD) { dotPPD = ppd; document.getElementById("note").textContent = noteText(); }
+  // no-vote dots at the back, faded toward the ground; candidates ranked by their share of the county's votes
+  dotCols ??= { ...pal, none: "#" + new THREE.Color(pal.none).lerp(new THREE.Color(pal.ground), GREY_FADE).getHexString() };
+  dotLayer.update(counties.map(dotSource), { key: state.base, groups: ({ k }) => {
+    const p = parts(k.c);
+    return order(k.c).map((s) => ({ n: p[s], color: dotCols[s], weight: s === "none" ? null : p[s] / p.voted }));
+  } });
 }
 let mode3d = null;
 function setMode() {
@@ -439,7 +330,7 @@ function setMode() {
   if (mode3d === !dots) return;
   const first = mode3d === null;
   mode3d = !dots;
-  dotsGroup.visible = dots;
+  dotLayer.points.visible = dots;
   controls.enableRotate = !dots;
   controls.mouseButtons.LEFT = dots ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
   controls.touches.ONE = dots ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
@@ -454,17 +345,9 @@ function setMode() {
   if (first && !dots) return;
   const [p, t] = dots ? CAMS.top() : CAMS.tilt();
   if (first) { camera.position.copy(p); controls.target.copy(t); controls.update(); } else flyTo(p, t);
-  if (dots) { dotKey = ""; built = null; dotPPD = 0; }
+  if (dots) dotLayer.reset();
 }
 
-function resize() {
-  const w = stage.clientWidth, h = stage.clientHeight;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(stage);
-resize();
 {
   const [p, t] = CAMS.tilt();
   camera.position.copy(p);
@@ -571,7 +454,7 @@ function statewide() {
 }
 function noteText() {
   const notes = {
-    dots: `1 dot = ${fmt.num(dotPPD || 500)} ${DOT_UNIT[state.base][dotPPD === 1 ? 0 : 1]}. ` +
+    dots: `1 dot = ${fmt.num(dotLayer.ppd || 500)} ${DOT_UNIT[state.base][dotLayer.ppd === 1 ? 0 : 1]}. ` +
       "Zoom in for finer dots. Dots are scattered at random inside each county: they show the county's mix, not where in the county people live.",
     pop: `Each county rises with its ${BASE_LABEL[state.base]}, stacked by how its people voted, with everyone who cast no vote for governor as a grey shell on top. Harris County is the tallest.`,
     votes: "Tower height: votes cast for governor. The grey non-voter shell is hidden.",
@@ -610,7 +493,7 @@ function refresh(animate = true) {
   document.getElementById("base").closest(".bb-control").style.display = state.view === "votes" ? "none" : "";
   document.getElementById("scale").closest(".bb-control").style.display = ["share", "dots"].includes(state.view) ? "none" : "";
   setMode();
-  if (state.view === "dots") built = null;
+  if (state.view === "dots") dotLayer.reset();
   update(animate); legend(); statewide(); drawTable();
   showDetail(selected ? selected.c : null);
   writeHash();
@@ -623,7 +506,7 @@ onThemeChange(() => {
   for (const k of SEGS) mats[k].color.set(pal[k]);
   groundMat.color.set(pal.ground); roofLineMat.color.set(pal.ink); selLineMat.color.set(pal.focus);
   groundLineMat.color.set(pal.line); roadMat.color.set(pal.road);
-  built = null;
+  dotCols = null; dotLayer.reset();
   legend(); statewide(); showDetail(selected ? selected.c : null);
 });
 

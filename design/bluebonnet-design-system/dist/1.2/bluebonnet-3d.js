@@ -1,7 +1,10 @@
-// Bluebonnet 1.2 · three.js helpers for 3D map stages (.bb-stage). three is passed in, like L for the tiles
-// helpers, so this module adds no import of its own:
+// Bluebonnet 1.2 · three.js helpers for 3D map stages (.bb-stage). three (and OrbitControls) are passed in, like L
+// for the tiles helpers, so this module imports only its Bluebonnet sibling:
 //   import * as THREE from "three";
-//   import { cameraRig, dotTexture, ease } from "…/dist/1.2/bluebonnet-3d.js";
+//   import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+//   import { mapStage, stageColors, cameraRig, labelLayer, dotField, ease } from "…/dist/1.2/bluebonnet-3d.js";
+//   const { renderer, scene, camera, controls } = mapStage(THREE, OrbitControls, { stage, label: "3D map of …" });
+import { insideRings, rng } from "./bluebonnet-report.js";
 
 /** Ease-out cubic, for tweens: fast start, gentle landing. */
 export const ease = (t) => 1 - Math.pow(1 - t, 3);
@@ -69,4 +72,172 @@ export function dotTexture(THREE, size = 32) {
   const c = document.createElement("canvas"); c.width = c.height = size;
   const g = c.getContext("2d"); g.fillStyle = "#fff"; g.beginPath(); g.arc(size / 2, size / 2, size / 2 - 1, 0, Math.PI * 2); g.fill();
   return new THREE.CanvasTexture(c);
+}
+
+/**
+ * Token colors for a 3D stage, as CSS strings (material.color.set() takes them): the stage's own ground, line, ink,
+ * road and focus, plus any named here. Read again on a theme change.
+ *   let pal = stageColors({ dem: "--chart-1", rep: "--chart-2" });   onThemeChange(() => { pal = stageColors(…); … });
+ */
+export function stageColors(names = {}) {
+  const cs = getComputedStyle(document.documentElement);
+  const all = { ground: "--surface-raised", line: "--line-strong", ink: "--ink", road: "--line-strong", focus: "--paintbrush", ...names };
+  return Object.fromEntries(Object.entries(all).map(([k, v]) => [k, cs.getPropertyValue(v).trim()]));
+}
+
+/**
+ * A map stage: a WebGL renderer prepended to stage (an img with label as its accessible name), a scene lit from the
+ * south-west, a z-up perspective camera, orbit controls kept above the horizon, and a ResizeObserver that keeps
+ * the renderer and camera the stage's size. keys: arrow keys pan once the map has focus.
+ */
+export function mapStage(THREE, OrbitControls, { stage, label, fov = 35, near = 1, far = 20000, minDistance = 12, maxDistance = 5000, keys = false } = {}) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, logarithmicDepthBuffer: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  stage.prepend(renderer.domElement);
+  renderer.domElement.setAttribute("role", "img");
+  if (label) renderer.domElement.setAttribute("aria-label", label);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(fov, 1, near, far);
+  camera.up.set(0, 0, 1);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  Object.assign(controls, { enableDamping: true, maxPolarAngle: Math.PI * 0.49, minDistance, maxDistance, screenSpacePanning: false });
+  if (keys) { controls.keyPanSpeed = 40; renderer.domElement.tabIndex = 0; controls.listenToKeyEvents(renderer.domElement); }
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8890a8, 2.2));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+  sun.position.set(-600, -900, 1400);
+  scene.add(sun);
+  const resize = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  return { renderer, scene, camera, controls, resize };
+}
+
+/**
+ * Screen labels (.bb-stage__label) over 3D points. items come largest first: a later label yields when two collide,
+ * and a label shows only when all of it is on screen.
+ *   const labels = labelLayer(THREE, { stage, camera, items: cities, pin: 64 });
+ *   // each frame, after rendering: anchor(item, v) sets v to the label's point and returns false to hide it;
+ *   // hidden(item, x, y) says whether something stands in front of it (occlusion, checked by the page)
+ *   labels.place((ct, v) => { v.set(ct.x, ct.y, top(ct) + 2); return true; }, (ct) => ct.behind);
+ * pin: a label whose point is above the frame sits pin px from the top while its ground point is in view.
+ */
+export function labelLayer(THREE, { stage, camera, items, text = (d) => d.name, pin = 0 }) {
+  const v = new THREE.Vector3(), g = new THREE.Vector3();
+  const list = items.map((d) => {
+    const el = document.createElement("div");
+    el.className = "bb-stage__label"; el.textContent = text(d);
+    stage.append(el);
+    return { d, el, w: 0 };
+  });
+  return {
+    items: list,
+    place(anchor, hidden) {
+      const w = stage.clientWidth, h = stage.clientHeight, boxes = [];
+      for (const L of list) {
+        if (!anchor(L.d, v)) { L.el.hidden = true; continue; }
+        g.copy(v).setZ(0);
+        v.project(camera);
+        const x = ((v.x + 1) / 2) * w;
+        let y = ((1 - v.y) / 2) * h;
+        if (pin && y < pin && v.z < 1) { // above the frame: pin it under the camera buttons if its ground point is in view
+          g.project(camera);
+          const gy = ((1 - g.y) / 2) * h;
+          if (gy > pin && gy < h) y = pin;
+        }
+        L.w ||= L.el.offsetWidth || text(L.d).length * 7;
+        const box = [x - L.w / 2 - 3, y - 22, x + L.w / 2 + 3, y + 2];
+        const vis = v.z < 1 && box[0] > 0 && box[2] < w && y > 20 && y < h && !(hidden && hidden(L.d, x, y)) &&
+          !boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1]);
+        L.el.hidden = !vis;
+        if (vis) { boxes.push(box); L.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`; }
+      }
+    },
+  };
+}
+
+/**
+ * A flat dot-density layer: each dot stands for `ppd` people, fewer as you zoom in, so the map is about as full
+ * (fill dots per screen pixel at the average density on screen) at every zoom. Space is cut into fixed cells
+ * of cell scene units, each with its own seeded random sequence per unit, so a dot keeps its place at every
+ * zoom level, zooming in only adds dots, and only cells near the screen are generated. A dot's group comes from
+ * a golden-ratio sequence, so each cell splits between the groups in the unit's proportions.
+ *   const dots = dotField(THREE, { scene, renderer, viewRect: rig.viewRect, cell: 4, onStep: (ppd) => note(ppd) });
+ *   // each frame in the dots view; units are { seed, x0, y0, x1, y1, area, rings } (rings: flat [x, y, …] arrays)
+ *   dots.update(units, { key: state.base, groups: (u) => [{ n, color, weight }] });
+ * groups draw back to front: a group with weight null sits at the back; the others get a random rank scaled by
+ * weight (say, a candidate's share of the votes), so the biggest group is usually, not always, on top.
+ * reset() rebuilds on the next update (after a theme change, or when the view comes back).
+ */
+export function dotField(THREE, { scene, renderer, viewRect, cell = 4, steps = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000],
+  maxDots = 450000, fill = 0.12, z = 0.1, buckets = 64, onStep } = {}) {
+  const mat = new THREE.PointsMaterial({ vertexColors: true, map: dotTexture(THREE), alphaTest: 0.5, sizeAttenuation: false });
+  const points = new THREE.Points(new THREE.BufferGeometry(), mat);
+  points.frustumCulled = false;
+  points.renderOrder = -1; // before the ground and lines: a lower ground fails the depth test, roads and borders draw on top
+  points.visible = false;
+  scene.add(points);
+  const PHI = 0.6180339887498949;
+  const cellSeed = (f, ix, iy) => { let h = Math.imul(f, 374761393) ^ Math.imul(ix, 668265263) ^ Math.imul(iy, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return h ^ (h >>> 16); };
+  const overlap = (d, q) => Math.max(0, Math.min(d.x1, q.x1) - Math.max(d.x0, q.x0)) * Math.max(0, Math.min(d.y1, q.y1) - Math.max(d.y0, q.y0));
+  const share = (d, q) => overlap(d, q) / Math.max(1e-6, (d.x1 - d.x0) * (d.y1 - d.y0));
+  const colors = new Map();
+  const colorOf = (c) => { if (typeof c !== "string") return c; let k = colors.get(c); if (!k) colors.set(c, (k = new THREE.Color(c))); return k; };
+  let lastKey = "", built = null, ppd = 0;
+  const field = {
+    points,
+    get ppd() { return ppd; },
+    reset() { lastKey = ""; built = null; colors.clear(); },
+    update(units, { key = "", groups }) {
+      const r = viewRect(1), R = viewRect(1.8);
+      const vis = units.filter((d) => d.x1 >= R.x0 && d.x0 <= R.x1 && d.y1 >= R.y0 && d.y0 <= R.y1);
+      const parts = new Map(vis.map((d) => { const g = groups(d); return [d, { g, total: g.reduce((a, x) => a + x.n, 0) }]; }));
+      let people = 0, land = 0;
+      for (const d of vis) { const f = share(d, r); people += parts.get(d).total * f; land += d.area * f; }
+      const want = land ? (people / land) * r.kmPerPx * r.kmPerPx / fill : steps.at(-1);
+      let i = steps.findIndex((s) => s >= want);
+      if (i < 0) i = steps.length - 1;
+      const total = vis.reduce((a, d) => a + parts.get(d).total * share(d, R), 0);
+      while (i < steps.length - 1 && total / steps[i] > maxDots) i++;
+      const step = steps[i], k = `${step}|${key}`;
+      if (built && lastKey === k && r.x0 >= built.x0 && r.x1 <= built.x1 && r.y0 >= built.y0 && r.y1 <= built.y1) return false;
+      lastKey = k; built = R;
+      const layers = Array.from({ length: buckets + 1 }, () => ({ xyz: [], rgb: [] }));
+      for (const d of vis) {
+        const { g, total: t } = parts.get(d);
+        if (!t || !d.area) continue;
+        const perCell = (t / d.area / step) * cell * cell, cum = [];
+        let acc = 0;
+        for (const x of g) { acc += x.n / t; cum.push(acc); }
+        const cols = g.map((x) => colorOf(x.color)), last = g.length - 1;
+        const ix0 = Math.floor(Math.max(d.x0, R.x0) / cell), ix1 = Math.floor(Math.min(d.x1, R.x1) / cell);
+        const iy0 = Math.floor(Math.max(d.y0, R.y0) / cell), iy1 = Math.floor(Math.min(d.y1, R.y1) / cell);
+        for (let ix = ix0; ix <= ix1; ix++) for (let iy = iy0; iy <= iy1; iy++) {
+          const rand = rng(cellSeed(d.seed, ix, iy));
+          const m = Math.floor(perCell) + (rand() < perCell % 1 ? 1 : 0), phase = rand();
+          for (let q = 0; q < m; q++) {
+            const x = (ix + rand()) * cell, y = (iy + rand()) * cell, rank = rand();
+            if (x < d.x0 || x > d.x1 || y < d.y0 || y > d.y1 || !insideRings(d.rings, x, y)) continue;
+            const u = (phase + q * PHI) % 1;
+            let c = 0; while (c < last && u >= cum[c]) c++;
+            const wgt = g[c].weight, cc = cols[c];
+            const L = layers[wgt == null ? 0 : 1 + Math.min(buckets - 1, Math.floor(rank * wgt * buckets))];
+            L.xyz.push(x, y, z); L.rgb.push(cc.r, cc.g, cc.b);
+          }
+        }
+      }
+      points.geometry.dispose();
+      points.geometry = new THREE.BufferGeometry()
+        .setAttribute("position", new THREE.Float32BufferAttribute(layers.flatMap((L) => L.xyz), 3))
+        .setAttribute("color", new THREE.Float32BufferAttribute(layers.flatMap((L) => L.rgb), 3));
+      mat.size = 2.8 * renderer.getPixelRatio();
+      if (step !== ppd) { ppd = step; onStep?.(ppd); }
+      return true;
+    },
+  };
+  return field;
 }
