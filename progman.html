@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Program Manager · AI Experiments</title>
+  <!-- The landing page (index.html) as a 1992 program manager: each SECTIONS chapter is a program group, each DEMOS entry an icon.
+       Colors come from the Bluebonnet tokens; the "Bluebonnet" and "Bluebonnet Night" schemes below map them onto the classic
+       system colors (title bar, border, button face, highlight ...). Reached from the landing page's hidden start-up picker. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="design/bluebonnet-design-system/dist/1.2/bluebonnet-tokens.css">
+  <style>
+    /* ---- Color schemes: classic system colors, filled from Bluebonnet ---- */
+    :root, [data-theme="light"] {
+      --desktop: var(--bluebonnet-deep);        /* desktop */
+      --desktop-pattern: #2a3d8c;               /* the bluebonnet spikes in the desktop pattern */
+      --workspace: var(--bluebonnet-soft);      /* application workspace (behind the group windows) */
+      --window: var(--surface-raised);          /* window background */
+      --window-text: var(--ink);
+      --frame: var(--ink);                      /* window frame lines */
+      --active-border: var(--firewheel);        /* sizing border of the active window */
+      --inactive-border: var(--line);
+      --active-title: var(--bluebonnet);
+      --active-title-text: #fff;
+      --inactive-title: var(--surface-raised);
+      --inactive-title-text: var(--ink);
+      --menu: var(--surface-raised);
+      --menu-text: var(--ink);
+      --face: var(--line);                      /* button face */
+      --hilite: #fff;                           /* button highlight */
+      --shadow: var(--line-strong);             /* button shadow */
+      --dark: var(--ink);
+      --select: var(--bluebonnet);              /* highlight */
+      --select-text: #fff;
+      --gray-text: var(--line-strong);
+      --ghost: var(--ink);                      /* drag outline */
+      --glyph: var(--ink);                      /* arrows on the title bar buttons */
+    }
+    [data-theme="dark"] {
+      --desktop: #0b0d13;
+      --desktop-pattern: #1c2448;
+      --workspace: var(--surface);
+      --window: var(--surface-raised);
+      --window-text: var(--ink);
+      --frame: #000;
+      --active-border: var(--firewheel);
+      --inactive-border: var(--line);
+      --active-title: #3149a3;
+      --active-title-text: #fff;
+      --inactive-title: var(--surface-sunken);
+      --inactive-title-text: var(--ink-muted);
+      --menu: var(--surface-raised);
+      --menu-text: var(--ink);
+      --face: #2d3240;
+      --hilite: #5b6176;
+      --shadow: #0e1016;
+      --dark: #000;
+      --select: #3149a3;
+      --select-text: #fff;
+      --gray-text: var(--line-strong);
+      --ghost: var(--ink);
+      --glyph: var(--ink);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; margin: 0; }
+    body { overflow: hidden; font: 500 13px/1.2 "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif; color: var(--window-text);
+      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; }
+    u { text-decoration-thickness: 1px; text-underline-offset: 1px; }
+
+    /* ---- Desktop with an 8x8-style pattern ---- */
+    #desktop { position: fixed; inset: 0; background: var(--desktop); overflow: hidden; touch-action: none; }
+    #desktop::before { content: ""; position: absolute; inset: 0; background: var(--desktop-pattern); pointer-events: none;
+      --pat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1H3zM2 1h1v1H2zM4 1h1v1H4zM3 2h1v1H3zM2 3h1v1H2zM4 3h1v1H4zM3 4h1v2H3zM11 8h1v1h-1zM10 9h1v1h-1zM12 9h1v1h-1zM11 10h1v1h-1zM10 11h1v1h-1zM12 11h1v1h-1zM11 12h1v2h-1z'/%3E%3C/svg%3E");
+      -webkit-mask: var(--pat) 0 0 / 32px 32px; mask: var(--pat) 0 0 / 32px 32px; }
+
+    /* ---- Windows: frame line, sizing border with corner notches, frame line, then the inside ---- */
+    .win { position: absolute; display: flex; flex-direction: column; padding: 4px; border: 1px solid var(--frame); background-color: var(--inactive-border);
+      --notch: 22px;
+      background-image: linear-gradient(var(--frame), var(--frame)), linear-gradient(var(--frame), var(--frame)),
+                        linear-gradient(var(--frame), var(--frame)), linear-gradient(var(--frame), var(--frame));
+      background-size: 1px 100%, 1px 100%, 100% 1px, 100% 1px; background-repeat: no-repeat;
+      background-position: var(--notch) 0, calc(100% - var(--notch)) 0, 0 var(--notch), 0 calc(100% - var(--notch)); }
+    .win.active { background-color: var(--active-border); }
+    .win[hidden] { display: none; }
+    .win-in { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--frame); background: var(--window); }
+    .win.max { padding: 0; border: 0; background-image: none; }
+    .win.max > .win-in { border: 0; }
+
+    .tb { display: flex; align-items: stretch; height: 21px; flex: none; border-bottom: 1px solid var(--frame); background: var(--inactive-title); color: var(--inactive-title-text); touch-action: none; }
+    .win.active > .win-in > .tb { background: var(--active-title); color: var(--active-title-text); }
+    .tb-title { flex: 1; min-width: 0; margin: 0; padding: 0 6px; font-weight: 600; font-size: 13px; line-height: 20px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-btn, .sysbox { flex: none; width: 21px; padding: 0; border: 0; background: var(--face); position: relative; cursor: default; }
+    .tb-btn { border-left: 1px solid var(--frame); box-shadow: inset 1px 1px var(--hilite), inset 2px 2px var(--hilite), inset -1px -1px var(--shadow), inset -2px -2px var(--shadow); }
+    .tb-btn:active { box-shadow: inset 1px 1px var(--shadow); }
+    .tb-btn::before { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 5px; margin: -2px 0 0 -5px; background: var(--glyph);
+      clip-path: polygon(0 0, 100% 0, 50% 100%); }
+    .tb-btn.maxb::before { clip-path: polygon(50% 0, 100% 100%, 0 100%); margin-top: -3px; }
+    .tb-btn.restore::before { height: 11px; margin-top: -6px; clip-path: polygon(50% 0, 100% 40%, 0 40%, 0 60%, 100% 60%, 50% 100%); }
+    .tb-btn:active::before { transform: translate(1px, 1px); }
+    .sysbox { border-right: 1px solid var(--frame); }
+    .sysbox::before { content: ""; position: absolute; left: 3px; right: 4px; top: 8px; height: 3px; background: var(--hilite); border: 1px solid var(--dark); box-shadow: 1px 1px var(--shadow); }
+    .sysbox.child::before { left: 5px; right: 5px; height: 2px; top: 9px; border: 0; background: var(--glyph); box-shadow: none; }
+
+    /* ---- Menus ---- */
+    .menubar { display: flex; flex: none; height: 20px; background: var(--menu); color: var(--menu-text); border-bottom: 1px solid var(--frame); }
+    .menubar > button { border: 0; background: none; padding: 0 7px; cursor: default; }
+    .menubar > button.open, .menubar > button:focus-visible { background: var(--select); color: var(--select-text); outline: 0; }
+    .menubar .grow { flex: 1; }
+    .menubar .sysbox, .menubar .tb-btn { display: none; }
+    .menubar.childmax .sysbox, .menubar.childmax .tb-btn { display: block; }
+    .menubar.childmax .sysbox { border-right: 1px solid var(--frame); }
+    #menu { position: fixed; z-index: 1000; min-width: 160px; padding: 1px 0; background: var(--menu); color: var(--menu-text); border: 1px solid var(--frame); box-shadow: 2px 2px 0 rgb(0 0 0 / .45); }
+    #menu[hidden] { display: none; }
+    #menu button { display: grid; grid-template-columns: 18px 1fr auto; width: 100%; gap: 0 18px; padding: 2px 10px 2px 2px; border: 0; background: none; text-align: left; cursor: default; white-space: nowrap; }
+    #menu button.on, #menu button:focus { background: var(--select); color: var(--select-text); outline: 0; }
+    #menu button[aria-disabled="true"] { color: var(--gray-text); }
+    #menu button[aria-disabled="true"].on { color: var(--face); }
+    #menu .ck { text-align: center; }
+    #menu hr { margin: 3px 1px; border: 0; border-top: 1px solid var(--frame); }
+
+    /* ---- Program Manager's workspace and group windows ---- */
+    .client { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--workspace); }
+    .group .items { flex: 1; min-height: 0; overflow: auto; padding: 4px 2px; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); grid-auto-rows: 82px; align-content: start; touch-action: pan-x pan-y; }
+    .group.fixed .items { grid-template-columns: repeat(var(--cols), 96px); }
+    .item, .gicon { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 2px 0; color: inherit; text-decoration: none; cursor: default; outline: 0; }
+    .item canvas, .gicon canvas { width: 48px; height: 48px; image-rendering: pixelated; flex: none; }
+    .item span, .gicon span { max-width: 92px; padding: 0 2px; text-align: center; overflow-wrap: anywhere;
+      display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-height: 2.4em; }
+    .group.active .item.sel span { position: relative; z-index: 2; -webkit-line-clamp: unset; overflow: visible; max-height: none; outline: 1px dotted transparent; }
+    .group.active .item.sel span { background: var(--select); color: var(--select-text); }
+    .group.active .item.sel:focus-visible span, .group.active .item.sel:focus span { outline-color: var(--select-text); outline-offset: -1px; }
+    .gicon { position: absolute; width: 96px; padding: 0; border: 0; background: none; }
+    .gicon span { -webkit-line-clamp: 2; background: var(--window); color: var(--window-text); border: 1px solid transparent; }
+    .gicon.active span { background: var(--select); color: var(--select-text); }
+    #desktop > .gicon span { background: var(--window); }
+
+    /* ---- Programs in their own windows: the demo in an iframe under a title bar and menu bar ---- */
+    .pm:not(.active) .group.active { background-color: var(--inactive-border); }
+    .pm:not(.active) .group.active > .win-in > .tb { background: var(--inactive-title); color: var(--inactive-title-text); }
+    .app-body { position: relative; flex: 1; min-height: 0; background: #fff; }
+    .app-body iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #fff; }
+    /* catches the first click on an inactive program, and every pointer event while a window is moved or sized */
+    .app-shield { position: absolute; inset: 0; z-index: 1; }
+    .app.active .app-shield { display: none; }
+    body.tracking .app .app-shield { display: block; }
+
+    /* ---- Ghost outline while moving or sizing (the dithered xor rectangle) ---- */
+    .ghost { position: absolute; z-index: 999; pointer-events: none; padding: 3px;
+      background: repeating-conic-gradient(var(--ghost) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+      -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; }
+
+    /* ---- Dialogs ---- */
+    .modal { position: fixed; inset: 0; z-index: 900; }
+    .dlg { position: absolute; max-width: calc(100vw - 8px); }
+    .dlg .tb-title { text-align: center; }
+    .dlg-body { display: flex; gap: 14px; padding: 12px 12px 14px; overflow: auto; max-height: calc(100vh - 40px); }
+    .dlg-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+    .dlg-btns { display: flex; flex-direction: column; gap: 7px; flex: none; }
+    .btn { min-width: 82px; height: 26px; padding: 0 10px; border: 1px solid var(--dark); border-radius: 3px; background: var(--face); color: var(--dark); cursor: default;
+      box-shadow: inset 1px 1px var(--hilite), inset 2px 2px var(--hilite), inset -1px -1px var(--shadow), inset -2px -2px var(--shadow); }
+    [data-theme="dark"] .btn { color: var(--ink); }
+    .btn.def { border-width: 2px; }
+    .btn:active { box-shadow: inset 1px 1px var(--shadow); padding: 1px 9px 0 11px; }
+    .btn:focus-visible, .btn:focus { outline: 1px dotted currentColor; outline-offset: -6px; }
+    .field { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 6px; }
+    .field input, .listbox { min-width: 0; width: 100%; height: 24px; padding: 2px 4px; font: inherit; color: var(--window-text); background: var(--window); border: 1px solid var(--dark);
+      box-shadow: inset 1px 1px var(--shadow); border-radius: 0; outline: 0; -webkit-user-select: text; user-select: text; }
+    .field input:focus { border-color: var(--select); }
+    .listbox { height: auto; min-height: 120px; max-height: 210px; overflow: auto; padding: 0; }
+    .listbox div { padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+    .listbox div small { color: var(--gray-text); margin-left: 6px; }
+    .listbox div.on { background: var(--select); color: var(--select-text); }
+    .listbox div.on small { color: inherit; opacity: .8; }
+    .comment { margin: 2px 0 0; max-width: 46ch; line-height: 1.4; -webkit-user-select: text; user-select: text; }
+    .preview { display: block; width: 100%; max-width: 320px; aspect-ratio: 8/5; object-fit: cover; border: 1px solid var(--dark); box-shadow: inset 1px 1px var(--shadow); background: var(--workspace); }
+    .about { display: flex; gap: 14px; align-items: flex-start; }
+    .about p { margin: 0 0 6px; }
+    .big-icon { width: 64px; height: 64px; image-rendering: pixelated; flex: none; }
+    @media (max-width: 560px) {
+      .dlg-body { flex-direction: column; }
+      .dlg-btns { flex-direction: row; flex-wrap: wrap; }
+      .field { grid-template-columns: 1fr; gap: 2px; }
+    }
+
+    /* scrollbars in the classic style: face-colored track, beveled thumb and arrow buttons */
+    .items::-webkit-scrollbar, .listbox::-webkit-scrollbar, .dlg-body::-webkit-scrollbar { width: 17px; height: 17px; }
+    .items::-webkit-scrollbar-track, .listbox::-webkit-scrollbar-track, .dlg-body::-webkit-scrollbar-track { background: var(--face); }
+    .items::-webkit-scrollbar-thumb, .listbox::-webkit-scrollbar-thumb, .dlg-body::-webkit-scrollbar-thumb,
+    .items::-webkit-scrollbar-button, .listbox::-webkit-scrollbar-button, .dlg-body::-webkit-scrollbar-button {
+      background: var(--face) no-repeat center / 7px 4px; border: 1px solid var(--dark);
+      box-shadow: inset 1px 1px var(--hilite), inset -1px -1px var(--shadow); }
+    .items::-webkit-scrollbar-button:single-button, .listbox::-webkit-scrollbar-button:single-button { display: block; width: 17px; height: 17px; }
+    .items::-webkit-scrollbar-button:vertical:decrement, .listbox::-webkit-scrollbar-button:vertical:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4'%3E%3Cpath d='M3.5 0 7 4H0z'/%3E%3C/svg%3E"); }
+    .items::-webkit-scrollbar-button:vertical:increment, .listbox::-webkit-scrollbar-button:vertical:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 4'%3E%3Cpath d='M0 0h7L3.5 4z'/%3E%3C/svg%3E"); }
+    .items::-webkit-scrollbar-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7'%3E%3Cpath d='M0 3.5 4 0v7z'/%3E%3C/svg%3E"); background-size: 4px 7px; }
+    .items::-webkit-scrollbar-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 7'%3E%3Cpath d='M0 0l4 3.5L0 7z'/%3E%3C/svg%3E"); background-size: 4px 7px; }
+    .items::-webkit-scrollbar-corner { background: var(--face); }
+    @supports (-moz-appearance: none) { .items, .listbox { scrollbar-color: var(--face) var(--workspace); } }
+  </style>
+</head>
+<body>
+  <div id="desktop"></div>
+  <div id="menu" role="menu" hidden></div>
+
+  <script src="demos.js"></script>
+  <script>
+  (() => {
+    const $ = (s, r = document) => r.querySelector(s);
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+    const mn = s => esc(s).replace(/&amp;(.)/, "<u>$1</u>");   // "&File" -> F underlined
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const desktop = $("#desktop");
+    const KEYS = Object.keys(SECTIONS);
+    const TITLE = "Program Manager";
+    const NARROW = innerWidth < 700;
+    const STORE = "progman:" + (NARROW ? "narrow" : "wide");
+
+    // ---------- Pixel icons: screenshots dithered into a 16-color Bluebonnet palette ----------
+    const PALETTE = ["#ffffff", "#d5d8e0", "#767b90", "#1b2140", "#3149a3", "#1f2f73", "#96a5e4", "#50a9d9",
+                     "#0a938e", "#448335", "#848f1e", "#f2b230", "#f28e42", "#bb3a20", "#8e2a6b", "#dc7d94"]
+      .map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+    const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+    const nearest = (r, g, b) => {
+      let best = 0, bd = Infinity;
+      PALETTE.forEach(([pr, pg, pb], i) => {
+        const rm = (r + pr) / 2, dr = r - pr, dg = g - pg, db = b - pb;
+        const d = (2 + rm / 256) * dr * dr + 4 * dg * dg + (2 + (255 - rm) / 256) * db * db;
+        if (d < bd) { bd = d; best = i; }
+      });
+      return PALETTE[best];
+    };
+    const dither = (ctx, x, y, w, h, spread = 44) => {
+      const img = ctx.getImageData(x, y, w, h), p = img.data;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const k = (j * w + i) * 4, t = (BAYER[(j & 3) * 4 + (i & 3)] / 16 - .47) * spread;
+        const c = nearest(p[k] + t, p[k + 1] + t, p[k + 2] + t);
+        p[k] = c[0]; p[k + 1] = c[1]; p[k + 2] = c[2]; p[k + 3] = 255;
+      }
+      ctx.putImageData(img, x, y);
+    };
+    const px = (ctx, color, x, y, w = 1, h = 1) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+    // A little program window: shadow, ink frame, bluebonnet title bar; the picture goes in the 28x19 body at (2,8).
+    const drawFrame = ctx => {
+      ctx.clearRect(0, 0, 32, 32);
+      px(ctx, "#767b90", 2, 5, 30, 24);
+      px(ctx, "#1b2140", 1, 4, 30, 24);
+      px(ctx, "#3149a3", 2, 5, 28, 3);
+      px(ctx, "#d5d8e0", 3, 6, 1, 1);
+      px(ctx, "#ffffff", 2, 8, 28, 19);
+    };
+    const SECTION_COLORS = ["#3149a3", "#bb3a20", "#0a938e", "#f2b230", "#8e2a6b", "#448335", "#50a9d9", "#f28e42", "#dc7d94", "#848f1e", "#1f2f73"];
+    const drawFallback = (ctx, d, si) => {
+      drawFrame(ctx);
+      px(ctx, SECTION_COLORS[si % SECTION_COLORS.length], 2, 8, 28, 19);
+      ctx.fillStyle = "#ffffff"; ctx.font = "700 15px 'IBM Plex Sans Condensed', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText((d.t.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase(), 16, 18);
+      dither(ctx, 2, 8, 28, 19, 0);
+    };
+    const drawShot = (ctx, img) => {
+      drawFrame(ctx);
+      const tw = 28, th = 19, sh = img.naturalHeight, sw = Math.min(img.naturalWidth, sh * tw / th);
+      const tmp = document.createElement("canvas"); tmp.width = tw * 4; tmp.height = th * 4;
+      const t = tmp.getContext("2d"); t.imageSmoothingQuality = "high";
+      t.drawImage(img, (img.naturalWidth - sw) / 2, 0, sw, sh, 0, 0, tmp.width, tmp.height);
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(tmp, 2, 8, tw, th);
+      try { dither(ctx, 2, 8, tw, th); } catch { /* file:// taints the canvas: keep the smooth thumbnail */ }
+    };
+    // Group icon: a window holding six tiny program squares.
+    const drawGroupIcon = (ctx, seed = 0, title = "#3149a3") => {
+      ctx.clearRect(0, 0, 32, 32);
+      px(ctx, "#767b90", 3, 5, 28, 25); px(ctx, "#1b2140", 2, 4, 28, 25);
+      px(ctx, title, 3, 5, 26, 3); px(ctx, "#ffffff", 3, 8, 26, 20);
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+        const col = SECTION_COLORS[(seed + r * 3 + c) % SECTION_COLORS.length];
+        px(ctx, "#1b2140", 5 + c * 8, 10 + r * 9, 6, 6); px(ctx, col, 6 + c * 8, 11 + r * 9, 4, 4);
+      }
+    };
+    const newIcon = () => { const c = document.createElement("canvas"); c.width = c.height = 32; return c; };
+    const shotCache = new Map();
+    const loadIcon = (canvas, d, si) => {
+      const ctx = canvas.getContext("2d");
+      if (!d.img) return drawFallback(ctx, d, si);
+      drawFrame(ctx);
+      const key = d.img;
+      if (shotCache.has(key)) { ctx.drawImage(shotCache.get(key), 0, 0); return; }
+      const img = new Image();
+      img.onload = () => { drawShot(ctx, img); const c = newIcon(); c.getContext("2d").drawImage(canvas, 0, 0); shotCache.set(key, c); };
+      img.onerror = () => drawFallback(ctx, d, si);
+      img.src = d.img;
+    };
+    const lazy = new IntersectionObserver(entries => entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      lazy.unobserve(e.target);
+      const d = DEMOS[+e.target.dataset.i];
+      loadIcon(e.target, d, KEYS.indexOf(d.s));
+    }), { rootMargin: "200px" });
+
+    // ---------- State ----------
+    const defaults = () => ({ pm: null, pmMode: NARROW ? "max" : "normal", groups: {}, active: KEYS[0], childMax: NARROW, auto: true, save: true, inWindow: true, minOnUse: false,
+      scheme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", sel: {} });
+    let st;
+    try { st = Object.assign(defaults(), JSON.parse(localStorage.getItem(STORE)) || {}); } catch { st = defaults(); }
+    const save = () => { if (st.save) try { localStorage.setItem(STORE, JSON.stringify(st)); } catch {} };
+    const applyScheme = () => document.documentElement.setAttribute("data-theme", st.scheme);
+    applyScheme();
+
+    // ---------- Build Program Manager ----------
+    const pm = document.createElement("section");
+    pm.className = "win pm";
+    pm.setAttribute("aria-label", TITLE);
+    pm.innerHTML = `<div class="win-in">
+        <div class="tb"><button class="sysbox" aria-label="Control menu"></button><h1 class="tb-title">${TITLE}</h1>
+          <button class="tb-btn minb" aria-label="Minimize"></button><button class="tb-btn maxb" aria-label="Maximize"></button></div>
+        <div class="menubar" role="menubar">
+          <button class="sysbox child" aria-label="Group control menu"></button>
+          ${["&File", "&Options", "&Window", "&Help"].map(m => `<button role="menuitem" aria-haspopup="true" data-menu="${m.replace("&", "")}">${mn(m)}</button>`).join("")}
+          <span class="grow"></span><button class="tb-btn restore" aria-label="Restore group"></button>
+        </div>
+        <div class="client"></div>
+      </div>`;
+    desktop.appendChild(pm);
+    const client = $(".client", pm), menubar = $(".menubar", pm), pmTitle = $(".tb-title", pm);
+    const pmIcon = document.createElement("button");
+    pmIcon.className = "gicon"; pmIcon.hidden = true; pmIcon.setAttribute("aria-label", TITLE);
+    const pmIconCanvas = newIcon(); drawGroupIcon(pmIconCanvas.getContext("2d"), 3, "#bb3a20");
+    pmIcon.append(pmIconCanvas); pmIcon.insertAdjacentHTML("beforeend", `<span>${TITLE}</span>`);
+    desktop.appendChild(pmIcon);
+
+    const groups = {};
+    KEYS.forEach((key, si) => {
+      const sec = SECTIONS[key], demos = DEMOS.map((d, i) => [d, i]).filter(([d]) => d.s === key);
+      const el = document.createElement("section");
+      el.className = "win group";
+      el.setAttribute("aria-label", sec.name);
+      el.innerHTML = `<div class="win-in">
+          <div class="tb"><button class="sysbox child" aria-label="Control menu"></button><h2 class="tb-title">${esc(sec.name)}</h2>
+            <button class="tb-btn minb" aria-label="Minimize"></button><button class="tb-btn maxb" aria-label="Maximize"></button></div>
+          <div class="items" role="list">${demos.map(([d, i]) =>
+            `<a class="item" role="listitem" href="${esc(d.href)}" data-i="${i}" title="${esc(d.d)}"><canvas width="32" height="32" data-i="${i}"></canvas><span>${esc(d.t)}</span></a>`).join("")}</div>
+        </div>`;
+      client.appendChild(el);
+      el.querySelectorAll("canvas").forEach(c => { drawFrame(c.getContext("2d")); lazy.observe(c); });
+      const icon = document.createElement("button");
+      icon.className = "gicon"; icon.setAttribute("aria-label", sec.name + " (minimized)");
+      const ic = newIcon(); drawGroupIcon(ic.getContext("2d"), si);
+      icon.append(ic); icon.insertAdjacentHTML("beforeend", `<span>${esc(sec.name)}</span>`);
+      client.appendChild(icon);
+      groups[key] = { key, si, name: sec.name, el, icon, items: el.querySelector(".items"), count: demos.length };
+      st.groups[key] ||= { mode: NARROW ? "min" : "normal", r: null };
+    });
+    let zOrder = [...KEYS];   // last = topmost
+
+    // ---------- Layout ----------
+    const TB = 22;
+    const cRect = () => ({ w: client.clientWidth, h: client.clientHeight });
+    const minimized = () => KEYS.filter(k => st.groups[k].mode === "min");
+    const iconRows = () => { const n = minimized().length, per = Math.max(1, Math.floor(cRect().w / 96)); return n ? Math.ceil(n / per) : 0; };
+    const ICON_H = 90;
+    const tile = () => {
+      const open = KEYS.filter(k => st.groups[k].mode !== "min"); if (!open.length) return;
+      const { w } = cRect(), h = cRect().h - iconRows() * ICON_H;
+      const rows = Math.max(1, Math.floor(Math.sqrt(open.length))), base = Math.floor(open.length / rows), extra = open.length % rows;
+      let n = 0;
+      for (let r = 0; r < rows; r++) {
+        const inRow = base + (r >= rows - extra ? 1 : 0), rh = Math.floor(h / rows);
+        for (let c = 0; c < inRow; c++, n++) {
+          const cw = Math.floor(w / inRow);
+          st.groups[open[n]].r = { x: c * cw, y: r * rh, w: c === inRow - 1 ? w - c * cw : cw, h: r === rows - 1 ? h - r * rh : rh };
+        }
+      }
+      st.childMax = false;
+    };
+    const cascade = () => {
+      const open = zOrder.filter(k => st.groups[k].mode !== "min"); if (!open.length) return;
+      const { w } = cRect(), h = cRect().h - iconRows() * ICON_H, step = TB + 2;
+      const gw = Math.max(240, w - step * (open.length - 1) - 8), gh = Math.max(180, h - step * (open.length - 1) - 8);
+      open.forEach((k, i) => {
+        const off = Math.min(i * step, Math.max(0, Math.min(w - gw, h - gh)));
+        st.groups[k].r = { x: off, y: off, w: Math.min(gw, w), h: Math.min(gh, h) };
+      });
+      st.childMax = false;
+    };
+    const fitPM = () => {
+      const W = innerWidth, H = innerHeight;
+      if (!st.pm) st.pm = { x: Math.round(W * .04), y: Math.round(H * .04), w: Math.round(W * .92), h: Math.round(H * .88) };
+      const r = st.pm;
+      r.w = clamp(r.w, 280, W); r.h = clamp(r.h, 160, H);
+      r.x = clamp(r.x, -r.w + 80, W - 80); r.y = clamp(r.y, 0, H - TB - 6);
+    };
+    const fitGroup = g => {
+      const { w, h } = cRect(), r = st.groups[g.key].r;
+      if (!r) return;
+      r.w = clamp(r.w, 150, Math.max(150, w)); r.h = clamp(r.h, 90, Math.max(90, h));
+      r.x = clamp(r.x, -r.w + 60, Math.max(0, w - 40)); r.y = clamp(r.y, 0, Math.max(0, h - TB));
+    };
+
+    const shownMax = () => st.childMax && st.groups[st.active]?.mode === "normal" ? st.active : null;
+    const render = () => {
+      // Program Manager itself
+      fitPM();
+      pm.hidden = st.pmMode === "min"; pmIcon.hidden = st.pmMode !== "min";
+      pm.classList.toggle("max", st.pmMode === "max");
+      const pr = st.pmMode === "max" ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : st.pm;
+      Object.assign(pm.style, { left: pr.x + "px", top: pr.y + "px", width: pr.w + "px", height: pr.h + "px" });
+      $(".tb .maxb", pm).classList.toggle("restore", st.pmMode === "max");
+      $(".tb .maxb", pm).setAttribute("aria-label", st.pmMode === "max" ? "Restore" : "Maximize");
+
+      const maxKey = shownMax();
+      pmTitle.textContent = maxKey ? `${TITLE} - [${groups[maxKey].name}]` : TITLE;
+      menubar.classList.toggle("childmax", !!maxKey);
+
+      // Minimized group icons, arranged along the bottom of the workspace
+      const { w, h } = cRect(), per = Math.max(1, Math.floor(w / 96)), cell = NARROW ? w / per : 96;
+      minimized().forEach((k, i) => {
+        const g = groups[k];
+        Object.assign(g.icon.style, { left: (i % per) * cell + (cell - 96) / 2 + "px", top: h - (Math.floor(i / per) + 1) * ICON_H + "px" });
+      });
+      KEYS.forEach(k => {
+        const g = groups[k], s = st.groups[k];
+        g.icon.hidden = s.mode !== "min";
+        g.icon.classList.toggle("active", st.active === k);
+        g.el.hidden = s.mode === "min" || (maxKey && maxKey !== k);
+        g.el.classList.toggle("active", st.active === k);
+        g.el.classList.toggle("max", maxKey === k);
+        g.el.style.zIndex = 10 + zOrder.indexOf(k);
+        if (s.mode === "min") return;
+        if (!s.r) s.r = { x: 0, y: 0, w: Math.min(w, 420), h: Math.min(h, 300) };
+        fitGroup(g);
+        const r = maxKey === k ? { x: 0, y: 0, w, h } : s.r;
+        Object.assign(g.el.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+        $(".tb", g.el).hidden = maxKey === k;
+        g.el.classList.toggle("fixed", !st.auto);
+        if (!st.auto && !g.el.style.getPropertyValue("--cols")) g.el.style.setProperty("--cols", Math.max(1, Math.floor((r.w - 12) / 96)));
+        g.items.querySelectorAll(".item").forEach((it, i) => it.classList.toggle("sel", (st.sel[k] ?? 0) === i));
+      });
+      renderTop();
+      save();
+    };
+
+    // ---------- Activation and window commands ----------
+    const activate = (key, focus = true) => {
+      st.active = key;
+      zOrder = zOrder.filter(k => k !== key).concat(key);
+      render();
+      if (!focus) return;
+      const s = st.groups[key];
+      if (s.mode === "min") groups[key].icon.focus({ preventScroll: true });
+      else selItem(key)?.focus({ preventScroll: true });
+    };
+    const restoreGroup = key => { st.groups[key].mode = "normal"; activate(key); };
+    const minimizeGroup = key => {
+      st.groups[key].mode = "min";
+      const next = [...zOrder].reverse().find(k => k !== key && st.groups[k].mode === "normal");
+      activate(next || key);
+    };
+    const maximizeGroup = key => { st.groups[key].mode = "normal"; st.childMax = true; activate(key); };
+    const unmaxGroups = () => { st.childMax = false; activate(st.active); };
+    const nextGroup = dir => {
+      const i = KEYS.indexOf(st.active), k = KEYS[(i + dir + KEYS.length) % KEYS.length];
+      if (st.groups[k].mode === "min" && st.childMax) st.groups[k].mode = "normal";
+      activate(k);
+    };
+    const selItem = (key = st.active) => groups[key].items.children[st.sel[key] ?? 0];
+    const selDemo = () => { const it = st.groups[st.active].mode !== "min" && selItem(); return it ? DEMOS[+it.dataset.i] : null; };
+    const openDemo = d => { if (d) launchUrl(d.t, d.href, d); };
+
+    // ---------- Moving and sizing with the dithered outline ----------
+    const track = (e, parent, start, onMove, onDone) => {
+      const ghost = document.createElement("div"); ghost.className = "ghost";
+      let moved = false, cur = { ...start };
+      const sx = e.clientX, sy = e.clientY, tgt = e.currentTarget;
+      tgt.setPointerCapture(e.pointerId);
+      document.body.classList.add("tracking");
+      const move = ev => {
+        const dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+        if (!moved) { moved = true; parent.appendChild(ghost); }
+        cur = onMove(dx, dy);
+        Object.assign(ghost.style, { left: cur.x + "px", top: cur.y + "px", width: cur.w + "px", height: cur.h + "px" });
+      };
+      const up = () => {
+        tgt.removeEventListener("pointermove", move); tgt.removeEventListener("pointerup", up); tgt.removeEventListener("pointercancel", up);
+        ghost.remove(); document.body.classList.remove("tracking");
+        if (moved) onDone(cur);
+      };
+      tgt.addEventListener("pointermove", move); tgt.addEventListener("pointerup", up); tgt.addEventListener("pointercancel", up);
+    };
+    const edgeAt = (el, e) => {
+      const b = el.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, E = 6, C = 22;
+      const l = x < E || (x < C && (y < E || y > b.height - E)), r = x > b.width - E || (x > b.width - C && (y < E || y > b.height - E));
+      const t = y < E || (y < C && (x < E || x > b.width - E)), bt = y > b.height - E || (y > b.height - C && (x < E || x > b.width - E));
+      return { l, r, t, b: bt };
+    };
+    const cursorFor = ({ l, r, t, b }) => (t && l) || (b && r) ? "nwse-resize" : (t && r) || (b && l) ? "nesw-resize" : l || r ? "ew-resize" : t || b ? "ns-resize" : "";
+    const sizable = (el, getRect, setRect, parent, canSize, minW, minH) => {
+      el.addEventListener("pointermove", e => { if (e.target === el && canSize()) el.style.cursor = cursorFor(edgeAt(el, e)); });
+      el.addEventListener("pointerdown", e => {
+        if (e.target !== el || !canSize()) return;
+        const ed = edgeAt(el, e); if (!cursorFor(ed)) return;
+        e.preventDefault();
+        const s = { ...getRect() };
+        track(e, parent, s, (dx, dy) => {
+          const r = { ...s };
+          if (ed.l) { r.x = s.x + Math.min(dx, s.w - minW); r.w = s.w - (r.x - s.x); }
+          if (ed.r) r.w = Math.max(minW, s.w + dx);
+          if (ed.t) { r.y = s.y + Math.min(dy, s.h - minH); r.h = s.h - (r.y - s.y); }
+          if (ed.b) r.h = Math.max(minH, s.h + dy);
+          return r;
+        }, setRect);
+      });
+    };
+    const movable = (tb, getRect, setRect, parent, canMove) => {
+      tb.addEventListener("pointerdown", e => {
+        if (e.button || e.target.closest("button") || !canMove()) return;
+        const s = { ...getRect() };
+        track(e, parent, s, (dx, dy) => ({ ...s, x: s.x + dx, y: s.y + dy }), setRect);
+      });
+    };
+
+    // Program Manager window
+    movable($(".tb", pm), () => st.pm, r => { st.pm = r; render(); }, desktop, () => st.pmMode === "normal");
+    sizable(pm, () => st.pm, r => { st.pm = r; render(); }, desktop, () => st.pmMode === "normal", 280, 160);
+    $(".tb", pm).addEventListener("dblclick", e => { if (!e.target.closest("button")) togglePMMax(); });
+    const togglePMMax = () => { st.pmMode = st.pmMode === "max" ? "normal" : "max"; render(); };
+    $(".tb .maxb", pm).onclick = togglePMMax;
+    $(".tb .minb", pm).onclick = () => { st.pmMode = "min"; activeTop = nextTop("pm"); render(); };
+    pmIcon.ondblclick = () => { st.pmMode = NARROW ? "max" : "normal"; activateTop("pm"); render(); };
+    pmIcon.onclick = () => activateTop("pm", false);
+    pm.addEventListener("pointerdown", () => { if (activeTop !== "pm") activateTop("pm", false); }, true);
+    pmIcon.onpointerup = e => { if (e.pointerType === "touch") pmIcon.ondblclick(); };
+    pmIcon.onkeydown = e => { if (e.key === "Enter") pmIcon.ondblclick(); };
+
+    // Group windows and their icons
+    Object.values(groups).forEach(g => {
+      const tb = $(".tb", g.el);
+      g.el.addEventListener("pointerdown", () => { if (st.active !== g.key) activate(g.key, false); }, true);
+      movable(tb, () => st.groups[g.key].r, r => { st.groups[g.key].r = r; render(); }, client, () => true);
+      sizable(g.el, () => st.groups[g.key].r, r => { st.groups[g.key].r = r; g.el.style.removeProperty("--cols"); render(); }, client, () => shownMax() !== g.key, 150, 90);
+      tb.addEventListener("dblclick", e => { if (!e.target.closest("button")) maximizeGroup(g.key); });
+      $(".tb .minb", g.el).onclick = () => minimizeGroup(g.key);
+      $(".tb .maxb", g.el).onclick = () => maximizeGroup(g.key);
+      $(".tb .sysbox", g.el).onclick = e => openMenu(childSysMenu(g.key), e.currentTarget);
+
+      g.icon.onclick = () => activate(g.key);
+      g.icon.ondblclick = () => (st.childMax ? maximizeGroup : restoreGroup)(g.key);
+      g.icon.onpointerup = e => { if (e.pointerType === "touch") g.icon.ondblclick(); };
+      g.icon.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); g.icon.ondblclick(); } };
+
+      // Icons: click selects, double-click (or a second tap) opens; modified clicks keep the browser's link behavior.
+      g.items.addEventListener("click", e => {
+        const it = e.target.closest(".item"); if (!it) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        e.preventDefault();
+        const i = [...g.items.children].indexOf(it), was = st.sel[g.key] === i && st.active === g.key;
+        st.sel[g.key] = i; activate(g.key);
+        if (was && lastPointer === "touch") openDemo(DEMOS[+it.dataset.i]);
+      });
+      g.items.addEventListener("dblclick", e => { const it = e.target.closest(".item"); if (it) openDemo(DEMOS[+it.dataset.i]); });
+      g.items.addEventListener("keydown", e => {
+        const its = [...g.items.children]; if (!its.length) return;
+        let i = st.sel[g.key] ?? 0;
+        if (e.key === "Enter" && e.altKey) { e.preventDefault(); return properties(); }
+        if (e.key === "Enter") { e.preventDefault(); return openDemo(DEMOS[+its[i].dataset.i]); }
+        const top = its[i].offsetTop, cols = its.filter(x => x.offsetTop === its[0].offsetTop).length;
+        const map = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols, Home: -i, End: its.length - 1 - i };
+        if (!(e.key in map)) return;
+        e.preventDefault(); void top;
+        i = clamp(i + map[e.key], 0, its.length - 1);
+        st.sel[g.key] = i; render(); its[i].focus(); its[i].scrollIntoView({ block: "nearest" });
+      });
+    });
+    let lastPointer = "mouse";
+    addEventListener("pointerdown", e => lastPointer = e.pointerType, true);
+
+    // ---------- Menus ----------
+    const menuEl = $("#menu");
+    let menuState = null;   // { items, anchor, barBtn }
+    const closeMenu = () => {
+      menuEl.hidden = true; menuState = null;
+      document.querySelectorAll(".menubar button.open").forEach(b => b.classList.remove("open"));
+    };
+    const openMenu = (items, anchor, barBtn = null) => {
+      closeMenu();
+      menuEl.innerHTML = items.map((m, i) => m === "-" ? "<hr>" :
+        `<button role="menuitemcheckbox" data-i="${i}" aria-disabled="${!!(m.disabled || (m.enabled && !m.enabled()))}" ${m.check ? `aria-checked="${!!m.check()}"` : ""}>
+          <span class="ck">${m.check && m.check() ? "✓" : ""}</span><span>${mn(m.label)}</span><span>${esc(m.key || "")}</span></button>`).join("");
+      const b = anchor.getBoundingClientRect();
+      menuEl.hidden = false;
+      const mw = menuEl.offsetWidth, mh = menuEl.offsetHeight;
+      Object.assign(menuEl.style, { left: clamp(b.left, 0, innerWidth - mw) + "px", top: clamp(b.bottom, 0, innerHeight - mh) + "px" });
+      menuState = { items, anchor, barBtn };
+      barBtn?.classList.add("open");
+      const first = menuEl.querySelector("button[aria-disabled=false]") || menuEl.querySelector("button");
+      first?.focus();
+    };
+    menuEl.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b || b.getAttribute("aria-disabled") === "true") return;
+      const m = menuState.items[+b.dataset.i]; closeMenu(); m.run?.();
+    });
+    menuEl.addEventListener("pointermove", e => { const b = e.target.closest("button"); if (b && document.activeElement !== b) b.focus(); });
+    menuEl.addEventListener("keydown", e => {
+      const btns = [...menuEl.querySelectorAll("button")], i = btns.indexOf(document.activeElement);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); btns[(i + (e.key === "ArrowDown" ? 1 : -1) + btns.length) % btns.length].focus(); }
+      else if (e.key === "Escape") { e.preventDefault(); const bb = menuState?.barBtn; closeMenu(); (bb || selItem())?.focus(); }
+      else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && menuState?.barBtn) {
+        e.preventDefault();
+        const bar = [...menuState.barBtn.parentElement.querySelectorAll("[data-menu]")], j = bar.indexOf(menuState.barBtn);
+        const nb = bar[(j + (e.key === "ArrowRight" ? 1 : -1) + bar.length) % bar.length]; openBar(nb);
+      } else if (e.key.length === 1) {
+        const k = e.key.toLowerCase();
+        const hit = menuState.items.findIndex(m => m !== "-" && (m.label.match(/&(.)/)?.[1] || "").toLowerCase() === k);
+        if (hit >= 0) { e.preventDefault(); menuEl.querySelector(`button[data-i="${hit}"]`)?.click(); }
+      }
+    });
+    addEventListener("pointerdown", e => { if (menuState && !menuEl.contains(e.target) && e.target !== menuState.anchor && !menuState.anchor.contains(e.target)) closeMenu(); }, true);
+
+    const groupList = () => KEYS.slice(0, 9).map((k, i) => ({ label: `&${i + 1} ${groups[k].name}`, check: () => st.active === k,
+      run: () => { if (st.groups[k].mode === "min") (st.childMax ? maximizeGroup : restoreGroup)(k); else activate(k); } }));
+    const MENUS = {
+      File: () => [
+        { label: "&New...", disabled: true },
+        { label: "&Open", key: "Enter", enabled: () => !!selDemo(), run: () => openDemo(selDemo()) },
+        { label: "&Move...", key: "F7", disabled: true },
+        { label: "&Copy...", key: "F8", disabled: true },
+        { label: "&Delete", key: "Del", disabled: true },
+        { label: "Propert&ies...", key: "Alt+Enter", enabled: () => !!selDemo(), run: properties }, "-",
+        { label: "&Run...", run: runDialog }, "-",
+        { label: "E&xit Windows...", run: exitDialog }],
+      Options: () => [
+        { label: "Run Programs in &Windows", check: () => st.inWindow, run: () => { st.inWindow = !st.inWindow; save(); } },
+        { label: "&Minimize on Use", check: () => st.minOnUse, run: () => { st.minOnUse = !st.minOnUse; save(); } }, "-",
+        { label: "&Auto Arrange", check: () => st.auto, run: () => { st.auto = !st.auto; KEYS.forEach(k => groups[k].el.style.removeProperty("--cols")); render(); } },
+        { label: "&Save Settings on Exit", check: () => st.save, run: () => { st.save = !st.save; try { st.save ? save() : localStorage.removeItem(STORE); } catch {} } }, "-",
+        { label: "&Bluebonnet colors", check: () => st.scheme === "light", run: () => { st.scheme = "light"; applyScheme(); save(); } },
+        { label: "Bluebonnet &Night colors", check: () => st.scheme === "dark", run: () => { st.scheme = "dark"; applyScheme(); save(); } }],
+      Window: () => [
+        { label: "&Cascade", key: "Shift+F5", run: () => { cascade(); render(); } },
+        { label: "&Tile", key: "Shift+F4", run: () => { tile(); render(); } },
+        { label: "Ta&sk List...", run: taskList },
+        { label: "&Arrange Icons", run: () => { KEYS.forEach(k => groups[k].el.style.removeProperty("--cols")); render(); } }, "-",
+        ...groupList(),
+        ...(KEYS.length > 9 ? [{ label: "&More Windows...", run: moreWindows }] : [])],
+      Help: () => [
+        { label: "&Contents", disabled: true },
+        { label: "&Search for Help on...", disabled: true },
+        { label: "&How to Use Help", disabled: true }, "-",
+        { label: "&About Program Manager...", run: about }],
+    };
+    menubar.menus = MENUS;
+    const openBar = b => openMenu(b.parentElement.menus[b.dataset.menu](), b, b);
+    const wireBar = bar => bar.querySelectorAll("[data-menu]").forEach(b => {
+      b.addEventListener("pointerdown", e => { e.preventDefault(); if (menuState?.barBtn === b) closeMenu(); else openBar(b); });
+      b.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") { e.preventDefault(); openBar(b); } });
+      b.addEventListener("pointerenter", () => { if (menuState?.barBtn && menuState.barBtn !== b) openBar(b); });
+    });
+    wireBar(menubar);
+
+    const pmSysMenu = () => [
+      { label: "&Restore", enabled: () => st.pmMode !== "normal", run: () => { st.pmMode = "normal"; render(); } },
+      { label: "&Move", disabled: true }, { label: "&Size", disabled: true },
+      { label: "Mi&nimize", enabled: () => st.pmMode !== "min", run: () => $(".tb .minb", pm).click() },
+      { label: "Ma&ximize", enabled: () => st.pmMode !== "max", run: () => { st.pmMode = "max"; render(); } }, "-",
+      { label: "&Close", key: "Alt+F4", run: exitDialog }, "-",
+      { label: "S&witch To...", run: taskList }];
+    const childSysMenu = key => [
+      { label: "&Restore", enabled: () => st.groups[key].mode === "min" || shownMax() === key, run: () => { if (shownMax() === key) unmaxGroups(); else restoreGroup(key); } },
+      { label: "&Move", disabled: true }, { label: "&Size", disabled: true },
+      { label: "Mi&nimize", enabled: () => st.groups[key].mode !== "min", run: () => minimizeGroup(key) },
+      { label: "Ma&ximize", enabled: () => shownMax() !== key, run: () => maximizeGroup(key) }, "-",
+      { label: "&Close", key: "Ctrl+F4", run: () => minimizeGroup(key) },
+      { label: "Nex&t", key: "Ctrl+F6", run: () => nextGroup(1) }];
+    $(".tb .sysbox", pm).onclick = e => openMenu(pmSysMenu(), e.currentTarget);
+    $(".sysbox", menubar).onclick = e => openMenu(childSysMenu(st.active), e.currentTarget);
+    $(".restore", menubar).onclick = unmaxGroups;
+    Object.values(groups).forEach(g => g.icon.addEventListener("contextmenu", e => { e.preventDefault(); activate(g.key); openMenu(childSysMenu(g.key), g.icon); }));
+
+    // ---------- Dialogs ----------
+    const dialog = (title, body, buttons, { width = 440, onKey } = {}) => {
+      const prevFocus = document.activeElement;
+      const modal = document.createElement("div"); modal.className = "modal";
+      const d = document.createElement("section"); d.className = "win active dlg"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", title);
+      d.innerHTML = `<div class="win-in"><div class="tb"><button class="sysbox" aria-label="Close"></button><h2 class="tb-title">${esc(title)}</h2></div>
+        <div class="dlg-body"><div class="dlg-main"></div><div class="dlg-btns"></div></div></div>`;
+      d.style.width = Math.min(width, innerWidth - 8) + "px";
+      $(".dlg-main", d).append(...(Array.isArray(body) ? body : [body]));
+      // Give focus back only if it is still in the dialog; a program launched from it keeps the keyboard.
+      const close = () => {
+        const back = d.contains(document.activeElement) || document.activeElement === document.body;
+        modal.remove();
+        if (back) (prevFocus?.isConnected ? prevFocus : selItem())?.focus?.();
+      };
+      buttons.forEach(b => {
+        const btn = document.createElement("button"); btn.className = "btn" + (b.def ? " def" : ""); btn.innerHTML = mn(b.label);
+        btn.onclick = () => { if (b.run?.() !== false) close(); };
+        $(".dlg-btns", d).append(btn); b.el = btn;
+      });
+      $(".sysbox", d).onclick = close;
+      modal.append(d); document.body.append(modal);
+      const r = { x: Math.round((innerWidth - d.offsetWidth) / 2), y: Math.max(4, Math.round((innerHeight - d.offsetHeight) / 2.4)), w: d.offsetWidth, h: d.offsetHeight };
+      const place = () => Object.assign(d.style, { left: r.x + "px", top: r.y + "px" });
+      place();
+      movable($(".tb", d), () => r, nr => { r.x = nr.x; r.y = clamp(nr.y, 0, innerHeight - TB); place(); }, modal, () => true);
+      modal.addEventListener("pointerdown", e => { if (e.target === modal) { d.classList.remove("active"); setTimeout(() => d.classList.add("active"), 90); setTimeout(() => d.classList.remove("active"), 180); setTimeout(() => d.classList.add("active"), 270); } });
+      d.addEventListener("keydown", e => {
+        if (onKey?.(e)) return;
+        if (e.key === "Escape") { e.preventDefault(); close(); }
+        else if (e.key === "Enter" && !e.target.matches("button")) { e.preventDefault(); buttons.find(b => b.def)?.el.click(); }
+        else if (e.key === "Tab") {   // keep focus inside the dialog
+          const f = [...d.querySelectorAll("input, button.btn, .listbox")]; const i = f.indexOf(document.activeElement);
+          e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();
+        }
+      });
+      (d.querySelector("input, .listbox") || buttons.find(b => b.def)?.el)?.focus();
+      return { d, close };
+    };
+    const el = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+    const field = (label, value) => el(`<label class="field"><span>${mn(label)}</span><input readonly value="${esc(value)}"></label>`);
+
+    function properties(d = selDemo()) {
+      if (!d) return;
+      const icon = newIcon(); icon.className = "big-icon"; loadIcon(icon, d, KEYS.indexOf(d.s));
+      const body = [
+        field("&Description:", d.t),
+        field("&Command Line:", d.href),
+        field("&Group:", SECTIONS[d.s].name),
+        field("&Model:", d.model || "—"),
+        field("&Effort:", d.effort || "—"),
+        field("&Turns:", d.turns ?? "—"),
+        el(`<p class="comment">${esc(d.d)}</p>`),
+      ];
+      if (d.img) body.push(el(`<img class="preview" src="${esc(d.img)}" alt="Screenshot of ${esc(d.t)}">`));
+      const about = el(`<div class="about"></div>`); about.append(icon, el(`<div class="dlg-main" style="gap:8px"></div>`));
+      $(".dlg-main", about).append(...body);
+      dialog("Program Item Properties", about, [
+        { label: "&Open", def: true, run: () => openDemo(d) },
+        { label: "Cancel" },
+        ...(d.links || []).map(([l, h]) => ({ label: l[0].toUpperCase() + l.slice(1) + "...", run: () => launchUrl(`${d.t} - ${l[0].toUpperCase() + l.slice(1)}`, h, d) })),
+      ], { width: 600 });
+    }
+
+    function runDialog() {
+      const input = el(`<input autocomplete="off" spellcheck="false" placeholder="Type a name, model or word">`);
+      const list = el(`<div class="listbox" role="listbox" tabindex="0" aria-label="Matching programs"></div>`);
+      const wrap = el(`<label class="field"><span><u>C</u>ommand Line:</span></label>`); wrap.append(input);
+      let hits = [], on = 0;
+      const draw = () => {
+        const q = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        hits = DEMOS.filter(d => q.every(w => [d.t, d.d, d.href, d.model, d.effort, SECTIONS[d.s].name].join(" ").toLowerCase().includes(w))).slice(0, 40);
+        on = clamp(on, 0, Math.max(0, hits.length - 1));
+        list.innerHTML = hits.map((d, i) => `<div role="option" data-i="${i}" class="${i === on ? "on" : ""}">${esc(d.t)}<small>${esc(SECTIONS[d.s].name)}</small></div>`).join("") || `<div><small>No program matches.</small></div>`;
+        list.querySelector(".on")?.scrollIntoView({ block: "nearest" });
+      };
+      input.oninput = () => { on = 0; draw(); };
+      list.onclick = e => { const r = e.target.closest("[data-i]"); if (r) { on = +r.dataset.i; draw(); } };
+      draw();
+      const { close } = dialog("Run", [wrap, list], [{ label: "OK", def: true, run: () => { if (!hits[on]) return false; openDemo(hits[on]); } }, { label: "Cancel" }], {
+        width: 500,
+        onKey: e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); on = clamp(on + (e.key === "ArrowDown" ? 1 : -1), 0, hits.length - 1); draw(); return true; } },
+      });
+      list.ondblclick = () => { if (hits[on]) { close(); openDemo(hits[on]); } };
+    }
+
+    function moreWindows() {
+      let on = KEYS.indexOf(st.active);
+      const list = el(`<div class="listbox" role="listbox" tabindex="0" aria-label="Groups"></div>`);
+      const draw = () => { list.innerHTML = KEYS.map((k, i) => `<div role="option" data-i="${i}" class="${i === on ? "on" : ""}">${esc(groups[k].name)}<small>${groups[k].count}</small></div>`).join(""); list.querySelector(".on")?.scrollIntoView({ block: "nearest" }); };
+      const go = () => { const k = KEYS[on]; if (st.groups[k].mode === "min") (st.childMax ? maximizeGroup : restoreGroup)(k); else activate(k); };
+      list.onclick = e => { const r = e.target.closest("[data-i]"); if (r) { on = +r.dataset.i; draw(); } };
+      draw();
+      const { close } = dialog("Select Window", [el(`<span><u>A</u>ctivate:</span>`), list], [{ label: "OK", def: true, run: go }, { label: "Cancel" }], {
+        width: 360,
+        onKey: e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); on = clamp(on + (e.key === "ArrowDown" ? 1 : -1), 0, KEYS.length - 1); draw(); return true; } },
+      });
+      list.ondblclick = () => { close(); go(); };
+    }
+
+    function about() {
+      const icon = newIcon(); icon.className = "big-icon"; drawGroupIcon(icon.getContext("2d"), 3, "#bb3a20");
+      const models = new Set(DEMOS.map(d => d.model).filter(Boolean)).size;
+      const prompts = DEMOS.filter(d => (d.links || []).some(l => l[0] === "prompt")).length;
+      const box = el(`<div class="about"></div>`);
+      box.append(icon, el(`<div>
+        <p><b>AI Experiments ${TITLE}</b></p>
+        <p>Small projects built with different models and effort levels, one prompt at a time.</p>
+        <p>${DEMOS.length} programs in ${KEYS.length} groups<br>${models} models · ${prompts} with prompts</p>
+        <p>Colors: Bluebonnet design system.</p>
+        <p>Free memory: 640 K, which ought to be enough.</p></div>`));
+      dialog(`About ${TITLE}`, box, [{ label: "OK", def: true }], { width: 460 });
+    }
+
+    function exitDialog() {
+      dialog(TITLE, el(`<p style="margin:4px 0">This will end your session and return to the regular landing page.</p>`),
+        [{ label: "OK", def: true, run: () => { location.href = "index.html"; } }, { label: "Cancel" }], { width: 380 });
+    }
+
+    // ---------- Keyboard shortcuts ----------
+    addEventListener("keydown", e => {
+      if (document.querySelector(".modal")) return;
+      if (menuState) return;
+      const app = apps.get(activeTop), bar = app ? $(".menubar", app.el) : menubar;
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        if (e.key === "F4") { e.preventDefault(); return app ? closeApp(app) : exitDialog(); }
+        const b = bar.querySelector(`[data-menu^="${{ KeyF: "F", KeyO: "O", KeyW: "W", KeyH: "H" }[e.code] || "#"}"]`);
+        if (b) { e.preventDefault(); return openBar(b); }
+        if (e.key === "Enter" && !app) { e.preventDefault(); return properties(); }
+      }
+      if (e.key === "F10") { e.preventDefault(); return openBar(bar.querySelector("[data-menu]")); }
+      if (app) return;
+      if (e.shiftKey && e.key === "F5") { e.preventDefault(); cascade(); return render(); }
+      if (e.shiftKey && e.key === "F4") { e.preventDefault(); tile(); return render(); }
+      if (e.ctrlKey && e.key === "F6") { e.preventDefault(); return nextGroup(e.shiftKey ? -1 : 1); }
+      if (e.ctrlKey && e.key === "F4") { e.preventDefault(); return minimizeGroup(st.active); }
+      if (e.key === "Enter" && e.target === document.body) return openDemo(selDemo());
+    });
+
+    // ---------- Programs in their own windows ----------
+    // With Options > Run Programs in Windows on, a demo opens in a near-full-screen window on the desktop,
+    // its page in an iframe. Several can be open; each minimizes to an icon along the bottom of the desktop.
+    const apps = new Map();   // id -> { id, title, href, d, el, icon, iframe, r, mode }
+    let topZ = ["pm"], activeTop = "pm", appSeq = 0;
+    const visibleTop = id => id === "pm" ? st.pmMode !== "min" : apps.get(id)?.mode !== "min";
+    const nextTop = skip => [...topZ].reverse().find(id => id !== skip && visibleTop(id)) || [...topZ].reverse().find(id => id !== skip) || "pm";
+    function activateTop(id, focus = true) {
+      activeTop = id; topZ = topZ.filter(x => x !== id).concat(id);
+      renderTop();
+      if (!focus) return;
+      const a = apps.get(id);
+      if (a) (a.mode === "min" ? a.icon : a.iframe).focus({ preventScroll: true });
+      else if (st.pmMode === "min") pmIcon.focus();
+      else selItem()?.focus({ preventScroll: true });
+    }
+    const fitApp = r => {
+      const W = innerWidth, H = innerHeight;
+      r.w = clamp(r.w, 240, W); r.h = clamp(r.h, 160, H);
+      r.x = clamp(r.x, -r.w + 80, W - 80); r.y = clamp(r.y, 0, H - TB - 6);
+      return r;
+    };
+    function renderTop() {
+      const W = innerWidth, H = innerHeight;
+      pm.classList.toggle("active", activeTop === "pm");
+      pm.style.zIndex = 100 + topZ.indexOf("pm");
+      pmIcon.classList.toggle("active", activeTop === "pm");
+      apps.forEach(a => {
+        a.el.hidden = a.mode === "min"; a.icon.hidden = a.mode !== "min";
+        a.el.classList.toggle("active", activeTop === a.id); a.icon.classList.toggle("active", activeTop === a.id);
+        a.el.classList.toggle("max", a.mode === "max");
+        a.el.style.zIndex = 100 + topZ.indexOf(a.id);
+        const r = a.mode === "max" ? { x: 0, y: 0, w: W, h: H } : fitApp(a.r);
+        Object.assign(a.el.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+        const mb = $(".tb .maxb", a.el);
+        mb.classList.toggle("restore", a.mode === "max"); mb.setAttribute("aria-label", a.mode === "max" ? "Restore" : "Maximize");
+      });
+      // Minimized Program Manager and programs line up along the bottom of the desktop.
+      const per = Math.max(1, Math.floor((W - 8) / 96));
+      [pmIcon, ...[...apps.values()].map(a => a.icon)].filter(i => !i.hidden).forEach((ic, i) =>
+        Object.assign(ic.style, { left: 8 + (i % per) * 96 + "px", top: H - (Math.floor(i / per) + 1) * ICON_H - 4 + "px" }));
+    }
+    const appHref = a => { try { return a.iframe.contentWindow.location.href; } catch { return new URL(a.href, location.href).href; } };
+    function closeApp(a) {
+      a.el.remove(); a.icon.remove(); apps.delete(a.id);
+      topZ = topZ.filter(x => x !== a.id);
+      activateTop(nextTop(a.id));
+    }
+    const setAppMode = (a, mode) => {
+      a.mode = mode;
+      if (mode === "min" && activeTop === a.id) activeTop = nextTop(a.id);
+      if (mode !== "min") return activateTop(a.id);
+      renderTop();
+    };
+    const appSysMenu = a => [
+      { label: "&Restore", enabled: () => a.mode !== "normal", run: () => setAppMode(a, "normal") },
+      { label: "&Move", disabled: true }, { label: "&Size", disabled: true },
+      { label: "Mi&nimize", enabled: () => a.mode !== "min", run: () => setAppMode(a, "min") },
+      { label: "Ma&ximize", enabled: () => a.mode !== "max", run: () => setAppMode(a, "max") }, "-",
+      { label: "&Close", key: "Alt+F4", run: () => closeApp(a) }, "-",
+      { label: "S&witch To...", run: taskList }];
+
+    // Task List: every top-level window, so a program minimized behind a maximized window is never lost.
+    function taskList() {
+      const ids = [...topZ].reverse();
+      const name = id => id === "pm" ? TITLE : apps.get(id).title;
+      let on = 0;
+      const list = el(`<div class="listbox" role="listbox" tabindex="0" aria-label="Open windows"></div>`);
+      const draw = () => { list.innerHTML = ids.map((id, i) => `<div role="option" data-i="${i}" class="${i === on ? "on" : ""}">${esc(name(id))}${visibleTop(id) ? "" : "<small>minimized</small>"}</div>`).join(""); };
+      const go = () => {
+        const id = ids[on];
+        if (id === "pm") { if (st.pmMode === "min") st.pmMode = NARROW ? "max" : "normal"; render(); activateTop("pm"); }
+        else { const a = apps.get(id); setAppMode(a, a.mode === "min" ? (NARROW ? "max" : "normal") : a.mode); }
+      };
+      list.onclick = e => { const r = e.target.closest("[data-i]"); if (r) { on = +r.dataset.i; draw(); } };
+      draw();
+      const { close } = dialog("Task List", list, [
+        { label: "&Switch To", def: true, run: go },
+        { label: "&End Task", run: () => { const id = ids[on]; if (id === "pm") { exitDialog(); return; } closeApp(apps.get(id)); } },
+        { label: "Cancel" }], {
+        width: 380,
+        onKey: e => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); on = clamp(on + (e.key === "ArrowDown" ? 1 : -1), 0, ids.length - 1); draw(); return true; } },
+      });
+      list.ondblclick = () => { close(); go(); };
+    }
+    desktop.addEventListener("dblclick", e => { if (e.target === desktop) taskList(); });
+
+    function launchUrl(title, href, d = null) {
+      if (!st.inWindow) { location.href = href; return; }
+      const open = [...apps.values()].find(a => a.href === href);
+      if (open) return setAppMode(open, open.mode === "min" ? (NARROW ? "max" : "normal") : open.mode);
+      const id = "app" + ++appSeq, off = (apps.size % 6) * 22, W = innerWidth, H = innerHeight;
+      const el = document.createElement("section");
+      el.className = "win app"; el.dataset.id = id; el.setAttribute("aria-label", title);
+      el.innerHTML = `<div class="win-in">
+          <div class="tb"><button class="sysbox" aria-label="Control menu"></button><h2 class="tb-title">${esc(title)}</h2>
+            <button class="tb-btn minb" aria-label="Minimize"></button><button class="tb-btn maxb" aria-label="Maximize"></button></div>
+          <div class="menubar" role="menubar">${["&File", "&Help"].map(m => `<button role="menuitem" aria-haspopup="true" data-menu="${m.replace("&", "")}">${mn(m)}</button>`).join("")}</div>
+          <div class="app-body"><iframe src="${esc(href)}" title="${esc(title)}" allow="fullscreen; autoplay; clipboard-write; gamepad; xr-spatial-tracking" allowfullscreen></iframe><div class="app-shield"></div></div>
+        </div>`;
+      const icon = document.createElement("button");
+      icon.className = "gicon"; icon.hidden = true; icon.setAttribute("aria-label", title + " (minimized)");
+      const ic = newIcon();
+      if (d) loadIcon(ic, d, KEYS.indexOf(d.s)); else drawFrame(ic.getContext("2d"));
+      icon.append(ic); icon.insertAdjacentHTML("beforeend", `<span>${esc(title)}</span>`);
+      desktop.append(el, icon);
+      const a = { id, title, href, d, el, icon, iframe: $("iframe", el), mode: NARROW ? "max" : "normal",
+        r: { x: 16 + off, y: 12 + off, w: W - 32 - off, h: H - 24 - off } };
+      apps.set(id, a); topZ.push(id);
+
+      const tb = $(".tb", el), titleEl = $(".tb-title", el);
+      movable(tb, () => a.r, r => { a.r = r; renderTop(); }, desktop, () => a.mode === "normal");
+      sizable(el, () => a.r, r => { a.r = r; renderTop(); }, desktop, () => a.mode === "normal", 240, 160);
+      el.addEventListener("pointerdown", () => { if (activeTop !== id) activateTop(id, false); }, true);
+      $(".app-shield", el).addEventListener("pointerup", () => a.iframe.focus());
+      tb.addEventListener("dblclick", e => { if (!e.target.closest("button")) setAppMode(a, a.mode === "max" ? "normal" : "max"); });
+      $(".tb .minb", el).onclick = () => setAppMode(a, "min");
+      $(".tb .maxb", el).onclick = () => setAppMode(a, a.mode === "max" ? "normal" : "max");
+      const sys = $(".tb .sysbox", el);
+      sys.onclick = () => openMenu(appSysMenu(a), sys);
+      sys.ondblclick = () => { closeMenu(); closeApp(a); };
+      icon.onclick = () => activateTop(id, false);
+      icon.ondblclick = () => setAppMode(a, NARROW ? "max" : "normal");
+      icon.onpointerup = e => { if (e.pointerType === "touch") icon.ondblclick(); };
+      icon.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); icon.ondblclick(); } };
+      icon.oncontextmenu = e => { e.preventDefault(); activateTop(id, false); openMenu(appSysMenu(a), icon); };
+
+      const bar = $(".menubar", el);
+      bar.menus = {
+        File: () => [
+          { label: "&Reload", run: () => { try { a.iframe.contentWindow.location.reload(); } catch { a.iframe.src = a.href; } } },
+          { label: "Open in &New Tab", run: () => window.open(appHref(a), "_blank", "noopener") },
+          { label: "Open &Full Page", run: () => { location.href = appHref(a); } }, "-",
+          { label: "E&xit", key: "Alt+F4", run: () => closeApp(a) }],
+        Help: () => [
+          { label: "&Properties...", enabled: () => !!d, run: () => properties(d) },
+          ...(d?.links || []).map(([l, h]) => ({ label: `${l[0].toUpperCase() + l.slice(1)}...`, run: () => launchUrl(`${d.t} - ${l[0].toUpperCase() + l.slice(1)}`, h, d) })),
+          "-", { label: `&About ${TITLE}...`, run: about }],
+      };
+      wireBar(bar);
+
+      // Following a link inside the program retitles its window; a fresh load takes the keyboard if the window is in front.
+      let loads = 0;
+      a.iframe.addEventListener("load", () => {
+        if (loads++) { try { const t = a.iframe.contentDocument.title; if (t) { titleEl.textContent = t; icon.lastChild.textContent = t; } } catch {} }
+        if (activeTop === id) a.iframe.focus();
+      });
+
+      if (st.minOnUse && st.pmMode !== "min") { st.pmMode = "min"; render(); }
+      activateTop(id);
+    }
+
+    // ---------- Start ----------
+    // First visit on a wide screen: every group tiled, so the whole lab is visible at once.
+    // On a phone: Program Manager fills the screen and the groups wait as icons; tap one to open it full size.
+    const fresh = KEYS.every(k => !st.groups[k].r);
+    render();
+    if (!NARROW && fresh) { tile(); render(); }
+    activate(st.active in groups ? st.active : KEYS[0]);
+    let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(render, 60); });
+  })();
+  </script>
+</body>
+</html>

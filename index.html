@@ -74,6 +74,17 @@
       background: color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
     .saver.is-awake p { opacity: 1; }
     #grid-bg { opacity: .3; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 100%); mask-image: linear-gradient(to bottom, transparent 0%, #000 30%, #000 100%); }
+    /* Hidden start-up picker (type "boot", or hold / right-click the screensaver button): the same demos as an old desktop */
+    .boot-list { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+    .boot-os { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md); color: var(--ink); text-decoration: none; }
+    .boot-os:hover, .boot-os:focus-visible { border-color: var(--bluebonnet); background: var(--bluebonnet-soft); }
+    .boot-os b { display: block; font: 600 16px/1.3 var(--font-display); }
+    .boot-os small { color: var(--ink-muted); }
+    .boot-scr { flex: none; width: 64px; height: 44px; border-radius: 4px; border: 1px solid var(--line-strong); }
+    .boot-scr--pm { background: linear-gradient(#3149a3 0 0) 8px 7px / 44px 5px no-repeat, linear-gradient(#fff 0 0) 8px 7px / 44px 28px no-repeat, #1f2f73; }
+    .boot-scr--fx { background: radial-gradient(circle at 14px 13px, #bb3a20 1.6px, transparent 2.2px), radial-gradient(circle at 19px 13px, #f2b230 1.6px, transparent 2.2px),
+      linear-gradient(#fff 0 0) 0 0 / 100% 4px no-repeat, linear-gradient(#f4f5f8 0 0) 10px 9px / 42px 23px no-repeat,
+      linear-gradient(rgb(255 255 255 / .55) 0 0) 16px 36px / 32px 6px no-repeat, linear-gradient(160deg, #96a5e4, #3149a3 45%, #1f2f73); }
     footer { font-size: 13px; line-height: 1.6; color: var(--ink-muted); }
     footer p { display: inline-block; margin: 0; padding: 8px 14px; border-radius: var(--radius-md); background: color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
   </style>
@@ -110,6 +121,19 @@
 
   <main class="bb-container" id="chapters"></main>
   <div class="saver" id="saver" hidden><p></p></div>
+  <dialog class="bb-dialog" id="boot" aria-labelledby="boot-title">
+    <form method="dialog">
+      <div class="bb-dialog__head"><h2 class="bb-dialog__title" id="boot-title">Start up from…</h2></div>
+      <div class="bb-dialog__body">
+        <p>The same demos, laid out as an old desktop.</p>
+        <div class="boot-list">
+          <a class="boot-os" href="progman.html"><span class="boot-scr boot-scr--pm" aria-hidden="true"></span><span><b>Program Manager</b><small>1992 · program groups, icons and a Task List</small></span></a>
+          <a class="boot-os" href="finder.html"><span class="boot-scr boot-scr--fx" aria-hidden="true"></span><span><b>Finder</b><small>2002 · a Dock, column view, Exposé and Spotlight</small></span></a>
+        </div>
+      </div>
+      <div class="bb-dialog__foot"><button class="bb-btn bb-btn--secondary" value="cancel">Cancel</button></div>
+    </form>
+  </dialog>
 
   <footer class="bb-container"><p>Demos are grouped into one folder per section. Prompt and README pages are rendered from Markdown by the Pages build (<code>scripts/render-md.sh</code>).</p></footer>
 
@@ -151,7 +175,20 @@
       if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
       saverBtn.focus({ preventScroll: true });
     }
-    saverBtn.addEventListener("click", enterSaver);
+    // Hidden start-up picker: type "boot" anywhere, or hold (or right-click) the screensaver button.
+    const boot = document.getElementById("boot");
+    const openBoot = () => { if (!boot.open) { exitSaver(); boot.showModal(); boot.querySelector(".boot-os").focus(); } };
+    let held = false, holdTimer = 0;
+    saverBtn.addEventListener("pointerdown", e => { if (e.button) return; held = false; holdTimer = setTimeout(() => { held = true; openBoot(); }, 600); });
+    for (const ev of ["pointerup", "pointerleave", "pointercancel"]) saverBtn.addEventListener(ev, () => clearTimeout(holdTimer));
+    saverBtn.addEventListener("contextmenu", e => { e.preventDefault(); clearTimeout(holdTimer); held = true; openBoot(); });
+    let typed = "";
+    addEventListener("keydown", e => {
+      if (saverOn() || boot.open || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.target.closest("input, select, textarea")) return;
+      typed = (typed + e.key.toLowerCase()).slice(-4);
+      if (typed === "boot") { typed = ""; openBoot(); }
+    });
+    saverBtn.addEventListener("click", () => { if (held) { held = false; return; } enterSaver(); });
     saver.addEventListener("click", exitSaver);
     saver.addEventListener("pointermove", e => { if (e.pointerType === "mouse") wake(); });
     addEventListener("keydown", e => { if (saverOn()) { e.preventDefault(); exitSaver(); } });
