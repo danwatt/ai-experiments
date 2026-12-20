@@ -167,7 +167,7 @@ export const project = (v) => (p) => [v.ox + (p[0] - v.cx) * v.s, v.oy + (p[1] -
  * the box's width, from the top left).
  *   const st = canvasStage(cv, { width: 1600, height: 900, onResize: draw });
  *   ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);   then st.X(x), st.Y(y) are CSS pixels, or
- *   ctx.setTransform(st.k, 0, 0, st.k, 0, 0);        to draw in design units (k = scale × dpr).
+ *   ctx.setTransform(st.k, 0, 0, st.k, st.ox * st.dpr, st.oy * st.dpr);   to draw in design units (k = scale × dpr).
  * Live fields: ctx, dpr, w and h (the box in CSS px), scale (CSS px per unit), ox, oy, k. extra canvases (offscreen
  * buffers) get the same pixel size. onResize(st) runs when the box changes size and once the web fonts load.
  */

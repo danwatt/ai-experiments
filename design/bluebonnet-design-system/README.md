@@ -6,7 +6,7 @@ Version 1.2 reads like a printed report: serif text, ruled tables and figures, m
 
 Bluebonnet follows the Pico CSS approach. A classless base layer makes plain semantic HTML (`h1`–`h3`, `p`, `a`, `code`, `pre`, `hr`, `small`) look right with no classes, and a short set of `bb-` components covers controls. Every base rule sits inside `:where()`, so it has zero specificity and any class you write wins.
 
-- **Demo and specimen page:** [index.html](index.html)
+- **Docs and specimens:** [index.html](index.html), the overview, links to a page per area: [foundations](foundations.html), [components](components.html), [report parts](report.html), [tables and bars](tables.html), [controls](controls.html), [charts](charts.html), [maps](maps.html), [explainers and 3D](explainers.html), [templates](templates.html), [code](syntax.html) and the [changelog](changelog.html). Every exported function and `bb-` class has a live demo on one of them.
 - **Claude design system:** [Bluebonnet on claude.ai](https://claude.ai/artifact/ErAUuMP6rR6fDjwrewPu7m) (private until shared). Point Claude at it when you want a page built in this style.
 
 ## Versions
@@ -92,7 +92,9 @@ import { theme, focus } from "./dist/1.2/bluebonnet-charts.js";
 | `dist/1.2/tailwind.preset.js`, `tokens.figma.json` | Tailwind preset whose values are `var()` references, and the Tokens Studio (Figma) export. |
 | `dist/1.1/`, `dist/*` | Version 1.1, frozen. |
 | `templates/` | An analysis article, a data explorer, a one-page brief, a social card, a form and empty states, all on 1.2, with invented data in `sample-data.js`. |
-| `index.html`, `showcase.js`, `charts.js` | The 1.2 specimen page: sample report, versions, report parts, live components with code, annotated charts, states, contrast checks, do and don't pairs, maps, templates. |
+| `index.html` and the other top-level `.html` pages | The 1.2 docs: one page per area (overview, foundations, components, report parts, tables, controls, charts, maps, explainers, templates, code, changelog). Each specimen is live markup with its code underneath. |
+| `docs/` | Shared by the docs pages only: `nav.js` (header and page list, drawn while the page parses), `site.js` (theme and density switches, the code under each specimen, the on-this-page list), `tokens.js` (swatches, type, spacing and map tokens from `tokens.json`), `site.css` (page layout). |
+| `showcase.js`, `charts.js` | Live React specimens for `components.html` and `foundations.html`; the TanStack chart specimens for `charts.html`. |
 | `components/README.md` | Usage guidelines for each component. |
 | `src/code.css`, `code_themes.py` | Code blocks and the syntax color mapping. `build.py` turns them into `dist/1.2/bluebonnet-code.css`, `themes/highlightjs/` and `themes/intellij/`. |
 | `dist/1.2/bluebonnet-code.css`, `bluebonnet-code.js` | Code block add-on: `.bb-code`, `.tk-*` spans and highlight.js colors on the `code-*` tokens; a module that highlights blocks line by line and wires copy buttons. |

@@ -214,17 +214,18 @@ export function callout(datum, { x, y, text: label, dx = 10, dy = -10, anchor = 
  * Labels at the end of each line, nudged apart so close finishes don't overprint. rows are the
  * same rows as the lineY mark, in x order within each series. Give the chart a right margin.
  *   endLabels(rows, { x: "year", y: "value", z: "region", format: (r) => `${r.region} ${r.value}%` })
- * gap is in y data units (default 6% of the y range). focus names series to set in bold ink.
+ * gap is in y data units (default 6% of the y range: of domain when given, else of the rows' values, so pass
+ * domain when rows are only the labelled lines). focus names series to set in bold ink.
  * anchor: "end" with a negative dx labels the start of each line instead (slope charts).
  */
-export function endLabels(rows, { x, y, z, gap, format, focus: focusKeys, fontSize = 12, dx = 8, anchor = "start" } = {}) {
+export function endLabels(rows, { x, y, z, gap, domain, format, focus: focusKeys, fontSize = 12, dx = 8, anchor = "start" } = {}) {
   const get = (k) => (typeof k === "function" ? k : (r) => r[k]);
   const X = get(x), Y = get(y), Z = get(z);
   const last = new Map();
   rows.forEach((r) => { if (Number.isFinite(Y(r))) last.set(Z(r), r); });
   const ys = rows.map(Y).filter(Number.isFinite);
   const lo = Math.min(...ys), hi = Math.max(...ys);
-  const g = gap ?? (hi - lo) * 0.06;
+  const g = gap ?? ((domain ? domain[1] - domain[0] : hi - lo) * 0.06);
   const ends = [...last.values()].map((r) => ({ x: X(r), y: Y(r), labelY: Y(r), z: Z(r), row: r })).sort((a, b) => a.y - b.y);
   ends.forEach((e, i) => { if (i) e.labelY = Math.max(e.y, ends[i - 1].labelY + g); });
   const over = ends.length ? ends[ends.length - 1].labelY - Math.max(hi, ends[ends.length - 1].y) : 0;
@@ -613,11 +614,11 @@ export function stackedColumns(xs, series, {
  *   chart("share", seriesLines(years, districts, { focus: S.focus, ref: county, xFormat, format: pct, axisFormat }))
  * domain: [lo, hi] fixes the value axis; min or max fixes one end (the low end defaults to 0 or below).
  * clip: a quantile (0.995) to scale to when a few tiny series swing wildly; lines past it run along the edge.
- * selected: an x drawn on a sunken band.
+ * selected: an x drawn on a sunken band. gap: the end labels' spacing in value units (default 6% of the axis).
  */
 export function seriesLines(xs, series, {
   focus: focusKey, ref, selected, xFormat = String, title = xFormat, format = (v) => String(v), axisFormat = format,
-  domain, min, max, clip, count = 4, every = 40, points, labels = focusKey != null, nameOf = (s) => s.label, tip, margin, ...rest
+  domain, min, max, clip, count = 4, every = 40, points, labels = focusKey != null, gap, nameOf = (s) => s.label, tip, margin, ...rest
 } = {}) {
   const refs = [].concat(ref ?? []).map((r, k) => ({ dash: k ? "2 3" : true, ...r }));
   const keyOf = (s) => s.key ?? s.id ?? s.label;
@@ -657,7 +658,7 @@ export function seriesLines(xs, series, {
   }
   const labelled = focusKey != null ? rows.filter((r) => r.key === focusKey || refKeys.has(r.key)) : rows;
   const short = (k) => { const s = byKey.get(k); return String(refKeys.has(k) ? s.short ?? nameOf(s) : nameOf(s)); };
-  const lab = labels ? endLabels(labelled, { x: "i", y: "plot", z: "key", focus: focusKey, format: (r) => short(r.key) }) : [];
+  const lab = labels ? endLabels(labelled, { x: "i", y: "plot", z: "key", focus: focusKey, gap, domain: yDomain, format: (r) => short(r.key) }) : [];
   const fv = (v) => (v == null ? "–" : String(format(v)));
   const defaultTip = tipRows((d, pts) => {
     const here = rows.filter((r) => r.x === d.x);
@@ -726,7 +727,8 @@ export const scaleSqrt = transformScale((v) => Math.sqrt(Math.max(0, v)), (v) =>
  *     xAxis: { scale: scaleLog().domain([2e4, 5e7]), axis: { label: "…", ticks: { values, format } } }, tip }),
  *     { onPick: (r) => follow(r.id) })
  * fill: a color or a function of the row; focusFill when chart-focus would clash with it. z with color ({ domain, range }):
- * dots colored by a key (a temperature bin). r: dot radius (a number or a function of the row); stroke, strokeWidth,
+ * dots colored by a key (a temperature bin). r: dot radius (a number or a function of the row; the focus dot is
+ * twice a number r, or r + 3 for a function, so big bubbles don't double); stroke, strokeWidth,
  * strokeOpacity ring each dot. chartFocus: the hover rule ("nearest-x" for a time series). before/after: extra marks.
  */
 export function scatterChart(rows, {
@@ -746,7 +748,7 @@ export function scatterChart(rows, {
     ? [dot(off, tidy({ id: nid("dots"), x, y, r, color: z, fillOpacity, key, ...ring }))]
     : [...byFill].map(([f, data]) => dot(data, tidy({ id: nid("dots"), x, y, r, fill: f, fillOpacity, key, ...ring })));
   if (on.length) {
-    marks.push(dot(on, { id: nid("focus"), x, y, r: r * 2, fill: focusFill, stroke: "var(--surface-raised)", strokeWidth: 2, key }));
+    marks.push(dot(on, { id: nid("focus"), x, y, r: typeof r === "function" ? (d) => r(d) + 3 : r * 2, fill: focusFill, stroke: "var(--surface-raised)", strokeWidth: 2, key }));
     if (label) marks.push(decorative(text(on.map((d) => ({ ...d, _label: String(label(d)) })), { id: nid("focus-label"), x, y, text: "_label", key: () => "focus", anchor: "start", dx: 9, dy: -6, fontSize: 12, fontWeight: 700, fill: story.ink })));
   }
   return define({ marks: [...[].concat(before), ...marks, ...[].concat(after)], x: xAxis, y: yAxis, color, margin, th: theme, focus: chartFocus, tip, rest });

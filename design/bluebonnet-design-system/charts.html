@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charts · Bluebonnet Design System</title>
+<meta name="description" content="Bluebonnet chart colors, ramps, TanStack chart recipes, annotations, scales, Sankey diagrams, figure tools, tips, legends and the heat strip.">
+<link rel="stylesheet" href="dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="docs/site.css">
+<!-- TanStack Charts as the package's own ES modules, so charts.js imports read like app code. -->
+<script type="importmap">
+{
+  "imports": {
+    "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
+    "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
+    "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
+    "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
+    "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
+    "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
+    "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
+  }
+}
+</script>
+<style>
+  /* This page only. Every color, size and font comes from Bluebonnet tokens. */
+  .series { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: var(--space-3); margin-bottom: var(--space-6); }
+  .series__chip { height: 48px; border-radius: var(--radius-sm); }
+  .series div { min-width: 0; }
+  .series b { display: block; margin-top: var(--space-2); font: 600 13px/18px var(--font-mono); color: var(--ink); }
+  .series span { display: block; font: var(--text-caption); color: var(--ink-muted); }
+  .ramp-row { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: var(--space-3); align-items: center; margin-top: var(--space-3); }
+  .ramp-row > span { font: 500 13px/18px var(--font-mono); color: var(--ink-muted); }
+  .ramp { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; height: 32px; }
+  .ramp i { border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <script src="docs/nav.js"></script>
+  <script src="dist/1.2/bluebonnet-theme.js"></script>
+
+  <header class="page-head">
+    <p class="bb-head__kicker">Bluebonnet design system · version 1.2</p>
+    <h1>Charts</h1>
+    <p class="bb-head__dek">Series colors and ramps, the TanStack recipes in <code>bluebonnet-marks.js</code>, annotations, Sankey flows, figure tools, and the parts around a chart.</p>
+  </header>
+
+  <nav class="toc" aria-label="On this page" data-auto></nav>
+
+  <section aria-labelledby="h-charts">
+    <p class="text-label eyebrow">Charts</p>
+    <h2 id="h-charts">Data in the field</h2>
+    <p>Eight series colors in a fixed order, four more you opt into, one ramp for magnitude and one for values around a center. Assign series in order. Stop at eight unless the chart is a stack or labeled lines; past twelve, fold the rest into Other or use small multiples. Slots 13–16 are for maps of up to 16 areas, assigned so touching areas stay apart. The order was checked for colorblind separation between neighbors in both themes.</p>
+    <p>Mount every TanStack chart with <code>chart(el, definition, { height, label })</code> from <code>bluebonnet-marks.js</code>. It destroys the chart already in the box before drawing the new one, so a page that redraws on every filter change doesn't pile up pointer listeners and tooltips. Height comes from <code>--bb-plot-h</code> and the label from <code>data-label</code> unless you pass them.</p>
+    <p>For the common shapes, <code>lineChart(rows, { x, y, z, focus, labels, xAxis, yAxis, tip })</code> and <code>barChart(rows, { x, y, z, horizontal, stack, domain, valueAxis, tip })</code> return the whole definition: theme, focus mode, end labels, stack borders and band slots set the Bluebonnet way. Add marks with <code>before</code> and <code>after</code>; anything else goes to <code>defineChart</code>. The axes come from <code>valueAxis({ label, format, domain })</code> and <code>yearAxis(from, to)</code>, the tooltips from <code>tipText(d =&gt; …)</code> for one line and <code>tipRows(d =&gt; ({ title, rows }))</code> for a list. <code>figureData(fig, rows, cols)</code> puts the folded data table and the PNG and CSV buttons under a figure, and can run on every redraw. <code>legend(el, colors)</code> writes a swatch list from the same <code>{ domain, range }</code> the chart uses, and <code>robustDomain(values)</code> gives a color-scale domain that a few outliers can't stretch. The stacked sightings chart below is one <code>barChart</code> call. Pages that keep data as series over shared years (<code>{ key, label, color, values }</code>) can skip the reshaping: <code>stackedColumns(years, series, { selected, format })</code> draws stacked columns with a sunken band on the selected year and a group tooltip with a total; <code>seriesLines(years, series, { focus, ref })</code> draws a few named lines, or one district against the rest in context gray with the county dashed; <code>scatterChart()</code> draws a focus dot among the rest, and <code>scaleLog()</code>/<code>scaleSqrt()</code> fill in the scales TanStack lacks. <code>chart(el, def, { onPick })</code> answers a click or Enter on a mark; give it <code>(width) =&gt; definition</code> and it rebuilds when the box changes width. <code>areaChart()</code> stacks areas, <code>barChart({ group, labels })</code> sets series side by side and writes values at the bar ends, <code>lineChart({ emphasis })</code> draws one line (the newest year) on top and heavier, and <code>multiples(el, items, { definition })</code> lays out titled small multiples on one scale. <code>before</code> and <code>after</code> also take a function of the plot size, for badges and labels placed in pixels.</p>
+    <div class="series" id="series"></div>
+    <div class="ramp-row"><span>chart-seq-1–7</span><div class="ramp" id="ramp-seq"></div></div>
+    <div class="ramp-row"><span>chart-div-1–7</span><div class="ramp" id="ramp-div"></div></div>
+
+    <div class="chart-grid">
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">Peak bloom moves north through April</h3>
+        <p class="bb-chart__note">Field reports per week by region. Four series: a legend plus direct labels.</p>
+        <div class="bb-chart__plot" id="chart-reports"><p>Loading TanStack Charts…</p></div>
+        <p class="bb-chart__source">Sample data · <code>lineY</code>, slots 1–4</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">Bluebonnets lead every county</h3>
+        <p class="bb-chart__note">Sightings by species, stacked. All twelve series colors in order; 9–12 are opt-in.</p>
+        <div class="bb-chart__plot" id="chart-sightings"></div>
+        <p class="bb-chart__source">Sample data · <code>barChart(rows, { horizontal: true, stack })</code>, <code>categorical(…, { extended: true })</code></p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">Ellis County peaks two weeks after Llano</h3>
+        <p class="bb-chart__note">Share of surveyed roadside in bloom. Sequential ramp, binned.</p>
+        <div class="bb-chart__plot" id="chart-bloom"></div>
+        <p class="bb-chart__source">Sample data · <code>cell</code> with <code>scaleThreshold</code>, <code>chart-seq</code></p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">October made up for a dry September</h3>
+        <p class="bb-chart__note">Llano County rainfall against the 1991–2020 normal. Diverging ramp with a gray center.</p>
+        <div class="bb-chart__plot" id="chart-rain"></div>
+        <p class="bb-chart__source">Sample data · <code>barY</code> with <code>scaleThreshold</code>, <code>chart-div</code></p>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-annot">
+    <p class="text-label eyebrow">Annotations</p>
+    <h2 id="h-annot">Commentary on the chart</h2>
+    <p>From <code>dist/1.2/bluebonnet-marks.js</code>. Annotations draw in line-strong, chart-band and italic ink-muted, never a series color, and never take a tooltip. <code>focus()</code> from <code>bluebonnet-charts.js</code> puts the series the text is about in paintbrush and the rest in context gray.</p>
+    <div class="chart-grid">
+      <figure class="bb-chart panel" id="fig-annot">
+        <div class="bb-chart__head"><div>
+          <h3 class="bb-chart__title">Llano peaked first in four of the last five springs</h3>
+          <p class="bb-chart__note">Day of peak bloom. <code>focus</code>, <code>endLabels</code>, <code>refLine</code>, <code>span</code>, <code>callout</code>.</p>
+        </div><div class="bb-chart__tools"></div></div>
+        <div class="bb-chart__plot" id="chart-annot"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">Reports should keep rising, within a wide range</h3>
+        <p class="bb-chart__note">Reports per spring, with a projected range. <code>uncertainty</code>, <code>dash.projected</code>.</p>
+        <div class="bb-chart__plot" id="chart-range"></div>
+        <p class="bb-chart__source">Sample data · projection is illustrative</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">Every county moved earlier</h3>
+        <p class="bb-chart__note">Peak day, 2025 (open) to 2026 (filled). <code>dumbbellChart</code>.</p>
+        <div class="bb-chart__plot" id="chart-dumbbell"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">The Hill Country gained the most</h3>
+        <p class="bb-chart__note">Reports by region, 2025 and 2026. <code>slopeChart</code>.</p>
+        <div class="bb-chart__plot" id="chart-slope"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">The survey budget fell once, after the year with no count</h3>
+        <p class="bb-chart__note">Change from the last counted year. 2020 keeps its slot. <code>slots</code>, <code>zeroLine</code>, <code>fmt.tick</code>.</p>
+        <div class="bb-chart__plot" id="chart-budget"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+      <figure class="bb-chart panel">
+        <h3 class="bb-chart__title">Reports doubled in ten springs, with no count in 2020</h3>
+        <p class="bb-chart__note">Reports per spring. The dashed stretch spans the missing year. <code>gapLine</code>.</p>
+        <div class="bb-chart__plot" id="chart-gap"></div>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+      <figure class="bb-chart panel part--wide-chart">
+        <h3 class="bb-chart__title">One news segment brought ten times the usual reports</h3>
+        <p class="bb-chart__note">Reports per day, spring 2026. The scale stops above the second-busiest day. <code>capAbove</code>, <code>offScale</code>, <code>noteBadges</code>, <code>chartNotes</code>.</p>
+        <div class="bb-chart__plot" id="chart-capped"></div>
+        <ol id="chart-capped-notes"></ol>
+        <p class="bb-chart__source">Sample data</p>
+      </figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-recipes">
+    <p class="text-label eyebrow">Chart recipes</p>
+    <h2 id="h-recipes">One call per chart shape</h2>
+    <p>Each recipe in <code>bluebonnet-marks.js</code> returns a whole TanStack definition for <code>chart(el, definition, { height, label, onPick })</code>. The charts below are live: hover for the tooltip, and click a mark where the note says so.</p>
+
+    <div class="parts">
+      <div class="part"><h3>Stacked areas</h3>
+        <div class="part__demo">
+          <figure class="bb-chart">
+            <h4 class="bb-chart__title">The Hill Country carried the peak week</h4>
+            <p class="bb-chart__note">Reports per week by region, Feb 23 to Apr 27, 2026.</p>
+            <div class="bb-legend bb-legend--inline" id="legend-area"></div>
+            <div class="bb-chart__plot" id="chart-area"></div>
+            <p class="bb-chart__source">Sample data</p>
+          </figure>
+          <p><code>areaChart(rows, { x, y, z, stack, color, xAxis, yAxis, tip })</code> stacks areas bottom first in <code>stack</code> order, splits them with a thin surface-colored line and adds a crosshair. The tooltip here is <code>tipRows((d, points) =&gt; ({ title, rows }))</code>: one <code>[label, value, color]</code> row per region at that week. <code>legend(el, colors)</code> writes the key from the same <code>categorical()</code> map.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Stacked columns from series</h3>
+        <div class="part__demo">
+          <figure class="bb-chart" id="fig-columns">
+            <h4 class="bb-chart__title">A record spring after a dip in 2025</h4>
+            <p class="bb-chart__note">Reports per spring by region. No count in 2020. Click a column to select a year: <b id="columns-picked">2026</b>.</p>
+            <div class="bb-legend bb-legend--inline" id="legend-columns"></div>
+            <div class="bb-chart__plot" id="chart-columns"></div>
+            <p class="bb-chart__source">Sample data</p>
+          </figure>
+          <p><code>stackedColumns(xs, series, { selected, xFormat, format })</code> takes series-shaped data, <code>{ key, label, color, values }</code> over shared x values, and draws the selected x on a sunken band. The group tooltip lists every series, top first, then a total. <code>chart(el, def, { onPick: (d) =&gt; d.x })</code> answers a click or Enter. <code>seriesRows(xs, series)</code> returns the same data as long rows, <code>{ x, i, key, label, value, color }</code>; here they fill the data table and CSV.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>One line among many</h3>
+        <div class="part__demo">
+          <figure class="bb-chart">
+            <h4 class="bb-chart__title"><span id="lines-focus">Llano</span> against eleven other counties</h4>
+            <p class="bb-chart__note">Share of the surveyed route in bloom at peak, 2018–2026. Click a gray line to follow that county.</p>
+            <div class="bb-legend bb-legend--inline" id="legend-lines"></div>
+            <div class="bb-chart__plot" id="chart-lines"></div>
+            <p class="bb-chart__source">Sample data</p>
+          </figure>
+          <p><code>seriesLines(xs, series, { focus, ref, format, axisFormat })</code> draws every series as a thin context line and the focus series on top with points. <code>ref</code> takes up to two more series, drawn dashed and then dotted and named at the line's end by <code>short</code>. Without <code>focus</code> it draws a few named series in their own colors with a crosshair. The median line is <code>quantile(values, 0.5)</code> of each year.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Scatter on a log scale</h3>
+        <div class="part__demo">
+          <figure class="bb-chart">
+            <h4 class="bb-chart__title">Small counties file as many reports as big ones</h4>
+            <p class="bb-chart__note">Reports in 2026 by county population. Dot area is route miles surveyed. Click a dot to focus it.</p>
+            <div class="bb-chart__plot" id="chart-scatter"></div>
+            <p class="bb-chart__source">Sample data · population rounded</p>
+          </figure>
+          <p><code>scatterChart(rows, { x, y, id, focus, label, r, xAxis, tip })</code> draws every row in context gray and the focus row on top in chart-focus, labeled. The x axis is <code>scaleLog().domain([1e4, 2e6])</code> and the dot radius is <code>scaleSqrt().domain([0, 45]).range([0, 9])</code>, so dot area follows route miles. TanStack ships neither scale.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Estimated bars</h3>
+        <div class="part__demo">
+          <figure class="bb-chart">
+            <h4 class="bb-chart__title">Kendall County's count is still preliminary</h4>
+            <p class="bb-chart__note">Reports in 2026, top eight counties.</p>
+            <div class="bb-legend bb-legend--inline" id="legend-hatch"></div>
+            <div class="bb-chart__plot" id="chart-hatch"></div>
+            <p class="bb-chart__source">Sample data</p>
+          </figure>
+          <p><code>hatch(color, id)</code> adds a striped pattern to the page once and returns its <code>url(#…)</code>, for the <code>fill</code> of an estimated bar or area. The legend swatch is <code>.bb-legend__swatch--hatch</code>.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Months on a year axis</h3>
+        <div class="part__demo">
+          <figure class="bb-chart">
+            <h4 class="bb-chart__title">Reports follow the bloom every spring</h4>
+            <p class="bb-chart__note">Reports per month, January 2025 to June 2026. May and June 2026 are projected.</p>
+            <div class="bb-chart__plot" id="chart-months"></div>
+            <p class="bb-chart__source">Sample data</p>
+          </figure>
+          <p><code>monthPos("2025-03")</code> turns a month into a fractional year, so each January sits on a whole number of <code>yearAxis()</code>. <code>pointLine(rows, { x, y, stroke, r, fill, dash })</code> draws a line with a dot on each point; with <code>dash</code> it runs straight through, for a projection.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide-chart"><h3>Small multiples</h3>
+        <div class="part__demo">
+          <figure class="bb-chart">
+            <h4 class="bb-chart__title">The Hill Country peaked first and hardest</h4>
+            <p class="bb-chart__note">Reports per week, Feb 23 to Apr 27, 2026. Same scale in every panel.</p>
+            <div class="bb-multiples" id="chart-multiples"></div>
+            <p class="bb-chart__source">Sample data</p>
+          </figure>
+          <p><code>multiples(el, items, { definition, title, note, focus, label, height })</code> fills a <code>.bb-multiples</code> grid with one <code>.bb-multiples__item</code> per item: a <code>.bb-multiples__title</code>, an optional <code>.bb-multiples__note</code> and its own chart. <code>focus</code> rules the first panel in chart-focus. Give every panel the same domain. The peak week is <code>pointLine([peak], { line: false })</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-scales">
+    <p class="text-label eyebrow">Scales and domains</p>
+    <h2 id="h-scales">Colors, quantiles and ticks</h2>
+    <p>The small pure helpers behind the recipes. Each result below is computed on this page.</p>
+
+    <div class="parts">
+      <div class="part"><h3>Series palettes</h3>
+        <div class="part__demo">
+          <div class="bb-legend bb-legend--inline" id="legend-palette"></div>
+          <div class="bb-legend bb-legend--inline" id="legend-extended" style="margin-top: var(--space-3)"></div>
+          <p style="margin-top: var(--space-3)"><code>palette</code> in <code>bluebonnet-charts.js</code> is the eight series colors in order, as <code>var(--chart-n)</code> strings. <code>extendedPalette</code> adds slots 9–12, for stacks and labeled lines only. <code>categorical(domain)</code> assigns from <code>palette</code>, or from <code>extendedPalette</code> with <code>extended: true</code>.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Helper results</h3>
+        <div class="part__demo">
+          <div class="bb-table-wrap" id="helper-table"></div>
+          <p style="margin-top: var(--space-3)"><code>quantile(values, p)</code> is <code>sorted[floor((n - 1) * p)]</code> of the finite values. <code>robustDomain(values, { clip, symmetric, step, min })</code> returns the clip quantiles as a color domain. <code>yearTicks(from, to, { step, width, every })</code> picks whole-year ticks; <code>scaleLog()</code> ticks at 1, 2 and 5 per decade.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>A domain outliers can't stretch</h3>
+        <div class="part__demo">
+          <div id="heat-robust"></div>
+          <div id="heat-robust-legend" class="bb-heatstrip__foot"></div>
+          <p style="margin-top: var(--space-3)">Reports per day, Mar 1 to Apr 19, 2026, drawn twice. Colored from the minimum to the maximum, the one 640-report day washes out every other day. <code>continuous(robustDomain(daily))</code> clips the domain at the 2nd and 98th percentiles, so the spring's rise and fall shows. The second row has <code>gap: true</code> in <code>heatStrip()</code>, which adds <code>.bb-heatstrip__row--gap</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-flows">
+    <p class="text-label eyebrow">Flows</p>
+    <h2 id="h-flows">Sankey diagrams</h2>
+    <p><code>sankey(target, { nodes, links, … })</code> in <code>bluebonnet-report.js</code> draws into an <code>&lt;svg&gt;</code> or a <code>.bb-sankey</code> box, which scrolls sideways below <code>--bb-sankey-min</code>. Nodes keep the order given in their column; a node's value is the larger of what flows in and out. Hover a band or a node for its tip.</p>
+
+    <div class="parts">
+      <div class="part part--wide"><h3>Ribbons</h3>
+        <div class="part__demo">
+          <div class="bb-seg" role="group" aria-label="Highlight a source" id="sankey-seg"><button type="button" data-value="" aria-pressed="true">All</button><button type="button" data-value="vol" aria-pressed="false">Volunteers</button><button type="button" data-value="ranger" aria-pressed="false">Park rangers</button><button type="button" data-value="photo" aria-pressed="false">Photos</button></div>
+          <div class="bb-sankey" id="sankey-ribbon" style="--bb-sankey-min: 560px"></div>
+          <p>The default, <code>link: "ribbon"</code>, draws filled bands (<code>.bb-sankey__flow</code>) that take their source's color. <code>dim: true</code> on a node or link adds <code>.is-dim</code>; the buttons dim every source but one. <code>tip(d)</code> returns HTML for the shared floating tip: <code>d</code> is a node or, with <code>d.link</code>, a link with its <code>share</code> of the source.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>Strokes, three columns</h3>
+        <div class="part__demo">
+          <div class="bb-sankey" id="sankey-stroke" style="--bb-sankey-min: 640px"></div>
+          <p><code>link: "stroke"</code> draws each link as one stroked curve (<code>.bb-sankey__link</code>) as wide as its value. Here reports run from source to region to review status, with <code>labels: "inline"</code> (the value beside the name), a <code>header</code> over the middle column, <code>max</code> to fix the scale (here a little under twice the total, so the links stay thin) and <code>fit: true</code> to trim the height to what's drawn.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-figure-tools">
+    <p class="text-label eyebrow">Figure tools</p>
+    <h2 id="h-figure-tools">Data table, PNG and CSV</h2>
+    <p>Every chart should carry its numbers. These helpers work on a whole <code>figure.bb-chart</code>: title, note, plot and source.</p>
+
+    <div class="parts">
+      <div class="part part--wide-chart"><h3>Folded table and downloads</h3>
+        <div class="part__demo">
+          <figure class="bb-chart" id="fig-tools">
+            <div class="bb-chart__head"><div>
+              <h4 class="bb-chart__title">Every region filed more reports in 2026</h4>
+              <p class="bb-chart__note">Reports by region, 2025 and 2026.</p>
+            </div><div class="bb-chart__tools"></div></div>
+            <div class="bb-legend bb-legend--inline" id="legend-tools"></div>
+            <div class="bb-chart__plot" id="chart-tools"></div>
+            <p class="bb-chart__source">Sample data</p>
+          </figure>
+          <p><code>figureData(figure, rows, cols, { caption, name, csv, csvCols })</code> appends a folded <code>.bb-chart__table</code> and puts PNG and CSV buttons in <code>.bb-chart__tools</code>. It replaces its own table on each call, so run it on every redraw. <code>figurePNG(figure, { scale })</code> resolves to a PNG <code>Blob</code> of the figure with its title, note and source drawn in, for a slide or a post.</p>
+          <p><button type="button" class="bb-btn bb-btn--secondary bb-btn--sm" id="png-preview-btn">Preview the PNG</button></p>
+          <img id="png-preview" alt="PNG of the figure above, made by figurePNG" hidden style="max-width: 100%; border: var(--rule-thin); margin-top: var(--space-3)">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-chart-parts">
+    <p class="text-label eyebrow">Chart parts</p>
+    <h2 id="h-chart-parts">Tips, legends and hand-drawn charts</h2>
+    <p>The pieces around a chart, and the ones that aren't TanStack charts at all.</p>
+
+    <div class="parts">
+      <div class="part"><h3>Floating chart tip</h3>
+        <div class="part__demo">
+          <div class="bb-tip" style="position: static; display: inline-block"><span class="bb-tip__title">Kendall County, 2026 <span class="bb-badge bb-badge--prelim">Preliminary</span></span><div><span class="bb-tip__value">Mar 29</span> peak bloom</div><div class="bb-tip__row">Hill Country · 58 reports</div><div class="bb-tip__note">Late reports still being checked.</div></div>
+          <p style="margin-top: var(--space-3)"><code>floatingTip()</code> in <code>report.js</code> places it beside the pointer, or under a focused mark. <code>tipHTML({ title, value, rows, lines, note })</code> builds what goes inside, for a map, heat strip or hand-drawn chart; <code>tipRow(label, value, { color, total })</code> is one label–value line.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Live tip on a hand-drawn chart</h3>
+        <div class="part__demo">
+          <svg class="bb-chart__svg" id="tip-bars" viewBox="0 0 320 130" style="max-width: 30rem" role="group" aria-label="Reports by region, 2026. Focus a bar for its numbers."></svg>
+          <p><code>floatingTip()</code> makes one <code>.bb-tip</code> on the page and returns <code>{ show(html, x, y), showFor(el, html), move, hide }</code>. Point at a bar for <code>show()</code> at the pointer; Tab to one for <code>showFor()</code> under it. The rows are <code>tipRow(label, value, { color, total })</code>: a <code>.bb-tip__kv</code> line with a <code>.bb-tip__swatch</code>, and <code>.bb-tip__kv--total</code> ruled off for the total.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Legend swatches that match the mark</h3>
+        <div class="part__demo">
+          <div class="bb-legend bb-legend--inline"><ul class="bb-legend__items">
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--chart-focus)"></span>2026</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--chart-context)"></span>Other years</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dash" style="--bb-swatch:var(--chart-1)"></span>Projected</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--ref"></span>Average</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--band"></span>Drought</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--hatch"></span>Estimated</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="background:var(--chart-1)"></span>County</li>
+          </ul></div>
+          <div class="bb-legend bb-legend--inline" style="margin-top: var(--space-3)"><ul class="bb-legend__items">
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot"></span>Volunteer report</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--diamond"></span>Park ranger survey</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square"></span>Photo submission</li>
+            <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot bb-legend__swatch--hollow"></span>Late report, estimated</li>
+          </ul></div>
+          <div class="spec-markers" style="display: flex; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-4)"><div id="spec-markers"></div><div id="spec-sizes"></div></div>
+          <p style="margin-top: var(--space-2)"><code>markerLegend()</code> in <code>map.js</code> draws what a map's point markers mean: dots for color, nested circles for size. <code>pointLayer(map.under, points, { id, mark, r, fill, title, label })</code> draws the markers themselves on the Texas base map (dots, rings, diamonds or your own SVG), with <code>data-id</code> so the map's tip and pick answer them. <code>mapPanel().set(html, key)</code> opens the side panel for a new pick and updates it in place for the same one.</p>
+          <p style="margin-top: var(--space-4)">Inline sparkline: Llano reports, 2022–26 <span style="color:var(--chart-1)" class="spark-inline" data-values="118,131,126,150,164"></span> 164</p>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>Heat strip</h3>
+        <div class="part__demo">
+          <div id="spec-heat"></div>
+          <div id="spec-heat-legend" class="bb-heatstrip__foot"></div>
+          <p style="margin-top: var(--space-3)"><code>heatStrip()</code> in <code>report.js</code>: one cell per year, a row per measure, a tip on each cell. Row labels pick a row. Color it with <code>continuous()</code> and label it with <code>rampLegend()</code> in a <code>.bb-heatstrip__foot</code>, which lines up with the cells.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Hand-drawn SVG chart</h3>
+        <div class="part__demo">
+          <svg class="bb-chart__svg" viewBox="0 0 320 150" style="max-width: 30rem" role="img" aria-label="Spending per student, 2015 to 2024, rising from about $9,000 to $13,000">
+            <g class="bb-grid"><line x1="40" x2="310" y1="20" y2="20"/><line x1="40" x2="310" y1="60" y2="60"/><line x1="40" x2="310" y1="100" y2="100"/></g>
+            <g class="bb-axis"><line x1="40" x2="310" y1="130" y2="130"/>
+              <text x="34" y="24" text-anchor="end">$15k</text><text x="34" y="64" text-anchor="end">$12k</text><text x="34" y="104" text-anchor="end">$9k</text>
+              <text x="40" y="145">2015</text><text x="175" y="145" text-anchor="middle">2020</text><text x="310" y="145" text-anchor="end">2024</text></g>
+            <path d="M40 100 L100 92 L160 80 L190 76 L220 60 L260 52 L310 46" fill="none" stroke="var(--chart-1)" stroke-width="2"/>
+            <circle cx="310" cy="46" r="3" fill="var(--chart-1)"/><text class="bb-halo" x="304" y="36" text-anchor="end" style="font: 600 12px var(--font-ui)" fill="var(--chart-1)">$13,420</text>
+          </svg>
+          <p><code>.bb-chart__svg</code> scales an SVG with a <code>viewBox</code> to its box. <code>.bb-axis</code> (a group, or one line or text) draws axis lines and labels, <code>.bb-grid</code> the gridlines, in the chart tokens.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Bluebonnet is free to use in any project. Source: <code>tokens.json</code>, <code>src/components.css</code>, <code>dist/1.2/</code>. Rebuild with <code>python3 build.py</code>.
+  </footer>
+</div>
+<script type="module" src="docs/tokens.js"></script>
+<script type="module" src="docs/site.js"></script>
+<script type="module">
+import { sparkline, fmt, heatStrip, tipHTML } from "./dist/1.2/bluebonnet-report.js";
+import { continuous, rampLegend, markerLegend } from "./dist/1.2/bluebonnet-map.js";
+document.querySelectorAll(".spark-inline").forEach((el) => { el.innerHTML = sparkline(el.dataset.values.split(",").map(Number), { label: "Trend, 2022 to 2026" }); });
+{
+  // Heat strip: peak bloom against the 1991–2020 average, made-up but steady (a seeded random walk on a trend).
+  let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+  const Y0 = 1990, years = 37, shift = (k) => Array.from({ length: years }, (_, i) => Math.round((5 - i * 0.28 + rnd() * 9 + k) * 10) / 10);
+  const regions = [["hill", "Hill Country", 0], ["brazos", "Brazos", 1.5], ["blackland", "Blackland", 3]].map(([key, label, k]) => ({ key, label, values: shift(k) }));
+  const all = { key: "all", label: "Statewide", size: "lg", values: regions[0].values.map((_, i) => Math.round(regions.reduce((t, r) => t + r.values[i], 0) / 3 * 10) / 10) };
+  const days = (v) => (v === 0 ? "On average" : `${Math.abs(v)} days ${v < 0 ? "early" : "late"}`);
+  const ramp = continuous([-12, 12], { scheme: "diverging" });  // early (warm springs) in red
+  let picked = "all";
+  const draw = () => heatStrip(document.getElementById("spec-heat"), {
+    rows: [all, ...regions], start: Y0, ticks: [1990, 2000, 2010, 2020],
+    color: (v) => ramp.color(v), selected: picked, onSelect: (k) => { picked = k; draw(); },
+    tip: (r, i) => tipHTML({ title: `${r.label}, ${Y0 + i}`, value: days(r.values[i]) }),
+    label: "Peak bloom against the 1991–2020 average, by region, 1990 to 2026",
+  });
+  draw();
+  rampLegend(document.getElementById("spec-heat-legend"), { title: "Peak bloom, days from average", continuous: ramp, ticks: [-12, 0, 12], format: (v) => (v === 0 ? "0" : v < 0 ? `${-v} early` : `${v} late`), noData: false });
+  markerLegend(document.getElementById("spec-markers"), { title: "Report from", r: 5, items: [
+    { label: "Volunteer", color: "var(--chart-1)" }, { label: "Park ranger", color: "var(--chart-2)" }, { label: "Photo", color: "var(--chart-3)" } ] });
+  markerLegend(document.getElementById("spec-sizes"), { title: "Reports at the site", sizes: { values: [10, 50, 200], r: (v) => 2 + Math.sqrt(v) * 1.4, format: fmt.num, color: "var(--chart-1)" } });
+}
+</script>
+<script type="module" src="charts.js">
+</script>
+</body>
+</html>

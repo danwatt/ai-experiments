@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controls · Bluebonnet Design System</title>
+<meta name="description" content="Bluebonnet controls for exploring data: segmented buttons, year ranges, a search with suggestions, dense filters and notices.">
+<link rel="stylesheet" href="dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="docs/site.css">
+</head>
+<body>
+<div class="wrap">
+  <script src="docs/nav.js"></script>
+  <script src="dist/1.2/bluebonnet-theme.js"></script>
+
+  <header class="page-head">
+    <p class="bb-head__kicker">Bluebonnet design system · version 1.2</p>
+    <h1>Controls</h1>
+    <p class="bb-head__dek">Filters, pickers and switches that sit above a chart or table, and the helpers that keep them in step with the address bar.</p>
+  </header>
+
+  <nav class="toc" aria-label="On this page" data-auto></nav>
+
+  <section aria-labelledby="h-controls">
+    <p class="text-label eyebrow">Controls</p>
+    <h2 id="h-controls">Controls for exploring</h2>
+    <p>Each specimen is live markup with its code underneath. Helpers come from <code>dist/1.2/bluebonnet-report.js</code>.</p>
+
+    <div class="parts">
+      <div class="part"><h3>Controls for exploring</h3>
+        <div class="part__demo">
+          <div class="bb-controls">
+            <div class="bb-control"><span class="bb-control__label">Region</span>
+              <div class="bb-seg" role="group" aria-label="Region" id="spec-seg"><button data-value="all" aria-pressed="true">All</button><button data-value="hill" aria-pressed="false">Hill Country</button><button data-value="brazos" aria-pressed="false">Brazos</button></div></div>
+            <div class="bb-control"><span class="bb-control__label">Years</span><div id="spec-range"></div></div>
+            <div class="bb-control"><label class="bb-control__label" for="spec-search">County</label><input class="bb-field__control bb-search" id="spec-search" list="spec-counties" placeholder="Llano"><datalist id="spec-counties"><option value="Llano"><option value="Burnet"><option value="Washington"></datalist></div>
+          </div>
+          <p class="bb-stamp">Data as of Apr 12, 2026</p> <p class="bb-stamp bb-stamp--stale">Data as of Oct 1, 2025: refresh overdue</p>
+          <p><button class="bb-download" type="button">Download these rows (CSV)</button></p>
+          <p><code>segmented(el, { onChange })</code> wires a <code>.bb-seg</code> of buttons with <code>data-value</code>; <code>yearRange(el, { min, max, from, to, play })</code> builds the two-thumb year range. <code>.bb-stamp</code> dates the data (<code>--stale</code> when a refresh is overdue). <code>prefToggle(el, { key, attr, options })</code> is the remembered switch behind <code>themeToggle</code> and the density toggle in the bar above. Keeping controls in the address, binding them to a state object, year pickers and tabs are under <a href="#h-state">View state</a>.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Search with suggestions</h3>
+        <div class="part__demo">
+          <div class="bb-control"><label class="bb-control__label" for="spec-combo">Show one county</label>
+            <div class="bb-combobox"><input class="bb-field__control bb-search" id="spec-combo" type="text" placeholder="All counties"></div></div>
+          <p class="bb-notice" id="spec-combo-out">Showing all counties.</p>
+          <p><code>combobox()</code> in <code>report.js</code> adds the list and the clear button. Starts-with matches come first, then the rest; arrow keys, Enter and Escape work as in a select.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Wide suggestions, always a pick</h3>
+        <div class="part__demo">
+          <div class="bb-controls">
+            <div class="bb-control"><label class="bb-control__label" for="spec-combo-wide">Compare Llano with</label>
+              <div class="bb-combobox bb-combobox--wide"><input class="bb-field__control bb-search" id="spec-combo-wide" type="text" size="12"></div></div>
+          </div>
+          <p class="bb-notice" id="spec-combo-wide-out"></p>
+          <p>Focus the field to open the list. <code>.bb-combobox--wide</code> lets the suggestions run wider than a short field, so each <code>meta(item)</code> line (<code>.bb-combobox__meta</code>) fits beside its name. <code>combobox(input, { clearable: false })</code> never shows the × button, for a choice that is always made; <code>set(item)</code> shows the starting pick without calling <code>onPick</code>.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>Dense filters bound to a state object</h3>
+        <div class="part__demo">
+          <div class="bb-controls bb-controls--grid">
+            <label class="bb-control"><span class="bb-control__label">Measure</span><select class="bb-field__control bb-select" id="df-measure"><option value="peak">Peak bloom day</option><option value="reports">Reports filed</option><option value="bloom">Share of route in bloom</option></select></label>
+            <label class="bb-control"><span class="bb-control__label">Region</span><select class="bb-field__control bb-select" id="df-region"><option value="all">All regions</option><option>Hill Country</option><option>Brazos Valley</option><option>North Texas</option><option>Central</option></select></label>
+            <div class="bb-control"><label class="bb-control__label" for="df-from">Springs</label>
+              <div class="bb-control__group bb-control__group--fill"><select class="bb-field__control bb-select" id="df-from"></select><span>to</span><select class="bb-field__control bb-select" id="df-to" aria-label="To spring"></select></div></div>
+            <label class="bb-control"><span class="bb-control__label">Satellite greenness</span><select class="bb-field__control bb-select" disabled><option>Not available for routes</option></select></label>
+            <div class="bb-controls__row">
+              <label class="bb-choice"><input type="checkbox" id="df-prelim"><span class="bb-choice__text">Show preliminary counties</span></label>
+              <div class="bb-seg" role="group" aria-label="Chart type" id="df-chart"><button data-value="line">Line</button><button data-value="bars">Bars</button></div>
+            </div>
+            <div class="bb-controls__row bb-controls__row--end">
+              <label class="bb-control"><span class="bb-control__label">Days to wait for late reports</span><input class="bb-field__control bb-field__control--inline" type="number" id="df-wait" min="0" max="30" style="--bb-field-w: 7rem"></label>
+              <button class="bb-btn bb-btn--secondary" type="button" id="df-reset">Reset filters</button>
+            </div>
+            <details class="bb-controls__more"><summary>About late reports</summary><p>Settings most readers can skip go here. Counties keep sending reports for a few weeks after peak; until the wait is over their counts are preliminary.</p></details>
+          </div>
+          <p class="bb-notice"><code id="df-out"></code></p>
+          <p><code>bindControls(state, { key: control }, { onChange })</code> ties controls to keys of a plain object, both ways: a <code>.bb-seg</code>, radio group, select, checkbox or text input (an element, its id, or a radio group's name). A pick takes the type of the key's value; <code>onChange(key, value, state)</code> redraws. It returns <code>{ show() }</code> to put the controls back in step after the state changed elsewhere, as <em>Reset filters</em> does. <code>.bb-control__group</code> puts several fields in one control joined by muted words, and <code>--fill</code> shares the cell's width between them. <code>.bb-controls__row--end</code> lines a button up with the field beside it rather than the field's label.</p>
+          <p class="bb-notice">Gillespie County routes start in 2004; earlier springs show no data.</p>
+          <p class="bb-notice bb-notice--warning"><b>1 of 12 counties is preliminary</b> (Kendall): late reports are still being checked.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>Controls that stay at the top</h3>
+        <div class="part__demo">
+          <div class="bb-panel bb-panel--compact bb-panel--scroll" style="--bb-panel-max: 20rem; padding-top: 0">
+            <div class="bb-controls bb-controls--sticky">
+              <div class="bb-control"><label class="bb-control__label" for="st-sort">Sort by</label>
+                <div class="bb-control__group"><select class="bb-field__control bb-select" id="st-sort"><option value="r2026">Reports, 2026</option><option value="miles">Route miles</option><option value="bloom">Share in bloom</option></select><div class="bb-seg" aria-label="Order" id="st-dir"><button data-value="desc" aria-pressed="true">High first</button><button data-value="asc" aria-pressed="false">Low first</button></div></div></div>
+              <div class="bb-controls__end"><span id="st-count"></span></div>
+            </div>
+            <ol class="bb-bars" id="st-bars"></ol>
+          </div>
+          <p>Scroll the list: <code>.bb-controls--sticky</code> keeps the controls at the top of whatever scrolls (the page, or a box like this one) while the chart moves under them. Under 640px it stays in place, where a bar this tall would cover the chart. <code>.bb-controls__end</code> pushes a count or a button to the right end of the row. In a <code>.bb-control__group</code>, a <code>.bb-seg</code> keeps its width beside the select.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-state">
+    <p class="text-label eyebrow">View state</p>
+    <h2 id="h-state">View state</h2>
+    <p>The helpers that keep a view's filters in the address, in a state object and in step with each other.</p>
+
+    <div class="parts">
+      <div class="part part--wide"><h3>Filters in the address: urlState, copyLink</h3>
+        <div class="part__demo">
+          <div class="bb-controls">
+            <div class="bb-control"><label class="bb-control__label" for="url-region">Region</label><select class="bb-field__control bb-select" id="url-region"><option value="all">All regions</option><option>Hill Country</option><option>Brazos Valley</option><option>North Texas</option><option>Central</option></select></div>
+            <div class="bb-control"><label class="bb-control__label" for="url-year">Spring</label><select class="bb-field__control bb-select" id="url-year"></select></div>
+            <div class="bb-control"><span class="bb-control__label">Order</span><div class="bb-seg" aria-label="Order" id="url-sort"><button data-value="count">Most reports</button><button data-value="name">A to Z</button></div></div>
+            <label class="bb-choice"><input type="checkbox" id="url-prelim"><span class="bb-choice__text">Include preliminary</span></label>
+            <div class="bb-controls__end"><button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" id="url-copy">Copy link</button></div>
+          </div>
+          <p class="bb-notice">Address: <code id="url-hash"></code><br>State: <code id="url-state"></code></p>
+          <ol class="bb-bars" id="url-bars"></ol>
+          <p><code>urlState(defaults)</code> keeps the view in the address as <code>?region=Central&amp;year=2025</code>, leaving out values equal to their default, and follows the back button. Types follow the defaults (numbers, booleans, strings, comma-separated arrays). <code>view.bind({ key: control })</code> ties controls to keys both ways; <code>view.subscribe(fn)</code> redraws; <code>view.set(patch)</code> changes it from code. <code>{ hash: true }</code> puts it after the <code>#</code> instead (here that would clash with the page's own section links); <code>path: ["view", "id"]</code> reads <code>#county/Llano</code>. <code>copyLink(button)</code> copies the address, view and all, and confirms in the button. The year is a <code>yearPicker()</code> select, kept in step through <code>bind</code> and setting the view from its own <code>onChange</code>.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Year as chips</h3>
+        <div class="part__demo">
+          <div class="bb-chips" id="yp-chips" aria-label="Spring"></div>
+          <p class="bb-notice" id="yp-out"></p>
+          <p><code>yearPicker(el, { years, value, label, title, onChange, keys })</code> draws <code>.bb-chip</code> buttons, oldest first, in a <code>.bb-chips</code> box, or the options of a <code>&lt;select&gt;</code>, newest first. ArrowLeft and ArrowRight step the year from anywhere on the page but a field (<code>keys: false</code> turns that off). <code>set(year, years)</code> moves it, and redraws when the list of years changes.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Tabs</h3>
+        <div class="part__demo">
+          <div class="bb-tabs__list" aria-label="Llano County">
+            <button class="bb-tabs__tab" role="tab" id="tab-reports" data-value="reports" aria-controls="tabp-reports" aria-selected="true">Reports</button>
+            <button class="bb-tabs__tab" role="tab" id="tab-peak" data-value="peak" aria-controls="tabp-peak">Peak bloom</button>
+            <button class="bb-tabs__tab" role="tab" id="tab-route" data-value="route" aria-controls="tabp-route">Route</button>
+          </div>
+          <div class="bb-tabs__panel" role="tabpanel" id="tabp-reports" aria-labelledby="tab-reports">164 field reports in 2026, up from 118 in 2025.</div>
+          <div class="bb-tabs__panel" role="tabpanel" id="tabp-peak" aria-labelledby="tab-peak">Peak bloom on Mar 26, ten days earlier than in 2025.</div>
+          <div class="bb-tabs__panel" role="tabpanel" id="tabp-route" aria-labelledby="tab-route">38.2 miles of surveyed roadside, 71% in bloom at peak.</div>
+          <p class="bb-notice" id="tabs-out"></p>
+          <p><code>tabs(el, { value, onChange })</code> wires the <code>role="tab"</code> buttons in a <code>.bb-tabs__list</code>: <code>aria-selected</code>, one tab stop, arrow keys, Home and End, and only the picked tab's <code>aria-controls</code> panel shown. A tab's value is its <code>data-value</code> (or its index); <code>set(value)</code> picks one from code.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-env">
+    <p class="text-label eyebrow">Theme and size</p>
+    <h2 id="h-env">Theme and window size</h2>
+    <p>For anything drawn with resolved colours or measured widths, such as a canvas, which has to be drawn again when the theme or the width changes.</p>
+
+    <div class="parts">
+      <div class="part part--wide"><h3>A canvas that follows the theme and the width</h3>
+        <div class="part__demo">
+          <canvas id="cv" height="150" style="display: block; width: 100%" role="img" aria-label="Reports in 2026 for the six counties with the most, drawn on a canvas"></canvas>
+          <p class="bb-notice" id="cv-out"></p>
+          <p>Switch the theme in the bar at the top, or resize the window. <code>cssVar(name)</code> reads a token's value (<code>"--chart-1"</code> or <code>"chart-1"</code>) for code that can't use <code>var()</code>. <code>isDark()</code> is true when <code>data-theme</code> on <code>&lt;html&gt;</code> is dark, or, with none set, when the system is. <code>onThemeChange(fn)</code> calls <code>fn</code> when either changes, and <code>onResize(fn, { min, delay })</code> calls <code>fn(width)</code> once the window width settles more than <code>min</code> px (40) from where it was, not for every resize event. Both return a function that stops listening.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Bluebonnet is free to use in any project. Source: <code>tokens.json</code>, <code>src/components.css</code>, <code>dist/1.2/</code>. Rebuild with <code>python3 build.py</code>.
+  </footer>
+</div>
+<script type="module" src="docs/site.js"></script>
+<script type="module">
+import {
+  segmented, yearRange, combobox, urlState, bindControls, yearPicker, tabs, onResize, isDark, onThemeChange, cssVar, copyLink, bars, esc, fmt,
+} from "./dist/1.2/bluebonnet-report.js";
+import { COUNTIES, YEARS, peakByYear, doyLabel } from "./templates/sample-data.js";
+// State as JSON with spaces, so it wraps on a phone.
+const json = (o) => JSON.stringify(o).replace(/,"/g, ', "').replace(/":/g, '": ');
+segmented(document.getElementById("spec-seg"));
+yearRange(document.getElementById("spec-range"), { min: 2000, max: 2026, from: 2010, to: 2026, play: true });
+const comboOut = document.getElementById("spec-combo-out");
+combobox(document.getElementById("spec-combo"), {
+  items: [...COUNTIES].sort((a, b) => b.r2026 - a.r2026), label: (c) => c.county, meta: (c) => `${c.r2026} reports`, limit: 6,
+  normalize: (q) => q.replace(/ county$/, ""), clearLabel: "Show all counties",
+  onPick: (c) => { comboOut.textContent = `Showing ${c.county} County, ${c.region}.`; },
+  onClear: () => { comboOut.textContent = "Showing all counties."; },
+});
+// A wide suggestion list with a second column, and a choice that is always made.
+{
+  const out = document.getElementById("spec-combo-wide-out");
+  const say = (c) => { out.textContent = `Llano: 164 reports. ${c.county}: ${c.r2026} reports (${c.region}).`; };
+  const others = COUNTIES.filter((c) => c.county !== "Llano");
+  const pick = combobox(document.getElementById("spec-combo-wide"), {
+    items: others, label: (c) => c.county, meta: (c) => `${c.region} · ${c.r2026} reports`, clearable: false, onPick: say,
+  });
+  pick.set(others[0]); say(others[0]);
+}
+// Dense filters tied to a plain state object.
+{
+  const DEFAULTS = { measure: "peak", region: "all", from: 2010, to: 2026, prelim: true, chart: "line", wait: 14 };
+  const S = { ...DEFAULTS }, out = document.getElementById("df-out");
+  const years = YEARS.filter((y) => y >= 2004);
+  yearPicker("df-from", { years, value: S.from, keys: false });
+  yearPicker("df-to", { years, value: S.to, keys: false });
+  const show = () => { out.textContent = json(S); };
+  const ctl = bindControls(S, { measure: "df-measure", region: "df-region", from: "df-from", to: "df-to", prelim: "df-prelim", chart: "df-chart", wait: "df-wait" }, {
+    onChange: (key) => {
+      if ((key === "from" || key === "to") && S.from > S.to) { [S.from, S.to] = [S.to, S.from]; ctl.show(); }
+      show();
+    },
+  });
+  document.getElementById("df-reset").addEventListener("click", () => { Object.assign(S, DEFAULTS); ctl.show(); show(); });
+  show();
+}
+// Sticky controls over a list that scrolls in its panel.
+{
+  const sortEl = document.getElementById("st-sort"), list = document.getElementById("st-bars");
+  const fmts = { r2026: (v) => fmt.num(v), miles: (v) => fmt.unit(v, "mi", { digits: 1 }), bloom: (v) => fmt.pct(v, { digits: 0 }) };
+  let dir = "desc";
+  const draw = () => {
+    const k = sortEl.value, rows = [...COUNTIES].sort((a, b) => (dir === "asc" ? a[k] - b[k] : b[k] - a[k]));
+    bars(list, rows, { label: "county", value: k, format: fmts[k], ariaLabel: sortEl.selectedOptions[0].text });
+  };
+  segmented(document.getElementById("st-dir"), { onChange: (v) => { dir = v; draw(); } });
+  sortEl.addEventListener("change", draw);
+  document.getElementById("st-count").textContent = `${COUNTIES.length} counties`;
+  draw();
+}
+// View state in the query string: region, year, order, preliminary rows.
+{
+  // Query string, not the hash: this page's "On this page" links use the hash.
+  const view = urlState({ region: "all", year: 2026, sort: "count", prelim: false });
+  const year = yearPicker("url-year", { years: [2025, 2026], value: view.state.year, keys: false, onChange: (y) => view.set({ year: y }) });
+  view.bind({ region: "url-region", sort: "url-sort", prelim: "url-prelim", year });
+  copyLink(document.getElementById("url-copy"));
+  const draw = (s) => {
+    const key = s.year === 2025 ? "r2025" : "r2026";
+    const rows = COUNTIES.filter((c) => (s.region === "all" || c.region === s.region) && (s.prelim || !c.prelim))
+      .sort((a, b) => (s.sort === "name" ? a.county.localeCompare(b.county) : b[key] - a[key]));
+    bars(document.getElementById("url-bars"), rows, { label: "county", value: key, max: 170, est: (c) => c.prelim, ariaLabel: `Reports by county, ${s.year}` });
+    document.getElementById("url-hash").innerHTML = location.search ? esc(location.search).replace(/&amp;/g, "&amp;<wbr>") : "(empty: every value is its default)";
+    document.getElementById("url-state").textContent = json(view.get());
+  };
+  view.subscribe(draw);
+  draw(view.state);
+}
+// Year chips: arrow keys step the year from anywhere on the page.
+{
+  const out = document.getElementById("yp-out");
+  const say = (y) => { const p = peakByYear.find((d) => d.year === y); out.textContent = `Spring ${y}: median peak bloom ${doyLabel(p.doy)}; the middle half of county reports fell between ${doyLabel(p.lo)} and ${doyLabel(p.hi)}.`; };
+  const yp = yearPicker("yp-chips", { years: YEARS.slice(-8), value: 2026, title: (y) => `Median peak ${doyLabel(peakByYear.find((d) => d.year === y).doy)}`, onChange: say });
+  say(yp.value);
+}
+// Tabs.
+{
+  const out = document.getElementById("tabs-out");
+  const t = tabs(document.querySelector("#tab-reports").parentElement, { onChange: (v) => { out.textContent = `tabs() value: "${v}"`; } });
+  out.textContent = `tabs() value: "${t.value}"`;
+}
+// A canvas drawn with resolved token colours, redrawn when the theme or the width changes.
+{
+  const cv = document.getElementById("cv"), out = document.getElementById("cv-out"), rows = COUNTIES.slice(0, 6);
+  let draws = 0;
+  const draw = (why) => {
+    const w = cv.clientWidth, h = 150, dpr = devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    const g = cv.getContext("2d"); g.scale(dpr, dpr);
+    const ink = cssVar("--ink"), muted = cssVar("--ink-muted"), line = cssVar("--line"), bar = cssVar("--chart-1"), focus = cssVar("--chart-focus"), font = cssVar("--font-ui");
+    const left = 88, right = 40, rowH = h / rows.length, max = 180;
+    g.strokeStyle = line; g.lineWidth = 1;
+    for (const v of [0, 60, 120, 180]) { const x = Math.round(left + (v / max) * (w - left - right)) + 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    g.font = `13px ${font}`; g.textBaseline = "middle";
+    rows.forEach((c, i) => {
+      const y = i * rowH + rowH / 2, len = (c.r2026 / max) * (w - left - right);
+      g.fillStyle = c.county === "Llano" ? focus : bar; g.fillRect(left, y - 7, len, 14);
+      g.fillStyle = ink; g.textAlign = "left"; g.fillText(c.county, 0, y);
+      g.fillStyle = muted; g.fillText(fmt.num(c.r2026), left + len + 6, y);
+    });
+    draws += 1;
+    out.innerHTML = `isDark(): <b>${isDark()}</b> · cssVar("--chart-1"): <code>${esc(bar)}</code> · ${w}px wide · drawn ${draws} time${draws === 1 ? "" : "s"}, last on ${esc(why)}`;
+  };
+  draw("load");
+  onThemeChange(() => draw("theme change"));
+  onResize((w) => draw(`resize to a ${w}px window`));
+}
+</script>
+</body>
+</html>

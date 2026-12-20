@@ -632,7 +632,7 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
    <table class="bb-table bb-table--heat"><tr><td>Llano</td><td style="--bb-heat:.82" class="is-inv">$9,410</td>… */
 /* Statement rows from tableHTML(): .bb-table__sub indents a line under the one above; .is-muted grays a row given for comparison. */
 .bb-table tr.bb-table__sub > :first-child { padding-left: var(--space-6); font-weight: 400; color: var(--ink-muted); }
-.bb-table tr.is-muted > * { color: var(--ink-muted); }
+.bb-table tr.is-muted > *, .bb-table tbody tr.is-muted > th[scope="row"] { color: var(--ink-muted); }
 /* A header row over the column heads: <tr class="bb-table__groups"><th colspan="3">2024-25</th>…, from table({ groups }). */
 .bb-table thead .bb-table__groups th { text-align: center; border-bottom: var(--rule-hair); padding-bottom: var(--space-1); }
 .bb-table thead .bb-table__groups th:empty { border-bottom: 0; }
@@ -691,21 +691,25 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
     border-bottom: var(--rule-thin);
     opacity: var(--bb-more-bottom);
   }
-  .bb-table-wrap--scroll .bb-table--sticky thead th { box-shadow: 0 calc(var(--bb-more-top) * 10px) 10px -8px var(--bb-more-shade); }
+  .bb-table-wrap--scroll .bb-table--sticky thead tr:last-child th { box-shadow: 0 calc(var(--bb-more-top) * 10px) 10px -8px var(--bb-more-shade); }
   /* The first column's shadow fades in with --bb-more-left and is clipped to the cell's right side, so the shadows of
      stacked cells join into one line down the column. */
   .bb-table-wrap--scroll .bb-table--sticky :is(td, th):first-child {
     --bb-more-side: 6px 0 8px color-mix(in srgb, var(--bb-more-shade) calc(var(--bb-more-left) * 100%), transparent);
     box-shadow: var(--bb-more-side); clip-path: inset(0 -16px 0 0);
   }
-  .bb-table-wrap--scroll .bb-table--sticky thead th:first-child { box-shadow: var(--bb-more-side), 0 calc(var(--bb-more-top) * 10px) 10px -8px var(--bb-more-shade); clip-path: inset(0 -16px -16px 0); }
+  .bb-table-wrap--scroll .bb-table--sticky thead tr:last-child th:first-child { box-shadow: var(--bb-more-side), 0 calc(var(--bb-more-top) * 10px) 10px -8px var(--bb-more-shade); clip-path: inset(0 -16px -16px 0); }
 }
 /* Separate borders: collapsed ones are painted by the table, so they stay put while sticky cells move,
    leaving a sliver above the header where rows show through and dropping the rule under it. */
 .bb-table--sticky { border-collapse: separate; border-spacing: 0; }
-.bb-table--sticky thead th { position: sticky; top: 0; z-index: 2; background: var(--bb-table-bg, var(--surface)); }
+/* The whole head sticks, so a .bb-table__groups row and the column heads under it stay stacked. */
+.bb-table--sticky thead { position: sticky; top: 0; z-index: 2; }
+.bb-table--sticky thead th { background: var(--bb-table-bg, var(--surface)); }
 .bb-table--sticky :is(td, th):first-child { position: sticky; left: 0; z-index: 1; background: var(--bb-table-bg, var(--surface)); padding-right: var(--space-4); }
 .bb-table--sticky thead th:first-child { z-index: 3; }
+/* A groups cell spans columns, so it scrolls sideways with them rather than sticking over the next group. */
+.bb-table.bb-table--sticky thead tr.bb-table__groups th { position: static; box-shadow: none; clip-path: none; }
 .bb-table--sticky tbody tr:is(:hover, .is-hover, .is-highlight) :is(td, th):first-child { background: var(--bluebonnet-soft); }
 /* The sticky first cell paints over the row's focus outline: draw that cell's part of the ring on it. */
 .bb-table--rows.bb-table--sticky tbody tr:focus-visible > :first-child { box-shadow: inset 2px 2px 0 var(--bluebonnet), inset 0 -2px 0 var(--bluebonnet); }
@@ -834,7 +838,11 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-bars li.is-focus .bb-bars__bar { background: var(--chart-focus); }
 .bb-bars li.is-focus :is(.bb-bars__label, .bb-bars__value) { font-weight: 600; }
 .bb-bars li.is-est .bb-bars__bar { background: repeating-linear-gradient(135deg, var(--bb-bar-color, var(--chart-1)) 0 3px, transparent 3px 6px); outline: 1px solid var(--bb-bar-color, var(--chart-1)); outline-offset: -1px; }
+/* .bb-bars__ref on a bar makes it the box for a mark along it: a .bb-dot (or .bb-bars__mark) at --at, a share of the bar.
+   <span class="bb-bars__bar bb-bars__ref"><i class="bb-dot bb-dot--diamond" style="--at:.8; --bb-swatch:var(--ink)"></i></span> */
 .bb-bars__ref { position: relative; }
+.bb-bars__ref > :is(.bb-dot, .bb-bars__mark) { position: absolute; top: 50%; left: calc(var(--at, 0) * 100%); margin: 0; translate: -50% -50%; box-shadow: 0 0 0 1.5px var(--bb-halo, var(--surface)); }
+.bb-bars__mark { display: block; width: 2px; height: 20px; background: var(--ink); }
 @media (max-width: 520px) {
   .bb-bars:not(.bb-bars--stacked) li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
   .bb-bars:not(.bb-bars--stacked) .bb-bars__label { grid-column: 1 / -1; }
@@ -864,8 +872,8 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-bars__track > .bb-bars__bar { position: absolute; left: 0; top: 2px; }
 .bb-bars__grid { position: absolute; top: -2px; bottom: -2px; left: calc(var(--at, 0) * 100%); width: 1px; background: var(--line); }
 .bb-bars--stacked .bb-bars__bar, .bb-bars--stacked li.is-focus .bb-bars__bar { display: flex; background: none; border-radius: 0; }
-.bb-bars__bar > i { flex: none; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--bb-swatch, var(--chart-1)); box-shadow: inset -2px 0 0 var(--bb-bars-bg, var(--surface)); }
-.bb-bars__bar > i:last-child { box-shadow: none; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.bb-bars--stacked .bb-bars__bar > i { flex: none; height: 100%; width: calc(var(--v, 0) * 100%); background: var(--bb-swatch, var(--chart-1)); box-shadow: inset -2px 0 0 var(--bb-bars-bg, var(--surface)); }
+.bb-bars--stacked .bb-bars__bar > i:last-child { box-shadow: none; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .bb-bars li.is-over .bb-bars__bar { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 18px), transparent); }
 .bb-bars--stacked li.is-total { margin-bottom: 2px; padding-bottom: var(--space-1); border-bottom: var(--rule-hair); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
 .bb-bars--stacked li.is-total + li.is-total { margin-top: -2px; }
@@ -986,6 +994,7 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
    --compact for a side panel (less padding), --scroll to cap its height (--bb-panel-max) and scroll inside. */
 .bb-panel {
   --bb-bars-surface: var(--surface-raised); --bb-table-bg: var(--surface-raised); --bb-sankey-bg: var(--surface-raised); --bb-halo: var(--surface-raised);
+  --bb-controls-bg: var(--surface-raised);
   margin: var(--space-4) 0; padding: var(--space-6); min-width: 0;
   background: var(--surface-raised); border: var(--rule-hair); border-radius: var(--radius-md);
 }
@@ -1066,7 +1075,7 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-controls__end { margin-left: auto; display: flex; gap: var(--space-2); align-items: center; }
 /* Sticky: the controls stay at the top while the charts they drive scroll under them. Static on phones,
    where a toolbar this tall would cover the chart. */
-.bb-controls--sticky { position: sticky; top: 0; z-index: 30; margin-top: 0; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(6px); }
+.bb-controls--sticky { position: sticky; top: 0; z-index: 30; margin-top: 0; background: color-mix(in srgb, var(--bb-controls-bg, var(--surface)) 92%, transparent); backdrop-filter: blur(6px); }
 @media (max-width: 640px) { .bb-controls--sticky { position: static; } }
 /* Grid of controls for dense filter panels: equal columns that wrap. Selects and inputs fill their cell. */
 .bb-controls--grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--bb-control-min, 13rem)), 1fr)); align-items: end; gap: var(--space-3) var(--space-6); }
@@ -1530,6 +1539,9 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-map__hover { fill: none; stroke: var(--ink); stroke-width: 1.2px; pointer-events: none; }
 .bb-map__selected { fill: none; stroke: var(--bb-map-selected, var(--ink)); stroke-width: 2.5px; pointer-events: none; }
 .bb-map__mark { transform: scale(var(--bb-map-k, 1)); }
+/* pointLayer() marks. Zero specificity, so a className or the fill option wins. */
+:where(.bb-map__point) { fill: var(--chart-1); stroke: var(--surface); stroke-width: 1.5px; }
+:where(.bb-map__ring) { fill: var(--surface); stroke: var(--chart-1); stroke-width: 2px; }
 .bb-map__cities { pointer-events: none; }
 .bb-map__city circle { fill: var(--map-label); stroke: var(--surface); stroke-width: 1px; }
 .bb-map__svg text {

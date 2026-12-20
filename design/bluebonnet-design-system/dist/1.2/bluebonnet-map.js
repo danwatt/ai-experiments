@@ -44,20 +44,21 @@ export function pin(x, y, inner, attrs = "") {
  * x, y (the base map's projected coordinates), with data-id when id is given so tip and onPick answer it.
  *   pointLayer(map.under, stations, { id: (s) => s.id, mark: "dot", r: 4, fill: (s) => color(s.n), title: (s) => s.name })
  *   pointLayer(map.over, sites, { mark: "diamond", label: (d) => d.name, labelLeft: (d) => d.x > 400, group: 'class="q-dc" id="dc"' })
- * mark: "dot", "ring" (no fill), "diamond", "square", or a function returning the SVG inside the pin. r is the
- * radius (half the width). fill, className, title and label may be functions of the point. title and label are
- * text. group wraps every pin in one <g> with these attributes. Returns the layer.
+ * mark: "dot", "ring" (hollow), "diamond", "square", or a function returning the SVG inside the pin. r is the
+ * radius (half the width). fill colors the mark (a ring's outline); without it marks take --chart-1 with a
+ * --surface halo (.bb-map__point, .bb-map__ring). fill, className, title and label may be functions of the
+ * point. title and label are text. group wraps every pin in one <g> with these attributes. Returns the layer.
  */
 export function pointLayer(layer, points, { x = (d) => d.x, y = (d) => d.y, id, mark = "dot", r = 4, fill, className, title, label, labelLeft, group } = {}) {
   const val = (v, d) => (typeof v === "function" ? v(d) : v);
   const shape = (d) => {
-    const rr = val(r, d), f = val(fill, d), cls = val(className, d);
-    const attrs = `${cls ? ` class="${esc(cls)}"` : ""}${f ? ` style="fill:${esc(f)}"` : ""}`;
-    const t = title ? `<title>${esc(val(title, d))}</title>` : "";
     if (typeof mark === "function") return mark(d);
+    const rr = val(r, d), f = val(fill, d), cls = val(className, d), ring = mark === "ring";
+    const attrs = ` class="${ring ? "bb-map__ring" : "bb-map__point"}${cls ? " " + esc(cls) : ""}"` +
+      (f ? ` style="${ring ? "stroke" : "fill"}:${esc(f)}"` : "");
+    const t = title ? `<title>${esc(val(title, d))}</title>` : "";
     if (mark === "diamond") return `<rect x="${-rr}" y="${-rr}" width="${rr * 2}" height="${rr * 2}" transform="rotate(45)"${attrs}>${t}</rect>`;
     if (mark === "square") return `<rect x="${-rr}" y="${-rr}" width="${rr * 2}" height="${rr * 2}"${attrs}>${t}</rect>`;
-    if (mark === "ring") return `<circle r="${rr}" fill="none"${attrs}>${t}</circle>`;
     return `<circle r="${rr}"${attrs}>${t}</circle>`;
   };
   const text = (d) => {

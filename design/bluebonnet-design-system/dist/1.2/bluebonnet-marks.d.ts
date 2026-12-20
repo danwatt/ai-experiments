@@ -49,7 +49,7 @@ export declare function tipRows<D = any>(content: (d: D, points: unknown[]) => {
 export declare function refLine(value: number, opts?: { axis?: "x" | "y"; label?: string; at?: unknown; anchor?: "start" | "middle" | "end"; dx?: number; dy?: number; strong?: boolean }): Mark[];
 export declare function span(from: unknown, to: unknown, opts?: { axis?: "x" | "y"; x?: [unknown, unknown]; y?: [unknown, unknown]; label?: string; labelAt?: unknown; fill?: string }): Mark[];
 export declare function callout<R>(datum: R, opts?: { x?: string; y?: string; text?: string; dx?: number; dy?: number; anchor?: "start" | "middle" | "end"; labelX?: unknown; labelY?: unknown }): Mark[];
-export declare function endLabels<R>(rows: R[], opts?: { x?: string; y?: string; z?: string; gap?: number; format?: (row: R) => string; focus?: string | string[]; fontSize?: number; dx?: number; anchor?: "start" | "end" }): Mark[];
+export declare function endLabels<R>(rows: R[], opts?: { x?: string; y?: string; z?: string; gap?: number; domain?: [number, number]; format?: (row: R) => string; focus?: string | string[]; fontSize?: number; dx?: number; anchor?: "start" | "end" }): Mark[];
 export declare function zeroLine(opts?: { axis?: "x" | "y" }): Mark[];
 /** A line dashed across missing x values. */
 export declare function gapLine<R>(rows: R[], opts?: { x?: string; y?: string; z?: string; at?: string; step?: number; bridge?: boolean; id?: string; strokeDasharray?: string; [option: string]: unknown }): Mark[];
@@ -190,6 +190,8 @@ export declare function seriesLines<X>(xs: X[], series: Series[], opts?: SeriesC
   clip?: number;
   points?: boolean;
   labels?: boolean;
+  /** End-label spacing in value units (default 6% of the axis). */
+  gap?: number;
   nameOf?: (s: Series) => string;
 }): Definition;
 

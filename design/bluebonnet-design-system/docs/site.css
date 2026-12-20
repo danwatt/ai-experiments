@@ -1,0 +1,78 @@
+/* Layout for the Bluebonnet documentation pages only. Every color, size and font comes from Bluebonnet tokens.
+   A page that isn't documentation should never need this file. */
+.wrap { max-width: 1080px; margin: 0 auto; padding-block: var(--space-4) var(--space-12); padding-left: max(var(--space-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-4), env(safe-area-inset-right, 0px)); }
+
+/* Site header: back link, theme and density, then the page list (.bb-nav). */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
+.topbar > a { font-weight: 600; }
+.site-nav { margin-top: var(--space-3); padding-inline: 0; border-top: var(--rule-thin); }
+.site-nav .bb-nav__brand { margin-right: var(--space-2); }
+
+.page-head { margin-top: var(--space-8); padding-bottom: var(--space-6); border-bottom: 3px double var(--ink); }
+.page-head h1 { margin: 0; font-size: clamp(40px, 7vw, 64px); line-height: .95; letter-spacing: -.03em; }
+.page-head .bb-head__dek { margin-top: var(--space-4); }
+.page-next { margin-top: var(--space-12); display: flex; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; font-weight: 600; }
+
+.masthead { margin-top: var(--space-8); padding-bottom: var(--space-6); border-bottom: 3px double var(--ink); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-6); align-items: end; }
+.masthead h1 { margin: 0; font-size: clamp(52px, 9vw, 96px); line-height: .9; letter-spacing: -.03em; }
+.masthead .bb-head__dek { margin-top: var(--space-4); }
+.masthead__art { width: 132px; height: auto; display: block; }
+.masthead__art .deep { fill: var(--bluebonnet-deep); } .masthead__art .tip { fill: var(--surface-raised); stroke: var(--line-strong); }
+.masthead__art .stem { stroke: var(--chart-6); stroke-width: 3; }
+@media (max-width: 640px) { .masthead { grid-template-columns: 1fr; } .masthead__art { display: none; } }
+
+.toc { margin-top: var(--space-6); }
+.toc ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; max-width: none; }
+.toc a { font-weight: 600; }
+
+section { margin-top: var(--space-12); }
+section > h2 { margin-top: 0; }
+.eyebrow { color: var(--ink-muted); margin: 0 0 var(--space-2); }
+.row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+.row--between { justify-content: space-between; }
+.row--top { align-items: flex-start; gap: var(--space-6); }
+.stack { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* Page directory on the overview. */
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--space-6); margin-top: var(--space-6); }
+.pages a { display: block; border-top: 2px solid var(--ink); padding-top: var(--space-3); text-decoration: none; color: inherit; }
+.pages a:hover h3, .pages a:focus-visible h3 { color: var(--bluebonnet); text-decoration: underline; }
+.pages h3 { margin: 0 0 var(--space-2); }
+.pages p { margin: 0; font-size: 15px; line-height: 24px; color: var(--ink-muted); }
+
+/* Specimens: live markup with its code underneath. */
+.parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--space-8) var(--space-8); margin-top: var(--space-6); }
+.part { border-top: 2px solid var(--ink); padding-top: var(--space-3); min-width: 0; }
+.part--wide, .parts > .part--wide-chart, .chart-grid > .part--wide-chart { grid-column: 1 / -1; }
+.part > h3 { margin: 0 0 var(--space-4); font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
+.part__demo > :last-child { margin-bottom: 0; }
+.part__demo .bb-margin { margin-top: var(--space-3); }
+.chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: var(--space-6); margin-top: var(--space-6); }
+.demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: var(--space-6); }
+.panel { border-top: 2px solid var(--ink); padding: var(--space-4) 0 var(--space-6); min-width: 0; }
+.panel > h3 { margin-top: 0; }
+.panel--wide { grid-column: 1 / -1; }
+
+.snip { margin-top: var(--space-4); }
+.snip summary { cursor: pointer; font-weight: 600; color: var(--bluebonnet); width: max-content; }
+.snip__code { position: relative; }
+.snip__code pre { margin: 0; padding-right: 88px; font-size: 13px; line-height: 20px; max-height: 392px; }
+.snip__copy { position: absolute; top: var(--space-2); right: var(--space-2); }
+
+/* Template previews in a frame at phone, tablet or desktop width. */
+.tpl-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
+.tpl-stage { --tpl-w: 375px; display: flex; justify-content: center; padding: var(--space-4); background: var(--surface-sunken); border: 1px solid var(--line); border-radius: var(--radius-md); overflow-x: auto; }
+.tpl-stage iframe { width: var(--tpl-w); max-width: 100%; flex: none; height: 680px; border: 1px solid var(--line-strong); border-radius: var(--radius-md); background: var(--surface); }
+.tpl-stage.sample-stage { --tpl-w: 1180px; }
+.tpl-stage.sample-stage iframe { height: 920px; }
+
+footer { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 14px; }
+.site-nav .bb-nav__link { padding: 0 var(--space-2); }
+@media (max-width: 640px) {
+  .topbar .row { flex-wrap: nowrap; width: 100%; }
+  .topbar .bb-seg { flex: none; }
+  /* One scrolling row of pages on phones, with the current one scrolled into view by nav.js. */
+  .site-nav .bb-nav__links { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }
+  .site-nav .bb-nav__links::-webkit-scrollbar { display: none; }
+  .site-nav .bb-nav__link { white-space: nowrap; }
+}

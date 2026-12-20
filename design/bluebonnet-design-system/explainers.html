@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explainers and 3D · Bluebonnet Design System</title>
+<meta name="description" content="Bluebonnet's narrated explainer player, canvas drawing helpers and the stage for 3D maps.">
+<link rel="stylesheet" href="dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="docs/site.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+  <script src="docs/nav.js"></script>
+  <script src="dist/1.2/bluebonnet-theme.js"></script>
+
+  <header class="page-head">
+    <p class="bb-head__kicker">Bluebonnet design system · version 1.2</p>
+    <h1>Explainers and 3D</h1>
+    <p class="bb-head__dek">A player for narrated explainers, helpers for drawing them on a canvas, and a stage for three.js maps.</p>
+  </header>
+
+  <nav class="toc" aria-label="On this page" data-auto></nav>
+
+  <section aria-labelledby="h-player">
+    <p class="text-label eyebrow">Explainers</p>
+    <h2 id="h-player">Player</h2>
+    <p>Helpers come from <code>bluebonnet-report.js</code>, <code>bluebonnet-canvas.js</code> and <code>bluebonnet-3d.js</code>. The player runs the clock; the page draws each moment, in SVG or on a canvas.</p>
+
+    <div class="parts">
+      <div class="part part--wide"><h3>Player for a narrated explainer</h3>
+        <div class="part__demo">
+          <div class="bb-player" id="spec-player">
+            <div class="bb-player__stage" style="--bb-player-ratio: 16 / 6">
+              <svg id="spec-player-svg" viewBox="0 0 800 300" role="img" aria-label="Survey sites across Central Texas, turning blue as the bloom moves north"></svg>
+              <button class="bb-player__start" type="button"><span class="bb-player__disc"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="bb-player__label">Play explainer</span><span class="bb-player__hint">No sound · 0:40</span></button>
+            </div>
+            <div class="bb-player__controls">
+              <button class="bb-btn bb-btn--quiet bb-btn--icon" type="button" data-bb-player="prev" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="2.5" height="14" rx="1"/><path d="M19 5.9v12.2a.9.9 0 0 1-1.4.75L9 12.75a.9.9 0 0 1 0-1.5l8.6-6.1a.9.9 0 0 1 1.4.75z"/></svg></button>
+              <button class="bb-btn bb-btn--secondary bb-btn--icon" type="button" data-bb-player="play" aria-label="Play"><svg data-bb-icon="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg data-bb-icon="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg data-bb-icon="replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg></button>
+              <button class="bb-btn bb-btn--quiet bb-btn--icon" type="button" data-bb-player="next" aria-label="Next chapter"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="16.5" y="5" width="2.5" height="14" rx="1"/><path d="M5 5.9v12.2a.9.9 0 0 0 1.4.75l8.6-6.1a.9.9 0 0 0 0-1.5L6.4 5.15A.9.9 0 0 0 5 5.9z"/></svg></button>
+              <span class="bb-player__time">0:00 / 0:00</span>
+              <div class="bb-player__scrub"><div class="bb-player__ticks"></div><input class="bb-slider" type="range" aria-label="Seek"></div>
+              <button class="bb-btn bb-btn--secondary bb-btn--icon" type="button" data-bb-player="captions" aria-pressed="true" aria-label="Captions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 10.5a2 2 0 1 0 0 3M17 10.5a2 2 0 1 0 0 3"/></svg></button>
+            </div>
+            <div class="bb-player__caption" style="--bb-player-caption-h: 0" aria-live="polite"><p class="bb-player__kicker">&nbsp;</p><p class="bb-player__line">&nbsp;</p></div>
+          </div>
+          <ol class="bb-player__chapters"></ol>
+        </div>
+        <p><code>player(el, { scenes, render })</code> from <code>bluebonnet-report.js</code> runs it: the clock, play/pause/replay, prev/next, time, scrub ticks, chapters, the caption (text, HTML or timed <code>cues</code>), Space and the arrow keys (here only while focus is in the player: <code>keys: "player"</code>), and a narration clip per scene (or one for the whole timeline) that drives the clock. <code>render(t, scene, info)</code> draws any moment, so seeking and stepping need nothing more. Mark buttons <code>data-bb-player="play"</code> (<code>prev</code>, <code>next</code>, <code>mute</code>, <code>captions</code>, <code>rate</code>) and their icons <code>data-bb-icon</code>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-canvas">
+    <p class="text-label eyebrow">Explainers</p>
+    <h2 id="h-canvas">Drawing on a canvas</h2>
+    <p><code>bluebonnet-canvas.js</code> draws an explainer on a <code>&lt;canvas&gt;</code> in the tokens: a stage that stays sharp and sized, text with a halo, shapes, map views and camera moves, and easing for the timeline.</p>
+
+    <div class="parts">
+      <div class="part part--wide"><h3>Canvas explainer with a camera move</h3>
+        <div class="part__demo">
+          <div class="bb-player" id="spec-cplayer">
+            <div class="bb-player__stage" style="--bb-player-ratio: 2 / 1; --bb-player-min-h: 240px">
+              <canvas id="spec-cv" role="img" aria-label="Map of Texas that zooms to 18 Central Texas counties, where survey sites turn blue as the bloom spreads from Llano"></canvas>
+              <button class="bb-player__start" type="button"><span class="bb-player__disc"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span class="bb-player__label">Play explainer</span><span class="bb-player__hint">No sound · 0:44</span></button>
+            </div>
+            <div class="bb-player__controls">
+              <button class="bb-btn bb-btn--quiet bb-btn--icon" type="button" data-bb-player="prev" aria-label="Previous chapter"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="2.5" height="14" rx="1"/><path d="M19 5.9v12.2a.9.9 0 0 1-1.4.75L9 12.75a.9.9 0 0 1 0-1.5l8.6-6.1a.9.9 0 0 1 1.4.75z"/></svg></button>
+              <button class="bb-btn bb-btn--secondary bb-btn--icon" type="button" data-bb-player="play" aria-label="Play"><svg data-bb-icon="play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg data-bb-icon="pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg data-bb-icon="replay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" hidden><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v5h5"/></svg></button>
+              <button class="bb-btn bb-btn--quiet bb-btn--icon" type="button" data-bb-player="next" aria-label="Next chapter"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="16.5" y="5" width="2.5" height="14" rx="1"/><path d="M5 5.9v12.2a.9.9 0 0 0 1.4.75l8.6-6.1a.9.9 0 0 0 0-1.5L6.4 5.15A.9.9 0 0 0 5 5.9z"/></svg></button>
+              <span class="bb-player__time">0:00 / 0:00</span>
+              <div class="bb-player__scrub"><div class="bb-player__ticks"></div><input class="bb-slider" type="range" aria-label="Seek"></div>
+            </div>
+            <div class="bb-player__caption" aria-live="polite"><p class="bb-player__kicker">&nbsp;</p><p class="bb-player__title">&nbsp;</p><p class="bb-player__line">&nbsp;</p></div>
+          </div>
+          <ol class="bb-player__chapters"></ol>
+        </div>
+        <p><code>canvasStage(canvas, { width, height, onResize })</code> keeps the canvas at the screen's pixel density with a 1600 × 800 design space fitted in it; <code>st.X()</code> and <code>st.Y()</code> turn design units into CSS pixels. The map is <code>maps/texas.js</code>: <code>fitView(bounds(points), rect)</code> fits the state and the survey counties, <code>lerpView(full, zoom, span(t, 3, 7.5, easeInOut))</code> moves the camera between them, and <code>project(view)</code> is the point mapper handed to <code>canvasPath(ctx, ring, { closed, at })</code>. <code>canvasColors()</code> reads the tokens (again on a theme change), <code>canvasText(ctx, s, x, y, { halo })</code> writes labels that read over lines, and <code>canvasFont()</code> sets the font to measure with. The shapes: <code>canvasDot()</code> for sites, <code>canvasLine()</code> for the dashed leader, <code>canvasCard()</code> under the Llano callout, <code>canvasPanel()</code> for the tally and <code>canvasPill()</code> for each county's status. <code>seekFromURL(player)</code> opens the explainer paused at <a href="#t=24"><code>#t=24</code></a>. On a page of its own, the caption's <code>.bb-player__title</code> is an <code>&lt;h2&gt;</code>; <code>player()</code> fills it with the scene title.</p>
+        <details class="snip"><summary>Script</summary><div class="snip__code"><pre><code>import { canvasStage, canvasColors, canvasText, canvasPath, canvasPanel, bounds, fitView, lerpView, project, span, easeInOut, seekFromURL } from "./dist/1.2/bluebonnet-canvas.js";
+import { player, onThemeChange } from "./dist/1.2/bluebonnet-report.js";
+const W = 1600, H = 800, C = canvasColors();
+const st = canvasStage(canvas, { width: W, height: H, onResize: () => p?.draw() });
+const FULL = fitView(bounds(state), [60, 40, W - 60, H - 40]), ZOOM = fitView(bounds(counties.flat()), [40, 60, W * 0.64, H - 40]);
+const p = player(root, { scenes, keys: "player", render(t, scene, { index }) {
+  const T = project(index === 0 ? lerpView(FULL, ZOOM, span(t, 3, 7.5, easeInOut)) : ZOOM);
+  const at = (pt) =&gt; { const [x, y] = T(pt); return [st.X(x), st.Y(y)]; };
+  st.ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+  st.ctx.clearRect(0, 0, st.w, st.h);
+  canvasPath(st.ctx, state, { closed: true, at }); st.ctx.fillStyle = C.raised; st.ctx.fill();
+  canvasText(st.ctx, "Austin", x, y, { halo: C.raised, color: C.muted });
+  canvasPanel(st.ctx, x, y, w, [{ t: "Sites in bloom", right: "84 of 263" }], { k: u });
+} });
+seekFromURL(p);
+onThemeChange(() =&gt; { canvasColors(C); p.draw(); });</code></pre></div></details>
+      </div>
+
+      <div class="part part--wide"><h3>Timing, color and geometry helpers</h3>
+        <div class="part__demo" data-no-code>
+          <div class="bb-table-wrap"><table class="bb-table bb-table--unnumbered bb-table--nums">
+            <caption>Easing at five points on a scene's timeline</caption>
+            <thead><tr><th scope="col">Call</th><th scope="col">t = 0</th><th scope="col">.25</th><th scope="col">.5</th><th scope="col">.75</th><th scope="col">1</th></tr></thead>
+            <tbody id="spec-ease"></tbody>
+          </table></div>
+          <div class="bb-table-wrap" style="margin-top: var(--space-6)"><table class="bb-table bb-table--unnumbered">
+            <caption>Calls on Llano County's outline, live</caption>
+            <thead><tr><th scope="col">Call</th><th scope="col">Returns</th></tr></thead>
+            <tbody id="spec-calls"></tbody>
+          </table></div>
+        </div>
+        <p>The timing helpers take seconds into a scene. <code>ramp(t, a, b)</code> is how far <code>t</code> is through <code>[a, b]</code>, clamped to 0–1; <code>smooth()</code>, <code>easeOut()</code> and <code>easeInOut()</code> shape it, and <code>span(t, a, b, ease = smooth)</code> does both. <code>clamp(x, a = 0, b = 1)</code> and <code>lerp(a, b, t)</code> are the plain versions; <code>ease()</code> in <code>bluebonnet-3d.js</code> is the ease-out cubic for tweens. <code>rgba(hex, a)</code> turns a token into a translucent fill. From <code>bluebonnet-report.js</code>: <code>rng(seed)</code> is a seeded random sequence, and <code>ringArea()</code>, <code>ringCentroid()</code> and <code>insideRings(rings, x, y)</code> work on rings given as <code>[x, y]</code> points or flat arrays.</p>
+        <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>import { clamp, lerp, ramp, smooth, easeOut, easeInOut, span, rgba, canvasColors, bounds, fitView, project } from "./dist/1.2/bluebonnet-canvas.js";
+import { ease } from "./dist/1.2/bluebonnet-3d.js";
+import { rng, ringArea, ringCentroid, insideRings } from "./dist/1.2/bluebonnet-report.js";
+const C = canvasColors();
+[0, .25, .5, .75, 1].map((t) =&gt; [t, ramp(t, .25, .75), smooth(t), easeOut(t), easeInOut(t), ease(t), span(t, .25, .75, easeOut), lerp(4, 33, t)]);
+rgba(C.blue, .25);
+ringCentroid(llano);  insideRings([llano], ...ringCentroid(llano));
+project(fitView(bounds(llano), [0, 0, 320, 160]))(ringCentroid(llano));</code></pre></div></details>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-3d">
+    <p class="text-label eyebrow">3D</p>
+    <h2 id="h-3d">Stage for a 3D map</h2>
+    <p><code>.bb-stage</code> is a ruled full-width box for a three.js scene or a tile map. <code>bluebonnet-3d.js</code> takes <code>THREE</code> and <code>OrbitControls</code> as arguments, so it imports nothing but <code>bluebonnet-report.js</code>; the page loads three.js through an import map.</p>
+
+    <div class="parts">
+      <div class="part part--wide"><h3>3D county map: towers and a dot field</h3>
+        <div class="part__demo">
+          <div class="bb-stage bb-stage--grab" id="spec-3d" style="--bb-stage-h: 30rem; --bb-stage-h-sm: 26rem">
+            <p class="bb-stage__loading">Loading the 3D view…</p>
+            <div class="bb-stage__tools bb-stage__tools--start">
+              <div class="bb-seg" role="group" aria-label="Layer" id="spec-3d-layer"><button type="button" data-layer="towers" aria-pressed="true">Towers</button><button type="button" data-layer="dots" aria-pressed="false">Dots</button></div>
+            </div>
+            <div class="bb-stage__tools">
+              <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-cam="tilt">Tilt</button>
+              <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-cam="low">Low</button>
+              <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-cam="top">Top</button>
+            </div>
+            <p class="bb-stage__hint" id="spec-3d-hint">Drag to turn · right-drag or two fingers to pan · scroll or pinch to zoom</p>
+          </div>
+          <p class="bb-chart__note" id="spec-3d-note">Tower height: survey sites logged in each county, 2026. Sample data.</p>
+        </div>
+        <p><code>mapStage(THREE, OrbitControls, { stage, label })</code> prepends the renderer's canvas to the stage and sets up the lights, a z-up camera and orbit controls, kept the stage's size. <code>stageColors({ tower: "--chart-1", bloom: "--chart-1", bud: "--chart-other" })</code> reads the tokens for materials (again on a theme change). <code>cameraRig(THREE, { camera, controls, stage, width, height })</code> gives the tilt, low and top views; <code>.bindButtons()</code> wires the <code>[data-cam]</code> buttons, and <code>rig.tick(now)</code> advances a flight in the frame loop. <code>labelLayer(THREE, { stage, camera, items, pin })</code> adds a <code>.bb-stage__label</code> per county, largest first, and <code>place()</code> hides the ones that collide or leave the frame. The white dots on the roofs, one per logged site, use <code>dotTexture(THREE)</code> and <code>nudgeDepth(material)</code>, which draws them 1% nearer the camera so the roof doesn't cut off their lower half, and the towers grow with <code>ease()</code>. In Dots, <code>dotField(THREE, { scene, renderer, viewRect: rig.viewRect, onStep })</code> scatters plants in and out of bloom inside each county (<code>insideRings()</code>), seeded by <code>rng()</code>, with each county's area from <code>ringArea()</code>; zoom in and each dot stands for fewer plants while every dot keeps its place. <code>.bb-stage--grab</code> sets the grab cursor, <code>.bb-stage__tools--start</code> puts the layer switch top left, and <code>.bb-stage__loading</code> shows until the first frame (or says why there isn't one). three.js loads only when the stage comes near the screen.</p>
+        <details class="snip"><summary>Script</summary><div class="snip__code"><pre><code>&lt;script type="importmap"&gt;{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }&lt;/script&gt;
+&lt;script type="module"&gt;
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { mapStage, stageColors, cameraRig, labelLayer, dotField, dotTexture, ease } from "./dist/1.2/bluebonnet-3d.js";
+const { renderer, scene, camera, controls } = mapStage(THREE, OrbitControls, { stage, label: "3D map of …" });
+const pal = stageColors({ tower: "--chart-1", bloom: "--chart-1", bud: "--chart-other" });
+const rig = cameraRig(THREE, { camera, controls, stage, width, height }).bindButtons(stage);
+const labels = labelLayer(THREE, { stage, camera, items: counties, pin: 52 });
+const dots = dotField(THREE, { scene, renderer, viewRect: rig.viewRect, cell: 2, onStep: (ppd) =&gt; note(ppd) });
+function frame(now) {
+  rig.tick(now); controls.update();
+  if (dotsOn) dots.update(units, { groups: (u) =&gt; [{ n: u.bud, color: pal.bud, weight: null }, { n: u.bloom, color: pal.bloom, weight: 1 }] });
+  renderer.render(scene, camera);
+  labels.place((c, v) =&gt; { v.set(c.x, c.y, c.top + 1); return true; });
+  requestAnimationFrame(frame);
+}
+&lt;/script&gt;</code></pre></div></details>
+      </div>
+
+      <div class="part part--wide"><h3>Stage around a fill</h3>
+        <div class="part__demo">
+          <div class="bb-stage" style="--bb-stage-h: 14rem; min-height: 0">
+            <svg class="bb-stage__fill" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150 C120 120 200 160 300 110 S480 60 600 90 V200 H0Z" fill="var(--surface-sunken)"/></svg>
+            <div class="bb-stage__tools"><button class="bb-btn bb-btn--secondary bb-btn--sm" type="button">Tilted</button><button class="bb-btn bb-btn--secondary bb-btn--sm" type="button">Top</button></div>
+            <span class="bb-stage__label" style="left: 32%; top: 46%">Dallas</span>
+            <span class="bb-stage__label" style="left: 62%; top: 30%">Austin</span>
+            <p class="bb-stage__hint">Drag to turn · scroll or pinch to zoom · tap a county</p>
+          </div>
+        </div>
+        <p><code>.bb-stage__fill</code> fills the stage with a tile map's container or an SVG instead of a canvas; <code>__tools</code> sit top right, <code>__hint</code> bottom left, and <code>__label</code>s carry a halo and a dot. <code>--bb-stage-h</code> sets the height and <code>--bb-stage-h-sm</code> the height under 600px.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Bluebonnet is free to use in any project. Source: <code>tokens.json</code>, <code>src/components.css</code>, <code>dist/1.2/</code>. Rebuild with <code>python3 build.py</code>.
+  </footer>
+</div>
+<script type="module" src="docs/site.js"></script>
+<script type="module">
+import { player, rng, insideRings, ringArea, ringCentroid, onThemeChange } from "./dist/1.2/bluebonnet-report.js";
+import { clamp, lerp, ramp, smooth, easeOut, easeInOut, span, rgba, canvasColors, canvasFont, canvasText, canvasPath, canvasDot, canvasLine,
+  canvasCard, canvasPanel, canvasPill, bounds, fitView, lerpView, project, canvasStage, seekFromURL } from "./dist/1.2/bluebonnet-canvas.js";
+import { ease, cameraRig, dotTexture, nudgeDepth, stageColors, mapStage, labelLayer, dotField } from "./dist/1.2/bluebonnet-3d.js";
+import texas from "./dist/1.2/maps/texas.js";
+
+{
+  // Player: survey sites turn blue as the bloom moves north from Llano. render() draws any moment from the clock.
+  const NS = "http://www.w3.org/2000/svg", svg = document.getElementById("spec-player-svg");
+  const el = (tag, attrs, parent = svg) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); parent.append(n); return n; };
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const sites = Array.from({ length: 64 }, () => { const x = 40 + rnd() * 720, y = 30 + rnd() * 230; return { x, y, when: Math.min(1, Math.max(0, (270 - y) / 240 + Math.hypot(x - 330, y - 255) / 2400 + (rnd() - 0.5) * 0.12)) }; });
+  const ring = el("circle", { cx: 330, cy: 250, r: 44, fill: "none", "stroke-width": 1.5, "stroke-dasharray": "4 4" });
+  const llano = el("text", { x: 382, y: 262, "font-size": 13 }); llano.textContent = "Llano";
+  const dots = sites.map((d) => el("circle", { cx: d.x.toFixed(1), cy: d.y.toFixed(1) }));
+  const count = el("text", { x: 24, y: 36, "font-size": 18, "font-weight": 600 });
+  ring.style.stroke = "var(--ink-muted)"; llano.style.fill = "var(--ink-muted)"; count.style.fill = "var(--ink)";
+  const scenes = [
+    { title: "The first blue", length: 8, caption: "The first bluebonnets open on the granite soils around Llano in early March." },
+    { title: "Why Llano first", length: 10, caption: "Granite soils warm early, so the Hill Country blooms a week ahead of the coast." },
+    { title: "The wave north", length: 12, cues: [
+      { start: 0, text: "From there the bloom moves north, about 20 miles a week." },
+      { start: 6, text: "By early April it reaches the Blackland Prairie." } ] },
+    { title: "Counting it", length: 10, caption: "Volunteers log each site the day its first flowers open." },
+  ];
+  player(document.getElementById("spec-player"), {
+    scenes, keys: "player",
+    render(t, scene, { index: k }) {
+      const f = Math.min(1, t / scene.length);
+      const p = k === 0 ? 0.1 * f : k === 1 ? 0.1 : k === 2 ? 0.1 + 0.9 * f : 1;
+      dots.forEach((d, i) => { const on = p >= sites[i].when; d.setAttribute("r", on ? 6 : 3); d.style.fill = on ? "var(--bluebonnet)" : "var(--line-strong)"; });
+      ring.style.opacity = llano.style.opacity = k === 1 ? 1 : 0;
+      count.textContent = k === 3 ? `${Math.round(sites.length * Math.min(1, f * 1.5))} sites in bloom` : "";
+    },
+  });
+}
+
+// ---------- shared sample data: 18 Central Texas counties from maps/texas.js (page pixels, y down), with invented
+// field-report numbers: survey sites logged in 2026 and the share of them in bloom.
+const parse = (d) => d.split("M").filter(Boolean).map((s) => s.replace("Z", "").split("L").map((q) => q.split(",").map(Number)));
+const REPORTS = {
+  48299: [62, 0.81], 48053: [58, 0.74], 48319: [21, 0.66], 48411: [18, 0.52], 48281: [24, 0.48], 48027: [31, 0.29],
+  48491: [47, 0.41], 48453: [55, 0.57], 48021: [33, 0.49], 48287: [14, 0.38], 48331: [12, 0.22], 48209: [39, 0.63],
+  48031: [29, 0.77], 48171: [36, 0.72], 48259: [22, 0.61], 48091: [27, 0.58], 48055: [16, 0.44], 48187: [19, 0.47],
+};
+const COUNTIES = Object.entries(REPORTS).map(([fips, [sites, share]]) => {
+  const c = texas.counties[fips], rings = parse(c.d);
+  const big = rings.reduce((a, r) => (r.length > a.length ? r : a));
+  return { fips: +fips, name: c.name, rings, lab: [c.x, c.y], sites, share,
+    area: rings.reduce((a, r) => a + Math.abs(ringArea(r)), 0), center: ringCentroid(big), box: bounds(rings.flat()) };
+}).sort((a, b) => b.sites - a.sites);
+const LLANO = COUNTIES.find((c) => c.name === "Llano");
+const fmtN = (v, d = 3) => (Math.round(v * 10 ** d) / 10 ** d).toString();
+
+{
+  // Canvas explainer: Texas, then a camera move to the survey counties, where sites turn blue as the bloom spreads.
+  const W = 1600, H = 800, C = canvasColors();
+  const state = parse(texas.outline).reduce((a, r) => (r.length > a.length ? r : a));
+  const FULL = fitView(bounds(state), [60, 40, W - 60, H - 40]);
+  const ZOOM = fitView(bounds(COUNTIES.flatMap((c) => c.rings.flat())), [40, 60, W * 0.64, H - 40]);
+  const reach = Math.max(...COUNTIES.map((c) => Math.hypot(c.center[0] - LLANO.center[0], c.center[1] - LLANO.center[1]))) + 20;
+  // Sites: half each county's logged sites, scattered inside it; the nearest to Llano open first, and only the county's
+  // share of them open by the end.
+  const sites = COUNTIES.flatMap((c) => {
+    const r = rng(c.fips), n = Math.round(c.sites / 2), out = [];
+    while (out.length < n) {
+      const x = lerp(c.box.x0, c.box.x1, r()), y = lerp(c.box.y0, c.box.y1, r());
+      if (insideRings(c.rings, x, y)) out.push({ x, y, c, d: Math.hypot(x - LLANO.center[0], y - LLANO.center[1]) / reach + (r() - 0.5) * 0.12 });
+    }
+    out.sort((a, b) => a.d - b.d);
+    const open = Math.round(c.share * n);
+    out.forEach((s, i) => { s.when = i < open ? clamp(s.d, 0.01, 0.98) : 2; });
+    return out;
+  });
+  sites.sort((a, b) => a.when - b.when).forEach((s, i) => { s.i = i; });
+  const named = ["Llano", "Travis", "Williamson", "Bell", "Gillespie", "Hays"];
+  const PILLS = [["Llano", "Peak", "success"], ["Travis", "Early", "blue"], ["Williamson", "Budding", "neutral"], ["Milam", "Mowed", "danger"]];
+  const cities = texas.cities.filter((c) => c[4] === 1);
+
+  let p = null, u = 1;
+  const st = canvasStage(document.getElementById("spec-cv"), { width: W, height: H, onResize: (s) => { u = clamp(s.w / 1000, 0.62, 1.1); p?.draw(); } });
+  u = clamp(st.w / 1000, 0.62, 1.1);
+  const ctx = st.ctx;
+  const progress = (k, t) => k === 0 ? -1 : k === 1 ? 0.06 * easeOut(ramp(t, 3, 6)) : k === 2 ? span(t, 0.5, 10.5) : 1;
+  const viewAt = (k, t) => k === 0 ? lerpView(FULL, ZOOM, span(t, 3, 7.5, easeInOut)) : k === 4 ? lerpView(ZOOM, FULL, span(t, 0.5, 5, easeInOut)) : ZOOM;
+  const date = (pr) => { const d = Math.round(lerp(4, 33, clamp(pr))); return d <= 31 ? `Mar ${d}` : `Apr ${d - 31}`; };
+
+  function render(t, scene, { index: k }) {
+    if (!st.w) return;
+    ctx.setTransform(st.dpr, 0, 0, st.dpr, 0, 0);
+    ctx.clearRect(0, 0, st.w, st.h);
+    ctx.globalAlpha = 1;
+    const v = viewAt(k, t), T = project(v), at = (pt) => { const q = T(pt); return [st.X(q[0]), st.Y(q[1])]; };
+    const zoomed = clamp((v.s - FULL.s) / (ZOOM.s - FULL.s));
+    // state, then the survey counties
+    canvasPath(ctx, state, { closed: true, at });
+    ctx.fillStyle = C.raised; ctx.fill(); ctx.strokeStyle = C.lineStrong; ctx.lineWidth = 1.25; ctx.stroke();
+    for (const c of COUNTIES) for (const r of c.rings) {
+      canvasPath(ctx, r, { closed: true, at });
+      ctx.fillStyle = rgba(C.blue, 0.1 + 0.06 * (k === 0 ? 1 - smooth(ramp(t, 0, 2)) : 0)); ctx.fill();
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1; ctx.stroke();
+    }
+    // cities on the state view, county names once zoomed
+    ctx.globalAlpha = 1 - zoomed;
+    if (ctx.globalAlpha > 0.01) for (const [name, x, y] of cities) {
+      const [cx, cy] = at([x, y]);
+      canvasDot(ctx, cx, cy, 3 * u, { fill: C.ink });
+      canvasText(ctx, name, cx + 6 * u, cy - 5 * u, { size: 12 * u, weight: 600, halo: C.raised });
+    }
+    ctx.globalAlpha = zoomed;
+    if (zoomed > 0.01) for (const c of COUNTIES) if (named.includes(c.name) && !(k === 3 && PILLS.some((q) => q[0] === c.name))) {
+      const [cx, cy] = at(c.lab);
+      canvasText(ctx, c.name, cx, cy, { size: 12 * u, color: C.muted, align: "center", base: "middle", halo: C.raised, haloWidth: 3 });
+    }
+    ctx.globalAlpha = 1;
+    // sites: they pop in, then turn blue as the bloom reaches them
+    const pr = progress(k, t);
+    let open = 0;
+    if (pr >= 0) {
+      const appear = k === 1 ? t : 99;
+      for (const s of sites) {
+        const a = easeOut(ramp(appear, 0.2 + s.i * 0.006, 0.8 + s.i * 0.006));
+        if (a <= 0) continue;
+        const on = clamp((pr - s.when) / 0.04);
+        if (on > 0.5) open++;
+        const [x, y] = at([s.x, s.y]);
+        canvasDot(ctx, x, y, a * lerp(2.4, 4.2, easeOut(on)) * u, { fill: on > 0.5 ? C.blue : C.lineStrong, stroke: on > 0.5 ? C.raised : null, lineWidth: 1 });
+      }
+    }
+    // the bloom front, spreading from Llano
+    if (k === 2 && pr < 1) {
+      const [lx, ly] = at(LLANO.center);
+      canvasDot(ctx, lx, ly, pr * reach * v.s * st.scale, { stroke: rgba(C.blue, 0.55 * (1 - pr)), lineWidth: 1.5 });
+    }
+    // scene 1: a callout card on Llano, with a dashed leader
+    if (k === 1) {
+      ctx.save(); ctx.globalAlpha = easeOut(ramp(t, 1.5, 2.5));
+      canvasFont(ctx, 13 * u, 600);
+      const head = "Llano County", sub = "First bloom logged Mar 4";
+      canvasFont(ctx, 12 * u, 400);
+      const w = Math.max(ctx.measureText(sub).width, 110 * u) + 28 * u, h = 52 * u, x = 14 * u, y = 14 * u;
+      const [lx, ly] = at(LLANO.center);
+      canvasLine(ctx, [x + w / 2, y + h], [lx, ly], { stroke: C.muted, width: 1, dash: [4 * u, 4 * u] });
+      canvasDot(ctx, lx, ly, 4 * u, { stroke: C.ink, lineWidth: 1.5 });
+      canvasCard(ctx, x, y, w, h, { k: u });
+      canvasText(ctx, head, x + 14 * u, y + 22 * u, { size: 13 * u, weight: 600 });
+      canvasText(ctx, sub, x + 14 * u, y + 40 * u, { size: 12 * u, color: C.muted });
+      ctx.restore();
+    }
+    // the date, and a tally panel from the sites drawn
+    if (k >= 1 && k <= 3) {
+      canvasText(ctx, date(Math.max(0, pr)), 16 * u, st.h - 16 * u, { size: 30 * u, weight: 600, fam: "display", halo: C.sunken, haloWidth: 5 });
+    }
+    if (k >= 2) {
+      const count = (name) => { const ss = sites.filter((s) => s.c.name === name); return `${ss.filter((s) => clamp((pr - s.when) / 0.04) > 0.5).length} of ${ss.length}`; };
+      const w = 220 * u;
+      canvasPanel(ctx, st.w - w - 14 * u, 14 * u, w, [
+        { t: "Field reports, 2026", size: 11, weight: 600, color: C.muted },
+        { t: "Sites in bloom", size: 13, weight: 600, right: `${open} of ${sites.length}`, rcolor: C.blue },
+        { t: "Llano", size: 12, indent: 8, right: count("Llano"), rweight: 400 },
+        { t: "Travis", size: 12, indent: 8, right: count("Travis"), rweight: 400 },
+        { t: "Bell", size: 12, indent: 8, right: count("Bell"), rweight: 400 },
+      ], { k: u, alpha: k === 2 ? easeOut(ramp(t, 0, 0.8)) : k === 4 ? 1 - ramp(t, 0, 1) : 1 });
+    }
+    // scene 3: each county's status as a pill
+    if (k === 3) PILLS.forEach(([name, label, tone], i) => {
+      const c = COUNTIES.find((q) => q.name === name), [x, y] = at(c.lab);
+      canvasPill(ctx, x, y, label, { tone, size: 11 * u, alpha: easeOut(ramp(t, 0.6 + i * 0.5, 1.2 + i * 0.5)) });
+    });
+  }
+
+  const scenes = [
+    { title: "Where the survey runs", length: 8, caption: "Volunteers survey roadsides in 18 counties of Central Texas, from Mason to Milam." },
+    { title: "First blue at Llano", length: 8, caption: "The first site opens near Llano on March 4, on granite soil that warms early." },
+    { title: "The bloom spreads", length: 12, cues: [
+      { start: 0, text: "From Llano the bloom spreads about 20 miles a week." },
+      { start: 6, text: "By early April it reaches Bell and Milam counties." } ] },
+    { title: "Where it stands", length: 10, caption: "Llano is at peak; Travis is early; Williamson is still budding; Milam's roadsides were mowed." },
+    { title: "Back to the state", length: 6, caption: "Next year's survey adds counties to the south and east." },
+  ];
+  p = player(document.getElementById("spec-cplayer"), { scenes, render, keys: "player", poster: 24, idle: "Press play to start.",
+    kicker: (s, i, n) => `Chapter ${i + 1} of ${n}` });
+  p.draw();
+  seekFromURL(p);
+  window.addEventListener("hashchange", () => seekFromURL(p));
+
+  // Helpers table: the pure functions' outputs, recomputed on a theme change.
+  const ringLlano = LLANO.rings[0], cen = ringCentroid(ringLlano), view = fitView(bounds(ringLlano), [0, 0, 320, 160]);
+  const T5 = [0, 0.25, 0.5, 0.75, 1];
+  document.getElementById("spec-ease").innerHTML = [
+    ["ramp(t, .25, .75)", (t) => ramp(t, 0.25, 0.75)], ["smooth(t)", smooth], ["easeOut(t)", easeOut], ["easeInOut(t)", easeInOut],
+    ["ease(t)", ease], ["span(t, .25, .75, easeOut)", (t) => span(t, 0.25, 0.75, easeOut)], ["lerp(4, 33, t)", (t) => lerp(4, 33, t)],
+  ].map(([call, f]) => `<tr><td><code>${call}</code></td>${T5.map((t) => `<td>${fmtN(f(t))}</td>`).join("")}</tr>`).join("");
+  const calls = (r7 = rng(7)) => [
+    ["clamp(1.4)", clamp(1.4)],
+    ["rgba(C.blue, .25)", `<span class="bb-dot" style="--bb-swatch: ${rgba(C.blue, 0.25)}"></span>${rgba(C.blue, 0.25)}`],
+    ["canvasColors().dark", String(canvasColors(C).dark)],
+    ["rng(7)() × 3", [r7(), r7(), r7()].map((x) => fmtN(x)).join(", ")],
+    ["ringArea(llano)", `${fmtN(ringArea(ringLlano), 1)} (px², signed)`],
+    ["ringCentroid(llano)", `[${cen.map((x) => fmtN(x, 1)).join(", ")}]`],
+    ["insideRings([llano], ...ringCentroid(llano))", String(insideRings([ringLlano], ...cen))],
+    ["insideRings([llano], 0, 0)", String(insideRings([ringLlano], 0, 0))],
+    ["bounds(llano)", `${fmtN(bounds(ringLlano).w, 1)} × ${fmtN(bounds(ringLlano).h, 1)}, center [${fmtN(bounds(ringLlano).cx, 1)}, ${fmtN(bounds(ringLlano).cy, 1)}]`],
+    ["fitView(bounds(llano), [0, 0, 320, 160]).s", fmtN(view.s)],
+    ["project(view)(ringCentroid(llano))", `[${project(view)(cen).map((x) => fmtN(x, 1)).join(", ")}]`],
+  ].map(([call, out]) => `<tr><td><code>${call}</code></td><td>${out}</td></tr>`).join("");
+  const fill = () => { document.getElementById("spec-calls").innerHTML = calls(); };
+  fill();
+  onThemeChange(() => { canvasColors(C); p.draw(); fill(); });
+}
+
+{
+  // 3D: county towers (sites logged) or a dot field (plants in and out of bloom), loaded when the stage comes near.
+  const stageEl = document.getElementById("spec-3d"), loading = stageEl.querySelector(".bb-stage__loading");
+  const note = document.getElementById("spec-3d-note"), hint = document.getElementById("spec-3d-hint");
+  const io = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    let THREE, OrbitControls;
+    try {
+      [THREE, { OrbitControls }] = await Promise.all([import("three"), import("three/addons/controls/OrbitControls.js")]);
+    } catch {
+      loading.textContent = "The 3D view needs a network connection to load three.js.";
+      return;
+    }
+    try { start(THREE, OrbitControls); } catch {
+      loading.textContent = "The 3D view needs WebGL, which this browser has turned off.";
+    }
+  }, { rootMargin: "400px" });
+  io.observe(stageEl);
+
+  function start(THREE, OrbitControls) {
+    const { renderer, scene, camera, controls } = mapStage(THREE, OrbitControls, {
+      stage: stageEl, label: "3D map of 18 Central Texas counties; tower height is survey sites logged", near: 0.5, minDistance: 15, maxDistance: 1200,
+    });
+    const tone = () => stageColors({ tower: "--chart-1", bloom: "--chart-1", bud: "--chart-other" });
+    let pal = tone();
+    // page pixels → scene units, centered, y up
+    const all = bounds(COUNTIES.flatMap((c) => c.rings.flat()));
+    const S = ([x, y]) => [x - all.cx, all.cy - y];
+    const MAX = all.w * 0.12, PLANTS = 1800;
+    const towerMat = new THREE.MeshLambertMaterial({ color: pal.tower });
+    const groundMat = new THREE.MeshLambertMaterial({ color: pal.ground });
+    const lineMat = new THREE.LineBasicMaterial({ color: pal.line });
+    const roofMat = new THREE.LineBasicMaterial({ color: pal.ink, transparent: true, opacity: 0.35 });
+    const siteMat = nudgeDepth(new THREE.PointsMaterial({ map: dotTexture(THREE), alphaTest: 0.5, size: 2.5 * renderer.getPixelRatio(), sizeAttenuation: false, color: pal.ground }));
+    const counties = COUNTIES.map((c) => {
+      const shapes = c.rings.map((r) => new THREE.Shape(r.map((pt) => new THREE.Vector2(...S(pt)))));
+      const tower = new THREE.Mesh(new THREE.ExtrudeGeometry(shapes, { depth: 1, bevelEnabled: false, curveSegments: 1 }), towerMat);
+      const ground = new THREE.Mesh(new THREE.ShapeGeometry(shapes), groundMat);
+      ground.position.z = -0.05;
+      const seg = [];
+      for (const r of c.rings) r.forEach((pt, i) => { const a = S(pt), b = S(r[(i + 1) % r.length]); seg.push(a[0], a[1], 0, b[0], b[1], 0); });
+      const edges = new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(seg, 3));
+      const border = new THREE.LineSegments(edges, lineMat), roof = new THREE.LineSegments(edges, roofMat);
+      border.position.z = 0.08;
+      // one white dot on the roof per logged site
+      const r = rng(c.fips + 1), xyz = [];
+      while (xyz.length < c.sites * 3) {
+        const x = lerp(c.box.x0, c.box.x1, r()), y = lerp(c.box.y0, c.box.y1, r());
+        if (insideRings(c.rings, x, y)) xyz.push(...S([x, y]), 0);
+      }
+      const marks = new THREE.Points(new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(xyz, 3)), siteMat);
+      scene.add(ground, border, tower, roof, marks);
+      const [x, y] = S(c.lab);
+      const flat = c.rings.map((ring) => Float64Array.from(ring.flatMap(S)));
+      const bb = bounds(c.rings.flat().map(S));
+      return { ...c, tower, roof, marks, x, y, h: 0, from: 0, to: 0, top: 0,
+        unit: { seed: c.fips, x0: bb.x0, y0: bb.y0, x1: bb.x1, y1: bb.y1, area: flat.reduce((a, f) => a + Math.abs(ringArea(f)), 0), rings: flat, c } };
+    });
+    const place = (k) => {
+      k.tower.visible = k.roof.visible = k.marks.visible = k.h > 0.01;
+      k.tower.scale.z = Math.max(k.h, 0.01);
+      k.roof.position.z = k.h + 0.04; k.marks.position.z = k.h + 0.3; k.top = k.h;
+    };
+    const labels = labelLayer(THREE, { stage: stageEl, camera, items: counties, pin: 52 });
+    const rig = cameraRig(THREE, { camera, controls, stage: stageEl, width: all.w, height: all.h }).bindButtons(stageEl);
+    rig.jump("tilt"); controls.update();
+    const dots = dotField(THREE, { scene, renderer, viewRect: rig.viewRect, cell: 2, fill: 0.04, onStep: (ppd) => {
+      note.textContent = `Each dot: ${ppd.toLocaleString("en-US")} plant${ppd === 1 ? "" : "s"} counted, blue in bloom, gray not yet. Zoom in for finer dots. Sample data.`;
+    } });
+    const units = counties.map((k) => k.unit);
+    const groups = (u) => [
+      { n: u.c.sites * PLANTS * (1 - u.c.share), color: pal.bud, weight: null },
+      { n: u.c.sites * PLANTS * u.c.share, color: pal.bloom, weight: 1 },
+    ];
+
+    let mode = "towers", anim = null;
+    function setMode(m) {
+      mode = m;
+      const dotsOn = m === "dots";
+      stageEl.querySelectorAll("[data-layer]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.layer === m)));
+      for (const k of counties) { k.from = k.h; k.to = dotsOn ? 0 : MAX * (k.sites / COUNTIES[0].sites); }
+      anim = { t0: performance.now(), dur: 700 };
+      dots.points.visible = dotsOn;
+      dots.reset();
+      controls.enableRotate = !dotsOn;
+      controls.mouseButtons.LEFT = dotsOn ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+      controls.touches.ONE = dotsOn ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+      hint.textContent = dotsOn ? "Drag to pan · scroll or pinch to zoom in for finer dots" : "Drag to turn · right-drag or two fingers to pan · scroll or pinch to zoom";
+      if (dotsOn) rig.fly("top");
+      else { rig.fly("tilt"); note.textContent = "Tower height: survey sites logged in each county, 2026. Sample data."; }
+    }
+    stageEl.querySelectorAll("[data-layer]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.layer)));
+    setMode("towers");
+
+    onThemeChange(() => {
+      pal = tone();
+      towerMat.color.set(pal.tower); groundMat.color.set(pal.ground); lineMat.color.set(pal.line); roofMat.color.set(pal.ink); siteMat.color.set(pal.ground);
+      dots.reset();
+    });
+
+    let onScreen = true;
+    new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }).observe(stageEl);
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (!onScreen) return;
+      if (anim) {
+        const t = Math.min(1, (now - anim.t0) / anim.dur), e = ease(t);
+        for (const k of counties) { k.h = lerp(k.from, k.to, e); place(k); }
+        if (t >= 1) anim = null;
+      }
+      rig.tick(now);
+      controls.update();
+      if (mode === "dots") dots.update(units, { key: "bloom", groups });
+      renderer.render(scene, camera);
+      labels.place((k, v) => { v.set(k.x, k.y, k.top + 1); return true; });
+      loading.hidden = true;
+    }
+    requestAnimationFrame(frame);
+  }
+}
+</script>
+</body>
+</html>

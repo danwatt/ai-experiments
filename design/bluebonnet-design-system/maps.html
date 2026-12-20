@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maps · Bluebonnet Design System</title>
+<meta name="description" content="Bluebonnet maps: the Texas and Tarrant County base maps, choropleths, legends and street maps.">
+<link rel="stylesheet" href="dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="docs/site.css">
+<style>
+  /* This page only. Every color, size and font comes from Bluebonnet tokens. */
+  .sw__use { font-size: 13px; line-height: 19px; color: var(--ink-muted); }
+  .map-tokens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--space-3) var(--space-6); margin-top: var(--space-6); }
+  .map-token { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+  .map-token__chip { height: 40px; border: 1px solid var(--line); border-radius: var(--radius-sm); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <script src="docs/nav.js"></script>
+  <script src="dist/1.2/bluebonnet-theme.js"></script>
+
+  <header class="page-head">
+    <p class="bb-head__kicker">Bluebonnet design system · version 1.2</p>
+    <h1>Maps</h1>
+    <p class="bb-head__dek">A quiet base layer so the data reads first: Texas counties, Tarrant County school districts, and street tiles in the same colors.</p>
+  </header>
+
+  <nav class="toc" aria-label="On this page" data-auto></nav>
+
+  <section aria-labelledby="h-maps">
+    <p class="text-label eyebrow">Maps</p>
+    <h2 id="h-maps">Base layer and legend</h2>
+    <p>Five <code>map-*</code> tokens draw the quiet base map (land, water, roads, boundaries, labels) so data fills from the chart ramps read first. <code>bluebonnet-map.js</code> draws Texas from <code>maps/texas.js</code>: 254 counties, Interstates and U.S. highways, and city labels that keep their size on a phone. <code>bins()</code> sorts values into ramp steps (or <code>continuous(domain, { from, to, mid, split, log })</code> blends between two tokens, or three around zero), <code>rampLegend()</code> labels the breaks with a no-data swatch, and <code>.bb-mapgrid</code> puts the legend and the picked county's figures beside the map. <code>choropleth()</code> does all of it in one call: base map, fill, legend, detail panel and a pick that clears when you pick the county again. On a phone, the figures for a tapped county rise from the bottom of the screen.</p>
+    <figure class="bb-chart bb-chart--unnumbered" id="spec-map-fig">
+      <div class="bb-chart__head">
+        <div>
+          <h3 class="bb-chart__title" id="spec-map-title">Llano and Burnet had the most roadside in bloom at peak</h3>
+          <p class="bb-chart__note" id="spec-map-note">Share of each surveyed route in bloom at peak, 2026. Hover or tap a county; click to pick it.</p>
+        </div>
+        <div class="bb-seg" role="group" aria-label="Measure" id="spec-map-measure"><button data-value="bloom" aria-pressed="true">In bloom</button><button data-value="peak" aria-pressed="false">Peak vs 2025</button></div>
+      </div>
+      <div class="bb-mapgrid">
+        <div id="spec-map"></div>
+        <div class="bb-mapgrid__side">
+          <div id="spec-map-legend"></div>
+          <div id="spec-map-detail"></div>
+        </div>
+      </div>
+      <p class="bb-chart__source">Sample data. Base map: US Census, Natural Earth.</p>
+    </figure>
+    <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>&lt;link rel="stylesheet" href="dist/1.2/bluebonnet.css"&gt;
+&lt;div class="bb-mapgrid"&gt;
+  &lt;div id="map"&gt;&lt;/div&gt;
+  &lt;div class="bb-mapgrid__side"&gt;&lt;div id="legend"&gt;&lt;/div&gt;&lt;div id="detail"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script type="module"&gt;
+import texas from "./dist/1.2/maps/texas.js";
+import { bins, choropleth } from "./dist/1.2/bluebonnet-map.js";
+import { fmt, tipHTML } from "./dist/1.2/bluebonnet-report.js";
+
+const b = bins(Object.values(share), { breaks: [0.4, 0.5, 0.6, 0.7] });  // or { n: 5 } for quantiles
+const cmap = choropleth(document.getElementById("map"), texas, {
+  labelledby: "map-title",
+  value: share, scale: b,                                     // an object of fips → value, or a function
+  legend: { el: document.getElementById("legend"), title: "Share in bloom", format: (v) =&gt; fmt.pct(v, { digits: 0 }), noData: "Not surveyed" },
+  tip: (fips) =&gt; tipHTML({ title: `${texas.counties[fips].name} County`, value: fmt.pct(share[fips]) }),
+  panel: { el: document.getElementById("detail"), html: (fips) =&gt; fips ? detailHTML(fips) : statewideHTML() },
+});
+// picking a county opens its detail (a sheet on phones); picking it again, or ×, clears it.
+// cmap.update({ value, scale, legend, selected }) redraws after a filter change.
+&lt;/script&gt;</code></pre></div></details>
+    <h3>Tarrant County</h3>
+    <p><code>maps/tarrant.js</code> is the same kind of base map for one county: its 21 school districts as areas, keyed by the Census GEOID that is also the NCES district id, with freeways, highways, lakes, the Trinity and city labels. Pass it to <code>basemap()</code> like Texas. Each district carries <code>share</code>, the part of it inside the county, because six of them (Northwest, Azle and Burleson among them) lie mostly outside the county.</p>
+    <figure class="bb-chart bb-chart--unnumbered">
+      <div class="bb-chart__head"><div>
+        <h3 class="bb-chart__title" id="spec-tarrant-title">Six of Tarrant County's 21 school districts lie mostly outside it</h3>
+        <p class="bb-chart__note">Shaded by the share of each district inside the county: Lewisville, Aledo, Godley, Northwest, Burleson and Azle have less than half their area inside. Hover for names.</p>
+      </div></div>
+      <div class="bb-mapgrid">
+        <div id="spec-tarrant"></div>
+        <div class="bb-mapgrid__side"><div id="spec-tarrant-legend"></div></div>
+      </div>
+      <p class="bb-chart__source">Base map: US Census cartographic boundaries and TIGER/Line, 2023.</p>
+    </figure>
+    <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>import tarrant from "./dist/1.2/maps/tarrant.js";
+const b = bins([], { breaks: [0.5, 0.9, 0.99] });
+const map = basemap(document.getElementById("map"), tarrant, {
+  tip: (id) =&gt; `&lt;p class="bb-tip__title"&gt;${tarrant.areas[id].name}&lt;/p&gt;`,
+});
+map.fill((id) =&gt; b.color(tarrant.areas[id].share));</code></pre></div></details>
+    <h3>Street maps</h3>
+    <p>For streets and neighborhoods, use MapLibre or Leaflet with <code>bluebonnet-tiles.js</code>. <code>maplibreStyle()</code> recolors OpenFreeMap's vector tiles with the same <code>map-*</code> tokens, and <code>followTheme()</code> recolors them when the theme changes. Leaflet's raster tiles can't take the tokens, so <code>leafletTiles()</code> picks Esri's light or dark gray canvas and puts place names above your markers. <code>.bb-tilemap</code> on the container styles the zoom buttons, popups and attribution. <code>leafletMap(L, el, { onBlankClick })</code> sets up the rest the way the school maps do it: those tiles, quarter-step zoom, and scroll-wheel zoom only after the reader clicks the map. <code>leafletOutlines()</code> draws district outlines, strong for the ones in view and faint for the rest, and returns their bounds; <code>leafletPoints()</code> draws circle markers with a floating tip, a pick, and an ink ring on the picked one. Token colors work in both.</p>
+    <figure class="bb-chart bb-chart--unnumbered">
+      <div class="bb-chart__head"><div>
+        <h3 class="bb-chart__title" id="spec-tiles-title">Three roadside survey stops near the Capitol</h3>
+        <p class="bb-chart__note">MapLibre with maplibreStyle(). Click a stop. Switch the theme at the top of the page to see the tiles follow.</p>
+      </div></div>
+      <div class="bb-tilemap" id="spec-tiles" style="height: 22rem" role="region" aria-labelledby="spec-tiles-title"></div>
+      <p class="bb-chart__source">Sample data. Base map: <a href="https://openfreemap.org">OpenFreeMap</a>, OpenMapTiles, OpenStreetMap contributors.</p>
+    </figure>
+    <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>&lt;link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css"&gt;
+&lt;script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"&gt;&lt;/script&gt;
+&lt;div class="bb-tilemap" id="map" style="height: 22rem"&gt;&lt;/div&gt;
+&lt;script type="module"&gt;
+import { maplibreStyle, followTheme, tileColors } from "./dist/1.2/bluebonnet-tiles.js";
+
+const map = new maplibregl.Map({ container: "map", style: await maplibreStyle(), center: [-97.7404, 30.2747], zoom: 13 });
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }));
+const dots = (c) =&gt; ({ "circle-color": getComputedStyle(document.body).getPropertyValue("--chart-focus"), "circle-stroke-color": c.land });
+map.on("load", () =&gt; {
+  map.addSource("stops", { type: "geojson", data: stops });
+  map.addLayer({ id: "stops", type: "circle", source: "stops", paint: { "circle-radius": 6, "circle-stroke-width": 2, ...dots(tileColors()) } });
+});
+followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) =&gt; map.setPaintProperty("stops", k, v)) });
+
+// Leaflet: leafletTiles(L, map) adds the gray base and labels and swaps them with the theme.
+&lt;/script&gt;</code></pre></div></details>
+    <div id="map-tokens"></div>
+  </section>
+
+  <section aria-labelledby="h-points">
+    <p class="text-label eyebrow">Maps</p>
+    <h2 id="h-points">Points on a base map</h2>
+    <p>Places (survey sites, stations, schools) go on the base map as point marks. <code>project()</code> turns longitude and latitude into the map's own units, <code>pointLayer()</code> draws a mark at each point, and <code>pin()</code> wraps any SVG you draw so it keeps its screen size on a phone. Marks with a <code>data-id</code> answer the map's <code>tip</code> and <code>onPick</code>, even with <code>interactive: false</code> keeping the counties plain.</p>
+    <div class="parts">
+      <div class="part part--wide"><h3>Survey sites: pointLayer, pin and project</h3>
+        <div class="part__demo" data-no-code>
+          <figure class="bb-chart bb-chart--unnumbered">
+            <div class="bb-chart__head"><div>
+              <h3 class="bb-chart__title" id="spec-points-title">Twelve roadside survey sites, one in each sample county</h3>
+              <p class="bb-chart__note">Color is the region, shape is how the report came in. Hover a site; click it for its figures.</p>
+            </div></div>
+            <div class="bb-mapgrid">
+              <div>
+                <div id="spec-points"></div>
+                <div class="bb-maplegend">
+                  <div class="bb-maplegend__key" id="spec-points-regions"></div>
+                  <div class="bb-legend">
+                    <p class="bb-legend__title">Source</p>
+                    <ul class="bb-legend__items">
+                      <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch: var(--ink-muted)"></span>Volunteer report</li>
+                      <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--diamond" style="--bb-swatch: var(--ink-muted)"></span>Park ranger survey</li>
+                      <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--ring"></span>Late report, estimated</li>
+                      <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square" style="--bb-swatch: var(--ink)"></span>Survey office</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+              <div class="bb-mapgrid__side"><div id="spec-points-detail"></div></div>
+            </div>
+            <p class="bb-chart__source">Sample data. Base map: US Census, Natural Earth.</p>
+          </figure>
+          <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>&lt;div class="bb-mapgrid"&gt;
+  &lt;div&gt;
+    &lt;div id="map"&gt;&lt;/div&gt;
+    &lt;div class="bb-maplegend"&gt;&lt;div class="bb-maplegend__key" id="regions"&gt;&lt;/div&gt;…shape key…&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="bb-mapgrid__side"&gt;&lt;div id="detail"&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script type="module"&gt;
+import texas from "./dist/1.2/maps/texas.js";
+import { basemap, project, pin, pointLayer, markerLegend, mapPanel } from "./dist/1.2/bluebonnet-map.js";
+
+const sites = SITES.map((s) =&gt; { const [x, y] = project(texas.proj, s.lon, s.lat); return { ...s, x, y }; });
+const map = basemap(document.getElementById("map"), texas, {
+  interactive: false,                                  // counties stay plain; [data-id] marks still answer
+  tip: (id) =&gt; tipHTML({ title: byId[id].name, lines: [byId[id].county + " County"] }),
+  onPick: (id) =&gt; pick(id),
+});
+const layer = () =&gt; map.under.appendChild(document.createElementNS("http://www.w3.org/2000/svg", "g"));
+const common = { id: (d) =&gt; d.id, fill: (d) =&gt; REGION_COLOR[d.region], r: 5 };
+pointLayer(layer(), volunteer, { ...common, mark: "dot", label: (d) =&gt; d.label, labelLeft: (d) =&gt; d.left });
+pointLayer(layer(), ranger, { ...common, mark: "diamond", r: 4 });
+pointLayer(layer(), late, { ...common, mark: "ring" });  // hollow; fill colors the ring
+const [x, y] = map.project(-97.7404, 30.2747);         // the same as project(texas.proj, …)
+map.over.insertAdjacentHTML("beforeend", pin(x, y, '&lt;rect x="-4.5" y="-4.5" width="9" height="9" style="fill:var(--ink)"/&gt;', 'data-id="office"'));
+
+markerLegend(document.getElementById("regions"), { title: "Region", row: true, items: REGIONS.map((r) =&gt; ({ label: r, color: REGION_COLOR[r] })) });
+const panel = mapPanel(document.getElementById("detail"), { desktopClose: true, onClose: () =&gt; pick(null) });
+// pick(id): panel.set(html, id) and map.select(county) for a site; panel.set(summary) for null
+&lt;/script&gt;</code></pre></div></details>
+          <p><code>project(proj, lon, lat)</code> returns <code>[x, y]</code> in the units of the base map drawn with <code>proj</code>; <code>map.project(lon, lat)</code> is the same with the map's own projection. <code>pointLayer(layer, points, { x, y, id, mark, r, fill, className, title, label, labelLeft, group })</code> replaces what's in <code>layer</code> (<code>map.under</code>, <code>map.over</code>, or a <code>&lt;g&gt;</code> of your own inside one) with a mark per point: <code>"dot"</code>, <code>"ring"</code>, <code>"diamond"</code>, <code>"square"</code>, or a function returning your own SVG. <code>fill</code> colors a ring's outline; without it marks take <code>--chart-1</code> with a <code>--surface</code> halo (<code>.bb-map__point</code>, <code>.bb-map__ring</code>), and a <code>className</code> of your own overrides that. <code>pin(x, y, inner, attrs)</code> is the wrapper every mark uses; call it directly for a one-off mark like the survey office. <code>markerLegend(el, { row: true })</code> lays its keys in a row (<code>.bb-markerlegend--row</code>), and <code>.bb-maplegend</code> sets the legends in a row under the map that wraps on a phone. <code>mapPanel(el, { desktopClose: true })</code> adds <code>.bb-mapgrid__detail--closable</code>, which shows the × beside a pick on wide screens too.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-leaflet">
+    <p class="text-label eyebrow">Maps</p>
+    <h2 id="h-leaflet">Leaflet street maps</h2>
+    <p>Leaflet with <code>bluebonnet-tiles.js</code>, the setup the school maps use: <code>leafletMap()</code> for the map and its gray tiles, <code>leafletOutlines()</code> for areas, <code>leafletPoints()</code> for places, and a <code>.bb-maplegend</code> row under the map. These maps load Leaflet 1.9 from unpkg when the section comes near.</p>
+    <div class="parts">
+      <div class="part part--wide"><h3>Outlines and points</h3>
+        <div class="part__demo" data-no-code>
+          <figure class="bb-chart bb-chart--unnumbered">
+            <div class="bb-chart__head">
+              <div>
+                <h3 class="bb-chart__title" id="spec-leaflet-title">The south loop near Ennis had the most roadside in bloom</h3>
+                <p class="bb-chart__note">Survey stops on three loops, 2026. Circle size is reports, color is the share of the stop in bloom at peak. Hover a stop; click it for details, or click the map off a stop to clear. Scroll-zoom turns on after you click the map.</p>
+              </div>
+              <div class="bb-seg" role="group" aria-label="Loop" id="spec-leaflet-loop"><button data-value="all" aria-pressed="true">All loops</button><button data-value="north" aria-pressed="false">North</button><button data-value="bardwell" aria-pressed="false">Bardwell</button><button data-value="south" aria-pressed="false">South</button></div>
+            </div>
+            <div class="bb-mapgrid">
+              <div>
+                <div class="bb-tilemap bb-tilemap--framed" id="spec-leaflet" style="--bb-tilemap-h: 26rem; --bb-tilemap-h-sm: 20rem" role="region" aria-labelledby="spec-leaflet-title"></div>
+                <div class="bb-maplegend bb-maplegend--points" style="--bb-ramp-nodata: var(--chart-other)">
+                  <div class="bb-maplegend__ramp" id="spec-leaflet-ramp"></div>
+                  <div class="bb-maplegend__key" id="spec-leaflet-sizes"></div>
+                  <div class="bb-maplegend__list" id="spec-leaflet-loops"></div>
+                </div>
+              </div>
+              <div class="bb-mapgrid__side"><div id="spec-leaflet-detail"></div></div>
+            </div>
+            <p class="bb-chart__source">Sample data; the loops are made up. Base map: Esri, HERE, Garmin, OpenStreetMap contributors.</p>
+          </figure>
+          <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>&lt;link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"&gt;
+&lt;script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"&gt;&lt;/script&gt;
+&lt;div class="bb-tilemap bb-tilemap--framed" id="map" style="--bb-tilemap-h: 26rem; --bb-tilemap-h-sm: 20rem"&gt;&lt;/div&gt;
+&lt;div class="bb-maplegend bb-maplegend--points" style="--bb-ramp-nodata: var(--chart-other)"&gt;
+  &lt;div class="bb-maplegend__ramp" id="ramp"&gt;&lt;/div&gt;
+  &lt;div class="bb-maplegend__key" id="sizes"&gt;&lt;/div&gt;
+  &lt;div class="bb-maplegend__list" id="loops"&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script type="module"&gt;
+import { leafletMap, leafletOutlines, leafletPoints, onThemeChange } from "./dist/1.2/bluebonnet-tiles.js";
+import { bins, rampLegend, markerLegend } from "./dist/1.2/bluebonnet-map.js";
+
+const { map } = leafletMap(L, "map", { onBlankClick: () =&gt; pick(null), center: [32.3, -96.63], zoom: 11 });
+const outlines = L.layerGroup().addTo(map), points = L.layerGroup().addTo(map);
+const b = bins([], { breaks: [0.4, 0.5, 0.6] });
+const r = (n) =&gt; 4 + Math.sqrt(n) * 1.4;
+function draw() {
+  const bounds = leafletOutlines(L, outlines, LOOPS.map((l) =&gt; ({
+    geometry: l.geometry, color: l.color, on: loop === "all" || loop === l.id })));
+  leafletPoints(L, points, stops, {                     // biggest first, so small ones stay on top
+    latLng: (s) =&gt; [s.lat, s.lon], radius: (s) =&gt; r(s.reports),
+    fill: (s) =&gt; b.color(s.share) ?? "var(--chart-other)", selected: (s) =&gt; s.id === picked,
+    tip: (s) =&gt; tipHTML({ title: s.name, lines: [fmt.pct(s.share) + " in bloom"] }), onPick: (s) =&gt; pick(s.id) });
+  map.fitBounds(bounds, { padding: [16, 16] });
+}
+onThemeChange(draw);                                   // token colors are read when drawn: redraw on a theme change
+rampLegend(document.getElementById("ramp"), { title: "Share of the stop in bloom", bins: b, format: pct, noData: "Not scored yet" });
+markerLegend(document.getElementById("sizes"), { title: "Circle size", sizes: { title: "Reports, 2026", values: [10, 25, 50], r, format: fmt.num } });
+&lt;/script&gt;</code></pre></div></details>
+          <p><code>leafletMap(L, el, { onBlankClick, tiles, labels, fallback, …L.map options })</code> returns <code>{ map, tiles }</code>, or writes a <code>.bb-empty</code> note and returns <code>null</code> when Leaflet didn't load. <code>leafletOutlines(L, group, shapes, { style })</code> clears <code>group</code> and draws each <code>{ geometry, color, on }</code>: strong with a faint fill when <code>on</code>, thin and faded otherwise. It returns the bounds of the strong ones for <code>map.fitBounds()</code>. <code>leafletPoints(L, group, items, { id, latLng, radius, fill, selected, tip, floating, onPick, opacity })</code> draws circle markers with a floating <code>.bb-tip</code>, an ink ring on the selected one, and a pick that doesn't reach <code>onBlankClick</code>; it returns <code>{ markers, tip }</code>. Both read token colors (<code>"var(--chart-1)"</code>) once, when they draw, so redraw them from <code>onThemeChange(fn)</code>, which returns a function that stops listening. Under the map, <code>.bb-maplegend__ramp</code> holds a <code>rampLegend()</code>, <code>.bb-maplegend__key</code> a <code>markerLegend()</code> (outlined circles are <code>.bb-markerlegend__mark--hollow</code>, the size title <code>.bb-markerlegend__subtitle</code>), and <code>.bb-maplegend__list</code> a line of keys of its own. <code>.bb-maplegend--points</code> draws the no-data key as a dot in <code>--bb-ramp-nodata</code>, and <code>.bb-tilemap--framed</code> puts a border round the map.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>leafletTiles on a plain map</h3>
+        <div class="part__demo" data-no-code>
+          <div class="bb-tilemap" id="spec-ltiles" style="--bb-tilemap-h: 18rem" role="region" aria-label="Survey area around the Texas Capitol, on Leaflet with Bluebonnet tiles"></div>
+          <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>import { leafletTiles } from "./dist/1.2/bluebonnet-tiles.js";
+const map = L.map("map", { center: [30.2747, -97.7404], zoom: 14, scrollWheelZoom: false });
+const { base, labels, stop } = leafletTiles(L, map, { maxZoom: 17 });
+L.circle([30.2747, -97.7404], { radius: 450, color: cssVar("--chart-focus"), fillOpacity: 0.15 }).addTo(map);</code></pre></div></details>
+          <p><code>leafletTiles(L, map, { labels, maxZoom, el })</code> adds Esri's light or dark gray canvas to a Leaflet map you made yourself and swaps it when the theme changes. With <code>labels</code> (the default) place names go in a pane above your layers, so the survey circle here doesn't cover the street names. It returns <code>{ base, labels, stop() }</code>. <code>leafletMap()</code> calls it for you.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Tile colors and theme changes</h3>
+        <div class="part__demo" data-no-code>
+          <ul class="bb-legend__items" id="spec-tilecolors"></ul>
+          <p class="bb-chart__note" id="spec-tilecolors-note" style="margin-top: var(--space-3)"></p>
+          <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>import { OPENFREEMAP, tileColors, onThemeChange, maplibreStyle } from "./dist/1.2/bluebonnet-tiles.js";
+const paint = () =&gt; { const c = tileColors(); /* c.land, c.water, c.road … as rgb() */ };
+paint();
+const stop = onThemeChange(paint);                     // OS setting or data-theme on &lt;html&gt;
+const style = await maplibreStyle({ url: OPENFREEMAP }); // the default; pass another OpenMapTiles style URL</code></pre></div></details>
+          <p><code>tileColors(el)</code> resolves the <code>map-*</code> tokens to the <code>rgb()</code> strings MapLibre needs; these swatches are its answer for this page, and they change when you switch the theme. <code>onThemeChange(fn)</code> calls <code>fn</code> on a change of the OS setting or of <code>data-theme</code> on <code>&lt;html&gt;</code>. <code>OPENFREEMAP</code> is the style URL <code>maplibreStyle()</code> starts from, <code id="spec-ofm" style="overflow-wrap: anywhere"></code>; the MapLibre map above passes it explicitly.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Bluebonnet is free to use in any project. Source: <code>tokens.json</code>, <code>src/components.css</code>, <code>dist/1.2/</code>. Rebuild with <code>python3 build.py</code>.
+  </footer>
+</div>
+<script type="module" src="docs/tokens.js"></script>
+<script type="module" src="docs/site.js"></script>
+<script type="module">
+import { segmented, fmt, factsHTML, tipHTML, cssVar } from "./dist/1.2/bluebonnet-report.js";
+import { basemap, bins, choropleth, continuous, rampLegend, markerLegend, mapPanel, pointLayer, pin, project } from "./dist/1.2/bluebonnet-map.js";
+import { OPENFREEMAP, tileColors, onThemeChange } from "./dist/1.2/bluebonnet-tiles.js";
+import texas from "./dist/1.2/maps/texas.js";
+import { COUNTIES, REGIONS } from "./templates/sample-data.js";
+// A script or stylesheet from a CDN, for the street maps that load when their section comes near.
+const load = (src, tag = "script") => new Promise((ok, fail) => {
+  const n = document.createElement(tag);
+  if (tag === "link") { n.rel = "stylesheet"; n.href = src; } else n.src = src;
+  n.onload = ok; n.onerror = fail; document.head.append(n);
+});
+const pct = (v) => fmt.pct(v, { digits: 0 });
+// Live Texas map: sample counties, binned share in bloom or a continuous change in peak day.
+{
+  const fips = Object.fromEntries(Object.entries(texas.counties).map(([f, c]) => [c.name, f]));
+  const rows = Object.fromEntries(COUNTIES.map((c) => [fips[c.county], c]));
+  const share = Object.fromEntries(Object.entries(rows).map(([f, c]) => [f, c.bloom]));
+  const shift = Object.fromEntries(Object.entries(rows).map(([f, c]) => [f, c.peak2026 - c.peak2025]));
+  const shareBins = bins(Object.values(share), { breaks: [0.4, 0.5, 0.6, 0.7] });
+  const shiftRamp = continuous([-12, 12], { scheme: "diverging" });
+  const days = (v) => (v === 0 ? "0" : fmt.change(v, { digits: 0 }));
+  const day = (doy) => new Date(2026, 0, doy).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const legendEl = document.getElementById("spec-map-legend");
+  let measure = "bloom";
+  const facts = (c) => factsHTML([
+    { label: "In bloom at peak", value: pct(c.bloom), note: `of ${fmt.num(c.miles, { digits: 1 })} route miles` },
+    { label: "Peak bloom", value: day(c.peak2026), note: `${Math.abs(c.peak2026 - c.peak2025)} days ${c.peak2026 < c.peak2025 ? "earlier" : "later"} than 2025` },
+    ["Reports", fmt.num(c.r2026)],
+  ]);
+  const detail = (f) => {
+    if (!f) return `<h4 class="bb-mapgrid__title">12 counties surveyed</h4><p class="bb-chart__note">Pick a county on the map for its figures.</p>`;
+    const c = rows[f];
+    return `<h4 class="bb-mapgrid__title">${texas.counties[f].name} County</h4>` + (c ? facts(c) : `<p class="bb-chart__note">Not surveyed in 2026.</p>`);
+  };
+  const cmap = choropleth(document.getElementById("spec-map"), texas, {
+    labelledby: "spec-map-title",
+    tip: (f) => {
+      const c = rows[f], title = `${texas.counties[f].name} County`;
+      if (!c) return tipHTML({ title, lines: ["Not surveyed"] });
+      return measure === "bloom" ? tipHTML({ title, value: `${pct(c.bloom)} in bloom` }) : tipHTML({ title, value: `${days(shift[f])} days`, lines: [`Peak ${day(c.peak2026)}`] });
+    },
+    panel: { el: document.getElementById("spec-map-detail"), html: detail },
+  });
+  function draw() {
+    const title = document.getElementById("spec-map-title"), note = document.getElementById("spec-map-note");
+    if (measure === "bloom") {
+      cmap.update({ value: share, scale: shareBins, legend: { el: legendEl, title: "Share of route in bloom at peak", format: pct, noData: "Not surveyed" } });
+      title.textContent = "Llano and Burnet had the most roadside in bloom at peak";
+      note.textContent = "Share of each surveyed route in bloom at peak, 2026. Hover or tap a county; click to pick it.";
+    } else {
+      cmap.update({ value: shift, scale: shiftRamp, legend: { el: legendEl, title: "Peak bloom, days vs 2025", ticks: [-12, -6, 0, 6, 12], format: days, noData: "Not surveyed" } });
+      title.textContent = "Every surveyed county peaked a week or more earlier than in 2025";
+      note.textContent = "Peak bloom day in 2026 minus 2025; negative is earlier. Continuous color, centered on no change.";
+    }
+  }
+  segmented(document.getElementById("spec-map-measure"), { onChange: (v) => { measure = v; draw(); } });
+  draw();
+}
+// Tarrant County: school districts by the share inside the county.
+{
+  const { default: tarrant } = await import("./dist/1.2/maps/tarrant.js");
+  const b = bins([], { breaks: [0.5, 0.9, 0.99] });
+  const map = basemap(document.getElementById("spec-tarrant"), tarrant, {
+    labelledby: "spec-tarrant-title",
+    tip: (id) => { const a = tarrant.areas[id]; return tipHTML({ title: a.name, lines: [`${fmt.pct(a.share, { digits: 0 })} inside the county`] }); },
+    onPick: (id) => map.select(id),
+  });
+  map.fill((id) => b.color(tarrant.areas[id].share));
+  rampLegend(document.getElementById("spec-tarrant-legend"), { title: "Share of the district in Tarrant County", bins: b, format: (v) => fmt.pct(v, { digits: 0 }), noData: false });
+}
+// Street map: MapLibre with the token style, loaded when the section comes near.
+{
+  const el = document.getElementById("spec-tiles");
+  const STOPS = { type: "FeatureCollection", features: [
+    ["Texas Capitol grounds", -97.7404, 30.2747, "62% in bloom"],
+    ["Pease Park", -97.7558, 30.2836, "48% in bloom"],
+    ["Zilker Park", -97.7726, 30.2669, "71% in bloom"],
+  ].map(([name, lon, lat, share]) => ({ type: "Feature", geometry: { type: "Point", coordinates: [lon, lat] }, properties: { name, share } })) };
+  const io = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    try {
+      await Promise.all([load("https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css", "link"), load("https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js")]);
+      const { maplibreStyle, followTheme } = await import("./dist/1.2/bluebonnet-tiles.js");
+      const map = new maplibregl.Map({ container: el, style: await maplibreStyle({ url: OPENFREEMAP }), center: [-97.757, 30.276], zoom: 13,
+        attributionControl: { compact: true }, cooperativeGestures: matchMedia("(pointer: coarse)").matches });
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+      const dots = (c) => ({ "circle-color": getComputedStyle(document.body).getPropertyValue("--chart-focus").trim(), "circle-stroke-color": c.land });
+      map.on("load", () => {
+        map.addSource("stops", { type: "geojson", data: STOPS });
+        map.addLayer({ id: "stops", type: "circle", source: "stops", paint: { "circle-radius": 7, "circle-stroke-width": 2, ...dots(tileColors()) } });
+        map.on("click", "stops", (ev) => {
+          const p = ev.features[0].properties;
+          new maplibregl.Popup({ offset: 10 }).setLngLat(ev.features[0].geometry.coordinates)
+            .setHTML(tipHTML({ title: p.name, lines: [p.share] })).addTo(map);
+        });
+        map.on("mouseenter", "stops", () => { map.getCanvas().style.cursor = "pointer"; });
+        map.on("mouseleave", "stops", () => { map.getCanvas().style.cursor = ""; });
+      });
+      window.specTiles = map;
+      followTheme(map, { onChange: (c) => Object.entries(dots(c)).forEach(([k, v]) => map.getLayer("stops") && map.setPaintProperty("stops", k, v)) });
+    } catch (err) {
+      el.innerHTML = '<p style="padding: var(--space-4)">The street map needs a network connection (MapLibre and OpenFreeMap tiles).</p>';
+    }
+  }, { rootMargin: "400px" });
+  io.observe(el);
+}
+// Points on the Texas base map: a site per sample county, placed with project(), drawn with pointLayer() and pin().
+{
+  const REGION_COLOR = Object.fromEntries(REGIONS.map((r, i) => [r, `var(--chart-${i + 1})`]));
+  const SOURCE = { volunteer: "Volunteer report", ranger: "Park ranger survey", late: "Late report, estimated" };
+  const fipsOf = Object.fromEntries(Object.entries(texas.counties).map(([f, c]) => [c.name, f]));
+  const byCounty = Object.fromEntries(COUNTIES.map((c) => [c.county, c]));
+  const SITES = [
+    ["llano", "Llano River crossing", "Llano", -98.675, 30.751, "volunteer"],
+    ["inks", "Inks Lake State Park", "Burnet", -98.369, 30.737, "ranger"],
+    ["wotb", "Washington-on-the-Brazos", "Washington", -96.156, 30.325, "ranger"],
+    ["fbg", "Fredericksburg, US 290", "Gillespie", -98.872, 30.275, "volunteer"],
+    ["blanco", "Blanco State Park", "Blanco", -98.42, 30.092, "ranger"],
+    ["bryan", "Bryan, FM 158", "Brazos", -96.33, 30.69, "late"],
+    ["ennis", "Ennis trails", "Ellis", -96.625, 32.329, "volunteer", "Ennis", true],
+    ["boerne", "Boerne, FM 474", "Kendall", -98.73, 29.8, "late"],
+    ["wimberley", "Wimberley, RR 12", "Hays", -98.098, 29.997, "volunteer"],
+    ["georgetown", "Georgetown, SH 29", "Williamson", -97.7, 30.64, "volunteer"],
+    ["wildflower", "Wildflower Center", "Travis", -97.873, 30.186, "ranger"],
+    ["corsicana", "Corsicana, SH 31", "Navarro", -96.469, 32.095, "late"],
+  ].map(([id, name, county, lon, lat, source, label = "", left = false]) => {
+    const [x, y] = project(texas.proj, lon, lat);
+    const c = byCounty[county];
+    return { id, name, county, lon, lat, source, label, left, x, y, region: c.region, reports: c.r2026, bloom: c.bloom };
+  });
+  const byId = Object.fromEntries(SITES.map((s) => [s.id, s]));
+  const OFFICE = { name: "Survey office", place: "Texas Capitol, Austin", lon: -97.7404, lat: 30.2747 };
+  let picked = null;
+  const map = basemap(document.getElementById("spec-points"), texas, {
+    labelledby: "spec-points-title",
+    interactive: false,
+    tip: (id) => {
+      if (id === "office") return tipHTML({ title: OFFICE.name, lines: [OFFICE.place] });
+      const s = byId[id];
+      return tipHTML({ title: s.name, lines: [`${s.county} County · ${s.region}`, SOURCE[s.source]] });
+    },
+    onPick: (id) => pick(id === picked ? null : id),
+  });
+  const SVG = "http://www.w3.org/2000/svg";
+  const layer = (parent) => parent.appendChild(document.createElementNS(SVG, "g"));
+  const common = { id: (d) => d.id, fill: (d) => REGION_COLOR[d.region], r: 5 };
+  pointLayer(layer(map.under), SITES.filter((s) => s.source === "volunteer"), { ...common, mark: "dot", label: (d) => d.label, labelLeft: (d) => d.left });
+  pointLayer(layer(map.under), SITES.filter((s) => s.source === "ranger"), { ...common, mark: "diamond", r: 4 });
+  pointLayer(layer(map.under), SITES.filter((s) => s.source === "late"), { ...common, mark: "ring" });
+  const [ox, oy] = map.project(OFFICE.lon, OFFICE.lat);
+  map.over.insertAdjacentHTML("beforeend", pin(ox, oy, '<rect x="-4.5" y="-4.5" width="9" height="9" style="fill:var(--ink);stroke:var(--surface);stroke-width:1.5px"/>', 'data-id="office"'));
+  const ring = layer(map.over);
+  markerLegend(document.getElementById("spec-points-regions"), { title: "Region", row: true, items: REGIONS.map((r) => ({ label: r, color: REGION_COLOR[r] })) });
+  const panel = mapPanel(document.getElementById("spec-points-detail"), { desktopClose: true, onClose: () => pick(null) });
+  const summary = () => {
+    const n = (k) => SITES.filter((s) => s.source === k).length;
+    return `<h4 class="bb-mapgrid__title">${SITES.length} survey sites</h4>` + factsHTML([
+      ["Volunteer reports", n("volunteer")],
+      ["Park ranger surveys", n("ranger")],
+      ["Late reports, estimated", n("late")],
+    ]) + `<p class="bb-chart__note">Pick a site on the map for its county's figures.</p>`;
+  };
+  function pick(id) {
+    picked = id;
+    const s = byId[id];
+    pointLayer(ring, s ? [s] : [], { mark: () => '<circle r="9" style="fill:none;stroke:var(--ink);stroke-width:2px"/>' });
+    map.select(s ? fipsOf[s.county] : null);
+    if (id === "office") panel.set(`<h4 class="bb-mapgrid__title">${OFFICE.name}</h4><p>${OFFICE.place}. Reports from all ${SITES.length} sites are checked here before they go on the map.</p>`, id);
+    else if (s) panel.set(`<h4 class="bb-mapgrid__title">${s.name}</h4>` + factsHTML([
+      ["County", `${s.county} (${s.region})`],
+      ["Source", SOURCE[s.source]],
+      { label: "County route in bloom at peak", value: pct(s.bloom) },
+      ["County reports, 2026", fmt.num(s.reports)],
+    ]), id);
+    else panel.set(summary());
+  }
+  pick(null);
+}
+// Tile colors: tileColors() for this page, redrawn by onThemeChange(); OPENFREEMAP is the default style URL.
+{
+  const list = document.getElementById("spec-tilecolors"), note = document.getElementById("spec-tilecolors-note");
+  let changes = 0;
+  const paint = () => {
+    list.innerHTML = Object.entries(tileColors()).map(([k, v]) =>
+      `<li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch: ${v}"></span>${k}</li>`).join("");
+    note.textContent = changes ? `Recolored ${changes === 1 ? "once" : changes + " times"} by onThemeChange() since the page loaded.` : "Switch the theme at the top of the page: onThemeChange() recolors these.";
+  };
+  paint();
+  onThemeChange(() => { changes++; paint(); });
+  document.getElementById("spec-ofm").textContent = OPENFREEMAP;
+}
+// Leaflet: loaded once when the section comes near, for the outlines-and-points map and the plain tiles map.
+{
+  const section = document.querySelector('[aria-labelledby="h-leaflet"]');
+  const io = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    io.disconnect();
+    try {
+      await Promise.all([load("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css", "link"), load("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js")]);
+    } catch { /* leafletMap() writes its note when L is missing */ }
+    const { leafletMap, leafletTiles, leafletOutlines, leafletPoints } = await import("./dist/1.2/bluebonnet-tiles.js");
+    const L = window.L;
+    ennis(L, { leafletMap, leafletOutlines, leafletPoints });
+    const plain = document.getElementById("spec-ltiles");
+    if (!L) { plain.innerHTML = '<p class="bb-empty">This map needs a network connection (Leaflet and Esri tiles).</p>'; return; }
+    const map = L.map(plain, { center: [30.2747, -97.7404], zoom: 14, scrollWheelZoom: false });
+    leafletTiles(L, map, { maxZoom: 17 });
+    const area = L.circle([30.2747, -97.7404], { radius: 450, weight: 2, fillOpacity: 0.15 }).addTo(map);
+    const recolor = () => area.setStyle({ color: cssVar("--chart-focus"), fillColor: cssVar("--chart-focus") });
+    recolor();
+    onThemeChange(recolor);
+  }, { rootMargin: "400px" });
+  io.observe(section);
+
+  // Three made-up survey loops near Ennis, with stops sized by reports and colored by the share in bloom.
+  function ennis(L, { leafletMap, leafletOutlines, leafletPoints }) {
+    const poly = (ring) => ({ type: "Polygon", coordinates: [[...ring, ring[0]]] });
+    const LOOPS = [
+      { id: "north", name: "North loop", color: "var(--chart-1)", geometry: poly([[-96.70, 32.36], [-96.66, 32.42], [-96.60, 32.43], [-96.56, 32.39], [-96.58, 32.35], [-96.64, 32.345]]) },
+      { id: "bardwell", name: "Lake Bardwell loop", color: "var(--chart-2)", geometry: poly([[-96.76, 32.25], [-96.72, 32.30], [-96.66, 32.305], [-96.635, 32.27], [-96.66, 32.23], [-96.72, 32.225]]) },
+      { id: "south", name: "South loop", color: "var(--chart-3)", geometry: poly([[-96.62, 32.30], [-96.56, 32.31], [-96.50, 32.28], [-96.51, 32.23], [-96.57, 32.22], [-96.61, 32.25]]) },
+    ];
+    const loopName = Object.fromEntries(LOOPS.map((l) => [l.id, l.name]));
+    const STOPS = [
+      ["n1", "FM 85 at Ensign", "north", 32.39, -96.66, 34, 0.46],
+      ["n2", "Old Ennis Road", "north", 32.37, -96.61, 21, 0.38],
+      ["n3", "Bristol Road", "north", 32.41, -96.60, 12, 0.29],
+      ["b1", "Waxahachie Creek Park", "bardwell", 32.28, -96.70, 41, 0.52],
+      ["b2", "Mott Park", "bardwell", 32.26, -96.665, 26, 0.44],
+      ["b3", "High View Park", "bardwell", 32.245, -96.72, 9, null],
+      ["s1", "Sugar Ridge Road", "south", 32.29, -96.58, 52, 0.63],
+      ["s2", "Rankin Road", "south", 32.26, -96.55, 38, 0.58],
+      ["s3", "Telico", "south", 32.24, -96.525, 17, 0.49],
+      ["s4", "FM 660", "south", 32.265, -96.595, 29, 0.55],
+    ].map(([id, name, loop, lat, lon, reports, share]) => ({ id, name, loop, lat, lon, reports, share }));
+    const b = bins([], { breaks: [0.4, 0.5, 0.6] });
+    const r = (n) => 4 + Math.sqrt(n) * 1.4;
+    const stopColor = (s) => b.color(s.share) ?? "var(--chart-other)";
+    rampLegend(document.getElementById("spec-leaflet-ramp"), { title: "Share of the stop in bloom at peak", bins: b, format: pct, noData: "Not scored yet" });
+    markerLegend(document.getElementById("spec-leaflet-sizes"), { title: "Circle size", sizes: { title: "Reports, 2026", values: [10, 25, 50], r, format: fmt.num } });
+    document.getElementById("spec-leaflet-loops").innerHTML = LOOPS.map((l) =>
+      `<span class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch: ${l.color}"></span>${l.name}</span>`).join("");
+
+    let loop = "all", picked = null;
+    const lm = leafletMap(L, "spec-leaflet", { onBlankClick: () => pick(null), center: [32.3, -96.63], zoom: 11 });
+    const panel = mapPanel(document.getElementById("spec-leaflet-detail"), { desktopClose: true, onClose: () => pick(null) });
+    if (!lm) { panel.set(`<p class="bb-chart__note">The stops are listed here when the map loads.</p>`); return; }
+    const { map } = lm;
+    const outlines = L.layerGroup().addTo(map), points = L.layerGroup().addTo(map);
+    const shown = () => STOPS.filter((s) => loop === "all" || s.loop === loop);
+    const detail = () => {
+      const s = STOPS.find((d) => d.id === picked);
+      if (s) return `<h4 class="bb-mapgrid__title">${s.name}</h4>` + factsHTML([
+        { label: "Loop", value: loopName[s.loop], swatch: LOOPS.find((l) => l.id === s.loop).color },
+        ["In bloom at peak", s.share == null ? "Not scored yet" : pct(s.share)],
+        ["Reports, 2026", fmt.num(s.reports)],
+      ]);
+      const list = shown(), scored = list.filter((d) => d.share != null);
+      const best = scored.reduce((a, d) => (d.share > a.share ? d : a), scored[0]);
+      return `<h4 class="bb-mapgrid__title">${loop === "all" ? "Three loops" : loopName[loop]}</h4>` + factsHTML([
+        ["Stops", list.length],
+        ["Reports, 2026", fmt.num(list.reduce((a, d) => a + d.reports, 0))],
+        { label: "Most in bloom", value: pct(best.share), note: best.name },
+      ]) + `<p class="bb-chart__note">Click a stop for its figures.</p>`;
+    };
+    function draw(refit) {
+      const bounds = leafletOutlines(L, outlines, LOOPS.map((l) => ({ geometry: l.geometry, color: l.color, on: loop === "all" || loop === l.id })));
+      leafletPoints(L, points, shown().sort((a, c) => c.reports - a.reports), {
+        latLng: (s) => [s.lat, s.lon], radius: (s) => r(s.reports), fill: stopColor, selected: (s) => s.id === picked,
+        tip: (s) => tipHTML({ title: s.name, lines: [loopName[s.loop], s.share == null ? "Not scored yet" : `${pct(s.share)} in bloom`, `${s.reports} reports`] }),
+        onPick: (s) => pick(s.id === picked ? null : s.id),
+      });
+      if (refit && bounds) { map.invalidateSize(); map.fitBounds(bounds, { padding: [16, 16], animate: false }); }
+    }
+    function pick(id) {
+      picked = id;
+      draw(false);
+      panel.set(detail(), id);
+    }
+    segmented(document.getElementById("spec-leaflet-loop"), { onChange: (v) => {
+      loop = v;
+      if (picked && !shown().some((s) => s.id === picked)) picked = null;
+      draw(true); panel.set(detail(), picked);
+    } });
+    draw(true);
+    panel.set(detail());
+    onThemeChange(() => draw(false));
+  }
+}
+</script>
+</body>
+</html>

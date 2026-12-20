@@ -1,14 +1,15 @@
-/* Specimen page behavior: live components with code, the states matrix, contrast checks,
-   do and don't pairs, the map specimen and the template previews. Needs React and dist/bluebonnet.js. */
+/* Live React specimens for the documentation pages: components with code and the states matrix
+   (components.html), contrast checks and do and don't pairs (foundations.html). Needs React and dist/1.2/bluebonnet.js. */
 (function () {
   "use strict";
-  var host = document.getElementById("components");
+  var host = document.getElementById("components") || document.getElementById("guidance");
   if (!window.React || !window.Bluebonnet) {
-    host.textContent = "React didn't load, so the live components can't render. Check your connection to cdnjs.cloudflare.com.";
+    if (host) host.textContent = "React didn't load, so the live components can't render. Check your connection to cdnjs.cloudflare.com.";
     return;
   }
   var B = window.Bluebonnet, h = React.createElement, useState = React.useState;
-  var root = function (id) { return ReactDOM.createRoot(document.getElementById(id)); };
+  // Mount only what this page has room for: components and states, or contrast and guidance.
+  var root = function (id) { var n = document.getElementById(id); return n ? ReactDOM.createRoot(n) : { render: function () {} }; };
   function stopLinks(e) { var a = e.target.closest && e.target.closest("a"); if (a && /^#?$/.test(a.getAttribute("href") || "")) e.preventDefault(); }
 
   /* ---------- Code snippets ---------- */
@@ -89,14 +90,14 @@
       h("form", { className: "stack", onSubmit: function (e) { e.preventDefault(); } },
         h(B.Select, { label: "County", placeholder: "Choose a county", hint: "Where you saw the bloom.", options: ["Llano", "Burnet", "Blanco", "Gillespie", "Washington"] }),
         h(B.Field, { label: "Patch size (acres)", value: acres, onChange: function (e) { setAcres(e.target.value); }, inputMode: "decimal", placeholder: "2.5", error: bad ? "Enter a number above 0." : undefined }),
-        h(B.Choice, { label: "Email me when peak bloom is reported", defaultChecked: true }),
+        h(B.Choice, { label: "Email me when peak bloom is reported", hint: "At most one email a week, Mar to May.", defaultChecked: true }),
         h("div", { className: "row", role: "radiogroup", "aria-label": "Bloom stage" },
           h(B.Choice, { type: "radio", name: "stage", label: "Budding" }),
           h(B.Choice, { type: "radio", name: "stage", label: "Peak", defaultChecked: true })),
         h("div", { className: "row" }, h(B.Button, { type: "submit" }, "Save sighting"))),
       h(Snippet, {
-        react: '<Select label="County" placeholder="Choose a county"\n  hint="Where you saw the bloom."\n  options={["Llano", "Burnet", "Blanco"]} />\n\n<Field label="Patch size (acres)" inputMode="decimal"\n  error={bad ? "Enter a number above 0." : undefined} />\n\n<Choice label="Email me when peak bloom is reported" defaultChecked />\n<Choice type="radio" name="stage" label="Peak" />',
-        html: '<div class="bb-field">\n  <label class="bb-field__label" for="county">County</label>\n  <select class="bb-field__control bb-select" id="county">\n    <option>Llano</option><option>Burnet</option>\n  </select>\n</div>\n\n<div class="bb-field bb-field--invalid">\n  <label class="bb-field__label" for="acres">Patch size (acres)</label>\n  <input class="bb-field__control" id="acres" aria-invalid="true" aria-describedby="acres-err">\n  <p class="bb-field__error" id="acres-err">Enter a number above 0.</p>\n</div>\n\n<label class="bb-choice">\n  <input type="checkbox" checked>\n  <span class="bb-choice__text">Email me when peak bloom is reported</span>\n</label>'
+        react: '<Select label="County" placeholder="Choose a county"\n  hint="Where you saw the bloom."\n  options={["Llano", "Burnet", "Blanco"]} />\n\n<Field label="Patch size (acres)" inputMode="decimal"\n  error={bad ? "Enter a number above 0." : undefined} />\n\n<Choice label="Email me when peak bloom is reported"\n  hint="At most one email a week, Mar to May." defaultChecked />\n<Choice type="radio" name="stage" label="Peak" />',
+        html: '<div class="bb-field">\n  <label class="bb-field__label" for="county">County</label>\n  <select class="bb-field__control bb-select" id="county">\n    <option>Llano</option><option>Burnet</option>\n  </select>\n</div>\n\n<div class="bb-field bb-field--invalid">\n  <label class="bb-field__label" for="acres">Patch size (acres)</label>\n  <input class="bb-field__control" id="acres" aria-invalid="true" aria-describedby="acres-err">\n  <p class="bb-field__error" id="acres-err">Enter a number above 0.</p>\n</div>\n\n<label class="bb-choice">\n  <input type="checkbox" checked>\n  <span class="bb-choice__text">Email me when peak bloom is reported</span>\n  <span class="bb-choice__hint">At most one email a week, Mar to May.</span>\n</label>'
       }));
   }
 
@@ -131,32 +132,57 @@
       }));
   }
 
-  function OverlaysPanel() {
+  function OverlaysPanel(p) {
     var d = useState(false), open = d[0], setOpen = d[1];
-    var t = useState([]), toasts = t[0], setToasts = t[1];
-    var seq = React.useRef(0);
-    function push(item) { setToasts(function (list) { return list.concat([Object.assign({ id: ++seq.current }, item)]).slice(-3); }); }
-    function drop(id) { setToasts(function (list) { return list.filter(function (x) { return x.id !== id; }); }); }
-    return h(Panel, { title: "Dialog, tooltip, popover and toast" },
+    return h(Panel, { title: "Dialog, tooltip and popover" },
       h("div", { className: "stack" },
         h("div", { className: "row" },
           h(B.Button, { variant: "danger", onClick: function () { setOpen(true); } }, "Delete report…"),
-          h(B.Tooltip, { text: "Opens in a new tab" }, h(B.Button, { variant: "secondary" }, "Field map")),
+          h(B.Tooltip, { text: "Opens in a new tab" }, h(B.Button, { variant: "secondary" }, "Field map"))),
+        h("div", { className: "row row--between" },
           h(B.Popover, { label: "Filters" },
             h("p", { style: { margin: "0 0 var(--space-3)" } }, h("strong", null, "Show reports from")),
-            h(B.Choice, { label: "This week", defaultChecked: true }), h(B.Choice, { label: "Last week" }))),
-        h("div", { className: "row" },
-          h(B.Button, { variant: "quiet", onClick: function () { push({ tone: "success", title: "Report saved", message: "Llano County, 2.5 acres." }); } }, "Success toast"),
-          h(B.Button, { variant: "quiet", onClick: function () { push({ tone: "danger", title: "Upload failed", message: "The photo is larger than 20 MB.", action: { label: "Try again", onClick: function () {} }, duration: 0 }); } }, "Error toast"),
-          h(B.Button, { variant: "quiet", onClick: function () { push({ tone: "info", title: "Peak bloom update", message: "Burnet County moved to peak." }); } }, "Info toast"))),
+            h(B.Choice, { label: "This week", defaultChecked: true }), h(B.Choice, { label: "Last week" })),
+          h(B.Popover, { label: "Columns", align: "end", variant: "quiet" },
+            h("p", { style: { margin: "0 0 var(--space-3)" } }, h("strong", null, "Show columns")),
+            h(B.Choice, { label: "Stage", defaultChecked: true }), h(B.Choice, { label: "Route miles", hint: "Surveyed this week" }))),
+        h("small", null, "A popover at the right edge opens leftward with align=\"end\", so it stays on screen.")),
       h(B.Dialog, { open: open, onClose: function () { setOpen(false); }, title: "Delete this report?",
         actions: [h(B.Button, { key: "c", variant: "quiet", onClick: function () { setOpen(false); } }, "Keep report"),
-          h(B.Button, { key: "d", variant: "danger", onClick: function () { setOpen(false); push({ tone: "success", title: "Report deleted" }); } }, "Delete report")] },
+          h(B.Button, { key: "d", variant: "danger", onClick: function () { setOpen(false); p.push({ tone: "success", title: "Report deleted" }); } }, "Delete report")] },
         h("p", null, "The Llano County sighting from Mar 30 and its photo will be removed. You can't undo this.")),
-      h(B.Toaster, { toasts: toasts, onDismiss: drop }),
       h(Snippet, {
-        react: '<Button variant="danger" onClick={() => setOpen(true)}>Delete report…</Button>\n<Dialog open={open} onClose={() => setOpen(false)} title="Delete this report?"\n  actions={<>\n    <Button variant="quiet" onClick={() => setOpen(false)}>Keep report</Button>\n    <Button variant="danger" onClick={remove}>Delete report</Button>\n  </>}>\n  <p>The sighting and its photo will be removed.</p>\n</Dialog>\n\n<Tooltip text="Opens in a new tab"><Button variant="secondary">Field map</Button></Tooltip>\n\n<Popover label="Filters">…</Popover>\n\n// Keep toasts in state; the Toaster renders them and each one dismisses itself.\n<Toaster toasts={toasts} onDismiss={(id) => drop(id)} />',
-        html: '<dialog class="bb-dialog" id="confirm" aria-labelledby="confirm-title">\n  <div class="bb-dialog__head"><h2 class="bb-dialog__title" id="confirm-title">Delete this report?</h2></div>\n  <div class="bb-dialog__body"><p>The sighting and its photo will be removed.</p></div>\n  <form class="bb-dialog__foot" method="dialog">\n    <button class="bb-btn bb-btn--quiet" value="cancel">Keep report</button>\n    <button class="bb-btn bb-btn--danger" value="delete">Delete report</button>\n  </form>\n</dialog>\n<button class="bb-btn bb-btn--danger" onclick="confirm.showModal()">Delete report…</button>\n\n<span class="bb-tooltip">\n  <button class="bb-btn bb-btn--secondary" aria-describedby="tip1">Field map</button>\n  <span class="bb-tooltip__tip" role="tooltip" id="tip1">Opens in a new tab</span>\n</span>\n\n<div class="bb-popover">\n  <button class="bb-btn bb-btn--secondary" aria-expanded="false" aria-controls="filters">Filters</button>\n  <div class="bb-popover__panel" id="filters" role="dialog" aria-label="Filters" hidden>…</div>\n</div>\n<!-- Toggle aria-expanded and hidden in script; close on Escape and outside click. -->\n\n<div class="bb-toaster" aria-live="polite">\n  <div class="bb-toast bb-toast--success" role="status">\n    <svg class="bb-toast__icon" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">…</svg>\n    <div><p class="bb-toast__title">Report saved</p><p class="bb-toast__body">Llano County, 2.5 acres.</p></div>\n    <button class="bb-toast__close" aria-label="Dismiss">×</button>\n  </div>\n</div>'
+        react: '<Button variant="danger" onClick={() => setOpen(true)}>Delete report…</Button>\n<Dialog open={open} onClose={() => setOpen(false)} title="Delete this report?"\n  actions={<>\n    <Button variant="quiet" onClick={() => setOpen(false)}>Keep report</Button>\n    <Button variant="danger" onClick={remove}>Delete report</Button>\n  </>}>\n  <p>The sighting and its photo will be removed.</p>\n</Dialog>\n\n<Tooltip text="Opens in a new tab"><Button variant="secondary">Field map</Button></Tooltip>\n\n<Popover label="Filters">…</Popover>\n// At the right edge: the panel lines up with the button\'s right side.\n<Popover label="Columns" align="end" variant="quiet">…</Popover>',
+        html: '<dialog class="bb-dialog" id="confirm" aria-labelledby="confirm-title">\n  <div class="bb-dialog__head"><h2 class="bb-dialog__title" id="confirm-title">Delete this report?</h2></div>\n  <div class="bb-dialog__body"><p>The sighting and its photo will be removed.</p></div>\n  <form class="bb-dialog__foot" method="dialog">\n    <button class="bb-btn bb-btn--quiet" value="cancel">Keep report</button>\n    <button class="bb-btn bb-btn--danger" value="delete">Delete report</button>\n  </form>\n</dialog>\n<button class="bb-btn bb-btn--danger" onclick="confirm.showModal()">Delete report…</button>\n\n<span class="bb-tooltip">\n  <button class="bb-btn bb-btn--secondary" aria-describedby="tip1">Field map</button>\n  <span class="bb-tooltip__tip" role="tooltip" id="tip1">Opens in a new tab</span>\n</span>\n\n<div class="bb-popover">\n  <button class="bb-btn bb-btn--secondary" aria-expanded="false" aria-controls="filters">Filters</button>\n  <div class="bb-popover__panel" id="filters" role="dialog" aria-label="Filters" hidden>…</div>\n</div>\n<div class="bb-popover bb-popover--end">\n  <button class="bb-btn bb-btn--quiet" aria-expanded="false" aria-controls="cols">Columns</button>\n  <div class="bb-popover__panel" id="cols" role="dialog" aria-label="Columns" hidden>…</div>\n</div>\n<!-- Toggle aria-expanded and hidden in script; close on Escape and outside click. -->'
+      }));
+  }
+
+  var STATIC_TOASTS = [
+    { id: "s1", tone: "success", title: "Report saved", message: "Llano County, 2.5 acres.", action: "Undo" },
+    { id: "s2", tone: "warning", title: "Photo has no location", message: "Add the county by hand before you send it." },
+    { id: "s3", tone: "danger", title: "Upload failed", message: "The photo is larger than 20 MB.", action: "Try again" }
+  ];
+  function ToastsPanel(p) {
+    var s = useState(STATIC_TOASTS.map(function (t) { return t.id; })), shown = s[0], setShown = s[1];
+    function raise(tone, title, message, extra) { return function () { p.push(Object.assign({ tone: tone, title: title, message: message }, extra)); }; }
+    return h(Panel, { title: "Toasts" },
+      h("div", { className: "stack" },
+        h("div", { className: "row" },
+          h(B.Button, { variant: "quiet", onClick: raise("info", "Peak bloom update", "Burnet County moved to peak.") }, "Info"),
+          h(B.Button, { variant: "quiet", onClick: raise("success", "Report saved", "Llano County, 2.5 acres.") }, "Success"),
+          h(B.Button, { variant: "quiet", onClick: raise("warning", "Photo has no location", "Add the county by hand before you send it.") }, "Warning"),
+          h(B.Button, { variant: "quiet", onClick: raise("danger", "Upload failed", "The photo is larger than 20 MB.", { action: { label: "Try again", onClick: function () {} }, duration: 0 }) }, "Error")),
+        h("small", null, "The buttons raise toasts at the bottom right; they leave after 6 seconds, the error stays. In place, as they look:"),
+        h("div", { className: "stack", style: { gap: "var(--space-2)" } },
+          STATIC_TOASTS.filter(function (t) { return shown.indexOf(t.id) >= 0; }).map(function (t) {
+            return h(B.Toast, { key: t.id, tone: t.tone, title: t.title, duration: 0,
+              action: t.action ? { label: t.action, onClick: function () {} } : undefined,
+              onDismiss: function () { setShown(function (list) { return list.filter(function (x) { return x !== t.id; }); }); } }, t.message);
+          }),
+          shown.length < STATIC_TOASTS.length ? h("div", null, h(B.Button, { size: "sm", variant: "secondary", onClick: function () { setShown(STATIC_TOASTS.map(function (t) { return t.id; })); } }, "Show them again")) : null)),
+      h(Snippet, {
+        react: '// Keep toasts in state; the Toaster renders them and each one dismisses itself.\nconst [toasts, setToasts] = useState([]);\nconst push = (t) => setToasts((list) => [...list, { id: Date.now(), ...t }]);\n<Button onClick={() => push({ tone: "warning", title: "Photo has no location",\n  message: "Add the county by hand before you send it." })}>Send</Button>\n<Toaster toasts={toasts} onDismiss={(id) => setToasts((l) => l.filter((t) => t.id !== id))} />\n\n// One toast on its own. duration={0} keeps it until dismissed; hover and focus pause the timer.\n<Toast tone="danger" title="Upload failed" duration={0} onDismiss={close}\n  action={{ label: "Try again", onClick: retry }}>\n  The photo is larger than 20 MB.\n</Toast>',
+        html: '<div class="bb-toaster" aria-live="polite">\n  <div class="bb-toast bb-toast--danger" role="alert">\n    <svg class="bb-toast__icon" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">…</svg>\n    <div>\n      <p class="bb-toast__title">Upload failed</p>\n      <p class="bb-toast__body">The photo is larger than 20 MB.</p>\n      <div class="bb-toast__actions"><button class="bb-btn bb-btn--quiet bb-btn--sm">Try again</button></div>\n    </div>\n    <button class="bb-toast__close" aria-label="Dismiss">×</button>\n  </div>\n</div>\n<!-- Tones: bb-toast--success, --warning, --danger; none for info. role="alert" for warning and danger, "status" otherwise. -->'
       }));
   }
 
@@ -182,13 +208,16 @@
 
   function DataPanel() {
     var s = useState(true), loading = s[0], setLoading = s[1];
-    return h(Panel, { title: "Stat strip, skeleton and legend", wide: true },
+    var PEAKS = [97, 95, 99, 94, 96, 93, 101, 95, 98, 92, 96, 104, 99, 103, 100, 94, 91, 95, 97, 93, 92, 96, 94, 90, 91, 92, 86];
+    return h(Panel, { title: "Stat strip, sparkline, skeleton and legend", wide: true },
       h("div", { className: "stack" },
         h(B.StatStrip, { label: "Spring 2026 at a glance" },
           h(B.Stat, { label: "Median peak bloom", value: "Mar 27", compare: h(React.Fragment, null, h("b", null, "10 days"), " before the Apr 6 average"), focus: true, spark: { values: [97, 95, 99, 94, 96, 93, 101, 95, 98, 92, 96, 104, 99, 103, 100, 94, 91, 95, 97, 93, 92, 96, 94, 90, 91, 92, 86], label: "Peak day since 2000", band: [92, 100] } }),
           h(B.Stat, { label: "Reports filed", value: "1,030", delta: "+24% from 828 in 2025", trend: "up" }),
           h(B.Stat, { label: "Route in bloom at peak", value: "55%", meter: { value: 0.55, ref: 0.45 }, compare: h(React.Fragment, null, "Line marks the ", h("b", null, "45%"), " typical year") }),
           h(B.Stat, { label: "Road closures", value: "3", delta: "2 more than last week", trend: "up", tone: "danger", note: "Burnet and Llano counties" })),
+        h("p", { style: { margin: 0 } }, "Peak day since 2000 ", h(B.Sparkline, { values: PEAKS, label: "Peak day of year, 2000 to 2026", band: [92, 100] }),
+          " drifted earlier; reports per week this spring ", h(B.Sparkline, { values: [12, 40, 96, 188, 251, 214, 132, 64, 33], label: "Reports per week, Mar 1 to Apr 26", min: 0, dot: false }), " peaked the week of Mar 29."),
         h("div", { className: "skel-demo" },
           h("div", { className: "row" }, h(B.Choice, { label: "Show loading state", checked: loading, onChange: function (e) { setLoading(e.target.checked); } })),
           h("div", { className: "skel-card", "aria-busy": loading ? "true" : "false" },
@@ -199,8 +228,8 @@
           h(B.Legend, { title: "Bloom stage", items: [{ label: "Budding", color: "var(--chart-1)" }, { label: "Peak", color: "var(--chart-2)" }, { label: "Gone to seed", color: "var(--chart-3)" }], noData: "No report" }),
           h(B.Legend, { title: "Share of roadside in bloom", ramp: [1, 2, 3, 4, 5, 6, 7].map(function (i) { return "var(--chart-seq-" + i + ")"; }), min: "0%", max: "100%", noData: "No report" }))),
       h(Snippet, {
-        react: '<StatStrip label="Spring 2026 at a glance">\n  <Stat label="Median peak bloom" value="Mar 27" focus\n    compare={<><b>10 days</b> before the Apr 6 average</>}\n    spark={{ values: peaks, label: "Peak day since 2000", band: [92, 100] }} />\n  <Stat label="Route in bloom at peak" value="55%"\n    meter={{ value: 0.55, ref: 0.45 }} compare="Line marks the 45% typical year" />\n  <Stat label="Reports filed" value="1,030" delta="+24% from 828 in 2025" trend="up" />\n</StatStrip>\n\n// Skeletons are decorative. Put aria-busy on the region that is loading.\n<div aria-busy={loading}>\n  {loading ? <Skeleton lines={3} /> : <Report />}\n</div>\n\n<Legend title="Bloom stage" noData="No report"\n  items={[{ label: "Peak", color: "var(--chart-2)" }]} />\n<Legend title="Share in bloom" min="0%" max="100%"\n  ramp={["var(--chart-seq-1)", /* … */ "var(--chart-seq-7)"]} />',
-        html: '<div class="bb-stats">\n  <div class="bb-stat is-focus">\n    <p class="bb-stat__label">Median peak bloom</p>\n    <p class="bb-stat__value">Mar 27</p>\n    <p class="bb-stat__compare"><b>10 days</b> before the Apr 6 average</p>\n    <span class="bb-stat__spark">${sparkline(peaks, { label: "…" })}</span>\n  </div>\n  <div class="bb-stat">\n    <p class="bb-stat__label">Route in bloom at peak</p>\n    <p class="bb-stat__value">55%</p>\n    <span class="bb-stat__meter" style="--v:.55; --ref:.45" aria-hidden="true"></span>\n    <p class="bb-stat__compare">Line marks the <b>45%</b> typical year</p>\n  </div>\n</div>\n\n<div aria-busy="true">\n  <span class="bb-skeleton bb-skeleton--text" aria-hidden="true"></span>\n  <span class="bb-skeleton bb-skeleton--circle" style="width:48px;height:48px" aria-hidden="true"></span>\n</div>\n\n<div class="bb-legend">\n  <p class="bb-legend__title">Bloom stage</p>\n  <ul class="bb-legend__items">\n    <li class="bb-legend__item"><span class="bb-legend__swatch" style="background:var(--chart-2)"></span>Peak</li>\n  </ul>\n</div>\n<div class="bb-legend">\n  <p class="bb-legend__title">Share of roadside in bloom</p>\n  <div class="bb-legend__ramp"><i style="background:var(--chart-seq-1)"></i>…</div>\n  <div class="bb-legend__ends"><span>0%</span><span>100%</span></div>\n</div>'
+        react: '<StatStrip label="Spring 2026 at a glance">\n  <Stat label="Median peak bloom" value="Mar 27" focus\n    compare={<><b>10 days</b> before the Apr 6 average</>}\n    spark={{ values: peaks, label: "Peak day since 2000", band: [92, 100] }} />\n  <Stat label="Route in bloom at peak" value="55%"\n    meter={{ value: 0.55, ref: 0.45 }} compare="Line marks the 45% typical year" />\n  <Stat label="Reports filed" value="1,030" delta="+24% from 828 in 2025" trend="up" />\n</StatStrip>\n\n// In a sentence: values, an optional normal band, no end dot with dot={false}.\n<Sparkline values={peaks} label="Peak day of year, 2000 to 2026" band={[92, 100]} />\n\n// Skeletons are decorative. Put aria-busy on the region that is loading.\n<div aria-busy={loading}>\n  {loading ? <Skeleton lines={3} /> : <Report />}\n</div>\n\n<Legend title="Bloom stage" noData="No report"\n  items={[{ label: "Peak", color: "var(--chart-2)" }]} />\n<Legend title="Share in bloom" min="0%" max="100%"\n  ramp={["var(--chart-seq-1)", /* … */ "var(--chart-seq-7)"]} />',
+        html: '<div class="bb-stats">\n  <div class="bb-stat is-focus">\n    <p class="bb-stat__label">Median peak bloom</p>\n    <p class="bb-stat__value">Mar 27</p>\n    <p class="bb-stat__compare"><b>10 days</b> before the Apr 6 average</p>\n    <span class="bb-stat__spark">${sparkline(peaks, { label: "…" })}</span>\n  </div>\n  <div class="bb-stat">\n    <p class="bb-stat__label">Route in bloom at peak</p>\n    <p class="bb-stat__value">55%</p>\n    <span class="bb-stat__meter" style="--v:.55; --ref:.45" aria-hidden="true"></span>\n    <p class="bb-stat__compare">Line marks the <b>45%</b> typical year</p>\n  </div>\n</div>\n\n<!-- sparkline() in bluebonnet-report.js writes the same SVG. -->\n<svg class="bb-spark" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label="Peak day of year, 2000 to 2026">\n  <rect class="bb-spark__band" x="0" width="100" y="9.4" height="7.4"></rect>\n  <path d="M2,8.9L5.7,10.7…"></path><circle cx="98" cy="22" r="2.5"></circle>\n</svg>\n\n<div aria-busy="true">\n  <span class="bb-skeleton bb-skeleton--text" aria-hidden="true"></span>\n  <span class="bb-skeleton bb-skeleton--circle" style="width:48px;height:48px" aria-hidden="true"></span>\n</div>\n\n<div class="bb-legend">\n  <p class="bb-legend__title">Bloom stage</p>\n  <ul class="bb-legend__items">\n    <li class="bb-legend__item"><span class="bb-legend__swatch" style="background:var(--chart-2)"></span>Peak</li>\n  </ul>\n</div>\n<div class="bb-legend">\n  <p class="bb-legend__title">Share of roadside in bloom</p>\n  <div class="bb-legend__ramp"><i style="background:var(--chart-seq-1)"></i>…</div>\n  <div class="bb-legend__ends"><span>0%</span><span>100%</span></div>\n</div>'
       }));
   }
 
@@ -227,7 +256,13 @@
   }
 
   function Components() {
-    return h(React.Fragment, null, h(ReportPanel), h(DataPanel), h(ButtonsPanel), h(BadgesPanel), h(FormPanel), h(OverlaysPanel), h(TablePanel), h(NavPanel));
+    // One Toaster for the page: the toast buttons and the dialog's "Report deleted" both raise into it.
+    var t = useState([]), toasts = t[0], setToasts = t[1];
+    var seq = React.useRef(0);
+    function push(item) { setToasts(function (list) { return list.concat([Object.assign({ id: ++seq.current }, item)]).slice(-3); }); }
+    function drop(id) { setToasts(function (list) { return list.filter(function (x) { return x.id !== id; }); }); }
+    return h(React.Fragment, null, h(ReportPanel), h(DataPanel), h(ButtonsPanel), h(BadgesPanel), h(FormPanel), h(OverlaysPanel, { push: push }), h(ToastsPanel, { push: push }), h(TablePanel), h(NavPanel),
+      h(B.Toaster, { toasts: toasts, onDismiss: drop }));
   }
   root("components").render(h(Components));
 
@@ -363,70 +398,9 @@
       h(Card, { good: false, text: "Color alone fails for one in twelve men and in bright sun." }, h("div", { className: "row" }, h("span", { className: "bb-legend__swatch", style: { background: "var(--success)", width: 18, height: 18 } }), h("span", { className: "bb-legend__swatch", style: { background: "var(--danger)", width: 18, height: 18 } }))));
   }
 
-  /* ---------- Map tokens (the live map is in index.html) ---------- */
-  function MapTokens(p) {
-    var theme = "light";
-    return h("div", { className: "map-tokens" }, p.tokens.color.tokens.filter(function (t) { return /^map-/.test(t.name); }).map(function (t) {
-      return h("div", { key: t.name, className: "map-token" },
-        h("span", { className: "map-token__chip", style: { background: "var(--" + t.name + ")" } }),
-        h("div", null, h("code", null, t.name), h("div", { className: "sw__use" }, t.usage.replace(/`/g, ""))));
-    }));
-  }
-
-  /* ---------- Template previews ---------- */
-  function setupTemplates() {
-    var frame = document.getElementById("tpl-frame"), stage = document.getElementById("tpl-stage");
-    if (!frame) return;
-    function sync() {
-      try {
-        var d = frame.contentDocument && frame.contentDocument.documentElement, r = document.documentElement;
-        if (!d) return;
-        ["data-theme", "data-density"].forEach(function (a) { if (r.hasAttribute(a)) d.setAttribute(a, r.getAttribute(a)); else d.removeAttribute(a); });
-      } catch (e) {}
-    }
-    frame.addEventListener("load", sync);
-    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-density"] });
-    function pick(groupId, attr, apply) {
-      var group = document.getElementById(groupId);
-      group.addEventListener("click", function (e) {
-        var b = e.target.closest("button"); if (!b) return;
-        group.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        apply(b.getAttribute(attr));
-      });
-    }
-    pick("tpl-pick", "data-tpl", function (v) { frame.src = "templates/" + v + ".html"; });
-    pick("tpl-size", "data-w", function (v) { stage.style.setProperty("--tpl-w", v); });
-  }
-
-  /* ---------- Changelog ---------- */
-  function setupChangelog() {
-    var box = document.getElementById("changelog");
-    if (!box) return;
-    fetch("CHANGELOG.md").then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (md) {
-      box.textContent = "";
-      var list = null;
-      function inline(el, text) {
-        text.split(/(`[^`]+`|\*\*[^*]+\*\*)/).forEach(function (part) {
-          if (/^`.*`$/.test(part)) { var c = document.createElement("code"); c.textContent = part.slice(1, -1); el.appendChild(c); }
-          else if (/^\*\*.*\*\*$/.test(part)) { var b = document.createElement("strong"); inline(b, part.slice(2, -2)); el.appendChild(b); }
-          else el.appendChild(document.createTextNode(part));
-        });
-      }
-      md.split("\n").forEach(function (line) {
-        var m;
-        if ((m = /^## (.+)/.exec(line))) { list = null; var h3 = document.createElement("h3"); inline(h3, m[1]); box.appendChild(h3); }
-        else if ((m = /^- (.+)/.exec(line))) { if (!list) { list = document.createElement("ul"); box.appendChild(list); } var li = document.createElement("li"); inline(li, m[1]); list.appendChild(li); }
-        else if (line.trim() && !/^# /.test(line)) { list = null; var p = document.createElement("p"); inline(p, line); box.appendChild(p); }
-      });
-    }).catch(function () { box.textContent = "Couldn't load CHANGELOG.md."; });
-  }
-
   /* ---------- Boot ---------- */
   fetch("tokens.json").then(function (r) { return r.json(); }).then(function (tokens) {
     root("contrast").render(h(Contrast, { tokens: tokens }));
-    root("map-tokens").render(h(MapTokens, { tokens: tokens }));
-  }).catch(function () { document.getElementById("contrast").textContent = "Couldn't load tokens.json. Open this page through a web server, not as a file."; });
+  }).catch(function () { var c = document.getElementById("contrast"); if (c) c.textContent = "Couldn't load tokens.json. Open this page through a web server, not as a file."; });
   root("guidance").render(h(Guidance));
-  setupTemplates();
-  setupChangelog();
 })();

@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.2 fixes found while building the demos · Dec 20, 2026
+
+- `pointLayer()`: `mark: "ring"` drew nothing; it's now hollow, and `fill` colors its outline. Marks with no `fill`
+  or `className` take `--chart-1` with a `--surface` halo (`.bb-map__point`, `.bb-map__ring`, zero specificity).
+- `scatterChart()`: with `r` as a function the focus dot got a NaN radius and vanished; it's now `r(d) + 3`.
+- `endLabels()` takes `domain`, and `seriesLines()` passes its axis and a new `gap`, so the focus and reference
+  labels no longer crowd when those lines finish close together.
+- New `nudgeDepth(material, share)` in `bluebonnet-3d.js` draws point sprites 1% nearer the camera, so dots sitting
+  on a roof or the ground keep their lower half in a tilted view.
+- `canvasStage()` doc comment: the design-units `setTransform` example now includes the `ox`/`oy` offset.
+- `.bb-bars__bar > i` sizing is scoped to `.bb-bars--stacked`. `.bb-bars__ref` now places a `.bb-dot` or a new
+  `.bb-bars__mark` tick at `--at` along the bar, with a halo.
+- `.is-muted` grays a row's `th[scope="row"]` too.
+- `.bb-table--sticky` sticks the whole `thead`, so a `.bb-table__groups` row and the column heads stay stacked;
+  groups cells scroll sideways with their columns instead of sticking over the next group.
+- `.bb-controls--sticky` takes `--bb-controls-bg`, which `.bb-panel` sets to `--surface-raised`.
+
+## 1.2 docs split into pages, a live demo for everything · Dec 19, 2026
+
+- The one long specimen page is now twelve: an overview (`index.html`) and pages for foundations, components,
+  report parts, tables and bars, controls, charts, maps, explainers and 3D, templates, code and the changelog.
+  They share a header (`docs/nav.js`, a `.bb-nav` list that scrolls sideways on phones), the theme and density
+  switches, an on-this-page list and the code under each specimen (`docs/site.js`). Links to the old
+  `index.html#h-…` sections forward to the page each moved to.
+- Every export of `dist/1.2/*.js` is now called in live page code, and every `bb-` class renders on some page:
+  new demos for the canvas and 3D kits (a canvas explainer with a camera move, a lazy three.js county map), the
+  chart recipes (`areaChart`, `stackedColumns`, `seriesLines`, `scatterChart`, `multiples`, `hatch`, `pointLine`,
+  `figureData`/`figurePNG`), a live `sankey()`, `pointLayer`/`pin` and Leaflet street maps, `stackedBars`,
+  `sortHeaders`, CSV and JSON helpers, `urlState`/`bindControls`/`yearPicker`/`tabs`, stats, alerts, rules,
+  print helpers, the social card, toasts, and `splitLines`/`parseRanges` on the code page.
+- `showcase.js` now only draws the React specimens; template previews and the changelog have their own small
+  scripts and don't load React.
+
 ## 1.2 scroll boxes show that they scroll · Dec 19, 2026
 
 - `.bb-table-wrap--scroll` shows that it scrolls on its own, with no scroll bar: while rows are hidden below, the

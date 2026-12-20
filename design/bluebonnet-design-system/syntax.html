@@ -7,11 +7,10 @@
 <meta name="description" content="Bluebonnet's six code colors in light and dark: code blocks, highlight.js themes and IntelliJ color schemes, every color at least 4.5:1.">
 <link rel="stylesheet" href="dist/1.2/bluebonnet.css">
 <link rel="stylesheet" href="dist/1.2/bluebonnet-code.css">
+<link rel="stylesheet" href="docs/site.css">
 <style>
   /* Page layout only. Every color, size and font comes from Bluebonnet tokens. */
   body > .bb-container { padding-top: var(--space-6); }
-  .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
-  .topbar a { font-weight: 600; }
   .bb-head { padding-top: var(--space-8); }
   .eyebrow { color: var(--ink-muted); margin: 0 0 var(--space-2); }
 
@@ -59,17 +58,11 @@
 </head>
 <body>
 <div class="bb-container">
-  <div class="topbar">
-    <a href="index.html">← Bluebonnet</a>
-    <div class="bb-seg" role="group" aria-label="Page theme">
-      <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
-      <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-      <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-    </div>
-  </div>
+  <script src="docs/nav.js"></script>
+  <script src="dist/1.2/bluebonnet-theme.js"></script>
 
   <header class="bb-head">
-    <p class="bb-head__kicker"><a href="index.html">Bluebonnet 1.2</a> · Code</p>
+    <p class="bb-head__kicker">Bluebonnet design system · version 1.2</p>
     <h1 class="bb-head__title">Syntax highlighting</h1>
     <p class="bb-head__dek">Six code colors from the flower palette, each at least 4.5:1 on every Bluebonnet ground in both themes. Also as highlight.js and IntelliJ themes.</p>
   </header>
@@ -177,6 +170,27 @@
             <li>No verified reports means no peak yet, not a peak on day zero.</li>
           </ol>
         </figure>
+      </div>
+
+      <div class="part">
+        <h3>Your own lines, source line</h3>
+        <p>For a highlighter of your own: <code>splitLines(html)</code> cuts highlighted HTML into one string per line, <code>parseRanges("1-4, 8")</code> turns a range list into line numbers, and <code>toLines(html, { hl })</code> wraps the lines and marks those. <code>.bb-code__source</code> credits the code.</p>
+        <figure class="bb-code bb-code--numbered" id="lines-demo" data-ranges="1-4, 8">
+          <div class="bb-code__frame">
+            <div class="bb-code__bar"><span class="bb-code__lang">TypeScript</span><span class="bb-code__file">peak.ts</span></div>
+            <pre class="bb-code__body" tabindex="0"><code>/**
+ * Day of year of the median peak,
+ * or null before the first report.
+ */
+export function medianPeak(days: number[]): number | null {
+  if (days.length === 0) return null;
+  const sorted = [...days].sort((a, b) =&gt; a - b);
+  return sorted[Math.floor(sorted.length / 2)];
+}</code></pre>
+          </div>
+          <p class="bb-code__source">Adapted from the field desk's peak-day script, 2026. Sample code.</p>
+        </figure>
+        <p id="lines-note" style="margin-top: var(--space-3)"></p>
       </div>
     </div>
   </section>
@@ -489,31 +503,10 @@ Peak bloom came **10 days early** in the Hill Country, and *paintbrush* is filli
 
 Run `python3 build.py` after editing `tokens.json`.</script>
 
-<script>
-// Theme switch, shared with the specimen page: system (no attribute), light or dark.
-(function () {
-  var KEY = "bluebonnet-theme";
-  function apply(choice) {
-    if (choice === "system") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", choice);
-    document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.dataset.themeChoice === choice ? "true" : "false");
-    });
-  }
-  var saved = "system";
-  try { saved = localStorage.getItem(KEY) || "system"; } catch (e) {}
-  apply(saved);
-  document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      apply(b.dataset.themeChoice);
-      try { localStorage.setItem(KEY, b.dataset.themeChoice); } catch (e) {}
-    });
-  });
-})();
-</script>
+<script type="module" src="docs/site.js"></script>
 <script type="module">
 import hljs from "https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11.13.0/es/highlight.min.js";
-import { highlight, highlightBlocks, copyButtons, toLines } from "./dist/1.2/bluebonnet-code.js";
+import { highlight, highlightBlocks, copyButtons, toLines, splitLines, parseRanges } from "./dist/1.2/bluebonnet-code.js";
 
 const samples = [...document.querySelectorAll('script[type="text/plain"][data-lang]')].map((s) => ({
   lang: s.dataset.lang, label: s.dataset.label, file: s.dataset.file, hl: s.dataset.hl || "", code: s.textContent,
@@ -593,6 +586,19 @@ yoursLang.addEventListener("change", render);
 let timer;
 yoursCode.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(render, 120); });
 select(0);
+
+// Lines by hand: highlight, split into lines (a span crossing a line break is closed and reopened), mark the ranges.
+{
+  const fig = document.getElementById("lines-demo");
+  const code = fig.querySelector("code");
+  const html = hljs.highlight(code.textContent, { language: "typescript" }).value;
+  const lines = splitLines(html);
+  const hl = parseRanges(fig.dataset.ranges);
+  code.classList.add("hljs");
+  code.innerHTML = toLines(html, { hl });
+  document.getElementById("lines-note").textContent =
+    `splitLines() gave ${lines.length} lines; the doc comment's span is closed and reopened at each line break. parseRanges() gave [${hl.join(", ")}].`;
+}
 
 // The rest of the page's code blocks
 highlightBlocks(document.querySelector("#h-parts").parentElement, { hljs });

@@ -75,6 +75,28 @@ export function dotTexture(THREE, size = 32) {
 }
 
 /**
+ * Draw a material a little nearer the camera than it is, by share of its distance (default 1%). A point sprite has
+ * one depth for the whole dot, so over a tilted view the surface just below it on screen is nearer and cuts off the
+ * dot's lower half; nudgeDepth(siteMat) keeps dots sitting on a roof or the ground whole, while anything really in
+ * front still hides them. Works with or without mapStage's logarithmic depth buffer. Returns the material.
+ *   const siteMat = nudgeDepth(new THREE.PointsMaterial({ map: dotTexture(THREE), alphaTest: 0.5, sizeAttenuation: false }));
+ */
+export function nudgeDepth(material, share = 0.01) {
+  const k = (1 - share).toFixed(6);
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace("#include <logdepthbuf_vertex>", `#include <logdepthbuf_vertex>
+#ifdef USE_LOGDEPTHBUF
+  vFragDepth = 1.0 + gl_Position.w * ${k};
+#else
+  gl_Position.z -= ${share.toFixed(6)} * gl_Position.w;
+#endif`);
+  };
+  material.customProgramCacheKey = () => "bb-nudge-" + k;
+  material.needsUpdate = true;
+  return material;
+}
+
+/**
  * Token colors for a 3D stage, as CSS strings (material.color.set() takes them): the stage's own ground, line, ink,
  * road and focus, plus any named here. Read again on a theme change.
  *   let pal = stageColors({ dem: "--chart-1", rep: "--chart-2" });   onThemeChange(() => { pal = stageColors(…); … });
@@ -88,7 +110,8 @@ export function stageColors(names = {}) {
 /**
  * A map stage: a WebGL renderer prepended to stage (an img with label as its accessible name), a scene lit from the
  * south-west, a z-up perspective camera, orbit controls kept above the horizon, and a ResizeObserver that keeps
- * the renderer and camera the stage's size. keys: arrow keys pan once the map has focus.
+ * the renderer and camera the stage's size. keys: arrow keys pan once the map has focus. The renderer uses a
+ * logarithmic depth buffer; for point sprites sitting on a surface, see nudgeDepth().
  */
 export function mapStage(THREE, OrbitControls, { stage, label, fov = 35, near = 1, far = 20000, minDistance = 12, maxDistance = 5000, keys = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, logarithmicDepthBuffer: true });

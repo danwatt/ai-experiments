@@ -25,6 +25,8 @@ export declare function cameraRig(THREE: any, opts: {
 
 /** A round white sprite for THREE.PointsMaterial({ map, alphaTest: 0.5 }). */
 export declare function dotTexture(THREE: any, size?: number): any;
+/** Draw a material nearer the camera by share of its distance (default 0.01), so point sprites on a surface stay whole. Returns the material. */
+export declare function nudgeDepth<M>(material: M, share?: number): M;
 
 /** Token colors as CSS strings: ground, line, ink, road and focus, plus the names given (key → custom property). */
 export declare function stageColors<K extends string>(names?: Record<K, string>): Record<K | "ground" | "line" | "ink" | "road" | "focus", string>;

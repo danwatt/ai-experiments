@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report parts · Bluebonnet Design System</title>
+<meta name="description" content="The parts of a written analysis in Bluebonnet: the header, report columns, rules, print helpers, social card, stats, alerts, margin notes, footnotes, takeaways, caveats, facts, panels and key-value lists.">
+<link rel="stylesheet" href="dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="docs/site.css">
+<style>
+  /* This page only. Every color, size and font comes from Bluebonnet tokens. */
+  .report-demo { max-width: 42rem; }
+  .report-demo .bb-head { padding-top: 0; }
+  /* The 1200 × 630 social card, scaled to fit a specimen. */
+  .og-preview { width: max-content; max-width: 100%; margin-bottom: var(--space-4); overflow: hidden; border: 1px solid var(--line); }
+  .og-preview .bb-og { zoom: .35; }
+  @media (max-width: 600px) { .og-preview .bb-og { zoom: .25; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <script src="docs/nav.js"></script>
+  <script src="dist/1.2/bluebonnet-theme.js"></script>
+
+  <header class="page-head">
+    <p class="bb-head__kicker">Bluebonnet design system · version 1.2</p>
+    <h1>Report parts</h1>
+    <p class="bb-head__dek">Plain HTML for analysis and commentary: what goes in the text, beside it and under it.</p>
+  </header>
+
+  <nav class="toc" aria-label="On this page" data-auto></nav>
+
+  <section aria-labelledby="h-page">
+    <p class="text-label eyebrow">The page</p>
+    <h2 id="h-page">Header, columns, rules and print</h2>
+    <p>The frame a report sits in: the header that states the finding, the grid that sets the text, wide and full widths, the rules between parts, what drops out on paper, and the card a link shows when it is shared.</p>
+
+    <div class="parts">
+      <div class="part"><h3>Report header</h3>
+        <div class="part__demo">
+          <header class="bb-head">
+            <div class="bb-head__tools"><button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" id="demo-copy">Copy link</button></div>
+            <p class="bb-head__kicker"><a href="#">Wildflowers</a> · Hill Country and Brazos Valley</p>
+            <h3 class="bb-head__title">Peak bloom came 10 days early this spring</h3>
+            <p class="bb-head__dek">Across 12 counties the median peak fell on Mar 27, the earliest in 27 years of reports.</p>
+            <p class="bb-byline"><span>By <b>the field desk</b></span><span>Published <time datetime="2026-04-14">Apr 14, 2026</time></span><span>Data as of <time datetime="2026-04-12">Apr 12, 2026</time></span></p>
+          </header>
+          <p>Kicker (topic · place), a headline that states the finding, a dek, then the byline and dates; a double rule closes it. Use an <code>&lt;h1&gt;</code> for the title on a real page. <code>.bb-head__tools</code>, first in the head, floats buttons to its top right. <code>copyLink(button, { url, done })</code> in <code>report.js</code> wires a button that copies the page address (with its view state) and says "Link copied" for a moment.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Compact header with a switch</h3>
+        <div class="part__demo">
+          <header class="bb-head bb-head--compact">
+            <div class="bb-head__tools bb-seg" id="demo-view" aria-label="View"><button data-value="chart" aria-pressed="true">Chart</button><button data-value="table" aria-pressed="false">Table</button></div>
+            <p class="bb-head__kicker">Data explorer</p>
+            <h3 class="bb-head__title">Peak bloom by county, 2000–2026</h3>
+            <p class="bb-head__dek">Volunteer route reports from 12 counties, refreshed weekly in spring.</p>
+            <p class="bb-byline"><span class="bb-stamp">Data as of Apr 12, 2026</span><span>Sample data</span></p>
+          </header>
+          <p><code>.bb-head--compact</code> is the head for tools, maps and explorers, and for long titles: a 24–36px title up to 48ch wide and a body-size dek. A <code>.bb-seg</code> can be the tools box itself. <code>segmented(el, { onChange })</code> in <code>report.js</code> wires it.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>Numbered report, wide and full-width blocks</h3>
+        <div class="part__demo">
+          <article class="bb-report bb-report--numbered" style="padding-bottom: 0">
+            <h2 style="margin-top: 0">What the reports show</h2>
+            <p>Every child of <code>.bb-report</code> sits in the text column, about 40rem, unless it asks for more. With <code>.bb-report--numbered</code> each <code>&lt;h2&gt;</code> gets its number in paintbrush red, hung in the margin on wide screens.</p>
+            <div class="bb-panel bb-wide"><p><b><code>.bb-wide</code></b>: up to 68rem, for figures, tables and the controls above them. A <code>.bb-stats</code> row and a <code>.bb-controls</code> bar go wide on their own.</p></div>
+            <hr class="bb-rule">
+            <h2>Where the counts are thin</h2>
+            <p>A thin <code>.bb-rule</code> marks a change of subject inside a section. Charts and tables in a report are numbered Fig. 1 and Table 1 in order.</p>
+            <div class="bb-panel bb-full"><p><b><code>.bb-full</code></b>: edge to edge, for a map or a photo. The gutter keeps the text off the screen edge everywhere else.</p></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="part"><h3>Rules</h3>
+        <div class="part__demo">
+          <p class="bb-label">Thin, between subjects</p>
+          <hr class="bb-rule" style="margin: var(--space-2) 0 var(--space-6)">
+          <p class="bb-label">Double, under a masthead</p>
+          <hr class="bb-rule bb-rule--double" style="margin: var(--space-2) 0 var(--space-6)">
+          <p class="bb-label">Heavy, over a group of figures</p>
+          <hr class="bb-rule bb-rule--heavy" style="margin: var(--space-2) 0 var(--space-6)">
+          <p><code>.bb-rule</code> on an <code>&lt;hr&gt;</code>, with <code>--double</code> or <code>--heavy</code>. By default it leaves 40px above and below; the specimens here are closer together.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Print helpers</h3>
+        <div class="part__demo" id="print-demo">
+          <div class="row bb-noprint"><button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" id="print-sim" aria-pressed="false">Simulate printing</button><button class="bb-btn bb-btn--quiet bb-btn--sm" type="button" id="print-now">Print…</button></div>
+          <details class="bb-methods"><summary>How we did this</summary><div class="bb-methods__body"><p>Peak is the week with the highest median share of route in bloom.</p></div></details>
+          <details class="bb-methods"><summary>Data table</summary><div class="bb-methods__body"><p>Llano 164, Burnet 141, Washington 122 reports.</p></div></details>
+          <p><code>printReady(root)</code> in <code>report.js</code> opens every closed <code>&lt;details&gt;</code> under <code>root</code> before printing and closes them again after, so methods and data tables reach the paper. <em>Simulate printing</em> fires the same <code>beforeprint</code> and <code>afterprint</code> events. <code>.bb-noprint</code> drops an element from print, like the buttons above; navigation, controls, chart tools, toasts and source back links drop out on their own.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Social preview card</h3>
+        <div class="part__demo">
+          <div class="og-preview">
+            <div class="bb-og">
+              <p class="bb-og__kicker">Wildflowers · Hill Country</p>
+              <p class="bb-og__title">Peak bloom came 10 days early this spring</p>
+              <div class="bb-og__foot">
+                <div><span class="bb-og__figure">Mar 27</span><br>median peak, 12 counties</div>
+                <div style="text-align: right">Field reports<br>Apr 14, 2026</div>
+              </div>
+            </div>
+          </div>
+          <p><code>.bb-og</code> is a fixed 1200 × 630 card for <code>og:image</code>, shown here scaled down. Open <a href="templates/og-card.html"><code>templates/og-card.html</code></a> at that size, screenshot the card and point <code>og:image</code> at the PNG. Kicker, a title up to 18ch, and a foot with one large <code>.bb-og__figure</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-commentary">
+    <p class="text-label eyebrow">In the text</p>
+    <h2 id="h-commentary">Commentary and evidence</h2>
+    <p>Each specimen is live markup from <code>dist/1.2/bluebonnet.css</code>, with its code underneath. Helpers marked <code>report.js</code> come from <code>dist/1.2/bluebonnet-report.js</code>.</p>
+
+    <div class="parts">
+      <div class="part"><h3>Margin note, footnote, cited number</h3>
+        <div class="part__demo spec-report">
+          <p>Peak bloom came on Mar 27 at the median county,<sup class="bb-fn"><a href="#spec-src-a"></a></sup> ten days early. Llano County logged <a class="bb-cite" href="#spec-src-a">17 days above 75°F</a> in February.<span class="bb-margin"><b>Day of year.</b> Counted from Jan 1, so leap years don't shift it.</span></p>
+          <ol class="bb-sources"><li id="spec-src-a">Field reports, 2000–2026. <span class="bb-sources__meta">Sample data.</span></li></ol>
+        </div>
+      </div>
+
+      <div class="part"><h3>Takeaway, caveat, update, correction</h3>
+        <div class="part__demo">
+          <p class="bb-update"><b>Updated Apr 15, 2026.</b> Late Kendall County reports are included.</p>
+          <p class="bb-update bb-update--correction"><b>Correction Apr 16, 2026.</b> An earlier version gave Burnet's peak as Mar 29. It was Mar 27.</p>
+          <aside class="bb-takeaway"><p class="bb-takeaway__label">The short version</p><ol><li>Peak bloom came 10 days early.</li><li>Every county peaked earlier than last year.</li></ol></aside>
+          <div class="bb-caveat"><p class="bb-caveat__label">What this doesn't show</p><p>Reports follow where volunteers drive.</p></div>
+        </div>
+      </div>
+
+      <div class="part"><h3>Pull quote, estimates, methods</h3>
+        <div class="part__demo">
+          <blockquote class="bb-pullquote"><p>“Most years that road doesn't turn until April.”</p><footer>Volunteer route lead, Llano County</footer></blockquote>
+          <p>Kendall filed <span class="bb-est" title="Estimate: late reports still being checked">about 58 reports (est.)</span> <span class="bb-badge bb-badge--prelim">Prelim</span></p>
+          <details class="bb-methods"><summary>How we did this</summary><div class="bb-methods__body"><p>Peak is the week with the highest median share of route in bloom.</p></div></details>
+        </div>
+      </div>
+
+      <div class="part"><h3>Facts for a selected row</h3>
+        <div class="part__demo">
+          <h4 style="margin:0">Kendall County · Hill Country <span class="bb-badge bb-badge--prelim">Preliminary</span></h4>
+          <dl class="bb-facts">
+            <div><dt>Reports filed</dt><dd>58 <i>(est.)</i></dd><dd class="bb-facts__note">Up from 40 in 2025</dd></div>
+            <div><dt>Peak bloom</dt><dd>Mar 29</dd><dd class="bb-facts__note">8 days earlier than 2025</dd></div>
+            <div><dt>Route in bloom at peak</dt><dd>49%</dd></div>
+            <div><dt>Route surveyed</dt><dd>15.6 mi</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="part"><h3>Chips, plain notes, empty state</h3>
+        <div class="part__demo">
+          <div class="bb-chips bb-chips--scroll" role="group" aria-label="Year" style="max-width: 22rem">
+            <button class="bb-chip" aria-pressed="false">FY2019</button><button class="bb-chip" aria-pressed="false">FY2020</button><button class="bb-chip" aria-pressed="false">FY2021</button><button class="bb-chip" aria-pressed="false">FY2022</button><button class="bb-chip" aria-pressed="false">FY2023</button><button class="bb-chip" aria-pressed="false">FY2024</button><button class="bb-chip" aria-pressed="true">FY2025</button>
+          </div>
+          <div class="bb-chips bb-chips--pill" style="margin-top: var(--space-3)">
+            <button class="bb-chip" aria-pressed="true"><i class="bb-chip__dot" style="--bb-swatch:var(--chart-1)"></i>Llano</button><button class="bb-chip" aria-pressed="false"><i class="bb-chip__dot" style="--bb-swatch:var(--chart-2)"></i>Burnet</button><button class="bb-chip" aria-pressed="false"><i class="bb-chip__dot" style="--bb-swatch:var(--chart-3)"></i>Kendall</button>
+          </div>
+          <div class="bb-alert bb-alert--plain"><b>Llano ISD:</b> federal money was 9% of revenue in FY2019 and 17% in FY2022, then fell back to 10%.</div>
+          <div class="bb-alert bb-alert--plain bb-alert--paintbrush"><b>COVID relief</b> added $2,100 per student over five years.</div>
+          <div class="bb-alert bb-alert--plain bb-alert--neutral">Meal claims for 2020-21 are left out: every school served free under pandemic waivers.</div>
+          <p class="bb-empty">No reports for this county in 2020.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-figures">
+    <p class="text-label eyebrow">From data</p>
+    <h2 id="h-figures">Stats and alerts</h2>
+    <p>The figures a report leads with and the notices around them, written by <code>report.js</code> from plain objects. The code under each specimen is the empty box; the call that fills it is in the note.</p>
+
+    <div class="parts">
+      <div class="part part--wide"><h3>Stat row</h3>
+        <div class="part__demo">
+          <div id="demo-stats" role="group" aria-label="Spring 2026 at a glance"></div>
+          <p><code>stats(el, tiles)</code> adds <code>.bb-stats</code> to <code>el</code> and writes one <code>.bb-stat</code> per tile, skipping falsy ones. A tile is <code>{ label, value, unit, compare, delta, meter, spark, note, focus }</code>: <code>unit</code> is the muted <code>.bb-stat__unit</code> after the figure; <code>delta: { dir: "up" | "down", text, tone: "success" | "danger" }</code> adds the arrow, the words for screen readers and the color (up is not always good); <code>meter: { v, ref }</code> draws a bar with a tick at the reference; <code>spark</code> takes <code>sparkline(values, { label, band })</code> markup.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>One stat</h3>
+        <div class="part__demo">
+          <div id="demo-stat" style="margin-bottom: var(--space-4)"></div>
+          <p><code>statHTML(tile)</code> returns one <code>.bb-stat</code> as HTML, for a stat that stands alone beside text or inside a panel. Alone, a stat opens with a heavy rule.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Alerts</h3>
+        <div class="part__demo">
+          <div class="stack" id="demo-alerts"></div>
+          <p><code>alertHTML({ tone, title, body, role, className })</code> writes a <code>.bb-alert</code> with its icon: <code>info</code>, <code>warning</code>, <code>success</code> or <code>danger</code>. The role is <code>note</code>, or <code>alert</code> for danger so screen readers announce it. Title and body are HTML.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-layout">
+    <p class="text-label eyebrow">Layout</p>
+    <h2 id="h-layout">Panels, sections and lists</h2>
+    <p>Panels and sections are for dashboards and explorers; a report's figures stay on the page with no box.</p>
+
+    <div class="parts">
+      <div class="part"><h3>Panel for an explorer section</h3>
+        <div class="part__demo">
+          <section class="bb-panel">
+            <h2>Reports by county</h2>
+            <p class="bb-panel__dek">Volunteer reports, 2026 season. Click a county to follow it.</p>
+            <div class="bb-seg" role="group" aria-label="Measure"><button aria-pressed="true">Reports</button><button aria-pressed="false">Per 1,000 acres</button></div>
+            <ol class="bb-bars"><li style="--v:1"><span class="bb-bars__label">Llano</span><span class="bb-bars__bar"></span><span class="bb-bars__value">164</span></li><li style="--v:.86"><span class="bb-bars__label">Burnet</span><span class="bb-bars__bar"></span><span class="bb-bars__value">141</span></li></ol>
+          </section>
+          <p>For dashboards only. A report's chart stays a figure on the page, with no box.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide-chart"><h3>Section, main and side columns, Sankey</h3>
+        <div class="part__demo">
+          <section class="bb-section" style="margin-top: 0">
+            <h2>Where the money goes</h2>
+            <p class="bb-section__dek">A section heads a group of panels. The main column is wide; the side stacks two short panels.</p>
+            <div class="bb-split bb-split--main">
+              <div class="bb-panel bb-panel--compact">
+                <h3 class="text-h3">Revenue to spending, 2024</h3>
+                <div class="bb-sankey" style="--bb-sankey-min: 420px">
+                  <svg viewBox="0 0 460 190" role="img" aria-label="Sankey: $856M patient revenue and $539M property tax into $1.40B of spending">
+                    <path class="bb-sankey__flow" style="fill: var(--chart-1)" d="M118,20C230,20 230,30 342,30L342,116C230,116 230,106 118,106Z"/>
+                    <path class="bb-sankey__flow" style="fill: var(--chart-5)" d="M118,116C230,116 230,126 342,126L342,180C230,180 230,170 118,170Z"/>
+                    <path class="bb-sankey__flow is-dim" style="fill: var(--chart-other)" d="M118,106C230,106 230,116 342,116L342,126C230,126 230,116 118,116Z"/>
+                    <rect x="110" y="20" width="8" height="86" style="fill: var(--chart-1)"/><rect x="110" y="116" width="8" height="54" style="fill: var(--chart-5)"/>
+                    <rect x="342" y="30" width="8" height="150" style="fill: var(--ink-muted)"/>
+                    <text class="bb-sankey__label" x="102" y="60" text-anchor="end">Patient revenue</text><text class="bb-sankey__value" x="102" y="75" text-anchor="end">$856M · 61%</text>
+                    <text class="bb-sankey__label" x="102" y="141" text-anchor="end">Property tax</text><text class="bb-sankey__value" x="102" y="156" text-anchor="end">$539M · 39%</text>
+                    <text class="bb-sankey__label" x="358" y="102">Spending<tspan class="bb-sankey__value" dx="6">$1.40B</tspan></text>
+                    <text class="bb-sankey__total" x="230" y="12" text-anchor="middle">$1.40B in · $1.40B out</text>
+                  </svg>
+                </div>
+              </div>
+              <div class="bb-stack">
+                <div class="bb-panel bb-panel--compact">
+                  <h3 class="text-h3">Net income</h3>
+                  <dl class="bb-kv bb-kv--ruled"><div><dt>2023</dt><dd>$212M</dd></div><div><dt>2024</dt><dd class="bb-neg">−$41M</dd></div></dl>
+                </div>
+                <div class="bb-panel bb-panel--compact">
+                  <h3 class="text-h3">Largest districts</h3>
+                  <dl class="bb-kv bb-kv--ruled"><div><dt>Dallas County<span class="bb-subline">Parkland Health</span></dt><dd>$816M</dd></div><div><dt>Harris County<span class="bb-subline">Harris Health</span></dt><dd>$874M</dd></div></dl>
+                </div>
+              </div>
+            </div>
+          </section>
+          <p>Red marks a negative amount (<code>.bb-neg</code>); the muted line under a name is <code>.bb-subline</code>. <code>.bb-head__tools</code>, first in a page head, floats the theme switch or a share button to its top right. <code>.bb-head--compact</code> is the smaller head for tools, maps and explorers, and for long titles: a 24–36px title up to 48ch wide and a body-size dek. <code>sankey(svg, { nodes, links, columns })</code> in <code>report.js</code> draws the flows from node and link lists: ribbons or strokes, stacked or inline labels, a fixed scale across views (<code>max</code>) and tips on hover.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Key and value lists</h3>
+        <div class="part__demo">
+          <dl class="bb-kv">
+            <div><dt>Students</dt><dd>1,842</dd></div>
+            <div><dt>Revenue per student</dt><dd>$16,020</dd></div>
+            <div><dt>…of which federal</dt><dd>$1,610</dd></div>
+          </dl>
+          <div>
+            <p class="bb-kv__title">Most reports, counties</p>
+            <dl class="bb-kv bb-kv--ruled bb-kv--interactive">
+              <div tabindex="0"><dt>Llano</dt><dd>164</dd></div>
+              <div tabindex="0"><dt>Burnet</dt><dd>141</dd></div>
+              <div tabindex="0"><dt>Washington</dt><dd>122</dd></div>
+            </dl>
+          </div>
+          <p>Plain HTML. The next specimen builds the same lists from data.</p>
+          <p><code>themeToggle(el, { key, onChange })</code> in <code>report.js</code> renders the Auto / Light / Dark <code>.bb-seg</code>, sets <code>data-theme</code> and remembers the choice.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Lists and facts from data</h3>
+        <div class="part__demo">
+          <div id="demo-kv"></div>
+          <div id="demo-kv-pick"></div>
+          <p class="bb-muted" id="demo-kv-out" role="status">Pick a county.</p>
+          <div id="demo-facts" style="margin-bottom: var(--space-4)"></div>
+          <p><code>kvHTML(items, { title, ruled, interactive })</code> in <code>report.js</code> returns a <code>.bb-kv</code> list from <code>[label, value]</code> pairs or <code>{ label, value, sub, cls, key }</code>: <code>sub</code> is the <code>.bb-subline</code>, <code>cls</code> classes on the value. <code>kvList(el, items, { title, ruled, onPick })</code> writes it into <code>el</code>, and rows with a <code>key</code> answer click, Enter and Space with <code>onPick(key, item)</code>. <code>factsHTML(items)</code> returns a <code>.bb-facts</code> grid from <code>[label, value]</code> pairs or <code>{ label, value, note, swatch, shape }</code>.</p>
+        </div>
+      </div>
+
+      <div class="part"><h3>Small utilities</h3>
+        <div class="part__demo">
+          <p class="bb-label">Interconnection queue</p>
+          <p>Request <span class="bb-id">INR-26-0412</span> is 14th in line <span class="bb-muted">(of 212)</span>.</p>
+          <p>Kendall filed 58 reports<span class="bb-hide-sm bb-muted"> (estimate: late reports are still being checked)</span>.</p>
+          <p class="row"><button class="bb-btn bb-btn--secondary bb-btn--sm" type="button"><svg class="bb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg>Download CSV</button><span><svg class="bb-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/></svg> Llano County</span></p>
+          <p><code>.bb-label</code> is the small uppercase label above what it names. <code>.bb-id</code> sets an ID or code in monospace, a little smaller. <code>.bb-muted</code> is secondary text: a unit, a count, a rank. <code>.bb-hide-sm</code> leaves something out under 600px; narrow the window and the estimate note goes. <code>.bb-icon</code> is a line icon at text size, 24-unit viewBox and strokes only; in a <code>.bb-btn</code> the button's gap spaces it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Bluebonnet is free to use in any project. Source: <code>tokens.json</code>, <code>src/components.css</code>, <code>dist/1.2/</code>. Rebuild with <code>python3 build.py</code>.
+  </footer>
+</div>
+<script type="module" src="docs/site.js"></script>
+<script type="module">
+import { footnotes, copyLink, segmented, printReady, stats, statHTML, sparkline, alertHTML, kvHTML, kvList, factsHTML } from "./dist/1.2/bluebonnet-report.js";
+footnotes(document.querySelector(".spec-report"));
+
+// Header tools
+copyLink(document.getElementById("demo-copy"));
+segmented(document.getElementById("demo-view"));
+
+// Print: open the specimen's closed <details> on beforeprint, close them on afterprint.
+const printDemo = document.getElementById("print-demo");
+printReady(printDemo);
+const sim = document.getElementById("print-sim");
+sim.addEventListener("click", () => {
+  const on = sim.getAttribute("aria-pressed") !== "true";
+  dispatchEvent(new Event(on ? "beforeprint" : "afterprint"));
+  sim.setAttribute("aria-pressed", String(on));
+  sim.textContent = on ? "Stop simulating" : "Simulate printing";
+});
+document.getElementById("print-now").addEventListener("click", () => print());
+
+// Stats
+const PEAKS = [97, 95, 99, 94, 96, 93, 101, 95, 98, 92, 96, 104, 99, 103, 100, 94, 91, 95, 97, 93, 92, 96, 94, 90, 91, 92, 86];
+stats(document.getElementById("demo-stats"), [
+  { label: "Median peak bloom", value: "Mar 27", focus: true, compare: "<b>10 days</b> before the Apr 6 average",
+    spark: sparkline(PEAKS, { label: "Peak day of year, 2000–2026", band: [92, 100] }) },
+  { label: "Reports filed", value: "1,030", delta: { dir: "up", text: "24% from 828 in 2025", tone: "success" } },
+  { label: "Route surveyed", value: "412", unit: "mi", meter: { v: 0.62, ref: 0.48 }, compare: "<b>62%</b> of planned routes; the tick marks 2025" },
+  { label: "Road closures", value: "3", delta: { dir: "up", text: "2 more than last week", tone: "danger" }, note: "Burnet and Llano counties" },
+]);
+document.getElementById("demo-stat").innerHTML = statHTML({
+  label: "Llano County in bloom", value: "2,140", unit: "acres",
+  delta: { dir: "down", text: "8% from 2025", tone: "danger" }, compare: "<b>Second</b> of 12 counties",
+});
+
+// Alerts
+document.getElementById("demo-alerts").innerHTML = [
+  alertHTML({ tone: "info", title: "Peak bloom is about 10 days out", body: "Reports from Burnet and Llano counties show mostly budding plants." }),
+  alertHTML({ tone: "warning", title: "Short season in 2020", body: "Field work stopped on Mar 20, so 2020 covers two weeks of reports." }),
+  alertHTML({ tone: "success", title: "Every county reported", body: "All 12 counties filed at least one verified report this week." }),
+  alertHTML({ tone: "danger", title: "The county file didn't load", body: "Reload the page to try again." }),
+].join("");
+
+// Key–value lists and facts
+document.getElementById("demo-kv").innerHTML = kvHTML([
+  ["Reports filed", "1,030"],
+  { label: "Kendall", sub: "Hill Country, late reports still coming", value: "58 <i>(est.)</i>" },
+  { label: "Route surveyed, change", value: "−4%", cls: "bb-neg" },
+], { title: "Spring 2026", ruled: true });
+const COUNTIES = [
+  { key: "llano", label: "Llano", value: 164, peak: "Mar 25" },
+  { key: "burnet", label: "Burnet", value: 141, peak: "Mar 27" },
+  { key: "washington", label: "Washington", value: 122, peak: "Apr 2" },
+];
+const out = document.getElementById("demo-kv-out");
+kvList(document.getElementById("demo-kv-pick"), COUNTIES, {
+  title: "Most reports, counties", ruled: true,
+  onPick: (key, c) => { out.textContent = `${c.label}: ${c.value} reports, peak ${c.peak}.`; },
+});
+document.getElementById("demo-facts").innerHTML = factsHTML([
+  { label: "Peak bloom", value: "Mar 27", note: "10 days early", swatch: "var(--chart-1)" },
+  { label: "Reports", value: "1,030", note: "Up 24%", swatch: "var(--chart-2)", shape: "diamond" },
+  ["Counties", "12"],
+]);
+</script>
+</body>
+</html>

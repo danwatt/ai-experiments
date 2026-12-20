@@ -6,7 +6,7 @@ shapes it for the library and applies Bluebonnet styling, so a page passes rows 
 wiring the library by hand.
 
 Each task is done when the component is in `dist/1.2/`, typed in the matching `.d.ts`, shown on
-`index.html`, listed in `CHANGELOG.md`, and the pages named under it use it.
+demoed live on the matching docs page (`charts.html`, `maps.html`, `tables.html`, …), listed in `CHANGELOG.md`, and the pages named under it use it.
 
 Survey: Dec 19, 2026. Line numbers drift; search for the named function.
 
