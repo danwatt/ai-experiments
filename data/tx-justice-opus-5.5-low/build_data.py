@@ -27,13 +27,13 @@ manifest = json.load(open(os.path.join(SRC, "manifest.json")))
 # ---------- County FIPS from Bluebonnet's Texas map ----------
 _js = open(MAP).read()
 _counties = json.loads(_js[_js.index("export default ") + 15:_js.rindex("}") + 1])["counties"]
-NAME_TO_FIPS = {v["name"].lower(): k for k, v in _counties.items()}
+# Keyed without spaces: TCJS writes both "DeWitt" and "De Witt".
+NAME_TO_FIPS = {v["name"].lower().replace(" ", ""): k for k, v in _counties.items()}
 
 
 def fips_for(name):
     n = re.sub(r"\(.*?\)", "", str(name)).strip().lower()
-    n = n.replace("  ", " ")
-    return NAME_TO_FIPS.get(n)
+    return NAME_TO_FIPS.get(n.replace(" ", ""))
 
 
 # ---------- Jail: TCJS monthly population report ----------
@@ -95,8 +95,16 @@ mkeys = [pd.Timestamp(m).strftime("%Y-%m") for m in months]
 rate = pd.read_excel(os.path.join(SRC, "tcjs_rate.xlsx"), sheet_name="Incarceration Rate")
 rate["fips"] = rate["County"].map(fips_for)
 rate = rate[rate["fips"].notna()]
-rate_last = rate.groupby("fips").tail(1).set_index("fips")
-popn = rate_last["Countywide Population"].astype(int).to_dict()
+# Report dates are the first of the month. Some older rows carry month-year labels that read as
+# day-month ("12-25" for December 2025 comes in as December 25 of this year), and in those rows
+# Denton's and DeWitt's populations are swapped, so only first-of-month rows up to the latest
+# jail report are used.
+rate["Date"] = pd.to_datetime(rate["Date"])
+good = rate[(rate["Date"].dt.day == 1) & (rate["Date"] <= latest)]
+popn = good.sort_values("Date").groupby("fips").tail(1).set_index("fips")["Countywide Population"].astype(int).to_dict()
+# A county missing from every first-of-month row (Cottle) takes its last row in file order.
+for f, v in rate.groupby("fips").tail(1).set_index("fips")["Countywide Population"].items():
+    popn.setdefault(f, int(v))
 
 counties = {}
 for fips, g in pop.groupby("fips"):
@@ -310,17 +318,76 @@ costs = {"year": COST_YEAR, "cpiBase": cpi_base, "prison": prison_cost,
          "compare": {**lbb_cmp, "jail": jail_day, "jailCounties": n_day, "jailImputed": n_imp,
                                     "jailLow": n_low, "lowDay": LOW_DAY, "minAdp": MIN_ADP}}
 
+# ---------- Prison sentences: TDCJ monthly High Value Dataset (counts only) ----------
+T = manifest["tdcj"]
+trows = json.load(open(os.path.join(SRC, f"tdcj_{T['month']}.json")))
+BANDS = [("u2", "Under 2 years"), ("2", "2 to 4 years"), ("5", "5 to 9 years"), ("10", "10 to 19 years"),
+         ("20", "20 to 49 years"), ("50", "50 years or more"), ("life", "Life, parole possible"),
+         ("lwop", "Life without parole"), ("death", "Death")]
+# Offense groups by the first two digits of the Texas DPS offense code (the national NCIC
+# offense classification): 09 homicide, 10 kidnapping, 11 sexual assault, 12 robbery, ...
+OFFENSES = [("homicide", "Murder and manslaughter", ["09"]),
+            ("sex", "Sexual assault and other sex crimes", ["11", "36", "37"]),
+            ("robbery", "Robbery", ["12"]),
+            ("assault", "Assault and kidnapping", ["10", "13", "16"]),
+            ("property", "Burglary, theft and fraud", [f"{i}" for i in range(20, 30)]),
+            ("drugs", "Drugs", ["35"]),
+            ("dwi", "DWI", ["54"]),
+            ("weapons", "Weapons", ["52"]),
+            ("other", "Everything else", [])]
+OFF_OF = {p: i for i, (_, _, ps) in enumerate(OFFENSES) for p in ps}
+
+
+def band_of(v):
+    if v in ("Life", "Capital Life"):
+        return 6
+    if v == "LWOP":
+        return 7
+    if v == "Death":
+        return 8
+    try:
+        y = float(v)
+    except (TypeError, ValueError):
+        return None
+    return 0 if y < 2 else 1 if y < 5 else 2 if y < 10 else 3 if y < 20 else 4 if y < 50 else 5
+
+
+NB, NO = len(BANDS), len(OFFENSES)
+cube = defaultdict(lambda: [0] * (NO * NB))  # fips -> counts, offense-major
+unlisted = unmatched = 0
+for r in trows:
+    n = int(r["n"])
+    b = band_of(r.get("sentence_years"))
+    f = fips_for(r.get("county") or "")
+    if b is None:
+        unlisted += n
+        continue
+    if not f:
+        unmatched += n
+        continue
+    o = OFF_OF.get((r.get("offense_code") or "")[:2], NO - 1)
+    cube[f][o * NB + b] += n
+tdcj_total = sum(int(r["n"]) for r in trows)
+for f, c in counties.items():
+    c["prison"] = sum(cube[f]) if f in cube else 0
+print(f"tdcj {T['month']}: {tdcj_total:,} people, {unlisted} with no sentence listed, "
+      f"{unmatched} with an unmatched county; death row {sum(v[o * NB + 8] for v in cube.values() for o in range(NO))}")
+sentences = {"month": T["month"], "total": tdcj_total, "unlisted": unlisted + unmatched,
+             "bands": [b[1] for b in BANDS], "offenses": [[k, label] for k, label, _ in OFFENSES],
+             "counties": {f: v for f, v in sorted(cube.items())}}
+
 out = {
     "built": manifest["fetched"],
     "jail": {"months": mkeys, "latest": mkeys[-1], "counties": counties, "state": state},
     "prison": prison,
     "cities": {"names": list(cities.values()), "rows": crows, "texas": tx_r, "us": us_r},
     "costs": costs,
+    "sentences": sentences,
     "sources": {**{k: manifest[k] for k in ("tcjs_page", "tcjs_pop", "tcjs_rate", "vera_state", "vera_county",
                                             "fbi", "census_fin", "census_fin_page", "bls_cpi")},
-                "lbb": manifest["lbb"]},
+                "lbb": manifest["lbb"], "tdcj": T},
 }
 with open(os.path.join(HERE, "data.js"), "w") as f:
-    f.write("// Built by build_data.py from TCJS, Vera, FBI, Census, LBB and BLS files. Do not edit by hand.\n")
+    f.write("// Built by build_data.py from TCJS, TDCJ, Vera, FBI, Census, LBB and BLS files. Do not edit by hand.\n")
     f.write("window.TXJ = " + json.dumps(out, separators=(",", ":")) + ";\n")
 print("wrote data.js", os.path.getsize(os.path.join(HERE, "data.js")) // 1024, "KB")

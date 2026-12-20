@@ -3,8 +3,8 @@
 - **Model:** claude-opus-5-5
 - **Effort:** high
 - **Session(s):** e247e432-5149-445d-823b-14fc16c453b0
-- **Tokens:** input 328, output 119528, cache read 26406891, cache write 372112
-- **Cost (tokscale estimate):** $10.65
+- **Tokens:** input 434, output 163232, cache read 39834190, cache write 447370
+- **Cost (tokscale estimate):** $14.81
 
 ## You
 
@@ -327,3 +327,172 @@ Want me to run the wrap-up steps now?
 ## You
 
 Yes
+
+## Claude
+
+![screenshot 24](prompt-assets/024.webp)
+
+Screenshotting the jail map for the landing-page card.
+
+![screenshot 25](prompt-assets/025.webp)
+
+That script also updated turn counts on other demos. Reverting those and keeping only this entry.
+
+Card appears on the landing page. Committing.
+
+Wrap-up is done and committed. The commit isn't pushed yet; it's one commit ahead of the remote.
+
+- **Transcript page:** `prompt.md` has all 9 of your prompts, none unrelated, plus 23 screenshots. It shows Opus 5.5 and a cost estimate of $10.65.
+- **Landing page:** the card uses a 640×400 screenshot of the jail map. I added it to `demos.js` after Texas Public Hospitals and checked it shows on the local landing page.
+- **Turn counts left alone:** the turn-count script also changed the counts on 9 other demos, so I undid those. The commit adds only this demo's line, with 9 turns.
+
+**Effort mismatch:** the transcript records this session at "high" effort, but the folder is named `-low`. The card and `prompt.md` both say high. I left the folder name alone, because renaming it would break the link you've already pushed.
+
+Should I push the wrap-up commit?
+
+## You
+
+push it
+
+## Claude
+
+I pushed the wrap-up commit to master. Nothing new had landed on the remote first, so no rebase was needed. The landing-page card goes live once the Pages build finishes.
+
+El Paso's crime numbers still need one fetch. Run this tomorrow or later, when the API's daily limit has reset:
+```bash
+cd data/tx-justice-opus-5.5-low && docker compose run --rm build
+```
+
+## You
+
+I wonder if an area chart, or stacked bar, would be helpful to show total population - the share in various pretrial or sentenced and waiting at jails , then those in prisons.
+
+As part of that, do we have any information on prison sentences - short term, long term, life or death row?
+
+## Claude
+
+TDCJ's monthly open dataset has a sentence-length column. Checking the non-numeric values (life, death).
+
+Yes, it would help, and the sentence data exists.
+
+**The chart:** jail plus prison works as one stacked total without counting anyone twice. The jail report counts people sentenced to prison who are still waiting in county jail, about 9,300 now. The prison data below counts only people already inside state prisons. Together that's about 212,600 people:
+
+| Where | People | Source |
+|---|---|---|
+| County jail | 68,266 | jail standards commission, Nov 2026 |
+| Pretrial | 51,108 | |
+| Parole warrant | 4,495 | |
+| Waiting for state prison | 9,297 | |
+| Serving a county sentence | 1,739 | |
+| Other | 1,627 | |
+| State prison | 144,354 | prison system, Oct 2026 |
+
+Federal prisons and immigration detention are not included.
+
+**Sentences:** the Texas Department of Criminal Justice publishes everyone in state prison as a monthly file on data.texas.gov, with sentence length, offense, county of conviction, age and parole dates. I queried the October 2026 file:
+
+| Sentence | People |
+|---|---|
+| Under 2 years | 3,172 |
+| 2–4 years | 22,971 |
+| 5–9 years | 32,808 |
+| 10–19 years | 32,239 |
+| 20–49 years | 33,892 |
+| 50 years or more | 9,143 |
+| Life | 6,184 |
+| Capital life | 1,895 |
+| Life without parole | 1,852 |
+| Death | 160 |
+
+38 people have no sentence listed. The file also has names, but the page would use only counts and commit no names.
+
+Ideas, numbered so you can pick:
+
+1. **One bar of everyone locked up today.** Jail groups on the left, prison by sentence length on the right, from short sentences to death row. Goes at the top of the page or opens the prison section.
+2. **The same bar over time, as a stacked area chart.** It runs monthly, but only as far back as both sources go. Jail data starts in September 2022; the prison monthly files go back at least to early 2025, and I'd check how far. Without them the prison side would be yearly Vera counts.
+3. **A sentence-length chart.** Each band above as a bar, with a filter by offense type (violent, drug, property and so on) and by county of conviction.
+4. **A map option: sent to state prison per 1,000 residents, by county of conviction.** It sits beside the jail rate map, so a county's jail rate and prison rate can be compared.
+5. **Release timing.** How many people reach their parole eligibility or projected release in the next year, and how many are past eligibility and still held.
+6. **Death row and executions.** The prison system's pages list everyone on death row and every execution since 1982. That gives a small chart of executions per year and death row size over time.
+
+My pick would be 1, 3 and 4. They use one month's file and answer both of your questions directly. 2 depends on how many monthly files exist.
+
+Sources:
+- [Monthly prison population file, Oct 2026 (data.texas.gov)](https://data.texas.gov/resource/2kim-9pia.json)
+- [Same file on the federal data catalog](https://catalog.data.gov/dataset/high-value-dataset-may-2026)
+- [Prison system statistical report, FY2025](https://tdcj.texas.gov/documents/Statistical_Report_FY2025.pdf)
+- [Inmates on death row](https://tdcj.texas.gov/death_row/inmates_on_dr.html)
+- [Inmates no longer on death row](https://tdcj.texas.gov/death_row/dr_offenders_no_longer_on_dr.html)
+
+Which ideas do you want, for example "1, 3 and 4"?
+
+## You
+
+1,3,4
+
+## Claude
+
+Offense codes follow the national crime classification: first two digits give the category (09 homicide, 11 sexual assault, 12 robbery, 35 drugs, 54 DWI). Fetching only counts, never names.
+
+Writing the build step: sentence bands, offense groups, counts per county.
+
+DeWitt shows a population of 1,045,120 when the real figure is about 20,000. That's a lookup bug in the existing population data, and it affects the per-1,000 map too. Looking into it.
+
+The workbook has rows dated December 25, 2026, which is after today. In those rows the Denton and DeWitt populations are swapped. Fix: use only rows up to the jail report month (November 1, 2026).
+
+Those odd dates are probably month/year labels the spreadsheet read as days: "12-25" is December 2025, not December 25. Using only real first-of-month rows.
+
+Population fix done: DeWitt is now 20,252, and every county has a population. Now the page code.
+
+Now the HTML: the prison section opens with the everyone bar and the sentences chart.
+
+![screenshot 26](prompt-assets/026.webp)
+
+Pretrial blue and the prison 20-years blue look alike. Checking the palette tokens for a clearer set.
+
+![screenshot 27](prompt-assets/027.webp)
+
+![screenshot 28](prompt-assets/028.webp)
+
+Both charts draw. One fix: death row shows "0%", so small shares will get a decimal. Now testing the filters and the map option.
+
+Filters work. Harris: 19,774 people in state prison, 3.9 per 1,000 residents, 60 on death row. With the drug filter, 1,099 people. Screenshots next.
+
+![screenshot 29](prompt-assets/029.webp)
+
+![screenshot 30](prompt-assets/030.webp)
+
+![screenshot 31](prompt-assets/031.webp)
+
+Phone layout works. One bug: the county search box kept "Harris" after the county was cleared from the address. Fixing that, then updating the README.
+
+I added all three: the everyone-behind-bars bar, a sentence-length chart with filters, and a "Sent to prison" option on the map. Everything works on desktop and phone with no errors. Nothing is committed yet.
+
+**Everyone behind bars (1).** This is a new section between the jail map and the prison history chart.
+- It shows one stacked bar for everyone, plus a bar each for county jails and state prison.
+- The total is about 212,700 people, and 24% of them are waiting for trial.
+- The 9,297 people sentenced to prison but still waiting in a county jail are counted only with the jails, so nobody is counted twice.
+- The jail parts keep the map's colors; the prison sentence groups are shades of plum.
+
+**Sentence lengths (3).**
+- Bars for nine sentence lengths, from under 2 years to death. Statewide, 37% are serving 20 years or more, life or death, and 160 people are on death row.
+- You can filter by offense type (murder, sex crimes, robbery, assault, property, drugs, DWI, weapons, everything else) and by county of conviction.
+- The county filter is shared with the map, so picking a county in either place updates both.
+- The data table below shows every offense type against every sentence length.
+
+**"Sent to prison" on the map (4).**
+- People in state prison per 1,000 residents of the county that convicted them. Potter, Hopkins and Lamar are highest, at 14 to 16.
+- A selected county shows its prison count, the share with 20 or more years, and its death row count. Harris has 19,774 in state prison and 60 on death row.
+
+**Data.**
+- The prison data is the Texas Department of Criminal Justice's November 2026 file of everyone in its custody, the newest on data.texas.gov.
+- The script downloads only counts by county, offense code and sentence, so no names or ID numbers end up in the repo.
+- Offense types come from the first two digits of the state offense code.
+
+**Bug fix in county populations.** DeWitt County was set to 1,045,120 people, which is Denton's population; it's about 20,000. The cause was bad rows in the jail commission's population spreadsheet, which has misread dates and swapped figures. DeWitt was the only county affected, so its rate on the existing "per 1,000" jail map was wrong too. Both maps now use the correct figure.
+
+Should I commit and push these changes, and add this session to `prompt.md`?
+
+## You
+
+commit and push

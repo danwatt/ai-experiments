@@ -28,7 +28,7 @@
   <header class="bb-head bb-head--compact">
     <div class="bb-head__tools" id="themeSeg" data-bb-theme-key="txj-theme"></div>
     <script src="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
-    <p class="bb-head__kicker">Texas criminal justice · county jails, state prisons, costs, big-city crime</p>
+    <p class="bb-head__kicker">Texas criminal justice · county jails, state prisons, sentences, costs, big-city crime</p>
     <h1 class="bb-head__title" id="headline">Most people in Texas county jails haven't been convicted</h1>
     <p class="bb-head__dek" id="dek"></p>
   </header>
@@ -46,6 +46,7 @@
           <button data-value="pre" aria-pressed="false">Share pretrial</button>
           <button data-value="cap" aria-pressed="false">Beds in use</button>
           <button data-value="cost" aria-pressed="false">Cost per day</button>
+          <button data-value="prison" aria-pressed="false">Sent to prison</button>
         </div>
       </div>
       <div class="bb-control bb-control--grow">
@@ -72,6 +73,37 @@
       <div class="bb-chart__plot" style="--bb-plot-h:300px; --bb-plot-h-sm:240px" id="mixChart" data-label="Texas county jail population by legal status, monthly"></div>
       <p class="bb-chart__source">Source: Texas Commission on Jail Standards, monthly population reports.</p>
       <details class="bb-chart__table"><summary>Data table</summary><div class="bb-table-wrap" id="mixTable"></div></details>
+    </figure>
+  </section>
+
+  <section class="bb-section" id="everyone">
+    <h2 class="text-h2">Everyone behind bars, and their sentences</h2>
+    <p class="bb-section__dek" id="everyoneDek"></p>
+    <figure class="bb-chart">
+      <h3 class="bb-chart__title" id="allTitle"></h3>
+      <p class="bb-chart__note" id="allNote"></p>
+      <div class="bb-legend" id="allLegend"></div>
+      <div id="allBars"></div>
+      <p class="bb-chart__source">Sources: Texas Commission on Jail Standards, monthly population report; Texas Department of Criminal Justice, High Value Dataset on data.texas.gov.</p>
+      <details class="bb-chart__table"><summary>Data table</summary><div class="bb-table-wrap" id="allTable"></div></details>
+    </figure>
+
+    <figure class="bb-chart" style="margin-top:var(--space-10)">
+      <h3 class="bb-chart__title" id="sentTitle"></h3>
+      <div class="bb-controls">
+        <div class="bb-control">
+          <label class="bb-control__label" for="offenseSel">Offense</label>
+          <select class="bb-field__control bb-select" id="offenseSel"></select>
+        </div>
+        <div class="bb-control bb-control--grow">
+          <label class="bb-control__label" for="sentCounty">County of conviction</label>
+          <input class="bb-field__control bb-search" id="sentCounty" type="search" placeholder="All of Texas" autocomplete="off">
+        </div>
+      </div>
+      <p class="bb-chart__note" id="sentNote"></p>
+      <ol class="bb-bars" id="sentBars"></ol>
+      <p class="bb-chart__source">Source: Texas Department of Criminal Justice, High Value Dataset (inmates on hand), on data.texas.gov. Offense groups follow the first two digits of the state offense code.</p>
+      <details class="bb-chart__table"><summary>Data table: sentences by offense</summary><div class="bb-table-wrap" id="sentTable"></div></details>
     </figure>
   </section>
 
@@ -145,6 +177,7 @@
         <li><b>Pretrial</b> means the four pretrial categories on the report: Class C and Class A and B misdemeanors, felonies and state jail felonies. People held on a parole warrant, convicted people waiting to be moved to a state prison or state jail, and people serving a county jail sentence are counted separately. Someone held on a parole warrant with a new charge is in the parole group, though they have also not been tried on the new charge.</li>
         <li><b>Residents</b> are the county populations the Commission uses for its own incarceration rates. Counties with a few thousand people can swing a lot from one month to the next; the map's top step lumps them together.</li>
         <li><b>Beds in use</b> is everyone in the county's jail on the report date (its own inmates, those held for other counties and federal inmates) divided by the jail's rated capacity. Counties with no jail show as no data.</li>
+        <li><b>Sentences</b> come from the Texas Department of Criminal Justice's monthly list of everyone in its custody (prisons, state jails and treatment facilities), published on data.texas.gov. Only counts are downloaded, grouped by county of conviction, offense code and sentence; no names or ID numbers. Each person is counted once, under the sentence on the offense the department lists for them. "Life, parole possible" includes capital life sentences from before 2005. "Sent to prison" on the map counts them by the county that convicted them. People sentenced to prison who are still waiting in a county jail are in the jail counts, not here, so the everyone chart counts nobody twice.</li>
         <li><b>Prison counts</b> are the Bureau of Justice Statistics' year-end counts of people under the state's jurisdiction, as compiled by the Vera Institute. They include state jails and people held in county jails for TDCJ. Jail counts in that chart are Vera's midyear estimates from federal jail surveys and Commission reports.</li>
         <li><b>County jail cost</b> is each county's 2022 spending on correctional institutions (current operations, item E04) in the Census Bureau's survey of government finances, divided by Vera's average daily jail population for 2022 and by 365. Construction is left out. The Census Bureau counts juvenile detention centers in the same line, so counties that run one look somewhat more expensive. Figures the Census Bureau imputed for counties that did not report are left off the map, as are counties under $25 a day (they record most jail spending under the sheriff) and counties averaging fewer than 10 people in jail. The statewide figure is total spending over total jail population for the counties on the map.</li>
         <li><b>State costs per day</b> come from the Legislative Budget Board's Uniform Cost Reports: total spending (direct and indirect) on each population divided by its average daily population and the days in the fiscal year. Each report revises the years before it, so each year uses the newest report that covers it. The 2005 report also lists 2001 and 2002 figures computed by an earlier agency with a different method; those are left out. The systemwide figure covers state-run units; privately run units are cheaper per day and reported separately. Inflation is adjusted with the annual average CPI-U; BLS published no October 2025 index, so 2025 averages the eleven months it did publish.</li>

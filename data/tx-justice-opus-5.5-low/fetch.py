@@ -12,6 +12,9 @@
   LBB   Legislative Budget Board Criminal Justice Uniform Cost Reports (PDF), the
         state's official cost per day for prison, state jail, parole and probation.
   BLS   Consumer Price Index (CPI-U, US city average), to adjust costs for inflation.
+  TDCJ  the latest monthly "High Value Dataset" on data.texas.gov (everyone in state
+        prison). Only counts by county of conviction, offense code and sentence are
+        downloaded; the dataset's names and ID numbers never are.
 
 Pass --refresh to download again, --skip-fbi to make no FBI API calls. Set FBI_API_KEY (an api.data.gov key) to avoid
 the DEMO_KEY rate limit.
@@ -22,6 +25,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,6 +51,9 @@ LBB_REPORTS = {
 BLS = "https://api.bls.gov/publicAPI/v1/timeseries/data/"
 CPI_SERIES = "CUUR0000SA0"
 CPI_SPANS = [(2003, 2012), (2013, 2022), (2023, 2025)]  # the keyless API returns at most 10 years per call
+SOCRATA_CATALOG = "https://api.us.socrata.com/api/catalog/v1?domains=data.texas.gov&q=High%20Value%20Dataset&limit=100"
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December"]
 FBI = "https://api.usa.gov/crime/fbi/cde/summarized/agency/{ori}/{off}?from=01-1985&to=12-{last}&API_KEY={key}"
 
 # ORI codes for the six largest city police departments in Texas.
@@ -93,6 +100,39 @@ def save_cpi(start, end):
         json.dump(data, f)
 
 
+def save_tdcj(manifest):
+    """Counts of people in state prison by county, offense code and sentence, from the newest monthly file."""
+    cat = json.loads(get(SOCRATA_CATALOG))["results"]
+    found = []
+    for r in cat:
+        m = re.fullmatch(r"High Value Dataset:\s*(\w+)\s+(\d{4})", r["resource"]["name"].strip())
+        if m and m.group(1) in MONTHS:
+            found.append((int(m.group(2)), MONTHS.index(m.group(1)) + 1, r["resource"]["id"]))
+    if not found:
+        sys.exit("No 'High Value Dataset: <Month> <Year>' on data.texas.gov; TDCJ renamed it")
+    year, month, rid = max(found)
+    manifest["tdcj"] = {"id": rid, "month": f"{year}-{month:02d}",
+                        "page": f"https://data.texas.gov/d/{rid}",
+                        "api": f"https://data.texas.gov/resource/{rid}.json"}
+    path = os.path.join(SRC, f"tdcj_{year}-{month:02d}.json")
+    if os.path.exists(path) and not REFRESH:
+        return
+    rows, offset = [], 0
+    while True:
+        q = urllib.parse.urlencode({
+            "$select": "county,offense_code,sentence_years,count(*) as n",
+            "$group": "county,offense_code,sentence_years",
+            "$order": "county,offense_code,sentence_years", "$limit": 50000, "$offset": offset})
+        page = json.loads(get(manifest["tdcj"]["api"] + "?" + q))
+        rows += page
+        if len(page) < 50000:
+            break
+        offset += 50000
+    print(f"download TDCJ {year}-{month:02d}: {len(rows)} count rows, {sum(int(r['n']) for r in rows):,} people")
+    with open(path, "w") as f:
+        json.dump(rows, f)
+
+
 def main():
     os.makedirs(SRC, exist_ok=True)
     manifest = {}
@@ -122,6 +162,8 @@ def main():
     for start, end in CPI_SPANS:
         save_cpi(start, end)
     manifest["bls_cpi"] = "https://data.bls.gov/timeseries/" + CPI_SERIES
+
+    save_tdcj(manifest)
 
     manifest["fbi"] = "https://cde.ucr.cjis.gov/LATEST/webapp/#/pages/explorer/crime/crime-trend"
     manifest["fbi_cities"] = CITIES
