@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2 palettes in the editor themes · Dec 20, 2026
+
+- Every palette builds into the highlight.js themes, IntelliJ schemes, iTerm2 presets, the IntelliJ plugin
+  (1.2.3) and the VS Code extension (1.2.1): Bluebonnet Crude Light, Bluebonnet Crude Dark and so on, 22 themes in all.
+- Palettes get their own `code-*` colors from `palettes.py`: keywords in the brand, the rest from the palette's
+  accents or Bluebonnet's code colors, each 4.5:1 on every code ground. Code on a palette page follows them.
+- Terminal colors keep their hue in every palette, with lightness fitted to the palette's background.
+- The syntax page has per-palette downloads, and its terminal preview follows the palette picker.
+- Crude's dark `ink-muted` is a touch lighter so it reads on the selection color.
+
 ## 1.2 palettes and role tokens · Dec 20, 2026
 
 - Ten palettes: Crude, Grid, Docket, Newsprint and Blueprint (taken from the oil and gas, ERCOT renewables,

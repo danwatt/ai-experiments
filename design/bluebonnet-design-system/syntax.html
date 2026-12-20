@@ -142,7 +142,7 @@
         <figure class="bb-code">
           <div class="bb-code__frame">
             <div class="bb-code__bar"><span class="bb-code__lang">Shell</span></div>
-            <pre class="bb-code__body" tabindex="0"><code><span class="bb-code__line"><span class="bb-code__prompt">$ </span>python3 build.py</span><span class="bb-code__line bb-code__out">wrote dist/1.2/bluebonnet-tokens.css and bluebonnet.css</span><span class="bb-code__line bb-code__out">wrote dist/1.2/bluebonnet-code.css, themes/highlightjs/*.css, themes/intellij/*</span><span class="bb-code__line"><span class="bb-code__prompt">$ </span>open <span class="tk-str">"themes/intellij/Bluebonnet Dark.icls"</span></span></code></pre>
+            <pre class="bb-code__body" tabindex="0"><code><span class="bb-code__line"><span class="bb-code__prompt">$ </span>python3 build.py</span><span class="bb-code__line bb-code__out">wrote dist/1.2/bluebonnet-tokens.css and bluebonnet.css</span><span class="bb-code__line bb-code__out">wrote dist/1.2/bluebonnet-code.css and 22 themes each in themes/highlightjs, intellij, iterm, vscode</span><span class="bb-code__line"><span class="bb-code__prompt">$ </span>open <span class="tk-str">"themes/intellij/Bluebonnet Dark.icls"</span></span></code></pre>
           </div>
         </figure>
       </div>
@@ -217,6 +217,14 @@ export function medianPeak(days: number[]): number | null {
       </div>
 
       <div class="use">
+        <h3>In every palette</h3>
+        <p>Each <a href="palettes.html">palette</a> has its own six code colors (<code>code-*</code> in its CSS, so code on a palette page follows it) and its own file in every format below: highlight.js, IntelliJ, iTerm2. The IntelliJ plugin and the VS Code extension hold all of them, named <b>Bluebonnet Crude Light</b>, <b>Bluebonnet Crude Dark</b> and so on. Keywords take the brand color; every color clears 4.5:1 on the code block, the editor, the current line, the selection and diff lines. Terminal colors keep their hue in every palette (red stays red), with their lightness fitted to the palette's background.</p>
+        <label class="bb-field"><span class="bb-field__label">Palette</span>
+          <select class="bb-field__control bb-select" id="themePal"></select></label>
+        <div class="downloads" id="palDownloads"></div>
+      </div>
+
+      <div class="use">
         <h3>highlight.js anywhere</h3>
         <p>Plain theme files with hex colors and nothing else from Bluebonnet, in highlight.js's own format and passing its <code>tools/checkTheme.js</code>. Code sits on <code>surface-sunken</code>.</p>
         <div class="downloads">
@@ -252,7 +260,7 @@ export function medianPeak(days: number[]): number | null {
         </div>
         <ol>
           <li><b>Install:</b> Extensions view › ⋯ › Install from VSIX…, pick the file. Or run <code>code --install-extension bluebonnet-theme.vsix</code>.</li>
-          <li><b>Pick it:</b> Preferences: Color Theme (⌘K ⌘T), then Bluebonnet Light or Bluebonnet Dark.</li>
+          <li><b>Pick it:</b> Preferences: Color Theme (⌘K ⌘T), then Bluebonnet Light or Bluebonnet Dark, or a palette (Bluebonnet Crude Dark, Bluebonnet Marfa Light…).</li>
           <li><b>Updates:</b> it isn't on the Marketplace, so install a newer .vsix over the old one.</li>
         </ol>
       </div>
@@ -672,8 +680,26 @@ for (const sheet of document.styleSheets) {
     }
   }
 }
-// ---------- iTerm2 preview, read from the .itermcolors file itself ----------
-fetch("themes/iterm/Bluebonnet%20Dark.itermcolors").then((r) => r.text()).then((xml) => {
+// ---------- Downloads for one palette ----------
+const PALS = (window.BB_PALETTES || [["", "Bluebonnet"]]).map(([id, name]) => ({ id: id || "bluebonnet", name }));
+const palSel = document.getElementById("themePal");
+palSel.innerHTML = PALS.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
+const titleOf = (id) => (id === "bluebonnet" ? "Bluebonnet" : "Bluebonnet " + PALS.find((p) => p.id === id).name);
+const slugOf = (id) => (id === "bluebonnet" ? "bluebonnet" : "bluebonnet-" + id);
+function palLinks() {
+  const id = palSel.value, t = titleOf(id), s = slugOf(id), u = encodeURIComponent;
+  document.getElementById("palDownloads").innerHTML = [
+    [`themes/highlightjs/${s}-light.css`, `${s}-light.css`], [`themes/highlightjs/${s}-dark.css`, `${s}-dark.css`],
+    [`themes/intellij/${u(t + " Light")}.icls`, "Light .icls"], [`themes/intellij/${u(t + " Dark")}.icls`, "Dark .icls"],
+    [`themes/iterm/${u(t + " Light")}.itermcolors`, "Light .itermcolors"], [`themes/iterm/${u(t + " Dark")}.itermcolors`, "Dark .itermcolors"],
+  ].map(([href, label]) => `<a class="bb-btn bb-btn--secondary" href="${href}" download>${label}</a>`).join("");
+}
+palSel.value = document.documentElement.getAttribute("data-palette") || "crude";
+palSel.addEventListener("change", palLinks);
+palLinks();
+
+// ---------- iTerm2 preview, read from the .itermcolors file itself; follows the page's palette ----------
+const drawTerm = () => fetch(`themes/iterm/${encodeURIComponent(titleOf(document.documentElement.getAttribute("data-palette") || "bluebonnet") + " Dark")}.itermcolors`).then((r) => r.text()).then((xml) => {
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   const top = doc.querySelector("plist > dict");
   const colors = {};
@@ -709,6 +735,8 @@ fetch("themes/iterm/Bluebonnet%20Dark.itermcolors").then((r) => r.text()).then((
   }).join("");
   document.getElementById("term").hidden = false;
 });
+drawTerm();
+new MutationObserver(drawTerm).observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette"] });
 
 document.getElementById("scope-rows").innerHTML = [...byToken].map(([tok, scopes]) =>
   `<tr><td><code class="scope-tok" style="color:var(--${tok === "inherits" ? "ink" : tok})">${tok}</code></td><td class="scopes">${scopes.map((s) => `<code>${s}</code>`).join("")}</td></tr>`

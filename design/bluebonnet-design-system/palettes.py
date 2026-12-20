@@ -39,8 +39,11 @@ BASE = ["surface", "surface-raised", "surface-sunken", "line", "line-strong", "i
         "highlight", "on-highlight", "accent-2", "map-land", "map-water"]
 DERIVED = [f"chart-{i}" for i in range(1, 17)] + ["chart-other"] + [f"chart-seq-{i}" for i in range(1, 8)] + \
           [f"chart-div-{i}" for i in range(1, 8)] + ["chart-focus", "chart-context", "chart-band",
-          "map-road", "map-boundary", "map-label"]
+          "map-road", "map-boundary", "map-label"] + \
+          ["code-keyword", "code-string", "code-number", "code-comment", "code-function", "code-type"]
 CHART_L = {"light": (0.35, 0.80), "dark": (0.55, 0.75)}
+# Code colors are text: 4.5:1 on every ground code sits on (code blocks, editors, current line, selection).
+CODE_GROUNDS = ["surface", "surface-raised", "surface-sunken", "brand-soft", "success-soft", "danger-soft"]
 
 
 # ---------- color math ----------
@@ -187,6 +190,45 @@ def series(pal, base, beam=600):
     return out
 
 
+def readable(h, grounds, need=4.6):
+    """h with its OKLab lightness moved (away from the grounds) until it reaches need:1 on every one."""
+    L, A, B = to_lab(h)
+    dark_ground = lum(grounds[0]) < 0.18
+    for k in range(101):
+        c = from_lab(min(1, max(0, L + (k if dark_ground else -k) * 0.005)), A, B)
+        if min(contrast(c, g) for g in grounds) >= need:
+            return c
+    return c
+
+
+def code_colors(pal, base):
+    """code-* for a palette: keyword in the brand, then function, number, string and type from the palette's
+    accents or Bluebonnet's code colors, each readable on every code ground and kept apart from the others
+    and from ink (OKLab ΔE of 12 or more in both themes)."""
+    v = pal["values"]
+    every = {**base, **v}
+    grounds = {m: [every[g][m] for g in CODE_GROUNDS] for m in MODES}
+    fit = lambda c: {m: readable(c[m], grounds[m]) for m in MODES}
+    if pal.get("grayscale"):
+        ink, gray = v["ink"], fit({m: mix(v["ink"][m], v["ink-muted"][m], 0.8) for m in MODES})
+        return {"code-keyword": ink, "code-string": gray, "code-number": ink, "code-function": ink, "code-type": ink,
+                "code-comment": fit({m: mix(v["ink-muted"][m], v["line-strong"][m], 0.6) for m in MODES})}
+    out = {"code-keyword": fit(v["brand"])}
+    apart = lambda c: all(min(delta_e(c[m], o[m]) for m in MODES) >= 12 for o in [v["ink"], *out.values()])
+    prefs = {
+        "code-function": [v["accent"], base["code-function"], base["code-type"]],
+        "code-number": [v["accent-2"], base["code-number"], base["chart-8"], base["chart-11"]],
+        "code-string": [base["code-string"], v["highlight"], base["chart-9"], base["chart-6"]],
+        "code-type": [base["code-type"], v["highlight"], base["chart-15"], base["chart-10"], base["code-keyword"]],
+    }
+    for role, options in prefs.items():
+        tried = [fit(o) for o in options]
+        out[role] = next((c for c in tried if apart(c)), max(tried, key=lambda c: min(
+            min(delta_e(c[m], o[m]) for m in MODES) for o in [v["ink"], *out.values()])))
+    out["code-comment"] = fit({m: mix(v["ink-muted"][m], v["line-strong"][m], 0.3) for m in MODES})
+    return out
+
+
 def derive(pal, base):
     """{token: {light, dark}} for every derived token of a palette."""
     v = pal["values"]
@@ -213,6 +255,7 @@ def derive(pal, base):
         out.setdefault("map-road", {})[m] = mix(g("line"), g("line-strong"), 0.2) if dark else g("surface-raised")
         out.setdefault("map-boundary", {})[m] = mix(g("line"), g("line-strong"), 0.5)
         out.setdefault("map-label", {})[m] = g("ink-muted")
+    out.update(code_colors(pal, base))
     return out
 
 
@@ -233,7 +276,7 @@ TEXT_CHECKS = [  # fg, bg, minimum
     ("success", "surface", 4.5), ("warning", "surface", 4.5), ("danger", "surface", 4.5),
     ("success", "success-soft", 4.5), ("warning", "warning-soft", 4.5), ("danger", "danger-soft", 4.5),
     ("danger", "surface-raised", 4.5), ("brand-deep", "surface", 4.5), ("ink-muted", "surface-raised", 4.5),
-    ("map-label", "map-land", 4.5), ("map-label", "map-water", 4.5), ("line-strong", "surface-raised", 3),
+    ("ink-muted", "brand-soft", 4.5), ("ink", "brand-soft", 7), ("map-label", "map-land", 4.5), ("map-label", "map-water", 4.5), ("line-strong", "surface-raised", 3),
 ]
 
 
@@ -276,6 +319,12 @@ def check(pal, base):
             r = contrast(t[fg][m], t[bg][m])
             if r < need - 0.005:
                 bad.append(f"{m}: {fg} on {bg} is {r:.2f}:1, needs {need}:1")
+    for m in MODES:
+        for k in ("keyword", "string", "number", "comment", "function", "type"):
+            for g in CODE_GROUNDS:
+                r = contrast(t[f"code-{k}"][m], t[g][m])
+                if r < 4.495:
+                    bad.append(f"{m}: code-{k} on {g} is {r:.2f}:1, needs 4.5:1")
     if not pal.get("grayscale"):
         cols = [t[f"chart-{i}"] for i in range(1, 17)]
         for i in range(15):

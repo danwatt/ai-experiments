@@ -15,6 +15,16 @@ The six colors came from the danwatt.org WordPress theme ([danwatt-bluebonnet-wo
 
 Everything else (variables, parameters, operators, punctuation) is `ink`.
 
+## Palettes
+
+Every [Bluebonnet palette](../palettes.html) builds into every format here, in light and dark: `highlightjs/bluebonnet-<palette>-{light,dark}.css`, `intellij/Bluebonnet <Palette> {Light,Dark}.icls`, `iterm/Bluebonnet <Palette> {Light,Dark}.itermcolors`, and themes named Bluebonnet <Palette> Light and Dark inside the IntelliJ plugin and the VS Code extension. The palettes are Crude, Grid, Docket, Newsprint, Blueprint, Chisos, Pecan, Marfa, Ballot and Print.
+
+- Code colors are the palette's `code-*` tokens, derived by `palettes.py`: keywords in the palette's brand, functions, numbers, strings and types from its accents or the six colors above, each fitted to 4.5:1 on `surface`, `surface-raised`, `surface-sunken`, `brand-soft` (the selection), `success-soft` and `danger-soft`. Print keeps everything ink except gray strings and comments.
+- Grounds, selection, focus and buttons use the palette's tokens in the same places as Bluebonnet's.
+- ANSI colors keep their hue (red stays red): the colored ones are the Bluebonnet ones below with their lightness moved until each has at least the contrast it has on Bluebonnet's background; black, white and bright black and white are the palette's neutrals.
+
+All 22 VS Code themes were checked with a script: every syntax color clears 4.5:1 on the editor, the current line and the selection.
+
 ## highlight.js
 
 `highlightjs/bluebonnet-light.css` and `bluebonnet-dark.css` follow highlight.js's theme format (`src/styles/`), on `surface-sunken`, and pass its checker with no warnings:
@@ -29,7 +39,7 @@ On a Bluebonnet page, use `dist/1.2/bluebonnet-code.css` instead: same colors as
 
 ## IntelliJ IDEA and other JetBrains IDEs
 
-- `intellij/bluebonnet-intellij.jar`: a plugin with two themes, Bluebonnet Light and Bluebonnet Dark, on Islands Light and Islands Dark (2025.3 and later). Install with Settings › Plugins › ⚙ › Install Plugin from Disk, then pick the theme in Settings › Appearance & Behavior › Appearance.
+- `intellij/bluebonnet-intellij.jar`: a plugin with Bluebonnet Light and Bluebonnet Dark, plus a light and dark theme for each palette, on Islands Light and Islands Dark (2025.3 and later). Install with Settings › Plugins › ⚙ › Install Plugin from Disk, then pick the theme in Settings › Appearance & Behavior › Appearance.
 - `intellij/updatePlugins.xml`: a custom plugin repository listing the jar on GitHub Pages. A plugin installed from disk shows "Cannot update plugin. Choose where it was installed from" until some repository lists it. Add `https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/themes/intellij/updatePlugins.xml` in Settings › Plugins › ⚙ › Manage Plugin Repositories, then use "Choose where to get updates from" (or Find Action › Initialize Missing Plugin Update Sources). To ship a new version, bump `PLUGIN_PATCH` in `code_themes.py`, rebuild and push.
 - `intellij/Bluebonnet Light.icls`, `Bluebonnet Dark.icls`: the editor colors alone, for any recent JetBrains IDE. Settings › Editor › Color Scheme › ⚙ › Import Scheme. They inherit from Default and Darcula.
 - `intellij/bluebonnet-*.theme.json`: the UI theme sources packed into the jar.
@@ -40,7 +50,7 @@ Checked by loading the jar in a sandboxed IntelliJ IDEA 2026.3 (separate config 
 
 ## VS Code
 
-`vscode/bluebonnet-theme.vsix`: one extension with Bluebonnet Light and Bluebonnet Dark. `vscode/` also holds it unpacked (`package.json`, `themes/*-color-theme.json`).
+`vscode/bluebonnet-theme.vsix`: one extension with Bluebonnet Light and Bluebonnet Dark, plus a light and dark theme for each palette. `vscode/` also holds it unpacked (`package.json`, `themes/*-color-theme.json`).
 
 1. Install: Extensions view › ⋯ › Install from VSIX…, or `code --install-extension bluebonnet-theme.vsix`.
 2. Preferences: Color Theme (⌘K ⌘T) › Bluebonnet Light or Bluebonnet Dark.

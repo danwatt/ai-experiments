@@ -1,0 +1,111 @@
+/*!
+  Theme: Bluebonnet Chisos Dark
+  Description: Dark theme in the Chisos palette of the Bluebonnet design system. Every color is at least 4.5:1 on the background.
+  Author: Dan Watt (https://github.com/danwatt)
+  Maintainer: @danwatt
+  Website: https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/syntax.html
+*/
+
+.hljs {
+  color: #f1e6dc;
+  background: #120d10;
+}
+
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-section,
+.hljs-selector-pseudo {
+  color: #ff8a5c;
+  font-weight: 600;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-meta .hljs-string,
+.hljs-selector-attr,
+.hljs-code {
+  color: #919b2f;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-variable.constant_,
+.hljs-bullet,
+.hljs-char.escape_,
+.hljs-formula {
+  color: #6fc1c9;
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta.shebang_ {
+  color: #a6948f;
+  font-style: italic;
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.function_.invoke__,
+.hljs-attr,
+.hljs-attribute,
+.hljs-template-variable,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: #b8a6ff;
+}
+
+.hljs-type,
+.hljs-built_in,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-class .hljs-title,
+.hljs-name,
+.hljs-selector-tag,
+.hljs-meta {
+  color: #f4bf5a;
+}
+
+.hljs-subst,
+.hljs-variable,
+.hljs-variable.language_,
+.hljs-params,
+.hljs-property,
+.hljs-operator,
+.hljs-punctuation,
+.hljs-tag {
+  color: #f1e6dc;
+}
+
+.hljs-meta.prompt_ {
+  color: #b9a79d;
+  user-select: none;
+}
+
+.hljs-doctag {
+  font-weight: 600;
+}
+
+.hljs-addition {
+  color: #8fd18a;
+  background-color: #17301c;
+}
+
+.hljs-deletion {
+  color: #ff94a8;
+  background-color: #3a1814;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+.hljs-link {
+  color: #ff8a5c;
+  text-decoration: underline;
+}

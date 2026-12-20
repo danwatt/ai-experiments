@@ -62,11 +62,15 @@ class _Fmt(dict):
         return self.color(key)
 
 
-def hljs_file(theme, color, title):
-    desc = (
-        f"{theme.capitalize()} theme from the Bluebonnet design system: bluebonnet blue keywords, live oak strings, winecup numbers, "
-        "agave functions and verbena types. Every color is at least 4.5:1 on the background."
-    )
+def hljs_file(theme, color, title, palette=None):
+    if palette:
+        desc = (f"{theme.capitalize()} theme in the {palette} palette of the Bluebonnet design system. "
+                "Every color is at least 4.5:1 on the background.")
+    else:
+        desc = (
+            f"{theme.capitalize()} theme from the Bluebonnet design system: bluebonnet blue keywords, live oak strings, winecup numbers, "
+            "agave functions and verbena types. Every color is at least 4.5:1 on the background."
+        )
     head = (
         "/*!\n"
         f"  Theme: {title}\n"
@@ -303,7 +307,7 @@ def iterm(theme, hexof):
                 "Green Component": gr, "Red Component": r}
 
     names = ANSI_ORDER + [n + "_BRIGHT" for n in ANSI_ORDER]
-    out = {f"Ansi {i} Color": c(ANSI[theme][n]) for i, n in enumerate(names)}
+    out = {f"Ansi {i} Color": c("ansi:" + n) for i, n in enumerate(names)}
     out.update({
         "Background Color": c(g["editor"]),
         "Foreground Color": c(INK),
@@ -381,7 +385,8 @@ def icls(theme, title, hexof):
     out.append("  </colors>")
     out.append("  <attributes>")
     attrs = {**IJ_SYNTAX, **ij_editor(g)}
-    for color, role in ANSI[theme].items():
+    for color in ANSI[theme]:
+        role = "ansi:" + color
         attrs[f"CONSOLE_{CONSOLE_NAME.get(color, color)}_OUTPUT"] = A(role)
         attrs[f"BLOCK_TERMINAL_{color}"] = A(role)
     for name, a in attrs.items():
@@ -482,7 +487,7 @@ def ui_theme(theme, title, hexof, scheme_path):
 
 # The plugin's version is the design-system version plus this number. Bump it when the themes change,
 # so IDEs that added updatePlugins.xml as a custom plugin repository offer the update.
-PLUGIN_PATCH = 2
+PLUGIN_PATCH = 3
 BASE = PAGE.rsplit("/", 1)[0]
 REPO_URL = f"{BASE}/themes/intellij/updatePlugins.xml"
 JAR_URL = f"{BASE}/themes/intellij/bluebonnet-intellij.jar"
@@ -495,7 +500,7 @@ REPO_XML = """<?xml version="1.0" encoding="UTF-8"?>
     <idea-version since-build="253"/>
     <name>Bluebonnet Theme</name>
     <vendor url="https://github.com/danwatt">Dan Watt</vendor>
-    <description>Light and dark themes in the colors of the Bluebonnet design system.</description>
+    <description>Light and dark themes in the colors of the Bluebonnet design system and its palettes.</description>
   </plugin>
 </plugins>
 """
@@ -508,14 +513,14 @@ PLUGIN_XML = """<idea-plugin>
   <description><![CDATA[
     Light and dark themes in the colors of the Bluebonnet design system: bluebonnet blue keywords,
     live oak strings, winecup numbers, agave functions and verbena types, every one at least 4.5:1
-    on the editor background. Built on Islands Light and Islands Dark.
+    on the editor background. Built on Islands Light and Islands Dark. Also every Bluebonnet palette
+    (Crude, Grid, Docket, Newsprint, Blueprint, Chisos, Pecan, Marfa, Ballot, Print), light and dark.
     <a href="{page}">Specimen and source</a>.
   ]]></description>
   <idea-version since-build="253"/>
   <depends>com.intellij.modules.platform</depends>
   <extensions defaultExtensionNs="com.intellij">
-    <themeProvider id="org.danwatt.bluebonnet.light" path="/themes/bluebonnet-light.theme.json"/>
-    <themeProvider id="org.danwatt.bluebonnet.dark" path="/themes/bluebonnet-dark.theme.json"/>
+{providers}
   </extensions>
 </idea-plugin>
 """
@@ -700,7 +705,7 @@ def vscode_theme(theme, title, hexof):
     names = ANSI_ORDER + [n + "_BRIGHT" for n in ANSI_ORDER]
     for n in names:
         base = n.replace("_BRIGHT", "").capitalize()
-        c["terminal.ansi" + ("Bright" if n.endswith("_BRIGHT") else "") + base] = h(ANSI[theme][n])
+        c["terminal.ansi" + ("Bright" if n.endswith("_BRIGHT") else "") + base] = h("ansi:" + n)
     rules = []
     for scopes, role, style in VSC_TOKENS:
         s = {}
@@ -727,12 +732,14 @@ def vscode_theme(theme, title, hexof):
     }
 
 
-VSCODE_PATCH = 0
+VSCODE_PATCH = 1
 VSIX_URL = f"{BASE}/themes/vscode/bluebonnet-theme.vsix"
 VSC_README = """# Bluebonnet Theme
 
 Light and dark color themes from the Bluebonnet design system: the same code colors as its syntax
 highlighting page, highlight.js themes and IntelliJ schemes, with Bluebonnet grounds and chrome.
+Every Bluebonnet palette (Crude, Grid, Docket, Newsprint, Blueprint, Chisos, Pecan, Marfa, Ballot,
+Print) comes in light and dark too.
 
 Built from `tokens.json` by `code_themes.py`. See {page}
 """
@@ -770,8 +777,8 @@ VSIX_MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
-def vscode_package(version, titles):
-    description = "Light and dark themes from the Bluebonnet design system, named for Texas wildflowers."
+def vscode_package(version, variants):
+    description = "Light and dark themes from the Bluebonnet design system, named for Texas wildflowers, and one pair per Bluebonnet palette."
     pkg = {
         "name": "bluebonnet-theme",
         "displayName": "Bluebonnet Theme",
@@ -785,18 +792,58 @@ def vscode_package(version, titles):
         "categories": ["Themes"],
         "keywords": ["theme", "color-theme", "light", "dark", "bluebonnet"],
         "contributes": {"themes": [
-            {"label": titles[t], "uiTheme": "vs" if t == "light" else "vs-dark",
-             "path": f"./themes/bluebonnet-{t}-color-theme.json"} for t in ["light", "dark"]
+            {"label": title, "uiTheme": "vs" if t == "light" else "vs-dark",
+             "path": f"./themes/{slug}-color-theme.json"} for slug, title, t in variants
         ]},
     }
     manifest = VSIX_MANIFEST.format(version=version, description=description, engine=pkg["engines"]["vscode"], page=PAGE)
     return pkg, manifest
 
 
+NEUTRAL = {INK, MUTED, "line-strong", C}
+
+
+def variants(tokens, resolve):
+    """(slug prefix, title prefix, palette name or None, hexof(role, theme)) for Bluebonnet and each palette.
+
+    A palette's tokens come from its entry in tokens.json, aliases resolved through it. ANSI colors keep their
+    hue in every palette (red stays red): the colored ones are Bluebonnet's, with their lightness moved so
+    each keeps the contrast it has on Bluebonnet's editor ground; the neutral ones are the palette's."""
+    from palettes import contrast, readable  # noqa: E402
+
+    raw = {t["name"]: t["value"] for t in tokens["color"]["tokens"]}
+
+    def ansi(t, n, res):
+        role = ANSI[t][n]
+        if res is resolve or role in NEUTRAL:
+            return res(role, t)
+        h, ground = resolve(role, t), resolve(GROUND[t]["editor"], t)
+        need, bg = contrast(h, ground) - 0.02, res(GROUND[t]["editor"], t)
+        return h if contrast(h, bg) >= need else readable(h, [bg], need)
+
+    def hexof_for(res):
+        return lambda role, t: ansi(t, role[5:], res) if role.startswith("ansi:") else res(role, t)
+
+    out = [("bluebonnet", "Bluebonnet", None, hexof_for(resolve))]
+    for pal in tokens.get("palettes", {}).get("list", []):
+        vals = pal["values"]
+
+        def res(name, t, vals=vals):
+            v = raw[name]
+            if isinstance(v, str) and v.startswith("{"):
+                return res(v[1:-1], t, vals)
+            return vals[name][t] if name in vals else resolve(name, t)
+        out.append((f"bluebonnet-{pal['id']}", f"Bluebonnet {pal['name']}", pal["name"], hexof_for(res)))
+    return out
+
+
 def build(tokens, resolve, out_dir, root):
     version = tokens["version"]
     themes = [t["id"] for t in tokens["color"]["themes"]][:2]
-    titles = {"light": "Bluebonnet Light", "dark": "Bluebonnet Dark"}
+    every = variants(tokens, resolve)
+    # (file slug, title, theme, palette name, hexof(role)) for every light and dark theme
+    flat = [(f"{slug}-{t}", f"{title} {t.capitalize()}", t, pname, (lambda role, t=t, hx=hx: hx(role, t)))
+            for slug, title, pname, hx in every for t in themes]
 
     # 1. Bluebonnet add-on stylesheet
     src = (root / "src" / "code.css").read_text()
@@ -814,23 +861,23 @@ def build(tokens, resolve, out_dir, root):
     # 2. highlight.js themes
     hl = root / "themes" / "highlightjs"
     hl.mkdir(parents=True, exist_ok=True)
-    for t in themes:
-        (hl / f"bluebonnet-{t}.css").write_text(hljs_file(t, lambda role, t=t: resolve(role, t), titles[t]))
+    for slug, title, t, pname, hexof in flat:
+        (hl / f"{slug}.css").write_text(hljs_file(t, hexof, title, pname))
 
-    # 3. IntelliJ schemes, UI themes and the plugin jar
+    # 3. IntelliJ schemes, UI themes and the plugin jar (every theme in one plugin)
     ij = root / "themes" / "intellij"
     ij.mkdir(parents=True, exist_ok=True)
-    files = {}
-    for t in themes:
-        hexof = lambda role, t=t: resolve(role, t)
-        scheme = icls(t, titles[t], hexof)
-        (ij / f"{titles[t]}.icls").write_text(scheme)
-        files[f"themes/bluebonnet-{t}.xml"] = scheme
-        theme_json = json.dumps(ui_theme(t, titles[t], hexof, f"/themes/bluebonnet-{t}.xml"), indent=2) + "\n"
-        (ij / f"bluebonnet-{t}.theme.json").write_text(theme_json)
-        files[f"themes/bluebonnet-{t}.theme.json"] = theme_json
+    files, providers = {}, []
+    for slug, title, t, pname, hexof in flat:
+        scheme = icls(t, title, hexof)
+        (ij / f"{title}.icls").write_text(scheme)
+        files[f"themes/{slug}.xml"] = scheme
+        theme_json = json.dumps(ui_theme(t, title, hexof, f"/themes/{slug}.xml"), indent=2) + "\n"
+        (ij / f"{slug}.theme.json").write_text(theme_json)
+        files[f"themes/{slug}.theme.json"] = theme_json
+        providers.append(f'    <themeProvider id="org.danwatt.{slug.replace("-", ".")}" path="/themes/{slug}.theme.json"/>')
     plugin_version = f"{version}.{PLUGIN_PATCH}"
-    files["META-INF/plugin.xml"] = PLUGIN_XML.format(version=plugin_version, page=PAGE)
+    files["META-INF/plugin.xml"] = PLUGIN_XML.format(version=plugin_version, page=PAGE, providers="\n".join(providers))
     (ij / "updatePlugins.xml").write_text(REPO_XML.format(jar=JAR_URL, version=plugin_version))
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
@@ -843,16 +890,16 @@ def build(tokens, resolve, out_dir, root):
     # 4. iTerm2
     it = root / "themes" / "iterm"
     it.mkdir(parents=True, exist_ok=True)
-    for t in themes:
-        (it / f"{titles[t]}.itermcolors").write_bytes(iterm(t, lambda role, t=t: resolve(role, t)))
+    for slug, title, t, pname, hexof in flat:
+        (it / f"{title}.itermcolors").write_bytes(iterm(t, hexof))
 
     # 5. VS Code: the unpacked extension and a .vsix (a zip in the Open Packaging layout vsce writes)
     vs = root / "themes" / "vscode"
     (vs / "themes").mkdir(parents=True, exist_ok=True)
-    pkg, manifest = vscode_package(f"{version}.{VSCODE_PATCH}", titles)
+    pkg, manifest = vscode_package(f"{version}.{VSCODE_PATCH}", [(slug, title, t) for slug, title, t, _, _ in flat])
     ext = {"package.json": json.dumps(pkg, indent=2) + "\n", "README.md": VSC_README.format(page=PAGE)}
-    for t in themes:
-        ext[f"themes/bluebonnet-{t}-color-theme.json"] = json.dumps(vscode_theme(t, titles[t], lambda role, t=t: resolve(role, t)), indent=2) + "\n"
+    for slug, title, t, pname, hexof in flat:
+        ext[f"themes/{slug}-color-theme.json"] = json.dumps(vscode_theme(t, title, hexof), indent=2) + "\n"
     for name, text in ext.items():
         (vs / name).write_text(text)
     vsix = {"[Content_Types].xml": CONTENT_TYPES, "extension.vsixmanifest": manifest}
@@ -864,4 +911,4 @@ def build(tokens, resolve, out_dir, root):
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, vsix[name])
     (vs / "bluebonnet-theme.vsix").write_bytes(buf.getvalue())
-    print(f"wrote {out_dir.relative_to(root)}/bluebonnet-code.css, themes/highlightjs/*.css, themes/intellij/*, themes/iterm/*, themes/vscode/*")
+    print(f"wrote {out_dir.relative_to(root)}/bluebonnet-code.css and {len(flat)} themes each in themes/highlightjs, intellij, iterm, vscode")
