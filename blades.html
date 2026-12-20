@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard · AI Experiments</title>
+  <!-- The landing page (index.html) as a mid-2000s console dashboard: one tall blade per SECTIONS chapter, flipped
+       left and right like pages, a menu list and a big preview on each, a Guide that slides in over a running demo,
+       and "achievements" for demos you have opened. Original art and synthesized sounds throughout; blade colors are
+       the Bluebonnet chart colors. Works with a gamepad (Gamepad API), the keyboard, a mouse and touch.
+       Reached from the landing page's hidden start-up picker (type "boot", or hold the screensaver button). -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600;700&display=swap">
+  <link rel="stylesheet" href="design/bluebonnet-design-system/dist/1.2/bluebonnet-tokens.css">
+  <script>
+    // The landing page's theme choice (Auto / Light / Dark), applied before the first paint.
+    try { const t = localStorage.getItem("theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <style>
+    @property --c1 { syntax: "<color>"; inherits: true; initial-value: #1f2f73; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; margin: 0; }
+    body { overflow: hidden; font: 400 16px/1.35 "IBM Plex Sans", system-ui, sans-serif; color: #fff; background: #0b0d13;
+      -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; color: inherit; }
+
+    /* ---- Background: the current blade's color as a lit field, with slow drifting light ---- */
+    #bg { position: fixed; inset: 0; transition: --c1 .7s ease;
+      background: radial-gradient(130% 90% at 72% -10%, color-mix(in srgb, var(--c1) 55%, #fff), var(--c1) 42%, color-mix(in srgb, var(--c1) 30%, #000) 100%); }
+    [data-theme="dark"] #bg { background: radial-gradient(130% 90% at 72% -10%, color-mix(in srgb, var(--c1) 70%, #fff 0%), color-mix(in srgb, var(--c1) 55%, #000) 45%, #05060a 100%); }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #bg { background: radial-gradient(130% 90% at 72% -10%, var(--c1), color-mix(in srgb, var(--c1) 55%, #000) 45%, #05060a 100%); } }
+    .blob { position: fixed; width: 70vmax; height: 40vmax; border-radius: 50%; pointer-events: none; mix-blend-mode: soft-light; filter: blur(30px);
+      background: radial-gradient(closest-side, rgb(255 255 255 / .55), transparent); animation: drift 38s ease-in-out infinite alternate; }
+    .blob.b1 { left: -20vmax; top: 40vh; }
+    .blob.b2 { right: -25vmax; top: -10vh; animation-duration: 47s; animation-delay: -12s; }
+    .blob.b3 { left: 20vw; bottom: -30vmax; animation-duration: 55s; animation-delay: -30s; opacity: .7; }
+    @keyframes drift { 50% { transform: translate(14vw, -8vh) rotate(12deg) scale(1.1); } 100% { transform: translate(-6vw, 6vh) rotate(-8deg) scale(.95); } }
+    body.still .blob { animation: none; }
+    @media (prefers-reduced-motion: reduce) { .blob { animation: none; } }
+
+    /* ---- Top bar: the lab's card on the left, the clock on the right ---- */
+    #top { position: fixed; z-index: 10; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: max(18px, env(safe-area-inset-top)) 3.5vw 0; text-shadow: 0 1px 3px rgb(0 0 0 / .45); }
+    .card { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .pic { flex: none; width: 52px; height: 52px; border-radius: 10px; padding: 6px; color: #fff;
+      background: linear-gradient(160deg, #96a5e4, #3149a3 50%, #1f2f73); box-shadow: 0 0 0 2px rgb(255 255 255 / .8), 0 4px 12px rgb(0 0 0 / .35); }
+    .pic svg { width: 100%; height: 100%; display: block; }
+    .card b { display: block; font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .score { display: flex; align-items: center; gap: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
+    .score i { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; font: 700 10px/1 "IBM Plex Sans", sans-serif; font-style: normal; }
+    .score small { opacity: .8; }
+    #clock { text-align: right; font-weight: 300; font-size: 15px; white-space: nowrap; }
+    #clock b { display: block; font-size: 26px; font-weight: 300; letter-spacing: -.01em; }
+
+    /* ---- Blades ---- */
+    #stage { position: fixed; z-index: 5; left: 3.5vw; right: 3.5vw; top: 104px; bottom: 64px; overflow: hidden; overflow: clip; touch-action: pan-y; }
+    .blade { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 22px 22px 22px 22px; color: var(--on); --c: #3149a3;
+      background: linear-gradient(172deg, color-mix(in srgb, var(--c) 62%, #fff) 0%, var(--c) 30%, color-mix(in srgb, var(--c) 62%, #000) 100%);
+      box-shadow: -10px 0 26px rgb(0 0 0 / .35), inset 1px 1px 0 rgb(255 255 255 / .45);
+      transition: transform .42s cubic-bezier(.3, .7, .2, 1), width .42s cubic-bezier(.3, .7, .2, 1); will-change: transform; }
+    .blade::before { content: ""; position: absolute; inset: 0 0 55% 0; border-radius: 22px 22px 0 0; pointer-events: none;
+      background: linear-gradient(rgb(255 255 255 / .28), rgb(255 255 255 / .06) 60%, transparent); }
+    body.enter .blade { transform: translateX(110vw) !important; transition: none; }
+    .tab { position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: var(--tw, 34px); border: 0; padding: 18px 0 0; background: none; cursor: pointer;
+      display: flex; justify-content: center; align-items: flex-start; transition: opacity .25s; }
+    .tab span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: clamp(12px, calc(var(--tw) * .45), 15px); font-weight: 600; letter-spacing: .02em; max-height: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .blade.cur .tab { opacity: 0; pointer-events: none; }
+    .blade.slim .tab span { display: none; }
+    .bin { position: absolute; inset: 0; padding: 22px 26px 22px 30px; display: grid; grid-template-columns: minmax(220px, 42%) 1fr; grid-template-rows: auto 1fr; gap: 6px 30px;
+      opacity: 0; transition: opacity .25s; pointer-events: none; }
+    .blade.cur .bin { opacity: 1; pointer-events: auto; transition-delay: .12s; }
+    .bin header { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+    .bin h2 { margin: 0; font-size: clamp(26px, 3.4vw, 42px); font-weight: 300; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bin header small { opacity: .75; font-size: 14px; white-space: nowrap; }
+
+    /* menu list */
+    .menu { min-height: 0; overflow: auto; margin: 0; padding: 6px 4px 12px; list-style: none; scrollbar-width: none; touch-action: pan-y; }
+    .menu::-webkit-scrollbar { display: none; }
+    .menu li { position: relative; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 6px 14px; border-radius: 10px; cursor: pointer; font-size: 18px; }
+    .menu li .lbl { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .menu li .val { flex: none; font-size: 14px; opacity: .8; }
+    .menu li .th { flex: none; width: 44px; height: 28px; border-radius: 5px; object-fit: cover; background: rgb(0 0 0 / .2); box-shadow: 0 1px 3px rgb(0 0 0 / .3); }
+    .menu li.hdr { min-height: 0; padding: 14px 14px 4px; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .7; cursor: default; }
+    .menu li.back { opacity: .85; }
+    .menu li.on { color: var(--c-ink); background: linear-gradient(#fff, color-mix(in srgb, #fff 82%, var(--c))); box-shadow: 0 0 0 1px rgb(255 255 255 / .8), 0 0 18px rgb(255 255 255 / .55), 0 4px 12px rgb(0 0 0 / .25); }
+    .menu li.on .val { opacity: .9; }
+    .menu li.on { text-shadow: none; }
+    .menu li:not(.hdr):not(.on):hover { background: rgb(255 255 255 / .12); }
+
+    /* preview pane */
+    .pane { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding: 6px 4px 12px; scrollbar-width: none; }
+    .pane::-webkit-scrollbar { display: none; }
+    .shot { position: relative; flex: none; width: 100%; max-width: 640px; aspect-ratio: 8 / 5; border-radius: 12px; overflow: hidden; background: rgb(0 0 0 / .25);
+      box-shadow: 0 0 0 2px rgb(255 255 255 / .55), 0 12px 30px rgb(0 0 0 / .35); }
+    .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgb(255 255 255 / .28), transparent 38%); pointer-events: none; }
+    .shot .fb { width: 100%; height: 100%; display: grid; place-items: center; font-size: 64px; font-weight: 300; color: #fff; }
+    .pane h3 { margin: 4px 0 0; font-size: 24px; font-weight: 600; line-height: 1.2; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips span { padding: 2px 10px; border-radius: 99px; font-size: 13px; background: rgb(0 0 0 / .2); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .25); }
+    .pane p { margin: 0; max-width: 64ch; font-size: 15px; line-height: 1.55; opacity: .92; -webkit-user-select: text; user-select: text; }
+    .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .pad { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px 0 6px; border: 0; border-radius: 99px; cursor: pointer; font-size: 15px; font-weight: 600;
+      color: #fff; background: rgb(0 0 0 / .32); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3); }
+    .pad:hover { background: rgb(0 0 0 / .45); }
+    .pad:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .big { display: grid; place-items: center; min-height: 180px; font-size: 64px; font-weight: 300; }
+    .stats { display: flex; flex-wrap: wrap; gap: 26px; }
+    .stats div { font-size: 13px; opacity: .85; }
+    .stats b { display: block; font-size: 40px; font-weight: 300; line-height: 1.1; opacity: 1; }
+    .trophies { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+    .trophies span { aspect-ratio: 8 / 5; border-radius: 4px; background: rgb(0 0 0 / .3) center / cover; box-shadow: 0 0 0 1px rgb(255 255 255 / .25); }
+    .trophies span.locked { filter: grayscale(1) brightness(.45); }
+
+    /* button glyphs: A/B/X/Y in the face colors, from Bluebonnet */
+    .g { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; font: 700 13px/1 "IBM Plex Sans", sans-serif; color: #fff;
+      background: radial-gradient(circle at 50% 30%, rgb(255 255 255 / .55), transparent 55%), var(--g); box-shadow: 0 1px 2px rgb(0 0 0 / .5), inset 0 0 0 1px rgb(0 0 0 / .25); text-shadow: 0 1px 1px rgb(0 0 0 / .5); }
+    .g.a { --g: #448335; } .g.b { --g: #bb3a20; } .g.x { --g: #3149a3; } .g.y { --g: #e2a520; }
+    .g.sh { width: auto; min-width: 34px; padding: 0 7px; border-radius: 6px; --g: #4a4f68; font-size: 11px; }
+    .k { display: none; padding: 1px 7px; border-radius: 5px; font: 600 12px/1.4 "IBM Plex Mono", ui-monospace, monospace; color: #fff; background: rgb(0 0 0 / .35); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35); }
+    body.keys .g { display: none; } body.keys .k { display: inline-block; }
+
+    #hints { position: fixed; z-index: 10; left: 3.5vw; right: 3.5vw; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px 20px;
+      font-size: 14px; text-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+    #hints span { display: inline-flex; align-items: center; gap: 7px; }
+
+    /* ---- A demo running full screen, with the Guide tab at the top ---- */
+    #play { position: fixed; inset: 0; z-index: 50; background: #000; }
+    #play iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; }
+    #play .ring { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; border: 6px solid rgb(255 255 255 / .15);
+      border-top-color: #96a5e4; animation: spin .8s linear infinite; }
+    #play.loaded .ring { display: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #guide-tab { position: absolute; z-index: 2; left: 50%; top: 0; transform: translate(-50%, -14px); display: flex; align-items: center; gap: 6px; height: 34px; padding: 10px 14px 0; border: 0;
+      border-radius: 0 0 14px 14px; cursor: pointer; font-size: 13px; font-weight: 600; color: #fff; background: rgb(20 24 40 / .75); box-shadow: 0 2px 10px rgb(0 0 0 / .4);
+      opacity: .55; transition: transform .2s, opacity .2s; }
+    #guide-tab:hover, #guide-tab:focus-visible { transform: translate(-50%, 0); opacity: 1; }
+    #guide-tab svg { width: 18px; height: 18px; }
+
+    /* ---- Guide: a blade that slides in from the left over whatever is on screen ---- */
+    #guide { position: fixed; z-index: 60; inset: 0; }
+    #guide .scrim { position: absolute; inset: 0; background: rgb(0 0 0 / .45); animation: fade .2s; }
+    #guide .panel { position: absolute; left: 0; top: 0; bottom: 0; width: min(420px, 92vw); display: flex; flex-direction: column; gap: 10px; padding: max(22px, env(safe-area-inset-top)) 22px 22px 26px;
+      border-radius: 0 24px 24px 0; color: #fff; --c: #1f2f73; --c-ink: #1f2f73;
+      background: linear-gradient(170deg, #5f80e0, #1f2f73 45%, #0e1638); box-shadow: 12px 0 40px rgb(0 0 0 / .5), inset -1px 0 0 rgb(255 255 255 / .35);
+      animation: slidein .28s cubic-bezier(.3, .7, .2, 1); }
+    #guide .menu { flex: 1; }
+    #guide .panel:focus { outline: 0; }
+    #guide .gfoot { display: flex; gap: 16px; font-size: 14px; }
+    #guide .gfoot span { display: inline-flex; align-items: center; gap: 6px; }
+    @keyframes slidein { from { transform: translateX(-100%); } }
+    @keyframes fade { from { opacity: 0; } }
+
+    /* ---- Unlock toast ---- */
+    #toast { position: fixed; z-index: 70; left: 50%; bottom: 28px; transform: translate(-50%, calc(100% + 60px)); display: flex; align-items: center; gap: 12px; min-width: min(380px, 92vw);
+      padding: 10px 22px 10px 10px; border-radius: 99px; color: #fff; background: linear-gradient(#2b3a7d, #121a44); box-shadow: 0 0 0 2px rgb(255 255 255 / .55), 0 10px 30px rgb(0 0 0 / .5);
+      transition: transform .35s cubic-bezier(.3, 1.4, .5, 1); pointer-events: none; }
+    #toast.show { transform: translate(-50%, 0); }
+    #toast .medal { flex: none; width: 46px; height: 46px; border-radius: 50%; padding: 7px; color: #fff;
+      background: radial-gradient(circle at 50% 30%, #f2b230, #bb6a10); box-shadow: inset 0 0 0 3px rgb(255 255 255 / .55); }
+    #toast .medal svg { width: 100%; height: 100%; display: block; }
+    #toast b { display: block; font-size: 15px; }
+    #toast small { font-size: 13px; opacity: .85; }
+
+    /* ---- Start-up: a ring of light opens and the blades fly in ---- */
+    #intro { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: #05060a; animation: introout .45s ease 1.25s forwards; }
+    #intro .orb { width: 120px; height: 120px; border-radius: 50%; border: 10px solid transparent; border-top-color: #96a5e4; border-right-color: #5f80e0; border-bottom-color: #c3cdff;
+      box-shadow: 0 0 40px #5f80e0, inset 0 0 30px #3149a3; animation: orb 1.3s cubic-bezier(.4, 0, .2, 1) forwards; }
+    #intro .flower { position: absolute; width: 64px; height: 64px; color: #fff; opacity: 0; animation: bloom 1.3s ease forwards; }
+    @keyframes orb { 0% { transform: scale(.1) rotate(0); opacity: 0; } 35% { opacity: 1; } 75% { transform: scale(1) rotate(300deg); } 100% { transform: scale(9) rotate(360deg); opacity: 0; } }
+    @keyframes bloom { 30% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+    @keyframes introout { to { opacity: 0; visibility: hidden; } }
+
+    /* ---- Phones: one blade with its neighbours' edges showing; swipe to flip ---- */
+    @media (max-width: 699px) {
+      #top { padding-inline: 14px; }
+      .pic { width: 40px; height: 40px; padding: 4px; }
+      .card b { font-size: 15px; }
+      #clock b { font-size: 20px; }
+      #stage { left: 8px; right: 8px; top: 78px; bottom: max(10px, env(safe-area-inset-bottom)); }
+      .bin { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; padding: 16px 16px 12px; gap: 8px; }
+      .pane { order: 2; overflow: visible; padding: 0; gap: 8px; }
+      .menu { order: 3; padding: 0; }
+      .pane p, .pane .chips { display: none; }
+      .pane h3 { font-size: 18px; }
+      .shot { max-width: none; }
+      .menu li { font-size: 16px; min-height: 44px; }
+      #hints { display: none; }
+      .tab span { font-size: 12px; }
+      .big { min-height: 72px; font-size: 40px; }
+    }
+    @media (max-width: 699px) and (max-height: 700px) { .pane .shot { display: none; } }
+  </style>
+</head>
+<body class="enter">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="flower" viewBox="0 0 24 24"><path d="M12 23V14" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".7"/><g fill="currentColor"><ellipse cx="8.6" cy="16" rx="2.4" ry="2"/><ellipse cx="15.4" cy="16" rx="2.4" ry="2"/><ellipse cx="12" cy="14.6" rx="2.4" ry="2"/><ellipse cx="9.3" cy="12" rx="2.1" ry="1.8"/><ellipse cx="14.7" cy="12" rx="2.1" ry="1.8"/><ellipse cx="12" cy="10.4" rx="2" ry="1.7"/><ellipse cx="10.2" cy="7.8" rx="1.7" ry="1.5"/><ellipse cx="13.8" cy="7.8" rx="1.7" ry="1.5"/></g><ellipse cx="12" cy="4.6" rx="1.1" ry="1.6" fill="#fff"/></symbol>
+  </svg>
+  <div id="bg"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <header id="top">
+    <div class="card"><div class="pic"><svg><use href="#flower"/></svg></div><div><b>AI Experiments</b><span class="score" id="score"></span></div></div>
+    <div id="clock"></div>
+  </header>
+  <main id="stage" aria-label="Dashboard"></main>
+  <footer id="hints">
+    <span><i class="g sh">LB</i><i class="g sh">RB</i><i class="k">← →</i> Blades</span>
+    <span><i class="g a">A</i><i class="k">Enter</i> Select</span>
+    <span><i class="g b">B</i><i class="k">Esc</i> Back</span>
+    <span><i class="g x">X</i><i class="k">X</i> Prompt</span>
+    <span><i class="g y">Y</i><i class="k">Y</i> More</span>
+    <span><i class="g sh">Guide</i><i class="k">G</i> Guide</span>
+  </footer>
+  <div id="play" hidden><div class="ring"></div><iframe title="Demo" allow="fullscreen; autoplay; clipboard-write; gamepad; xr-spatial-tracking" allowfullscreen></iframe>
+    <button id="guide-tab" aria-label="Open the Guide"><svg><use href="#flower"/></svg>Guide</button></div>
+  <div id="guide" hidden><div class="scrim"></div><aside class="panel" aria-label="Guide" tabindex="-1">
+    <div class="card"><div class="pic"><svg><use href="#flower"/></svg></div><div><b>AI Experiments</b><span class="score"></span></div></div>
+    <ul class="menu" role="listbox" aria-label="Guide"></ul>
+    <div class="gfoot"><span><i class="g a">A</i><i class="k">Enter</i> Select</span><span><i class="g b">B</i><i class="k">Esc</i> Close</span></div>
+  </aside></div>
+  <div id="toast" role="status" aria-live="polite"><div class="medal"><svg><use href="#flower"/></svg></div><div><b></b><small></small></div></div>
+  <div id="intro" aria-hidden="true"><div class="orb"></div><svg class="flower"><use href="#flower"/></svg></div>
+
+  <script src="demos.js"></script>
+  <script>
+  (() => {
+    const $ = (s, r = document) => r.querySelector(s);
+    const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const KEYS = Object.keys(SECTIONS);
+    const narrow = () => innerWidth < 700;
+    const STORE = "blades:v1";
+    const stage = $("#stage"), play = $("#play"), frame = $("iframe", play), guideEl = $("#guide");
+    const hasPrompt = d => (d.links || []).some(l => l[0] === "prompt");
+    const promptOf = d => (d.links || []).find(l => l[0] === "prompt")?.[1];
+    const cap = s => s[0].toUpperCase() + s.slice(1);
+    const nameOf = d => d.s === "2048" && !/2048|hex/i.test(d.t) ? `Hex 2048 · ${d.t}` : d.t;
+    // Points for opening a demo: 10, plus 10 with a prompt, plus more for the higher effort levels.
+    const pts = d => 10 + (hasPrompt(d) ? 10 : 0) + (/max|ultra/.test(d.effort || "") ? 30 : /xhigh/.test(d.effort || "") ? 20 : /high/.test(d.effort || "") ? 10 : 0);
+    const TOTAL = DEMOS.reduce((s, d) => s + pts(d), 0);
+
+    // ---------- State ----------
+    const defaults = () => ({ cur: 1, sel: {}, recent: [], unlocked: {}, sound: true, motion: true });
+    let st;
+    try { st = Object.assign(defaults(), JSON.parse(localStorage.getItem(STORE)) || {}); } catch { st = defaults(); }
+    const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch {} };
+    document.body.classList.toggle("still", !st.motion);
+
+    // ---------- Sound: small synthesized blips, nothing sampled ----------
+    let ac = null;
+    const audio = () => { if (!st.sound) return null; try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch { return null; } return ac; };
+    const tone = (freqs, dur = .06, type = "sine", gain = .045, gap = dur * .8) => {
+      const a = audio(); if (!a) return;
+      freqs.forEach((f, i) => {
+        const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * gap;
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + .02);
+      });
+    };
+    const whoosh = (up = true) => {
+      const a = audio(); if (!a) return;
+      const len = a.sampleRate * .32, buf = a.createBuffer(1, len, a.sampleRate), ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+      const src = a.createBufferSource(), bp = a.createBiquadFilter(), g = a.createGain(), t = a.currentTime;
+      src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 1.4;
+      bp.frequency.setValueAtTime(up ? 500 : 2200, t); bp.frequency.exponentialRampToValueAtTime(up ? 2200 : 500, t + .28);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.09, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+      src.connect(bp).connect(g).connect(a.destination); src.start(t);
+    };
+    const sfx = {
+      tick: () => tone([1500], .025, "sine", .025),
+      blade: dir => whoosh(dir > 0),
+      select: () => tone([660, 990], .07, "triangle", .05),
+      back: () => tone([740, 470], .07, "triangle", .045),
+      unlock: () => tone([523, 659, 784, 1047], .16, "triangle", .05, .07),
+      nope: () => tone([180], .08, "square", .02),
+    };
+
+    // ---------- Colors: one Bluebonnet chart color per section, read from the tokens so dark mode gets its own ----------
+    const probe = document.createElement("i"); probe.hidden = true; document.body.append(probe);
+    const resolve = v => { probe.style.color = v; const m = getComputedStyle(probe).color.match(/[\d.]+/g).map(Number); return m; };
+    const lum = ([r, g, b]) => { const f = c => { c /= 255; return c <= .03928 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+
+    // ---------- Blades ----------
+    const demosIn = k => DEMOS.map((d, i) => [d, i]).filter(([d]) => d.s === k).map(([d, i]) => demoItem(i));
+    const demoItem = (i, full = false) => ({ type: "demo", i, d: DEMOS[i], label: full ? nameOf(DEMOS[i]) : DEMOS[i].t });
+    const hdr = label => ({ type: "hdr", label });
+    const daySeed = () => { const n = new Date(); let s = n.getFullYear() * 1e4 + (n.getMonth() + 1) * 100 + n.getDate(); return () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); };
+    const featured = () => {
+      const r = daySeed(), pool = DEMOS.map((d, i) => i).filter(i => DEMOS[i].img);
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      return pool.slice(0, 6);
+    };
+    const unlockedCount = () => Object.keys(st.unlocked).filter(i => DEMOS[i]).length;
+    const score = () => Object.keys(st.unlocked).filter(i => DEMOS[i]).reduce((s, i) => s + pts(DEMOS[i]), 0);
+
+    const labItems = () => [
+      hdr("Featured today"), ...featured().map(i => demoItem(i, true)),
+      ...(st.recent.length ? [hdr("Recently played"), ...st.recent.filter(i => DEMOS[i]).slice(0, 5).map(i => demoItem(i, true))] : []),
+      hdr("Lab"),
+      { type: "act", label: "Achievements", val: () => `${unlockedCount()} / ${DEMOS.length}`, pane: achievementsPane },
+      { type: "act", label: "Surprise me", val: () => "Random demo", run: () => launch(DEMOS[Math.floor(Math.random() * DEMOS.length)]), pane: () => `<div class="big">?</div><h3>Surprise me</h3><p>Opens one of the ${DEMOS.length} demos at random.</p>` },
+    ];
+    let resetArmed = false;
+    const themeNow = () => { try { const t = localStorage.getItem("theme"); return t === "light" || t === "dark" ? t : "auto"; } catch { return "auto"; } };
+    const systemItems = () => [
+      hdr("Settings"),
+      { type: "act", label: "Theme", val: () => cap(themeNow()), run: cycleTheme, pane: () => `<div class="big">◐</div><h3>Theme</h3><p>Auto follows your device. Light and Dark are shared with the landing page.</p>` },
+      { type: "act", label: "Sounds", val: () => st.sound ? "On" : "Off", run: () => { st.sound = !st.sound; save(); }, pane: () => `<div class="big">♪</div><h3>Sounds</h3><p>Small synthesized blips for moving, selecting and unlocking.</p>` },
+      { type: "act", label: "Background motion", val: () => st.motion ? "On" : "Off", run: () => { st.motion = !st.motion; document.body.classList.toggle("still", !st.motion); save(); }, pane: () => `<div class="big">≈</div><h3>Background motion</h3><p>The slow drifting light behind the blades.</p>` },
+      hdr("Start up from"),
+      { type: "act", label: "Finder", val: () => "2002", run: () => { location.href = "finder.html"; }, pane: () => startPane("Finder", "A Dock, icon, list and column views, Exposé and Spotlight.") },
+      { type: "act", label: "Program Manager", val: () => "1992", run: () => { location.href = "progman.html"; }, pane: () => startPane("Program Manager", "Program groups, pixel icons and a Task List.") },
+      { type: "act", label: "Landing page", run: () => { location.href = "index.html"; }, pane: () => startPane("Landing page", "The regular card grid with filters.") },
+      hdr("Memory"),
+      { type: "act", label: "Reset achievements", val: () => resetArmed ? "Press again" : `${score()} G`, run: () => {
+        if (!resetArmed) { resetArmed = true; return; }
+        resetArmed = false; st.unlocked = {}; st.recent = []; save(); drawScore(); drawBlade(blades[0]);
+      }, pane: () => `<div class="big">${score()} G</div><h3>Reset achievements</h3><p>Forgets which demos you have opened on this browser. Press twice.</p>` },
+      { type: "act", label: "About", pane: aboutPane },
+    ];
+    const startPane = (t, p) => `<div class="big">↻</div><h3>${esc(t)}</h3><p>${esc(p)} The same demos, laid out another way.</p>`;
+    const aboutPane = () => {
+      const models = new Set(DEMOS.map(d => d.model).filter(Boolean)).size;
+      return `<h3>AI Experiments</h3><div class="stats"><div><b>${DEMOS.length}</b>demos</div><div><b>${KEYS.length}</b>blades</div><div><b>${models}</b>models</div><div><b>${DEMOS.filter(hasPrompt).length}</b>with prompts</div></div>
+        <p>Small projects built with different models and effort levels, one prompt at a time. Blade colors are the Bluebonnet chart colors; the art and sounds are drawn and synthesized here.</p>
+        <p>Keys: ← → flip blades, ↑ ↓ move, Enter opens, Esc goes back, X opens the prompt, Y shows more, G opens the Guide. A gamepad works too.</p>`;
+    };
+    const achievementsPane = () => `<h3>${score()} of ${TOTAL} G</h3><p>${unlockedCount()} of ${DEMOS.length} demos opened. Each is worth 10 G, plus 10 with a prompt and up to 30 more for high-effort runs.</p>
+      <div class="trophies">${DEMOS.map((d, i) => `<span class="${st.unlocked[i] ? "" : "locked"}" title="${esc(nameOf(d))} · ${pts(d)} G" style="${d.img ? `background-image:url('${esc(d.img)}')` : ""}"></span>`).join("")}</div>`;
+
+    const blades = [
+      { key: "lab", name: "Spotlight", color: "var(--bluebonnet-deep)", items: labItems },
+      ...KEYS.map((k, i) => ({ key: k, name: SECTIONS[k].name, color: `var(--chart-${i + 1})`, items: () => demosIn(k), blurb: SECTIONS[k].blurb })),
+      { key: "system", name: "System", color: "#5b6176", items: systemItems },
+    ];
+    blades.forEach((b, i) => {
+      b.i = i;
+      b.el = document.createElement("section");
+      b.el.className = "blade";
+      b.el.style.zIndex = i + 1;
+      b.el.innerHTML = `<button class="tab" tabindex="-1" aria-label="${esc(b.name)}"><span>${esc(b.name)}</span></button>
+        <div class="bin"><header><h2>${esc(b.name)}</h2><small></small></header><ul class="menu" role="listbox" aria-label="${esc(b.name)}"></ul><div class="pane"></div></div>`;
+      stage.append(b.el);
+      b.menu = $(".menu", b.el); b.pane = $(".pane", b.el);
+      $(".tab", b.el).onclick = () => goBlade(i);
+    });
+    const paint = () => blades.forEach(b => {
+      const rgb = resolve(b.color), hex = `rgb(${rgb.slice(0, 3).join(" ")})`, light = lum(rgb) > .32;
+      b.rgb = hex;
+      b.el.style.setProperty("--c", hex);
+      b.el.style.setProperty("--on", light ? "#1b2140" : "#fff");
+      b.el.style.setProperty("--c-ink", light ? "#1b2140" : `color-mix(in srgb, ${hex} 70%, #000)`);
+      b.el.style.textShadow = light ? "none" : "0 1px 2px rgb(0 0 0 / .3)";
+    });
+
+    // Blade geometry: passed blades stack as tabs on the left, the rest on the right; the current one fills the middle.
+    const layout = () => {
+      const W = stage.clientWidth, cur = st.cur, n = blades.length;
+      const T = narrow() ? 18 : 32, SLIM = narrow() ? 5 : W < 1100 ? 24 : 30;
+      const tw = i => i === cur ? 0 : Math.abs(i - cur) <= 1 ? T : SLIM;
+      let left = 0; for (let i = 0; i < cur; i++) left += tw(i);
+      let right = 0; for (let i = cur + 1; i < n; i++) right += tw(i);
+      const bw = Math.max(200, W - left - right);
+      let x = 0;
+      blades.forEach((b, i) => {
+        const at = i < cur ? x : i === cur ? left : null;
+        if (i < cur) x += tw(i);
+        b.x = at;
+      });
+      x = left + bw;
+      for (let i = cur + 1; i < n; i++) { blades[i].x = x; x += tw(i); }
+      blades.forEach((b, i) => {
+        b.el.style.width = bw + "px";
+        b.el.style.transform = `translateX(${b.x}px)`;
+        b.el.style.setProperty("--tw", (i === cur ? T : tw(i)) + "px");
+        b.el.classList.toggle("cur", i === cur);
+        b.el.classList.toggle("slim", tw(i) < 20 && i !== cur);
+        b.el.setAttribute("aria-hidden", i !== cur);
+      });
+      document.documentElement.style.setProperty("--c1", blades[cur].rgb);
+    };
+
+    // ---------- Menus (blades and the Guide share this) ----------
+    const selectable = it => it && it.type !== "hdr";
+    const firstSel = items => Math.max(0, items.findIndex(selectable));
+    function drawMenu(ul, items, sel) {
+      ul.innerHTML = items.map((it, j) => it.type === "hdr" ? `<li class="hdr" role="presentation">${esc(it.label)}</li>` :
+        `<li role="option" data-j="${j}" class="${j === sel ? "on" : ""}${it.back ? " back" : ""}" aria-selected="${j === sel}">${it.type === "demo" && it.d.img ? `<img class="th" src="${esc(it.d.img)}" alt="" loading="lazy">` : ""}<span class="lbl">${esc(it.label)}</span>${it.val ? `<span class="val">${esc(it.val())}</span>` : ""}</li>`).join("");
+      // keep the highlight in view by scrolling the list only (scrollIntoView would also slide the stage sideways)
+      const on = ul.querySelector(".on");
+      if (on) { const top = on.offsetTop - ul.offsetTop, bottom = top + on.offsetHeight; if (top < ul.scrollTop) ul.scrollTop = top - 8; else if (bottom > ul.scrollTop + ul.clientHeight) ul.scrollTop = bottom - ul.clientHeight + 8; }
+    }
+    const demoPane = (d, opts = true) => `
+      <div class="shot">${d.img ? `<img src="${esc(d.img)}" alt="Screenshot of ${esc(d.t)}">` : `<div class="fb">${esc((d.t.match(/[A-Za-z0-9]/) || ["?"])[0])}</div>`}</div>
+      <h3>${esc(nameOf(d))}</h3>
+      <div class="chips">${[SECTIONS[d.s].name, d.model, d.effort && `effort ${d.effort}`, d.turns && `${d.turns} ${d.turns === 1 ? "turn" : "turns"}`, d.platform, `${pts(d)} G`].filter(Boolean).map(c => `<span>${esc(c)}</span>`).join("")}</div>
+      <p>${esc(d.d)}</p>
+      ${opts ? `<div class="acts"><button class="pad" data-do="a"><i class="g a">A</i><i class="k">Enter</i>Play</button>${hasPrompt(d) ? `<button class="pad" data-do="x"><i class="g x">X</i><i class="k">X</i>Prompt</button>` : ""}<button class="pad" data-do="y"><i class="g y">Y</i><i class="k">Y</i>More</button></div>` : ""}`;
+
+    // A blade's list is its items, or a "More" submenu for one demo.
+    const moreItems = d => [
+      { type: "act", label: "‹ " + nameOf(d), back: true, run: () => closeSub() },
+      { type: "act", label: "Play", run: () => launch(d) },
+      { type: "act", label: "Open in a new tab", run: () => window.open(d.href, "_blank", "noopener") },
+      ...(d.links || []).map(([l, h]) => ({ type: "act", label: cap(l), run: () => /^https?:/.test(h) ? window.open(h, "_blank", "noopener") : launch(d, h, `${nameOf(d)} · ${cap(l)}`) })),
+    ].map(it => ({ ...it, pane: () => demoPane(d, false) }));
+    const itemsOf = b => b.sub ? b.sub.items : (b.cache = b.items());
+    function drawBlade(b) {
+      const items = itemsOf(b);
+      let sel = b.sub ? b.sub.sel : st.sel[b.key] ?? firstSel(items);
+      if (!selectable(items[sel])) sel = firstSel(items);
+      if (b.sub) b.sub.sel = sel; else st.sel[b.key] = sel;
+      drawMenu(b.menu, items, sel);
+      const n = (b.sub ? b.cache : items).filter(it => it.type === "demo").length;
+      $("header small", b.el).textContent = b.key === "lab" || b.key === "system" ? "" : `${n} demo${n === 1 ? "" : "s"}`;
+      const it = items[sel];
+      b.pane.innerHTML = !it ? "" : it.pane ? it.pane() : it.type === "demo" ? demoPane(it.d) : "";
+      b.pane.scrollTop = 0;
+    }
+    const curBlade = () => blades[st.cur];
+    const curItem = () => { const b = curBlade(), items = b.sub ? b.sub.items : b.cache; return items?.[b.sub ? b.sub.sel : st.sel[b.key]]; };
+    function moveSel(dir) {
+      const b = curBlade(), items = b.sub ? b.sub.items : b.cache;
+      let j = b.sub ? b.sub.sel : st.sel[b.key];
+      do { j += dir; } while (j >= 0 && j < items.length && !selectable(items[j]));
+      if (j < 0 || j >= items.length) return sfx.nope();
+      if (b.sub) b.sub.sel = j; else st.sel[b.key] = j;
+      sfx.tick(); drawBlade(b); save();
+    }
+    function goBlade(i, dir = Math.sign(i - st.cur)) {
+      i = clamp(i, 0, blades.length - 1);
+      if (i === st.cur) return;
+      closeSub(false);
+      st.cur = i; save();
+      sfx.blade(dir);
+      drawBlade(blades[i]); layout();
+    }
+    function pressA() {
+      const it = curItem(); if (!it) return;
+      sfx.select();
+      if (it.type === "demo") return launch(it.d);
+      it.run?.();
+      if (curBlade().el.isConnected) drawBlade(curBlade());
+    }
+    function pressB() {
+      if (curBlade().sub) return closeSub();
+      if (st.cur !== 0) { sfx.back(); goBlade(0, -1); } else sfx.nope();
+    }
+    function pressX() { const it = curItem(); if (it?.type === "demo" && hasPrompt(it.d)) { sfx.select(); launch(it.d, promptOf(it.d), `${nameOf(it.d)} · Prompt`); } else sfx.nope(); }
+    function pressY() {
+      const it = curItem(), b = curBlade();
+      if (it?.type !== "demo") return sfx.nope();
+      sfx.select();
+      b.sub = { items: moreItems(it.d), sel: 1 };
+      drawBlade(b);
+    }
+    function closeSub(sound = true) { const b = curBlade(); if (!b.sub) return; b.sub = null; if (sound) sfx.back(); drawBlade(b); }
+
+    // Pointer: click an item to select it, click it again (or double-click) to open; the pane buttons act directly.
+    stage.addEventListener("click", e => {
+      const pad = e.target.closest(".pad");
+      if (pad) return ({ a: pressA, x: pressX, y: pressY })[pad.dataset.do]();
+      const li = e.target.closest(".menu li[data-j]"); if (!li) return;
+      const b = curBlade(), j = +li.dataset.j, was = (b.sub ? b.sub.sel : st.sel[b.key]) === j;
+      if (b.sub) b.sub.sel = j; else st.sel[b.key] = j;
+      save();
+      if (was || (curItem()?.type === "act" && curItem().run)) return pressA();
+      sfx.tick(); drawBlade(b);
+    });
+    // Swipe across the stage (or scroll sideways) to flip blades.
+    let sw = null;
+    stage.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") sw = { x: e.clientX, y: e.clientY, t: Date.now() }; });
+    stage.addEventListener("pointerup", e => {
+      if (!sw) return;
+      const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) goBlade(st.cur + (dx < 0 ? 1 : -1));
+    });
+    stage.addEventListener("pointercancel", () => { sw = null; });
+    let wheelAt = 0;
+    stage.addEventListener("wheel", e => {
+      if (Math.abs(e.deltaX) < 30 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (Date.now() - wheelAt < 450) return;
+      wheelAt = Date.now(); goBlade(st.cur + Math.sign(e.deltaX));
+    }, { passive: false });
+
+    // ---------- Playing a demo ----------
+    let playing = null;
+    let toastT = 0;
+    function toast(title, sub) {
+      const t = $("#toast"); $("b", t).textContent = title; $("small", t).textContent = sub;
+      t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 4200);
+    }
+    function launch(d, href = d.href, title = nameOf(d)) {
+      const i = DEMOS.indexOf(d);
+      st.recent = [i, ...st.recent.filter(x => x !== i)].slice(0, 10);
+      const fresh = !st.unlocked[i];
+      st.unlocked[i] = 1; save(); drawScore();
+      playing = { d, href, title };
+      play.hidden = false; play.classList.remove("loaded");
+      frame.title = title; frame.src = href;
+      if (fresh) setTimeout(() => { sfx.unlock(); toast("Demo unlocked", `${pts(d)} G · ${nameOf(d)}`); }, 900);
+    }
+    frame.addEventListener("load", () => {
+      if (!playing) return;
+      play.classList.add("loaded");
+      frame.focus();
+      // The Guide opens from inside a same-origin demo too (Home or G with Ctrl), and the gamepad still reaches us.
+      try {
+        frame.contentWindow.addEventListener("keydown", e => { if (e.key === "Home" || (e.ctrlKey && e.key.toLowerCase() === "g")) { e.preventDefault(); openGuide(); } });
+        const t = frame.contentDocument.title; if (t) frame.title = t;
+      } catch {}
+    });
+    function quit() {
+      if (!playing) return;
+      playing = null; play.hidden = true; frame.src = "about:blank";
+      sfx.back(); drawBlade(blades[0]); if (st.cur !== 0) drawBlade(curBlade());
+    }
+    $("#guide-tab").onclick = () => openGuide();
+
+    // ---------- Guide ----------
+    let guide = null;   // { items, sel }
+    const guideItems = () => [
+      ...(playing ? [
+        hdr(playing.title),
+        { type: "act", label: "Resume", run: closeGuide },
+        { type: "act", label: "Quit to Dashboard", run: () => { closeGuide(); quit(); } },
+        { type: "act", label: "Open in a new tab", run: () => { let u = playing.href; try { u = frame.contentWindow.location.href; } catch {} window.open(u, "_blank", "noopener"); } },
+        ...(playing.d.links || []).filter(([, h]) => h !== playing.href && !/^https?:/.test(h)).map(([l, h]) => ({ type: "act", label: cap(l), run: () => { closeGuide(); launch(playing.d, h, `${nameOf(playing.d)} · ${cap(l)}`); } })),
+      ] : [hdr("Dashboard"), { type: "act", label: "Spotlight", run: () => { closeGuide(); goBlade(0); } }, { type: "act", label: "System", run: () => { closeGuide(); goBlade(blades.length - 1); } }]),
+      ...(() => { const r = st.recent.filter(i => DEMOS[i] && DEMOS[i] !== playing?.d).slice(0, 4);
+        return r.length ? [hdr("Recently played"), ...r.map(i => ({ type: "act", label: nameOf(DEMOS[i]), run: () => { closeGuide(); launch(DEMOS[i]); } }))] : []; })(),
+      hdr("Lab"),
+      { type: "act", label: "Theme", val: () => cap(themeNow()), run: () => { cycleTheme(); drawGuide(); } },
+      { type: "act", label: "Sign out", run: () => { location.href = "index.html"; } },
+    ];
+    function openGuide() {
+      if (guide) return closeGuide();
+      guide = { items: guideItems(), sel: 0 };
+      guide.sel = firstSel(guide.items);
+      guideEl.hidden = false; sfx.blade(1); drawGuide();
+      $(".panel", guideEl).focus({ preventScroll: true });   // takes the keyboard back from a running demo
+    }
+    function drawGuide() { if (guide) drawMenu($(".menu", guideEl), guide.items, guide.sel); }
+    function closeGuide() { if (!guide) return; guide = null; guideEl.hidden = true; sfx.back(); if (playing) frame.focus(); }
+    guideEl.addEventListener("click", e => {
+      if (e.target.classList.contains("scrim")) return closeGuide();
+      const li = e.target.closest("li[data-j]"); if (!li) return;
+      guide.sel = +li.dataset.j; sfx.select(); guide.items[guide.sel].run?.();
+    });
+    const guideMove = dir => {
+      let j = guide.sel;
+      do { j += dir; } while (j >= 0 && j < guide.items.length && !selectable(guide.items[j]));
+      if (j < 0 || j >= guide.items.length) return sfx.nope();
+      guide.sel = j; sfx.tick(); drawGuide();
+    };
+
+    // ---------- Theme ----------
+    function cycleTheme() {
+      const next = { auto: "light", light: "dark", dark: "auto" }[themeNow()];
+      try { localStorage.setItem("theme", next); } catch {}
+      if (next === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = next;
+      paint(); layout();
+    }
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { paint(); layout(); });
+
+    // ---------- Top bar ----------
+    const drawScore = () => document.querySelectorAll(".score").forEach(s => { s.innerHTML = `<i>G</i>${score().toLocaleString()} <small>· ${unlockedCount()} of ${DEMOS.length} unlocked</small>`; });
+    const tick = () => {
+      const n = new Date();
+      $("#clock").innerHTML = `<b>${n.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</b>${n.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}`;
+    };
+    setInterval(tick, 10000);
+
+    // ---------- Keyboard ----------
+    const setMode = m => document.body.classList.toggle("keys", m === "keys");
+    addEventListener("keydown", e => {
+      if (document.body.classList.contains("enter") && $("#intro")) { skipIntro(); return; }
+      if (e.metaKey || e.altKey) return;
+      setMode("keys");
+      const k = e.key;
+      if (guide) {
+        if (k === "ArrowDown" || k === "ArrowUp") { e.preventDefault(); return guideMove(k === "ArrowDown" ? 1 : -1); }
+        if (k === "Enter" || k === " ") { e.preventDefault(); sfx.select(); return guide.items[guide.sel]?.run?.(); }
+        if (k === "Escape" || k === "Backspace" || k.toLowerCase() === "g" || k === "Home") { e.preventDefault(); return closeGuide(); }
+        return;
+      }
+      if (playing) { if (k === "Home") { e.preventDefault(); openGuide(); } return; }
+      if (e.ctrlKey) return;
+      const map = {
+        ArrowLeft: () => goBlade(st.cur - 1), ArrowRight: () => goBlade(st.cur + 1), q: () => goBlade(st.cur - 1), e: () => goBlade(st.cur + 1),
+        PageUp: () => goBlade(st.cur - 1), PageDown: () => goBlade(st.cur + 1),
+        ArrowUp: () => moveSel(-1), ArrowDown: () => moveSel(1),
+        Enter: pressA, " ": pressA, Escape: pressB, Backspace: pressB, x: pressX, y: pressY, g: openGuide, Home: openGuide,
+      };
+      const f = map[k] || map[k.toLowerCase()];
+      if (f) { e.preventDefault(); f(); }
+    });
+    addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || e.pointerType === "touch") setMode("pad"); audio(); }, true);
+
+    // ---------- Gamepad ----------
+    // D-pad or left stick move, A select, B back, X prompt, Y more, LB/RB flip blades, Guide (or Back+Start) opens the Guide.
+    let polling = false; const prev = {}, rep = {};
+    function poll() {
+      const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+      if (!pads.length) { polling = false; return; }
+      const now = performance.now();
+      pads.forEach(p => {
+        const b = i => !!p.buttons[i]?.pressed, ax = i => p.axes[i] || 0;
+        const held = {
+          up: b(12) || ax(1) < -.55, down: b(13) || ax(1) > .55, left: b(14) || ax(0) < -.55, right: b(15) || ax(0) > .55,
+          a: b(0), b: b(1), x: b(2), y: b(3), lb: b(4), rb: b(5), guide: b(16) || (b(8) && b(9)), start: b(9) && !b(8),
+        };
+        const pv = prev[p.index] ||= {}, rp = rep[p.index] ||= {};
+        for (const [name, on] of Object.entries(held)) {
+          const edge = on && !pv[name];
+          const repeat = on && pv[name] && ["up", "down", "left", "right"].includes(name) && now > (rp[name] || Infinity);
+          if (edge) rp[name] = now + 380; else if (repeat) rp[name] = now + 120;
+          if (edge || repeat) { setMode("pad"); padPress(name); }
+          pv[name] = on;
+        }
+      });
+      requestAnimationFrame(poll);
+    }
+    function padPress(name) {
+      if (document.body.classList.contains("enter") && $("#intro")) return skipIntro();
+      if (name === "guide") return openGuide();
+      if (guide) {
+        if (name === "up" || name === "down") return guideMove(name === "down" ? 1 : -1);
+        if (name === "a") { sfx.select(); return guide.items[guide.sel]?.run?.(); }
+        if (name === "b" || name === "start") return closeGuide();
+        return;
+      }
+      if (playing) return;   // the demo gets the controller
+      ({ up: () => moveSel(-1), down: () => moveSel(1), left: () => goBlade(st.cur - 1), right: () => goBlade(st.cur + 1),
+         lb: () => goBlade(st.cur - 1), rb: () => goBlade(st.cur + 1), a: pressA, b: pressB, x: pressX, y: pressY, start: openGuide })[name]?.();
+    }
+    addEventListener("gamepadconnected", e => {
+      setMode("pad"); toast("Controller connected", e.gamepad.id.replace(/\s*\(.*$/, "").slice(0, 40) || "Gamepad");
+      if (!polling) { polling = true; requestAnimationFrame(poll); }
+    });
+
+    // ---------- Start ----------
+    paint();
+    st.cur = clamp(st.cur, 0, blades.length - 1);
+    blades.forEach(drawBlade);
+    layout(); drawScore(); tick();
+    let introDone = false;
+    function skipIntro() {
+      if (introDone) return;
+      introDone = true;
+      $("#intro")?.remove();
+      requestAnimationFrame(() => {
+        // fly in from the right, one blade after another
+        blades.forEach((b, i) => { b.el.style.transitionDelay = (i * 22) + "ms"; });
+        document.body.classList.remove("enter");
+        setTimeout(() => blades.forEach(b => { b.el.style.transitionDelay = ""; }), 900);
+        whoosh(true);
+      });
+    }
+    let seen = false; try { seen = sessionStorage.getItem("blades:intro"); sessionStorage.setItem("blades:intro", "1"); } catch {}
+    if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) { $("#intro").remove(); introDone = true; document.body.classList.remove("enter"); }
+    else { setTimeout(skipIntro, 1300); $("#intro").addEventListener("pointerdown", skipIntro); }
+    let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(layout, 60); });
+  })();
+  </script>
+</body>
+</html>
