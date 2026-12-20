@@ -44,8 +44,7 @@
     </div>
     <div class="bb-control">
       <label class="bb-control__label" for="find">Find a county</label>
-      <input class="bb-field__control bb-search" id="find" list="county-list" placeholder="Harris" autocomplete="off">
-      <datalist id="county-list"></datalist>
+      <input class="bb-field__control bb-search" id="find" placeholder="Harris" autocomplete="off">
     </div>
   </div>
 
@@ -120,7 +119,7 @@
 import * as THREE from "three";
 import { cameraRig, dotTexture, ease } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-3d.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { fmt, insideRings, rng, urlState, floatingTip, table, tipHTML, clickableRows, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { combobox, fmt, insideRings, rng, urlState, floatingTip, table, tipHTML, clickableRows, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import { legend as legendList } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 
 const data = await (await fetch("data/governor.json")).json();
@@ -233,7 +232,6 @@ const counties = data.counties.map((c) => {
            h: { dem: 0, rep: 0, oth: 0, none: 0 }, target: null, from: null };
 });
 const byFips = Object.fromEntries(counties.map((k) => [k.c.fips, k]));
-const byName = Object.fromEntries(counties.map((k) => [k.c.name.toLowerCase(), k]));
 
 // all county borders at ground level, slightly above the fills
 {
@@ -519,6 +517,7 @@ function select(fips, { fly: doFly = false, fromTable = false } = {}) {
   selected = fips ? byFips[fips] : null;
   if (selected) selected.roof.material = selLineMat;
   showDetail(selected ? selected.c : null);
+  find.set(selected ? selected.c : null);
   document.querySelectorAll("#table tbody tr").forEach((tr) => tr.classList.toggle("is-highlight", tr.dataset.id === fips));
   const row = selected && !fromTable && document.querySelector(`#table tr[data-id="${fips}"]`);
   if (row) { const wrap = row.closest(".bb-table-wrap"); wrap.scrollTop = row.offsetTop - wrap.clientHeight / 2; }
@@ -600,10 +599,11 @@ function drawTable() {
   countyTable.update([...data.counties].sort((a, b) => measure(b) - measure(a)), { columns, highlight: (c) => c.fips === state.sel });
 }
 clickableRows(document); // rows take Tab focus; Enter or Space selects
-document.getElementById("county-list").innerHTML = data.counties.map((c) => `<option value="${c.name}">`).join("");
-document.getElementById("find").addEventListener("change", (e) => {
-  const k = byName[e.target.value.trim().toLowerCase()];
-  if (k) { select(k.c.fips, { fly: true }); e.target.value = ""; }
+// County search: Bluebonnet's combobox (a suggestion list, unlike a <datalist>); the biggest counties first when empty
+const find = combobox(document.getElementById("find"), {
+  items: [...data.counties].sort((a, b) => a.name.localeCompare(b.name)), defaults: [...data.counties].sort((a, b) => b.pop - a.pop),
+  label: (c) => c.name, meta: (c) => fmt.compact(c.pop) + " people", normalize: (q) => q.replace(/ county$/, ""),
+  onPick: (c) => select(c.fips, { fly: true }), onClear: () => select(null),
 });
 
 function refresh(animate = true) {

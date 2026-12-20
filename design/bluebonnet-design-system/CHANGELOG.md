@@ -23,6 +23,9 @@ parsing and hand the rest to Bluebonnet.
   `before`/`after` that take one mark or a function of the plot size. Renewables, patent, `charts.js` and the
   article template use them.
 - Small helpers: `loadJSON`, `rng`, `insideRings`, `alertHTML`.
+- Adoption (`TASKS.md` 18, 19): Tarrant, Texas ISD and patent format numbers with `fmt` instead of `toFixed`;
+  temperature repaints through `onThemeChange`; the governor page's county search is a `combobox`.
+- The Fort Worth and Tarrant schools views share `schools/shared/schools-explorer.js`, built on these modules.
 - New `bluebonnet-3d.js` (three.js passed in): `cameraRig()` presets and fly-to tweens, `dotTexture()`, `ease`.
   The governor and president 3D pages use it.
 - New `bluebonnet-canvas.js`: `canvasStage()`, `canvasColors()`, `canvasText()` with a halo, easing and

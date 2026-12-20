@@ -527,7 +527,7 @@ function drawTiles() {
   const m5 = mealsAll(2025), m6 = mealsAll(2026);
   const covid = YEARS.reduce((acc, y) => acc + (fin("ALL", y).s.fed_covid || 0), 0);
   stats($("#tiles"), [
-    ["Students, fall 2024", a.e.toLocaleString(), `${(fin("220905", LAST).e / a.e * 100).toFixed(0)}% in Fort Worth ISD`],
+    ["Students, fall 2024", a.e.toLocaleString(), `${P(fin("220905", LAST).e / a.e, 0)} in Fort Worth ISD`],
     [`Revenue, ${fyLabel(LAST)}`, money(tot, { noPupil: true }), `${money(tot / a.e, { pupil: true })} per student, all funds`],
     [`Federal share, ${fyLabel(LAST)}`, P((lv.fed + lv.cn) / tot), `${money(lv.fed + lv.cn, { noPupil: true })}, of which ${money(lv.cn, { noPupil: true })} USDA meals`],
     ["COVID relief, FY2020–25", money(covid, { noPupil: true }), "ESSER and related grants, all 16 districts"],
@@ -691,7 +691,7 @@ function drawMeals() {
   const cn = IDS.map(id => ({ id, values: Object.fromEntries(YEARS.map(y => [y, D.meals[id] ? conv(fin(id, y).s.fed_cn || 0, y, id, { noPupil: true }) / fin(id, y).e : null])) }));
   const cref = { values: Object.fromEntries(YEARS.map(y => [y, conv(fin("ALL", y).s.fed_cn || 0, y, "ALL", { noPupil: true }) / fin("ALL", y).e])) };
   lineLegend($("#cnLegend"));
-  lineMany($("#cnTrend"), { xs: YEARS, series: cn, ref: cref, label: y => "’" + String(y).slice(2), yFmt: v => "$" + Math.round(v), valFmt: v => money(v, { pupil: true }), width: 560, height: 300, sel: S.year, xLabelEvery: 2 });
+  lineMany($("#cnTrend"), { xs: YEARS, series: cn, ref: cref, label: fmt.yy, yFmt: v => fmt.money(v, { compact: false }), valFmt: v => money(v, { pupil: true }), width: 560, height: 300, sel: S.year, xLabelEvery: 2 });
 }
 
 // ---- spending heat table
@@ -729,7 +729,7 @@ function drawEnroll() {
   const ref = { values: Object.fromEntries(YEARS.map(y => [y, fin("ALL", y).e / fin("ALL", base).e * 100])) };
   const all = series.flatMap(s => Object.values(s.values));
   lineLegend($("#enrLegend"));
-  lineMany($("#enrTrend"), { xs: YEARS, series, ref, label: y => "’" + String(y).slice(2), yFmt: v => Math.round(v), valFmt: v => v.toFixed(0), yMin: Math.floor(Math.min(...all) / 10) * 10, sel: S.year, height: 260 });
+  lineMany($("#enrTrend"), { xs: YEARS, series, ref, label: fmt.yy, yFmt: v => fmt.num(v), valFmt: v => fmt.num(v), yMin: Math.floor(Math.min(...all) / 10) * 10, sel: S.year, height: 260 });
 }
 
 // ---- table
@@ -858,8 +858,8 @@ function drawSankey() {
     labelIf: n => n.h >= 6 || (n.col === 1 && n.h >= 3), value: n => n.col === 1 && n.h <= 18 ? null : money(n.value),
     label: `Sankey diagram of ${fyLabel(y)} revenue sources, funds and spending`,
     tip: d => d.link
-      ? tipHTML({ title: `${d.source.label} → ${d.target.label}`, rows: [[fyLabel(y), money(d.value)], ["Share of what leaves " + d.source.label, (d.share * 100).toFixed(1) + "%"]] })
-      : tipHTML({ title: d.label, rows: [[fyLabel(y), money(d.value)], ["Share of column", (d.share * 100).toFixed(1) + "%"]] }),
+      ? tipHTML({ title: `${d.source.label} → ${d.target.label}`, rows: [[fyLabel(y), money(d.value)], ["Share of what leaves " + d.source.label, P(d.share)]] })
+      : tipHTML({ title: d.label, rows: [[fyLabel(y), money(d.value)], ["Share of column", P(d.share)]] }),
   });
   const links2 = out.links;
   // header
@@ -869,7 +869,7 @@ function drawSankey() {
   const fed = sumOf(l => l.s.col === 0 && fedGroup(l.s.group));
   const rev = sumOf(l => l.s.col === 0 && l.source !== "bal_in");
   const sp = sumOf(l => l.t.col === 2 && l.target !== "bal_out");
-  $("#sankeySub").innerHTML = `Revenue ${money(rev)} · spending ${money(sp)} · federal share of revenue <b>${(fed / rev * 100).toFixed(1)}%</b>. ${unitNote()}. ` +
+  $("#sankeySub").innerHTML = `Revenue ${money(rev)} · spending ${money(sp)} · federal share of revenue <b>${P(fed / rev)}</b>. ${unitNote()}. ` +
     (mode() === "actual" ? "Left: where the money comes from. Middle: the fund it lands in. Right: what it pays for." : `Source: ${r.doc}; adopted ${r.adopted}. Only the General, Food Service and Debt Service funds are adopted, so federal grants such as Title I and IDEA aren't shown.`);
   drawChanges();
 }
@@ -964,7 +964,6 @@ function drawMultiples() {
 // ---- meals section (independent of mode; nominal dollars, no per-student)
 const MY = D.mealYears;
 const nomMoney = v => money(v, { noPupil: true });
-const nomShort = v => v >= 1e6 ? "$" + Math.round(v / 1e6) + "M" : v ? "$" + Math.round(v / 1e3) + "K" : "$0";
 const M = y => Object.assign({}, (D.meals[S.focus] || {})[y], (D.summer[S.focus] || {})[y]);
 function matched() {            // school-year reimbursement for the months claimed in both 2024-25 and 2025-26
   const a = M(2025).monthly || {}, b = M(2026).monthly || {};
@@ -981,21 +980,21 @@ function drawMeals() {
   const perA = (a.reimbB + a.reimbL) / mA, perB = (b.reimbB + b.reimbL) / mB;
   const freeA = a.free / a.enroll, freeB = b.free / b.enroll;
   const cepA = a.cepEnroll / a.enroll > 0.95, cepB = b.cepEnroll / b.enroll > 0.95;
-  const M$ = v => "$" + (v / 1e6).toFixed(v >= 1e7 ? 1 : 2) + "M";
+  const M$ = v => fmt.money(v), cents = v => fmt.money(v, { compact: false, digits: 2 });
   stats($("#mealTiles"), [
     ["USDA school-year reimbursement, 2025-26", M$(rB), `${pct(rB / rA - 1)} vs 2024-25 (${M$(rA)}), same months`],
     ["Students claimed at free rate", P(freeB), `${pts(freeB - freeA)} from ${P(freeA)}${cepB ? "; every school on CEP" : b.cepEnroll / b.enroll > 0.15 ? `; ${P(b.cepEnroll / b.enroll, 0)} of students in CEP schools` : "; no CEP schools"}`],
-    ["Average USDA payment per meal", "$" + perB.toFixed(2), `${pct(perB / perA - 1)} vs $${perA.toFixed(2)} in 2024-25`],
-    ["Breakfasts + lunches claimed", (mB / 1e6).toFixed(2) + "M", `${pct(mB / mA - 1)} vs 2024-25 so far; enrollment on claims ${pct(b.enroll / a.enroll - 1)}`],
+    ["Average USDA payment per meal", cents(perB), `${pct(perB / perA - 1)} vs ${cents(perA)} in 2024-25`],
+    ["Breakfasts + lunches claimed", fmt.compact(mB), `${pct(mB / mA - 1)} vs 2024-25 so far; enrollment on claims ${pct(b.enroll / a.enroll - 1)}`],
   ].map(([label, value, note]) => ({ label, value, note })));
 
   const dir = (x, up, down, flat) => Math.abs(x) < 0.005 ? flat : x > 0 ? up : down;
   $("#mealCallout").innerHTML = `<b>What changed in 2025-26 for ${full()}.</b> Counting the months claimed in both years, school-year reimbursement ${dir(rB / rA - 1, "rose", "fell", "held at")} <b>${M$(rA)} → ${M$(rB)}</b> (${pct(rB / rA - 1)}). ` +
-    `The average USDA payment per breakfast or lunch went from $${perA.toFixed(2)} to $${perB.toFixed(2)} (${pct(perB / perA - 1)}), and the share of students claimed at the free rate from ${P(freeA)} to ${P(freeB)}. ` +
+    `The average USDA payment per breakfast or lunch went from ${cents(perA)} to ${cents(perB)} (${pct(perB / perA - 1)}), and the share of students claimed at the free rate from ${P(freeA)} to ${P(freeB)}. ` +
     (cepA && cepB && freeB < 0.999 ? `Every school is on CEP, so that share is the district's claiming rate: it implies about ${P(freeB / 1.6, 0)} of students were directly certified, ${dir(freeB - freeA, "up", "down", "the same as")} ${Math.abs(freeB - freeA) >= 0.005 ? "from " + P(freeA / 1.6, 0) : "the year before"}. Students still eat free, and the district covers whatever USDA doesn't. `
       : cepA && cepB ? `Every school is on CEP at a 100% free claiming rate, which takes an identified-student percentage of at least 62.5%. `
       : cepA !== cepB ? `The district ${cepB ? "moved all its schools onto" : "took schools off"} CEP between the two years, which changes how students are counted. ` : "") +
-    (b.paidLunches != null && a.paidLunches ? `Lunches reimbursed at the low "paid" rate: ${(a.paidLunches / 1e6).toFixed(2)}M → ${(b.paidLunches / 1e6).toFixed(2)}M. ` : "") +
+    (b.paidLunches != null && a.paidLunches ? `Lunches reimbursed at the low "paid" rate: ${fmt.compact(a.paidLunches)} → ${fmt.compact(b.paidLunches)}. ` : "") +
     (hasBud() ? `The district then budgeted <b>${nomMoney(bud(2027).use.food)}</b> for food service in FY2027, down from ${nomMoney(bud(2026).use.food)} in FY2026.` : "");
 
   // CN revenue chart (actual, nominal)
@@ -1003,7 +1002,7 @@ function drawMeals() {
     ["lunch", "Lunch", "--s1"], ["breakfast", "Breakfast", "--s2"], ["commodities", "USDA Foods (commodities)", "--s3"], ["other", "Other USDA", "--s4"],
   ].map(([k, l, c]) => ({ key: k, label: l, color: css(c), values: Object.fromEntries(YEARS.map(y => [y, act(y).cn[k] || 0])) }));
   legend($("#cnLegend"), cnSeries);
-  yearColumns($("#cnChart"), { yrs: YEARS, series: cnSeries, selected: mode() === "actual" ? S.year : null, onSelect: y => { S.mode = "actual"; S.year = y; render(); }, height: 270, width: 460, fmt: nomMoney, axisFmt: nomShort });
+  yearColumns($("#cnChart"), { yrs: YEARS, series: cnSeries, selected: mode() === "actual" ? S.year : null, onSelect: y => { S.mode = "actual"; S.year = y; render(); }, height: 270, width: 460, fmt: nomMoney, axisFmt: shortMoney });
 
   // meals chart
   const mealSeries = [
@@ -1011,14 +1010,13 @@ function drawMeals() {
     ["ssoMeals", "Summer / pandemic (SSO)", "--s4"], ["cacfpMeals", "After-school supper (CACFP)", "--s5"],
   ].map(([k, l, c]) => ({ key: k, label: l, color: css(c), values: Object.fromEntries(MY.map(y => [y, M(y)[k] || 0])) }));
   legend($("#mealLegend"), mealSeries);
-  const big = Math.max(...MY.map(y => mealSeries.reduce((s, sr) => s + sr.values[y], 0))) >= 3e6;
-  yearColumns($("#mealChart"), { yrs: MY, series: mealSeries, selected: null, label: syLabel, height: 270, width: 460, fmt: v => (v / 1e6).toFixed(2) + "M meals", axisFmt: v => (v / 1e6).toFixed(big ? 0 : 1) + "M" });
+  yearColumns($("#mealChart"), { yrs: MY, series: mealSeries, selected: null, label: syLabel, height: 270, width: 460, fmt: v => fmt.compact(v) + " meals", axisFmt: v => fmt.tick(v) });
 
   // free share chart
   const freeVals = {}, ispVals = {};
   MY.forEach(y => { const m = M(y); if (m.enroll && y !== 2021 && y !== 2022) { freeVals[y] = m.free / m.enroll; if (m.cepEnroll / m.enroll > 0.95) ispVals[y] = freeVals[y] / 1.6; } });
   lineChart($("#freeChart"), {
-    xs: MY, label: y => syLabel(y).slice(2), xLabelEvery: 2, yMax: 1, yFmt: v => Math.round(v * 100) + "%", valFmt: v => (v * 100).toFixed(1) + "%", height: 250, width: 460,
+    xs: MY, label: y => syLabel(y).slice(2), xLabelEvery: 2, yMax: 1, yFmt: v => P(v, 0), valFmt: v => P(v), height: 250, width: 460,
     series: [{ label: "Claimed at free rate", color: css("--cn"), values: freeVals }, { label: "Implied ISP (all schools on CEP)", color: css("--ink-muted"), dash: "5 4", values: ispVals }],
   });
 
@@ -1028,14 +1026,13 @@ function drawMeals() {
   const mon = y => Object.fromEntries(months.map((mm, i) => { const yr = i < 5 ? y - 1 : y; return [i, (M(y).monthly || {})[`${yr}-${mm}`] ?? null]; }));
   const monSeries = [{ label: "2024-25", color: css("--ink-muted"), values: mon(2025) }, { label: "2025-26", color: css("--cn"), values: mon(2026) }];
   legend($("#monLegend"), monSeries);
-  const mmax = Math.max(...monSeries.flatMap(s => Object.values(s.values).filter(v => v != null)));
-  lineChart($("#monthChart"), { xs: months.map((_, i) => i), label: i => mn[i], series: monSeries, height: 250, width: 460, valFmt: v => "$" + (v / 1e6).toFixed(2) + "M", yFmt: v => v ? "$" + (v / 1e6).toFixed(mmax >= 4e6 ? 0 : 1) + "M" : "$0" });
+  lineChart($("#monthChart"), { xs: months.map((_, i) => i), label: i => mn[i], series: monSeries, height: 250, width: 460, valFmt: v => fmt.money(v), yFmt: v => fmt.tick(v, { unit: "$" }) });
 
   // food budget bars (Fort Worth only)
   $("#foodBudgetWrap").hidden = !hasBud();
   if (hasBud()) {
     const fb = { key: "food", label: "Food service (function 35)", color: css("--cn"), values: Object.fromEntries(BUD_YEARS.map(y => [y, bud(y).use.food])) };
-    yearColumns($("#foodBudget"), { yrs: BUD_YEARS, series: [fb], selected: mode() === "budget" ? S.byear : null, onSelect: y => { S.mode = "budget"; S.byear = y; render(); }, height: 220, width: 460, total: false, fmt: nomMoney, axisFmt: nomShort });
+    yearColumns($("#foodBudget"), { yrs: BUD_YEARS, series: [fb], selected: mode() === "budget" ? S.byear : null, onSelect: y => { S.mode = "budget"; S.byear = y; render(); }, height: 220, width: 460, total: false, fmt: nomMoney, axisFmt: shortMoney });
   }
   $("#watch").innerHTML = [
     "The CEP rate for a school year is set from students identified by April 1 of the year before. The 2025-26 rates were locked in before H.R. 1 (signed July 4, 2025) changed SNAP rules, so the law didn't cause any change shown here.",
@@ -1055,11 +1052,11 @@ function drawTiles() {
   const per = IDS.map(id => [id, Object.values(D.fin[id][LAST].s).reduce((x, y) => x + y, 0) / D.fin[id][LAST].e]).sort((x, y) => y[1] - x[1]);
   const nm = v => money(v, { noPupil: true });
   stats($("#tiles"), [
-    [`${full()} revenue, ${fyLabel(LAST)}`, nm(tot), `$${Math.round(tot / a25.enroll).toLocaleString()} per student · ${a25.enroll.toLocaleString()} students`],
+    [`${full()} revenue, ${fyLabel(LAST)}`, nm(tot), `${fmt.money(tot / a25.enroll, { compact: false })} per student · ${a25.enroll.toLocaleString()} students`],
     [`Federal revenue, ${fyLabel(LAST)}`, nm(fed), `${P(fed / tot)} of revenue; ${nm(fed22)} in FY2022`],
     [`USDA school meals, ${fyLabel(LAST)}`, nm(a25.src.fed_cn || 0), fed ? `${P((a25.src.fed_cn || 0) / fed, 0)} of all federal money` : ""],
     [peakY === LAST ? "Enrollment since FY" + YEARS[0] : "Enrollment since FY" + peakY, pct(a25.enroll / (peakY === LAST ? act(YEARS[0]).enroll : peak) - 1, 0), `${(peakY === LAST ? act(YEARS[0]).enroll : peak).toLocaleString()} → ${a25.enroll.toLocaleString()} students`],
-    hasBud() ? ["FY2027 adopted budget", "$" + (bud(2027).total / 1e9).toFixed(2) + "B", `spending, official funds; adopted ${bud(2027).adopted}`]
+    hasBud() ? ["FY2027 adopted budget", fmt.money(bud(2027).total), `spending, official funds; adopted ${bud(2027).adopted}`]
              : ["Revenue per student, rank", ordinal(per.findIndex(p => p[0] === S.focus) + 1) + " of 16", `highest ${NAME[per[0][0]]}, lowest ${NAME[per[15][0]]}`],
   ].map(([label, value, note]) => ({ label, value, note })));
 }
@@ -1083,7 +1080,7 @@ function drawTable() {
       return [fyLabel(y), enrollOf(y).toLocaleString(), money(conv(r.b_local || 0, y)), money(conv(r.b_state || 0, y)), money(conv(r.b_fed || 0, y)), r.b_fedcn ? money(conv(r.b_fedcn, y)) : "in Federal", money(conv(r.b_other || 0, y)), money(conv(tr, y)), money(conv(bud(y).total, y)), money(conv(bud(y).use.food, y))];
     });
   }
-  const n = v => (v || 0).toLocaleString(), mm = v => "$" + ((v || 0) / 1e6).toFixed(2) + "M";
+  const n = v => fmt.num(v || 0), mm = v => fmt.money(v || 0);
   const mealHead = ["School year", "Sites", "Enrollment (Oct claims)", "Free share", "Breakfasts", "Lunches", "SSO meals", "CACFP meals", "School-year reimbursement", "SSO reimbursement", "CACFP reimbursement"];
   const mealRows = MY.map(y => { const m = M(y); return [syLabel(y), m.sites ?? "—", m.enroll ? m.enroll.toLocaleString() : "—", m.enroll ? P(m.free / m.enroll) : "—", n(m.breakfasts), n(m.lunches), n(m.ssoMeals), n(m.cacfpMeals), mm((m.reimbB || 0) + (m.reimbL || 0) + (m.reimbS || 0)), mm(m.ssoReimb), mm(m.cacfpReimb)]; });
   const t = (h, rs) => tableHTML(h, rs, { className: "bb-table--nums bb-table--nowrap bb-table--compact bb-table--sticky" });

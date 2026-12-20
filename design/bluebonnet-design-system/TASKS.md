@@ -108,21 +108,32 @@ Survey: Dec 19, 2026. Line numbers drift; search for the named function.
   `canvasFont`/`canvasText` (halo, letter spacing), `rgba`, `clamp`/`lerp`/`ramp`/`smooth`/`easeOut`/
   `easeInOut`/`span`, and `seekFromURL(player)`. Both explainers use them; their scenes stay their own.
 - [ ] **16. MapLibre `tileMap` / `themedPaint` / `layerPopups`.** Only race-map today
-  (irving-frost-marathon is generated from it). Wait for a second tile-map page.
+  (irving-frost-marathon is generated from it). Wait for a second tile-map page. Still waiting (Dec 19): race-map
+  is isolated, and no Bluebonnet page uses MapLibre.
 
 ## Adoption only (no new component)
 
-- [ ] **17. Retirement pages (8):** switch to ES modules, then `themeToggle` (7 hand copies) and
+- [x] **17. Retirement pages (8):** moved to their own repo (danwatt/half-wrong); not tracked here.
+  Was: switch to ES modules, then `themeToggle` (7 hand copies) and
   `bluebonnet-theme.js`, `fmt`, `segmented`, `floatingTip`, `heatStrip` (four-funds grid), `figurePNG`
   (social share).
-- [ ] **18. Local formatters to `fmt.*`:** schools pages (`money`, `shortMoney`, `P`, `pct`, `pts`,
+- [x] **18. Local formatters to `fmt.*`:** schools pages (`money`, `shortMoney`, `P`, `pct`, `pts`,
   `ordinal`, `fyLabel`), hospitals, election-gas, patent.
-- [ ] **19. Small swaps:** `slots()` for hand band scales (ercot-queue, ercot-renewables, patent,
+  Done: the schools aliases were already one-line `fmt` calls; what was left was hand `toFixed` and `"$" +`
+  formatting. Tarrant (Sankey tips, meals tiles and charts, district tiles, meals table), Texas ISD (`kMoney`,
+  the recapture scatter's ticks) and patent (24 `toFixed` percents and decimals, `mb`) use `fmt.pct`, `fmt.num`,
+  `fmt.money`, `fmt.compact`, `fmt.tick`, `fmt.unit`, `fmt.yy`. Hospitals had none. Skipped: election-gas
+  (model-comparison set, isolation).
+- [x] **19. Small swaps:** `slots()` for hand band scales (ercot-queue, ercot-renewables, patent,
   `charts.js`); `themeToggle` in ercot-renewables; `onThemeChange` in temperature (misses the in-page
   switch); `urlState` in election-gas and midterms; `combobox` in the governor page; `sparkline` in
   hospitals; `zeroLine()` in `charts.js`; `continuous()` in texas-isd, fort-worth, tarrant-county.
   Since done by Tier 5: themeToggle in renewables, urlState in the midterms pages, `continuous()` on the three
   schools pages, and the renewables, patent and `charts.js` band scales (now `barChart`).
+  Done: `onThemeChange` in temperature (repaints on a `data-theme` switch too); `combobox` replaces the governor
+  page's `<datalist>` (biggest counties first, kept in step with map and table picks). Nothing left to swap:
+  ercot-queue has no hand band scale, hospitals no hand sparkline, `charts.js` no hand zero rule. Skipped:
+  `urlState` in election-gas (isolation).
 
 ## Tier 5: page JavaScript sweep (Dec 19, 2026)
 

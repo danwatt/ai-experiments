@@ -5,7 +5,7 @@ import { quantile, robustDomain, theme } from "../../design/bluebonnet-design-sy
 import { barChart, chart, figureData, figureTools, lineChart, refLine, tipText, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 import { basemap, choropleth, continuous, mapPanel, markerLegend, pointLayer, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { clickableRows, combobox, loadJSON, copyLink, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, sparkline, stats, tipHTML, urlState, yearRange, esc, factsHTML, table } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { clickableRows, combobox, loadJSON, onThemeChange, copyLink, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, sparkline, stats, tipHTML, urlState, yearRange, esc, factsHTML, table } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const T = window.TEMPS;
 const FIRST = T.first, N = T.years, LAST = FIRST + N - 1;
@@ -578,6 +578,6 @@ async function render({ force = false } = {}) {
 }
 view.subscribe(() => render());
 render();
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => requestAnimationFrame(() => render({ force: true }))); // after the new theme's CSS variables apply
+onThemeChange(() => requestAnimationFrame(() => render({ force: true })));  // OS setting or a data-theme switch; after the new CSS variables apply
 footnotes();
 printReady();

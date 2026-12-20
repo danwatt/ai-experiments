@@ -1,11 +1,11 @@
 import { terms, link, figure, search as chainSearch } from "./codec/linktext.js";
 import { PagedText } from "./codec/pagedreader.js";
 import { STOP } from "./codec/stopwords.js";
-import { esc, tabs } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { esc, fmt, tabs } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const num = (n) => n.toLocaleString("en-US");  // keeps decimals, unlike fmt.num
-const mb = (n) => `${(n / 1e6).toFixed(2)} MB`;
+const mb = (n) => fmt.unit(n / 1e6, "MB", { digits: 2 });
 const setK = (k, v) => document.querySelectorAll(`[data-k="${k}"]`).forEach((el) => (el.textContent = v));
 
 // =====================================================================
@@ -415,8 +415,8 @@ async function initNumbers() {
     const V = R.variants;
     setK("plain", mb(R.plainBytes));
     const nl = V.nolinks.total;
-    setK("linkOverhead", `${((V["fig3-inline"].total / nl - 1) * 100).toFixed(0)}%`);
-    setK("indexOverhead", `${((R.index.positionalLEB128 / nl) * 100).toFixed(0)}%`);
+    setK("linkOverhead", `${fmt.pct(V["fig3-inline"].total / nl - 1, { digits: 0 })}`);
+    setK("indexOverhead", `${fmt.pct(R.index.positionalLEB128 / nl, { digits: 0 })}`);
     setK("maxHops0", num(V["fig3-inline"].stats.maxHops));
     const rows = [
       { label: "Plain text", bytes: R.plainBytes, kind: "Reads only" },
@@ -439,19 +439,19 @@ async function initNumbers() {
     drawSizes(rows).catch(barFallback("#chart-sizes", rows, R.plainBytes));
   }
   if (A) {
-    setK("bitsId", A.bits.idBitsPerWord.toFixed(1));
-    setK("bitsGap3", A.bits.gapBitsFig3.toFixed(1));
-    setK("bitsGap4", A.bits.gapBitsFig4.toFixed(1));
+    setK("bitsId", fmt.num(A.bits.idBitsPerWord, { digits: 1 }));
+    setK("bitsGap3", fmt.num(A.bits.gapBitsFig3, { digits: 1 }));
+    setK("bitsGap4", fmt.num(A.bits.gapBitsFig4, { digits: 1 }));
     setK("verseMedian", num(A.verseHops.median));
     const [bk, cv] = A.verseHops.worst.split(" ");
     const bi = K.lt ? K.lt.books.findIndex((b) => b.code === bk) : -1;
     setK("verseWorst", `${bi >= 0 ? BOOKS[bi] : bk} ${cv}, ${num(A.verseHops.max)}`);
     const base = A.shortcutSweep.find((r) => r.every === 0).total;
     $("#t-short").innerHTML = `<tr><th>Row signal every</th><th>Bytes</th><th>Extra</th><th>Avg hops per word</th><th>Worst word</th></tr>` +
-      A.shortcutSweep.map((r) => `<tr class="${r.every === 1000 ? "pick" : ""}"><td>${r.every ? `${num(r.every)}th occurrence${r.every === 1000 ? " (patent)" : ""}` : "never"}</td><td>${num(r.total)}</td><td>${r.every ? `+${num(r.total - base)}` : ""}</td><td>${r.avgHops.toFixed(1)}</td><td>${num(r.maxHops)}</td></tr>`).join("");
+      A.shortcutSweep.map((r) => `<tr class="${r.every === 1000 ? "pick" : ""}"><td>${r.every ? `${num(r.every)}th occurrence${r.every === 1000 ? " (patent)" : ""}` : "never"}</td><td>${num(r.total)}</td><td>${r.every ? `+${num(r.total - base)}` : ""}</td><td>${fmt.num(r.avgHops, { digits: 1 })}</td><td>${num(r.maxHops)}</td></tr>`).join("");
     const pickN = A.stopSweep.reduce((best, r) => (Math.abs(r.n - A.stopList.n) < Math.abs(best.n - A.stopList.n) ? r : best));
     setK("stopN", A.stopList.n);
-    setK("stopCost", `${num(A.stopList.total - pickN.total)} bytes (${(((A.stopList.total / pickN.total) - 1) * 100).toFixed(1)}%)`);
+    setK("stopCost", `${num(A.stopList.total - pickN.total)} bytes (${fmt.pct((A.stopList.total / pickN.total) - 1, { digits: 1 })})`);
     $("#t-stop").innerHTML = `<tr><th>Coded directly</th><th>Bytes</th><th>Linked words</th></tr>` +
       A.stopSweep.map((r) => `<tr><td>${r.n ? `${r.n} most frequent words` : "no words (punctuation only)"}</td><td>${num(r.total)}</td><td>${num(r.linked)}</td></tr>`).join("") +
       `<tr class="pick"><td>our function-word list (${A.stopList.n})</td><td>${num(A.stopList.total)}</td><td>${num(A.stopList.linked)}</td></tr>`;
@@ -488,13 +488,13 @@ async function drawBars(sel, rows, { height, aria, id }) {
 function barRows(rows, plain) {
   rows.forEach((r) => {
     r.id = r.label;
-    r.pct = `${((100 * r.bytes) / plain).toFixed(1)}%`;
+    r.pct = `${fmt.pct(r.bytes / plain, { digits: 1 })}`;
     r.note = `${mb(r.bytes)} · ${r.pct}`;
   });
   return rows;
 }
 const barFallback = (sel, rows, plain) => (e) => {
-  $(sel).innerHTML = `<table class="num"><tr><th>Form</th><th>Bytes</th><th>of plain</th></tr>${rows.map((r) => `<tr><td>${esc(r.label)}</td><td>${num(r.bytes)}</td><td>${((100 * r.bytes) / plain).toFixed(1)}%</td></tr>`).join("")}</table>`;
+  $(sel).innerHTML = `<table class="num"><tr><th>Form</th><th>Bytes</th><th>of plain</th></tr>${rows.map((r) => `<tr><td>${esc(r.label)}</td><td>${num(r.bytes)}</td><td>${fmt.pct(r.bytes / plain, { digits: 1 })}</td></tr>`).join("")}</table>`;
   console.warn("chart fallback", e);
 };
 
@@ -503,14 +503,14 @@ function drawMarks(R) {
   setK("markSave", `${num(T.total - M.total)} bytes`);
   setK("markInPhrase", `${num(s.verseMarksInPhrase)} of ${num(s.verseMarks)}`);
   setK("markPhrases", R.markPhrases.filter((p) => p.includes("¶")).map((p) => `"${p}"`).join(", "));
-  setK("markHopsMean", n.chapterHops.mean.toFixed(0));
+  setK("markHopsMean", fmt.num(n.chapterHops.mean, { digits: 0 }));
   setK("markStepMean", num(Math.round(n.bytesStepped.mean)));
   const name = (ref) => { const [bk, cv] = ref.split(" "); const i = K.lt ? K.lt.books.findIndex((b) => b.code === bk) : -1; return `${i >= 0 ? BOOKS[i] : bk} ${cv}`; };
   const rest = T.sizes.text - M.sizes.text + s.chapterMarkBytes + s.verseMarksAloneBytes; // text change not due to the marks themselves
   $("#t-marks").innerHTML = `<tr><th>Finding a verse</th><th>Bytes</th><th>Cost of a lookup</th></tr>` +
     `<tr><td>Verse table: 4-byte offset per chapter, length per verse, verses per chapter</td><td>${num(T.sizes.index + T.sizes.books)}</td><td>direct</td></tr>` +
     `<tr class="pick"><td>Book table (code, chapters, first chapter mark)</td><td>${num(M.sizes.books)}</td><td>one lookup</td></tr>` +
-    `<tr class="pick"><td>Chapter marks: ${num(s.chapterMarks)} links to the next chapter, 3 bytes each</td><td>${num(s.chapterMarkBytes)}</td><td>${n.chapterHops.mean.toFixed(0)} hops on average, ${num(n.chapterHops.max)} for ${name(n.chapterHops.at)}</td></tr>` +
+    `<tr class="pick"><td>Chapter marks: ${num(s.chapterMarks)} links to the next chapter, 3 bytes each</td><td>${num(s.chapterMarkBytes)}</td><td>${fmt.num(n.chapterHops.mean, { digits: 0 })} hops on average, ${num(n.chapterHops.max)} for ${name(n.chapterHops.at)}</td></tr>` +
     `<tr class="pick"><td>Verse marks: ${num(s.verseMarksInPhrase)} joined to the punctuation before them, ${num(s.verseMarksAlone)} alone</td><td>${num(s.verseMarksAloneBytes)}</td><td>${num(Math.round(n.bytesStepped.mean))} bytes stepped on average, ${num(n.bytesStepped.max)} for ${name(n.bytesStepped.at)}</td></tr>` +
     `<tr class="pick"><td>Phrases those joins displaced, one fewer 1-byte code</td><td>${num(-rest)}</td><td></td></tr>` +
     `<tr><td>Whole file: verse table → marks</td><td>${num(T.total)} → ${num(M.total)}</td><td></td></tr>`;
@@ -520,12 +520,12 @@ function drawBits(PB) {
   const S = PB.shipped, st = S.stats;
   setK("bitsFrom", mb(PB.base.total));
   setK("bitsTo", `${mb(S.total)} (${num(S.total)} bytes)`);
-  setK("bitsLink", st.bitsPerLinkField.toFixed(1));
+  setK("bitsLink", fmt.num(st.bitsPerLinkField, { digits: 1 }));
   setK("bitsCtx", num(st.contextTables));
   setK("bitsLex", `${num(PB.steps.find((x) => x.idea === "3").sizes.lexicon)} bytes, from ${num(PB.steps.find((x) => x.idea === "2").sizes.lexicon)}`);
   setK("bitsCase", num(st.caseExceptions));
-  setK("bitsDirect", st.bitsPerDirect.toFixed(1));
-  setK("bitsLinked", st.bitsPerLinkedEntry.toFixed(1));
+  setK("bitsDirect", fmt.num(st.bitsPerDirect, { digits: 1 }));
+  setK("bitsLinked", fmt.num(st.bitsPerLinkedEntry, { digits: 1 }));
   let prev = PB.base.total;
   $("#t-steps").innerHTML = `<tr><th>Step</th><th>Bytes</th><th>Change</th><th>Text</th><th>Lexicon</th><th>Code tables</th></tr>` +
     `<tr><td>${esc(PB.base.label)}</td><td>${num(PB.base.total)}</td><td></td><td></td><td></td><td></td></tr>` +
@@ -537,9 +537,9 @@ function drawBits(PB) {
   $("#t-ctx").innerHTML = `<tr><th>Code tables</th><th>Bytes</th><th>Text</th><th>Tables</th></tr>` +
     PB.sweeps.contexts.map((c) => `<tr class="${c.contexts === "auto" ? "pick" : ""}"><td>${c.contexts === "auto" ? `those that pay for themselves (${num(c.own)})` : c.contexts === "all" ? `one per previous symbol (${num(c.own)})` : c.contexts === 0 ? "one table" : `${c.contexts} most frequent previous symbols`}</td><td>${num(c.total)}</td><td>${num(c.text)}</td><td>${num(c.tables)}</td></tr>`).join("");
   $("#t-pages").innerHTML = `<tr><th>Page</th><th>Bytes</th><th>Pages</th><th>Entries per page</th><th>Link field, bits</th><th>Headers + empty ends</th></tr>` +
-    PB.sweeps.pages.map((p) => `<tr class="${p.pageBytes === S.pageBytes ? "pick" : ""}"><td>${num(p.pageBytes)} bytes</td><td>${num(p.total)}</td><td>${num(p.pages)}</td><td>${p.entriesPerPage.toFixed(0)}</td><td>${p.linkField.toFixed(1)}</td><td>${num(p.headerBytes + p.padBytes)}</td></tr>`).join("");
+    PB.sweeps.pages.map((p) => `<tr class="${p.pageBytes === S.pageBytes ? "pick" : ""}"><td>${num(p.pageBytes)} bytes</td><td>${num(p.total)}</td><td>${num(p.pages)}</td><td>${fmt.num(p.entriesPerPage, { digits: 0 })}</td><td>${fmt.num(p.linkField, { digits: 1 })}</td><td>${num(p.headerBytes + p.padBytes)}</td></tr>`).join("");
   const J = PB.sweeps.joint;
-  if (J) setK("jointNote", `a searchable word costs ${J.bitsPerLinkedEntry.toFixed(1)} bits instead of ${st.bitsPerLinkedEntry.toFixed(1)}, but the code tables grow from ${num(S.sizes.tables)} to ${num(J.tables)} bytes, and because a link's code then depends on where pages break, the layout needs more spare room (empty page ends ${num(J.padBytes)} bytes instead of ${num(st.padBytes)}). The file comes to ${num(J.total)} bytes, ${num(S.total - J.total)} smaller, for about three times the encode time. This page does not use it; the pages are kept because a reader decodes one page per hop, from its start.`);
+  if (J) setK("jointNote", `a searchable word costs ${fmt.num(J.bitsPerLinkedEntry, { digits: 1 })} bits instead of ${fmt.num(st.bitsPerLinkedEntry, { digits: 1 })}, but the code tables grow from ${num(S.sizes.tables)} to ${num(J.tables)} bytes, and because a link's code then depends on where pages break, the layout needs more spare room (empty page ends ${num(J.padBytes)} bytes instead of ${num(st.padBytes)}). The file comes to ${num(J.total)} bytes, ${num(S.total - J.total)} smaller, for about three times the encode time. This page does not use it; the pages are kept because a reader decodes one page per hop, from its start.`);
   const fw = PB.sweeps.stop.find((x) => x.list.startsWith("function words (")), plus = PB.sweeps.stop.find((x) => x.list.startsWith("function words +"));
   const best = PB.sweeps.stop.filter((x) => x.list.startsWith("top")).reduce((a, b) => (b.total < a.total ? b : a));
   setK("stopNote", `Adding ${PB.extraStop.length} frequent words nobody searches for (${PB.extraStop.slice(0, 6).join(", ")} …) saves ${num(fw.total - plus.total)} bytes. ` +
@@ -552,7 +552,7 @@ function drawPhrases(PH, R) {
   const v = PH.variants.withPunctuation, w = PH.variants.wordsOnly;
   const at = (rows, n) => rows.find((r) => r.phrases === n);
   const base = at(v.rows, 0);
-  setK("phraseSave", `${num(base.total - at(v.rows, 64).total)} bytes (${((1 - at(v.rows, 64).total / base.total) * 100).toFixed(1)}%)`);
+  setK("phraseSave", `${num(base.total - at(v.rows, 64).total)} bytes (${fmt.pct(1 - at(v.rows, 64).total / base.total, { digits: 1 })})`);
   setK("phraseWords", num(at(w.rows, 64).total));
   setK("phraseTop", v.top.slice(0, 8).map((p) => `"${p.phrase}"`).join(", "));
   $("#t-phrases").innerHTML = `<tr><th>Phrases</th><th>FIG. 3, byte codes</th><th>Huffman, no context</th><th>Huffman, by previous word</th></tr>` +
@@ -572,9 +572,9 @@ function drawRelated(REL, R) {
     { label: "gzip -9", bytes: R.baselines.gzip9, kind: "Reads only" },
   ], plain);
   drawBars("#chart-related", rows, { height: 260, aria: "KJV size under the related patents' methods", id: "related" }).catch(barFallback("#chart-related", rows, plain));
-  setK("nibblePct", `${((100 * k.nibble.total) / plain).toFixed(1)}%`);
-  setK("fig3Pct", `${((100 * V["fig3-inline"].total) / plain).toFixed(1)}%`);
-  setK("nibbleDictWords", `${((100 * k.nibble.dictWords) / k.nibble.words).toFixed(0)}%`);
+  setK("nibblePct", `${fmt.pct(k.nibble.total / plain, { digits: 1 })}`);
+  setK("fig3Pct", `${fmt.pct(V["fig3-inline"].total / plain, { digits: 1 })}`);
+  setK("nibbleDictWords", fmt.pct(k.nibble.dictWords / k.nibble.words, { digits: 0 }));
   setK("snapPhrases", num(k.snapon.phrases));
   setK("mitelTokens", num(k.mitel.tokens));
   setK("linkBytes", num(links));
@@ -587,13 +587,13 @@ function drawRelated(REL, R) {
     ["Del Monte 5,704,060, Table 7 lists", "verse", k.delmonte.verseIndex, ""],
   ];
   $("#t-index").innerHTML = `<tr><th>Search index</th><th>Finds</th><th>Bytes</th><th>of plain</th></tr>` +
-    idx.map(([name, g, b, note, pick]) => `<tr class="${pick ? "pick" : ""}"><td>${esc(name)}${note ? `<br><span class="muted">${esc(note)}</span>` : ""}</td><td>${g}</td><td>${num(b)}</td><td>${((100 * b) / plain).toFixed(1)}%</td></tr>`).join("");
+    idx.map(([name, g, b, note, pick]) => `<tr class="${pick ? "pick" : ""}"><td>${esc(name)}${note ? `<br><span class="muted">${esc(note)}</span>` : ""}</td><td>${g}</td><td>${num(b)}</td><td>${fmt.pct(b / plain, { digits: 1 })}</td></tr>`).join("");
   const d = k.delmonte.lexicon;
   setK("dmTerms", num(d.terms));
   setK("dmSurface", num(d.surface));
   setK("dmPlural", num(d.plural));
-  setK("dmCodes", d.codesPerTerm.toFixed(2));
-  setK("dmChars", (d.chars / d.terms).toFixed(2));
+  setK("dmCodes", fmt.num(d.codesPerTerm, { digits: 2 }));
+  setK("dmChars", fmt.num(d.chars / d.terms, { digits: 2 }));
   setK("brStored", num(k.brother.stored));
   setK("brVocab", num(k.brother.vocabulary));
 }

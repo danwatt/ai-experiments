@@ -409,7 +409,6 @@ const rcpNet = (id, i) => rcpShare(id, i) - rcpPaid(id, i);
 const wealth = (id, i) => { const a = D.wealth[id]; return a && a[i] != null ? a[i] * 1000 : null; };
 const wealthOf = (ids, i) => { let w = 0, e = 0; ids.forEach(id => { const v = wealth(id, i), n = enr(id, i); if (v != null && n) { w += v * n; e += n; } }); return e ? w / e : null; };
 const wadaW = id => D.wada[id] ? D.wada[id][2] * 1000 : null;
-const kMoney = v => v == null || !isFinite(v) ? "—" : v >= 1e6 ? "$" + (v / 1e6).toFixed(v >= 1e7 ? 0 : 1) + "M" : "$" + Math.round(v / 1e3) + "K";
 const signed = (v, o) => v == null || !isFinite(v) ? "—" : (v > 0 ? "+" : "") + money(v, o);
 
 // ---- scale helpers
@@ -513,7 +512,7 @@ const METRICS = {
   free: { label: "Free-rate share 2025-26", fmt: v => P(v), f: ids => { const t = mealAgg(ids, M26); return t.e ? t.f / t.e : null; } },
   freechg: { label: "Change in free-rate share", fmt: v => pts(v), div: true, f: ids => { const a = mealAgg(ids.filter(id => mget(id, "e", M25) && mget(id, "e", M26)), M25), b = mealAgg(ids.filter(id => mget(id, "e", M25) && mget(id, "e", M26)), M26); return a.e && b.e ? b.f / b.e - a.f / a.e : null; } },
   rcpnet: { label: "Recapture: est. net flow per student", fmt: v => signed(v, { pupil: true }), year: true, div: true, f: (ids, i) => { const e = ids.reduce((a, id) => a + (enr(id, i) || 0), 0); return e ? real(ids.reduce((a, id) => a + rcpNet(id, i), 0), i) / e : null; } },
-  wealth: { label: "Property value per student", fmt: v => kMoney(v), year: true, log: true, f: (ids, i) => wealthOf(ids, i) },
+  wealth: { label: "Property value per student", fmt: v => fmt.money(v), year: true, log: true, f: (ids, i) => wealthOf(ids, i) },
   rcppaid: { label: "Recapture paid per student", fmt: v => money(v, { pupil: true }), year: true, f: (ids, i) => { const e = ids.reduce((a, id) => a + (enr(id, i) || 0), 0); return e ? real(ids.reduce((a, id) => a + rcpPaid(id, i), 0), i) / e : null; } },
   enrchg: { label: "Enrollment change since FY2011", fmt: v => pct(v, 0), div: true, f: ids => { const a = ids.reduce((s, id) => s + (enr(id, 0) || 0), 0), b = ids.reduce((s, id) => s + (enr(id, LI) || 0), 0); return a ? b / a - 1 : null; } },
 };
@@ -758,8 +757,8 @@ function drawRecapture() {
   $("#rcpFocusTitle").textContent = `${NAME[f]} and ${CNAME[c]} County, ${fyLabel(S.year)}`;
   const wl = OPEN.map(id => wealth(id, i)).filter(v => v != null).sort((a, b) => a - b), fw = wealth(f, i);
   const wRank = fw == null ? null : wl.filter(v => v > fw).length + 1;
-  const wSent = fw == null ? "" : `<br><br><b>Property wealth:</b> ${kMoney(fw)} of taxable value per student in attendance, ${ordinal(wRank)} of ${wl.length.toLocaleString()} districts (state median ${kMoney(wl[Math.floor(wl.length / 2)])}).` +
-    (wadaW(f) ? ` Per weighted student (the measure recapture is based on), ${kMoney(wadaW(f))} in ${syLabel(D.wadaYear)}.` : "");
+  const wSent = fw == null ? "" : `<br><br><b>Property wealth:</b> ${fmt.money(fw)} of taxable value per student in attendance, ${ordinal(wRank)} of ${wl.length.toLocaleString()} districts (state median ${fmt.money(wl[Math.floor(wl.length / 2)])}).` +
+    (wadaW(f) ? ` Per weighted student (the measure recapture is based on), ${fmt.money(wadaW(f))} in ${syLabel(D.wadaYear)}.` : "");
   $("#rcpCallout").innerHTML = `<b>${NAME[f]}</b> paid ${money(real(rcpPaid(f, i), i), { noPupil: true })} in recapture and received ${money(real(raw(f, "fsp", i) || 0, i), { noPupil: true })} in Foundation School Program aid, of which an estimated ${money(real(rcpShare(f, i), i), { noPupil: true })} traces back to the recapture pool. Estimated net: ${d1(rcpNet(f, i), fe)}.<br><br>` +
     `<b>${CNAME[c]} County</b> (${cids.length} district${cids.length === 1 ? "" : "s"}): paid ${money(real(cp, i), { noPupil: true })}, estimated share ${money(real(cs, i), { noPupil: true })}, net ${d1(cs - cp, ce)}. ` +
     `Over FY2011–FY2025 the county ${(() => { const t = Y.reduce((a, _, k) => a + cids.reduce((x, id) => x + rcpNet(id, k), 0), 0); return t >= 0 ? "gained an estimated " + money(t, { noPupil: true }) : "sent out a net " + money(-t, { noPupil: true }); })()} (nominal).` + wSent;
@@ -781,7 +780,7 @@ function drawRecapture() {
   };
   const rankCols = [
     { key: "name", label: county ? "County" : "District", text: true, cell: u => `<span class="bb-muted">${u.rank}.</span> ${u.label} <span class="bb-muted small">${u.sub}</span>` },
-    { key: "wealth", label: '<span title="Taxable property value per student in average daily attendance">Property per student</span>', value: u => wealthOf(u.ids, i), format: v => kMoney(v) },
+    { key: "wealth", label: '<span title="Taxable property value per student in average daily attendance">Property per student</span>', value: u => wealthOf(u.ids, i), format: v => fmt.money(v) },
     { key: "paid", label: "Paid", value: u => val(u, "paid"), format: v => fm(v) },
     { key: "share", label: "Est. share", value: u => val(u, "share"), format: v => fm(v) },
     { key: "net", label: "Net", value: u => val(u, "net"), format: v => (v > 0 ? "+" : "") + fm(v), cls: (v, u) => u.net < 0 ? "bb-neg" : "bb-pos" },
@@ -809,25 +808,25 @@ function drawRcpScatter(i) {
     x: "x", y: "y", id: "id", focus: S.focus, r: 3, label: p => NAME[p.id].replace(/ (C?ISD|CSD|MSD)$/, ""),
     fill: p => p.y > 0 ? "var(--federal)" : "var(--neutral)", focusFill: "var(--bluebonnet)",  // chart-focus is too close to --federal
     xAxis: { scale: scaleLog().domain([xLo, xHi]), grid: true, axis: { label: "Taxable property value per student (log scale)",
-      ticks: { values: (narrow ? [1e5, 1e6, 1e7] : [5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7]).filter(v => v >= xLo && v <= xHi), format: kMoney } } },
+      ticks: { values: (narrow ? [1e5, 1e6, 1e7] : [5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7, 2e7, 5e7]).filter(v => v >= xLo && v <= xHi), format: shortMoney } } },
     yAxis: { scale: scaleSqrt().domain([0, yTop]).clamp(true), grid: true, axis: { label: "Recapture per student (√ scale)",
-      ticks: { values: [0, 500, 2500, 5000, 10000, 20000, 40000, 60000, 100000, 200000].filter(v => v <= yTop), format: v => "$" + (v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "K" : v) } } },
-    after: refLine(med, { axis: "x", label: (narrow ? "median " : "state median ") + kMoney(med), at: yTop }),
-    tip: tipRows(p => ({ title: NAME[p.id], rows: [["Property value per student", kMoney(p.x)], ["Recapture paid per student", money(p.y, { pupil: true })],
+      ticks: { values: [0, 500, 2500, 5000, 10000, 20000, 40000, 60000, 100000, 200000].filter(v => v <= yTop), format: shortMoney } } },
+    after: refLine(med, { axis: "x", label: (narrow ? "median " : "state median ") + fmt.money(med), at: yTop }),
+    tip: tipRows(p => ({ title: NAME[p.id], rows: [["Property value per student", fmt.money(p.x)], ["Recapture paid per student", money(p.y, { pupil: true })],
       ["Recapture paid", money(real(rcpPaid(p.id, i), i), { noPupil: true })], ["Students", enr(p.id, i).toLocaleString()], "Click to follow"] })),
   });
   chart(box, def, { height: narrow ? 300 : 340, onPick: p => setFocus(p.id) });
   const payers = pts.filter(p => p.y > 0), lowPay = payers.filter(p => p.x < med).length;
   const minPay = payers.length ? payers.map(p => p.x).sort((a, b) => a - b)[Math.floor(payers.length * 0.1)] : null;
   $("#rcpScatterTitle").textContent = `Property wealth and recapture, ${fyLabel(S.year)}`;
-  $("#rcpScatterNote").textContent = `Each dot is a district. Recapture depends on taxable property value per student, not on household income: ${payers.length} districts paid in ${fyLabel(S.year)}, and 90% of them had more than ${kMoney(minPay)} per student${lowPay ? `; ${lowPay} of them were below the state median` : ""}. The vertical scale stops at the 99th percentile. Hover for a district, click to follow it.`;
+  $("#rcpScatterNote").textContent = `Each dot is a district. Recapture depends on taxable property value per student, not on household income: ${payers.length} districts paid in ${fyLabel(S.year)}, and 90% of them had more than ${fmt.money(minPay)} per student${lowPay ? `; ${lowPay} of them were below the state median` : ""}. The vertical scale stops at the 99th percentile. Hover for a district, click to follow it.`;
 }
 
 function drawEnroll() {
   const ids = peerIds().filter(id => enr(id, 0));
   const ix = id => Object.fromEntries(Y.map((y, i) => [y, enr(id, i) && enr(id, 0) ? enr(id, i) / enr(id, 0) * 100 : null]));
   lineLegend($("#enrLegend"));
-  lineMany($("#enrTrend"), { xs: Y, series: ids.map(id => ({ id, values: ix(id) })), refs: refsFor(ix), label: y => "’" + String(y).slice(2), yFmt: v => Math.round(v), valFmt: v => v.toFixed(0), sel: S.year, height: 260 });
+  lineMany($("#enrTrend"), { xs: Y, series: ids.map(id => ({ id, values: ix(id) })), refs: refsFor(ix), label: fmt.yy, yFmt: v => fmt.num(v), valFmt: v => fmt.num(v), sel: S.year, height: 260 });
   const f = S.focus, e0 = enr(f, 0), e1 = enr(f, LI);
   $("#enrSub").textContent = `Fall enrollment indexed to FY2011 = 100, ${peerLabel()}. ${NAME[f]}: ${e0 ? e0.toLocaleString() : "—"} → ${e1.toLocaleString()} (${e0 ? pct(e1 / e0 - 1, 0) : "—"}). Per-student figures divide by this enrollment, so a shrinking district's per-student numbers rise even when its budget doesn't.`;
 }
@@ -846,7 +845,7 @@ const TCOLS = [
   ["f25", "Free share 24-25", r => freeShare(r.id, M25), v => P(v)],
   ["f26", "Free share 25-26", r => freeShare(r.id, M26), v => P(v)],
   ["cep", "CEP 25-26", r => cepShare(r.id, M26), v => cepLabel(v)],
-  ["wealth", "Property / student", r => wealth(r.id, yi()), v => kMoney(v)],
+  ["wealth", "Property / student", r => wealth(r.id, yi()), v => fmt.money(v)],
   ["rcp", "Recapture paid", r => rcpPaid(r.id, yi()) || null, v => money(real(v, yi()), { noPupil: true })],
 ];
 const TXT = new Set(["county", "cep"]); // text columns, left-aligned in a .bb-table--nums table
