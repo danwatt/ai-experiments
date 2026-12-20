@@ -187,6 +187,30 @@
       .field { grid-template-columns: 1fr; gap: 2px; }
     }
 
+    /* Desktop dialog: the Screen Saver group box, and the Setup dialogs' sliders */
+    .grp { margin: 0; padding: 8px 10px 12px; border: 1px solid var(--shadow); display: grid; gap: 10px; min-width: 0; }
+    .grp legend { padding: 0 4px; }
+    .grp-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .grp-row > label:first-child { width: 48px; }
+    .dd, .num { min-width: 0; height: 26px; padding: 0 4px; font: inherit; color: var(--window-text); background: var(--window); border: 1px solid var(--dark);
+      box-shadow: inset 1px 1px var(--shadow); border-radius: 0; outline: 0; }
+    .dd { flex: 1 1 150px; }
+    .num { width: 56px; }
+    .dd:focus, .num:focus { border-color: var(--select); }
+    .grp-btns { display: flex; gap: 7px; }
+    .rng { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 6px; }
+    .rng-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .rng-row input { flex: 1; min-width: 0; accent-color: var(--select); }
+    .rng-row small { color: var(--gray-text); min-width: 3ch; }
+    .chk { display: flex; align-items: center; gap: 6px; }
+    .chk input { margin: 0; accent-color: var(--select); }
+    @media (max-width: 560px) { .rng { grid-template-columns: 1fr; gap: 2px; } }
+
+    /* ---- Screen saver: over everything, black, no cursor ---- */
+    .ssaver { position: fixed; inset: 0; z-index: 5000; background: #000; cursor: none; outline: 0; }
+    .ssaver canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .ssaver.px canvas { image-rendering: pixelated; }
+
     /* scrollbars in the classic style: face-colored track, beveled thumb and arrow buttons */
     .items::-webkit-scrollbar, .listbox::-webkit-scrollbar, .dlg-body::-webkit-scrollbar { width: 17px; height: 17px; }
     .items::-webkit-scrollbar-track, .listbox::-webkit-scrollbar-track, .dlg-body::-webkit-scrollbar-track { background: var(--face); }
@@ -208,6 +232,7 @@
   <div id="menu" role="menu" hidden></div>
 
   <script src="demos.js"></script>
+  <script src="progman-savers.js"></script>
   <script>
   (() => {
     const $ = (s, r = document) => r.querySelector(s);
@@ -303,6 +328,7 @@
 
     // ---------- State ----------
     const defaults = () => ({ pm: null, pmMode: NARROW ? "max" : "normal", groups: {}, active: KEYS[0], childMax: NARROW, auto: true, save: true, inWindow: true, minOnUse: false,
+      saver: { name: matchMedia("(prefers-reduced-motion: reduce)").matches ? "none" : "armadillos", delay: 2, opts: {} },
       scheme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light", sel: {} });
     let st;
     try { st = Object.assign(defaults(), JSON.parse(localStorage.getItem(STORE)) || {}); } catch { st = defaults(); }
@@ -638,7 +664,8 @@
         { label: "&Auto Arrange", check: () => st.auto, run: () => { st.auto = !st.auto; KEYS.forEach(k => groups[k].el.style.removeProperty("--cols")); render(); } },
         { label: "&Save Settings on Exit", check: () => st.save, run: () => { st.save = !st.save; try { st.save ? save() : localStorage.removeItem(STORE); } catch {} } }, "-",
         { label: "&Bluebonnet colors", check: () => st.scheme === "light", run: () => { st.scheme = "light"; applyScheme(); save(); } },
-        { label: "Bluebonnet &Night colors", check: () => st.scheme === "dark", run: () => { st.scheme = "dark"; applyScheme(); save(); } }],
+        { label: "Bluebonnet &Night colors", check: () => st.scheme === "dark", run: () => { st.scheme = "dark"; applyScheme(); save(); } }, "-",
+        { label: "&Desktop...", run: desktopDialog }],
       Window: () => [
         { label: "&Cascade", key: "Shift+F5", run: () => { cascade(); render(); } },
         { label: "&Tile", key: "Shift+F4", run: () => { tile(); render(); } },
@@ -712,11 +739,11 @@
         if (e.key === "Escape") { e.preventDefault(); close(); }
         else if (e.key === "Enter" && !e.target.matches("button")) { e.preventDefault(); buttons.find(b => b.def)?.el.click(); }
         else if (e.key === "Tab") {   // keep focus inside the dialog
-          const f = [...d.querySelectorAll("input, button.btn, .listbox")]; const i = f.indexOf(document.activeElement);
+          const f = [...d.querySelectorAll("input, select, button.btn, .listbox")]; const i = f.indexOf(document.activeElement);
           e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();
         }
       });
-      (d.querySelector("input, .listbox") || buttons.find(b => b.def)?.el)?.focus();
+      (d.querySelector("input, select, .listbox") || buttons.find(b => b.def)?.el)?.focus();
       return { d, close };
     };
     const el = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
@@ -963,12 +990,108 @@
       // Following a link inside the program retitles its window; a fresh load takes the keyboard if the window is in front.
       let loads = 0;
       a.iframe.addEventListener("load", () => {
+        watchInput(a.iframe.contentWindow);
         if (loads++) { try { const t = a.iframe.contentDocument.title; if (t) { titleEl.textContent = t; icon.lastChild.textContent = t; } } catch {} }
         if (activeTop === id) a.iframe.focus();
       });
 
       if (st.minOnUse && st.pmMode !== "min") { st.pmMode = "min"; render(); }
       activateTop(id);
+    }
+
+    // ---------- Screen savers ----------
+    // After st.saver.delay idle minutes the chosen saver (progman-savers.js) covers the screen; moving the mouse,
+    // clicking, tapping or any key ends it. Input inside a program's window counts, and a playing video holds it off.
+    const SAVERS = window.PM_SAVERS || {};
+    const saverEl = document.createElement("div");
+    saverEl.className = "ssaver"; saverEl.hidden = true; saverEl.tabIndex = -1; saverEl.setAttribute("aria-label", "Screen saver");
+    document.body.append(saverEl);
+    let idleAt = performance.now(), saverStop = null, saverAt = 0, saverFrom = null, saverPrev = null;
+    const saverOpts = (name, store = st.saver.opts) => Object.fromEntries((SAVERS[name]?.opts || []).map(o => [o.key, store[name]?.[o.key] ?? o.def]));
+    function startSaver(name = st.saver.name, opts = saverOpts(name)) {
+      const S = SAVERS[name]; if (!S || saverStop) return;
+      closeMenu();
+      saverPrev = document.activeElement;
+      const cv = document.createElement("canvas");
+      saverEl.replaceChildren(cv); saverEl.classList.toggle("px", !!S.pixel); saverEl.hidden = false;
+      saverEl.focus({ preventScroll: true });
+      saverStop = S.start(cv, opts); saverAt = performance.now(); saverFrom = null;
+    }
+    function stopSaver() {
+      if (!saverStop) return;
+      saverStop(); saverStop = null;
+      saverEl.hidden = true; saverEl.replaceChildren();
+      idleAt = performance.now();
+      if (saverPrev?.isConnected) saverPrev.focus({ preventScroll: true });
+    }
+    // A moment's grace after it starts, and a few pixels of slack, so the click on Test or a jiggle doesn't end it at once.
+    const settled = () => performance.now() - saverAt > 500;
+    const onInput = e => {
+      idleAt = performance.now();
+      if (!saverStop) return;
+      if (e.type === "pointermove") {
+        if (!saverFrom) { saverFrom = [e.screenX, e.screenY]; return; }
+        if (Math.hypot(e.screenX - saverFrom[0], e.screenY - saverFrom[1]) < 8) return;
+      }
+      if (!settled()) return;
+      if (e.type === "keydown" || e.type === "pointerdown") e.preventDefault();
+      e.stopImmediatePropagation();
+      stopSaver();
+    };
+    const INPUTS = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"];
+    function watchInput(w) { try { INPUTS.forEach(ev => w.addEventListener(ev, onInput, { capture: true, passive: ev !== "keydown" && ev !== "pointerdown" })); } catch {} }
+    watchInput(window);
+    // The click that follows the pointerdown that ended the saver should not land on whatever was underneath.
+    saverEl.addEventListener("click", e => e.stopPropagation());
+    const mediaPlaying = () => [...apps.values()].some(a => {
+      try { return a.mode !== "min" && [...a.iframe.contentDocument.querySelectorAll("video, audio")].some(m => !m.paused && !m.ended); } catch { return false; }
+    });
+    setInterval(() => {
+      if (saverStop || st.saver.name === "none" || !SAVERS[st.saver.name]) return;
+      if (document.hidden || document.fullscreenElement || mediaPlaying()) { idleAt = performance.now(); return; }
+      if (performance.now() - idleAt >= st.saver.delay * 60000) startSaver();
+    }, 1000);
+
+    // Options > Desktop...: pick a saver, its delay, try it (Test) and tune it (Setup...). Nothing is kept until OK.
+    function desktopDialog() {
+      let name = st.saver.name;
+      const opts = JSON.parse(JSON.stringify(st.saver.opts));
+      const grp = el(`<fieldset class="grp"><legend>Screen Saver</legend>
+          <div class="grp-row"><label for="ss-name"><u>N</u>ame:</label>
+            <select class="dd" id="ss-name">${[["none", "(None)"], ...Object.entries(SAVERS).map(([k, s]) => [k, s.name])]
+              .map(([k, n]) => `<option value="${k}"${k === name ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+            <span class="grp-btns"><button type="button" class="btn" data-act="test">${mn("&Test")}</button><button type="button" class="btn" data-act="setup">${mn("Set&up...")}</button></span></div>
+          <div class="grp-row"><label for="ss-delay"><u>D</u>elay:</label><input class="num" id="ss-delay" type="number" min="1" max="99" value="${st.saver.delay}"><span>Minutes</span></div>
+        </fieldset>`);
+      const sel = $("select", grp), delay = $("input", grp), test = $("[data-act=test]", grp), setup = $("[data-act=setup]", grp);
+      const sync = () => { name = sel.value; test.disabled = setup.disabled = name === "none"; };
+      sel.onchange = sync; sync();
+      test.onclick = () => startSaver(name, saverOpts(name, opts));
+      setup.onclick = () => setupDialog(name, opts);
+      dialog("Desktop", grp, [
+        { label: "OK", def: true, run: () => { st.saver = { name, delay: clamp(Math.round(+delay.value) || 2, 1, 99), opts }; idleAt = performance.now(); save(); } },
+        { label: "Cancel" }], {
+        width: 460,
+        onKey: e => {   // Alt+letter presses the mnemonic, as in the real dialog
+          if (!e.altKey) return false;
+          const hit = { KeyN: sel, KeyD: delay, KeyT: test, KeyU: setup }[e.code];
+          if (!hit) return false;
+          e.preventDefault(); hit.matches("button") ? hit.click() : hit.focus(); return true;
+        },
+      });
+    }
+    function setupDialog(name, store) {
+      const S = SAVERS[name], cur = saverOpts(name, store);
+      const rows = S.opts.map(o => o.type === "check"
+        ? el(`<label class="chk"><input type="checkbox" data-k="${o.key}"${cur[o.key] ? " checked" : ""}><span>${mn(o.label)}</span></label>`)
+        : el(`<label class="rng"><span>${mn(o.label)}</span><span class="rng-row"><small>${esc(o.lo)}</small>
+            <input type="range" data-k="${o.key}" min="${o.min}" max="${o.max}" step="${o.step || 1}" value="${cur[o.key]}"><small>${esc(o.hi)}</small></span></label>`));
+      const read = () => Object.fromEntries(rows.map(r => { const i = $("input", r); return [i.dataset.k, i.type === "checkbox" ? i.checked : +i.value]; }));
+      const test = el(`<button type="button" class="btn">${mn("&Test")}</button>`);
+      test.onclick = () => startSaver(name, read());
+      dialog(`${S.name} Setup`, [...rows, el(`<div class="grp-btns"></div>`)], [
+        { label: "OK", def: true, run: () => { store[name] = read(); } },
+        { label: "Cancel" }], { width: 460 }).d.querySelector(".dlg-main .grp-btns").append(test);
     }
 
     // ---------- Start ----------
