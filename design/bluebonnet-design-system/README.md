@@ -100,7 +100,9 @@ import { theme, focus } from "./dist/1.2/bluebonnet-charts.js";
 | `dist/1.2/bluebonnet-code.css`, `bluebonnet-code.js` | Code block add-on: `.bb-code`, `.tk-*` spans and highlight.js colors on the `code-*` tokens; a module that highlights blocks line by line and wires copy buttons. |
 | `themes/` | The code colors for other tools: highlight.js theme files, IntelliJ schemes and plugin, a VS Code extension and iTerm2 presets. See [themes/README.md](themes/README.md). |
 | `syntax.html` | The syntax highlighting specimen. |
-| `build.py` | Rebuilds `dist/<version>/*.css`, the Tailwind preset and the Figma tokens from `tokens.json` and `src/`. |
+| `build.py` | Rebuilds `dist/<version>/*.css`, the palettes, the Tailwind preset and the Figma tokens from `tokens.json` and `src/`. |
+| `palettes.py`, `dist/1.2/palettes/` | Other palettes: `palettes.py` derives each palette's chart series, ramps and map lines and checks contrast and colorblind neighbors; `build.py` writes `palettes/<id>.css` and `palettes/all.css`. See [Palettes](#palettes). |
+| `palettes.html` | The palettes specimen: every palette in light and dark, with its checks. |
 
 After changing `tokens.json` or `src/components.css`, run `python3 build.py`. Keep the Claude design system in step by sending the same `tokens.json`, `components.css` (as `bundle.css`) and `dist/1.2/bluebonnet.js` (as `bundle.js`).
 
@@ -130,6 +132,37 @@ After changing `tokens.json` or `src/components.css`, run `python3 build.py`. Ke
 - Borders: `line` for hairline dividers, `line-strong` for anything a person operates (inputs, checkboxes, secondary buttons). `line-strong` holds 3:1 against both surfaces.
 - Dark theme is a night sky over the same field: grounds go to deep blue-black, and each flower lightens so it keeps 4.5:1 as text. Fills that lighten take dark `on-` text, which is why every fill has its own `on-` token.
 - Charts have their own `chart-*` tokens; see [Charts](#charts). The flowers appear there in chart-safe steps, so don't paint data with the UI tokens.
+
+## Palettes
+
+Bluebonnet in other colors: same tokens, same components. Link the palette after `bluebonnet.css` and name it on `<html>`; Auto, Light and Dark keep working inside it.
+
+```html
+<html lang="en" data-palette="crude">
+<link rel="stylesheet" href="…/dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="…/dist/1.2/palettes/crude.css">
+```
+
+| Palette | `data-palette` | For |
+| --- | --- | --- |
+| Crude | `crude` | Oil amber on near-black, gas blue accent. From the oil and gas report (`data/us-oil-gas/`). |
+| Grid | `grid` | Control-room slate, cyan and amber. Energy, utilities, live feeds. From ERCOT renewables. |
+| Docket | `docket` | Courthouse slate-teal and brass on cream. Courts, budgets, public records. From the judicial roll-off page. |
+| Newsprint | `newsprint` | Black ink, one spot red. Brand is the ink. From Texas Lege and election gas prices. |
+| Blueprint | `blueprint` | Cyanotype blue with red pencil; drafting vellum in light. Explainers and diagrams. From the patent explainer. |
+| Chisos | `chisos` | Big Bend dusk: terracotta, violet, Rio Grande teal. |
+| Pecan | `pecan` | Hill Country ranch: pecan brown, denim, hay gold. History, agriculture, county pages. |
+| Marfa | `marfa` | Night sky, dark-first: indigo and star gold. Maps and 3D. |
+| Ballot | `ballot` | Graphite and bronze, so party colors are the only saturated hues. Series keep blues and reds out of the first eight. |
+| Print | `print` | Black, white and grays for handouts. Series 1–4 are grays; past that, use patterns. |
+| Bluebonnet | `bluebonnet` | The default. Only needed to bring a section of a themed page back to it. |
+
+- **Role names.** The colors live in `brand`, `brand-deep`, `brand-soft`, `on-brand`, `accent`, `accent-soft`, `on-accent`, `highlight`, `on-highlight` and `accent-2`. The flower tokens (`bluebonnet`, `paintbrush`, `firewheel`, `winecup` and their `-deep`, `-soft` and `on-` forms) are aliases of those, so pages written before palettes keep working. Components use the roles; so should new code. Badges take `bb-badge--brand`, `--accent`, `--highlight` and `--accent-2` (the flower modifiers still work).
+- **What a palette sets.** Hand-picked: the surfaces, lines, inks, the roles above and `map-land`/`map-water`. Derived by `palettes.py`: `chart-1` to `chart-16`, `chart-other`, the story colors, both ramps, map roads, boundaries and labels, and light-mode shadows tinted with the palette's ink. Status colors (`success`, `warning`, `danger`) and the code colors stay Bluebonnet's in every palette, and every palette is checked against them.
+- **Series colors.** `chart-1` is the palette's brand and `chart-2` its accent, moved into the lightness band charts use. The other fourteen come from the palette's highlight and `accent-2`, then Bluebonnet's sixteen series colors, minus any a colorblind reader would confuse with the first two, ordered by a search so every neighbor pair passes in both themes (OKLab ΔE ≥ 15, and ≥ 8 under protanopia and deuteranopia) with as few confusable pairs as possible among the first eight. No palette has more of those than Bluebonnet itself.
+- **Nesting.** `data-palette` works on any element and the innermost one wins, so a page can show one section in another palette.
+- **Charts that read colors once** (canvas, 3D, tile maps) repaint through `onThemeChange()`, which also fires when `data-palette` changes.
+- **Adding one:** an entry in `palettes.list` in `tokens.json` with the hand-picked values, then `python3 palettes.py --fill` (derive), `python3 palettes.py` (check until every palette says ok) and `python3 build.py`. Add it to the picker list in `docs/nav.js`.
 
 ## Charts
 

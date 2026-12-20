@@ -78,7 +78,7 @@ try {
       const use = el("div", { class: "sw__use" }); use.append(md(tok.usage || ""));
       box.append(el("div", { class: "sw" }, [
         el("div", { class: "sw__chip", style: `background:var(--${tok.name})` }),
-        el("div", { class: "sw__body" }, [el("div", { class: "sw__name", text: tok.name }), el("div", { class: "sw__val", text: light === dark ? light : `${light} · ${dark}` }), use, copyButtons(tok.name)]),
+        el("div", { class: "sw__body" }, [el("div", { class: "sw__name", text: tok.name }), el("div", { class: "sw__val", text: /^\{.+\}$/.test(light) ? `→ ${light.slice(1, -1)}` : light === dark ? light : `${light} · ${dark}` }), use, copyButtons(tok.name)]),
       ]));
     });
   }

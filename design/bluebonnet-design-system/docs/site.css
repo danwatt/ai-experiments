@@ -5,6 +5,7 @@
 /* Site header: back link, theme and density, then the page list (.bb-nav). */
 .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
 .topbar > a { font-weight: 600; }
+.palette-pick .bb-select { height: var(--control-h-md); padding-top: 0; padding-bottom: 0; width: auto; }
 .site-nav { margin-top: var(--space-3); padding-inline: 0; border-top: var(--rule-thin); }
 .site-nav .bb-nav__brand { margin-right: var(--space-2); }
 
@@ -69,7 +70,7 @@ section > h2 { margin-top: 0; }
 footer { margin-top: var(--space-12); padding-top: var(--space-6); border-top: 1px solid var(--line); color: var(--ink-muted); font-size: 14px; }
 .site-nav .bb-nav__link { padding: 0 var(--space-2); }
 @media (max-width: 640px) {
-  .topbar .row { flex-wrap: nowrap; width: 100%; }
+  .topbar .row { flex-wrap: wrap; width: 100%; }
   .topbar .bb-seg { flex: none; }
   /* One scrolling row of pages on phones, with the current one scrolled into view by nav.js. */
   .site-nav .bb-nav__links { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; width: 100%; }

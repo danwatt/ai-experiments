@@ -1,7 +1,7 @@
 import type { ReactNode, ButtonHTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, ReactElement } from "react";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  /** primary = bluebonnet fill; accent = paintbrush fill (one per view); secondary = outlined; quiet = text only; danger = destructive. Default "primary". */
+  /** primary = brand fill; accent = accent fill (one per view); secondary = outlined; quiet = text only; danger = destructive. Default "primary". */
   variant?: "primary" | "accent" | "secondary" | "quiet" | "danger";
   /** "md" is 40px tall, "sm" is 32px. Default "md". */
   size?: "md" | "sm";
@@ -30,7 +30,7 @@ export interface ChoiceProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
 }
 
 export interface BadgeProps {
-  tone?: "neutral" | "bluebonnet" | "paintbrush" | "firewheel" | "success" | "warning" | "danger";
+  tone?: "neutral" | "brand" | "accent" | "highlight" | "accent-2" | "bluebonnet" | "paintbrush" | "firewheel" | "winecup" | "success" | "warning" | "danger";
   /** Leading status dot. */
   dot?: boolean;
   children: ReactNode;

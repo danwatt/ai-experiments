@@ -7,7 +7,8 @@ Writes into dist/<version>/ (the version comes from tokens.json):
   bluebonnet-tokens.css  custom properties only (light, dark, prefers-color-scheme, print)
   bluebonnet.css         tokens + classless base + bb- components, ready to link
   tailwind.preset.js     Tailwind preset that points at the CSS variables
-  tokens.figma.json      Tokens Studio (Figma) format: global, light and dark sets
+  tokens.figma.json      Tokens Studio (Figma) format: global, light and dark sets, plus one per palette and theme
+  palettes/<id>.css      one file per palette in tokens.json (data-palette="<id>"), and palettes/all.css
 
 Each version keeps its own folder so pages pinned to an older version never change under them.
 dist/*.css and dist/*.js at the top level are 1.1, frozen for pages that link them; don't rebuild them.
@@ -159,6 +160,76 @@ combined = "\n".join(imports) + "\n\n" + tokens_css + "\n" + rest
 print(f"wrote {OUT.relative_to(ROOT)}/bluebonnet-tokens.css and bluebonnet.css")
 
 
+# ---------- palettes: other colors for the same tokens ----------
+# A page sets data-palette="<id>" on <html> (or any element) and links palettes/<id>.css after bluebonnet.css.
+# Each rule outranks or follows its base counterpart, so light, dark, Auto, nested data-theme and print all
+# keep working. Aliases and rules are declared again because custom properties inherit computed values: on a
+# nested element, --bluebonnet would otherwise keep the page's brand.
+import palettes as palette_tools  # noqa: E402
+
+pal_list = tokens.get("palettes", {}).get("list", [])
+alias_names = [t["name"] for t in tokens["color"]["tokens"] if isinstance(t["value"], str)]
+rule_decls = [(t["name"], REF.sub(r"var(--\1)", t["value"])) for t in tokens.get("rule", {"tokens": []})["tokens"]]
+alias_decls = [(n, v) for n, v in colors[light_id] if n in alias_names]
+
+
+def palette_css(pal):
+    vals, sh = pal["values"], palette_tools.shadows(pal)
+    pick = lambda m: [(n, v[m]) for n, v in vals.items()] + alias_decls + [(n, v[m]) for n, v in sh.items()] + rule_decls
+    P = f'[data-palette="{pal["id"]}"]'
+    # Descendant rules use :where() and skip elements that name their own palette, so a nested palette
+    # (or a specimen with data-palette and data-theme) always beats the one around it.
+    inner = lambda t: f'{P} :where([data-theme="{t}"]:not([data-palette]))'
+    src = f' From {pal["source"]["title"]} ({pal["source"]["path"]}).' if pal.get("source") else ""
+    return "\n".join([
+        f"/* {tokens['name']} {tokens['version']} palette: {pal['name']}. Generated from tokens.json by build.py. Do not edit by hand.",
+        f"   Link after bluebonnet.css and set data-palette=\"{pal['id']}\" on <html>.{src} */",
+        "",
+        f'{P}, {P}[data-theme="{light_id}"], {inner(light_id)} {{',
+        decls(pick(light_id)),
+        "  color-scheme: light;",
+        "}",
+        "",
+        "@media (prefers-color-scheme: dark) {",
+        f'  {P}:not([data-theme="{light_id}"]) {{',
+        decls(pick(dark_id), "    "),
+        "    color-scheme: dark;",
+        "  }",
+        f'  {P}[data-theme="{light_id}"], {inner(light_id)} {{',
+        decls(pick(light_id), "    "),
+        "    color-scheme: light;",
+        "  }",
+        "}",
+        "",
+        f'{P}[data-theme="{dark_id}"], {inner(dark_id)} {{',
+        decls(pick(dark_id)),
+        "  color-scheme: dark;",
+        "}",
+        "",
+        "@media print {",
+        f'  {P}:not(#bb-never), {P} :where([data-theme]:not([data-palette])):not(#bb-never) {{',
+        decls(pick(light_id), "    "),
+        "    color-scheme: light;",
+        "  }",
+        "}",
+        "",
+    ])
+
+
+if pal_list:
+    (OUT / "palettes").mkdir(exist_ok=True)
+    # The default as a palette too, so a section of a themed page can go back to Bluebonnet.
+    default = {"id": "bluebonnet", "name": "Bluebonnet", "values": {t["name"]: t["value"] for t in tokens["color"]["tokens"]
+               if isinstance(t["value"], dict) and not t["name"].startswith("code-")}}
+    every = []
+    for pal in [default] + pal_list:
+        css = palette_css(pal)
+        (OUT / "palettes" / f"{pal['id']}.css").write_text(css)
+        every.append(css)
+    (OUT / "palettes" / "all.css").write_text("\n".join(every))
+    print(f"wrote {OUT.relative_to(ROOT)}/palettes/ (bluebonnet, {len(pal_list)} more and all.css)")
+
+
 # ---------- exports for other tools ----------
 def resolve(name, theme):
     for tok in tokens["color"]["tokens"]:
@@ -231,6 +302,12 @@ figma = {
     "$themes": [],
     "$metadata": {"tokenSetOrder": ["global", light_id, dark_id]},
 }
+# Palettes: one set per palette and theme, holding only what the palette changes.
+for pal in pal_list:
+    for m in (light_id, dark_id):
+        name = f"{pal['id']}-{m}"
+        figma[name] = {"color": {n: {"value": v[m], "type": "color"} for n, v in pal["values"].items()}}
+        figma["$metadata"]["tokenSetOrder"].append(name)
 (OUT / "tokens.figma.json").write_text(json.dumps(figma, indent=2) + "\n")
 print(f"wrote {OUT.relative_to(ROOT)}/tailwind.preset.js and tokens.figma.json")
 

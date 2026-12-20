@@ -794,21 +794,22 @@ export const isDark = () => {
 };
 
 /**
- * Call fn whenever the page's colors change: the OS light/dark setting, or data-theme (or a class) on <html>,
+ * Call fn whenever the page's colors change: the OS light/dark setting, or data-theme, data-palette (or a class) on <html>,
  * which is what themeToggle() and anything else sets. For charts, canvases and 3D scenes that read colors once
  * and need repainting. Returns a function that stops listening.
  *   onThemeChange(() => { readColors(); draw(); });
  */
 export function onThemeChange(fn) {
   const mq = matchMedia("(prefers-color-scheme: dark)");
-  let last = document.documentElement.getAttribute("data-theme") + mq.matches;
+  const key = () => { const r = document.documentElement; return r.getAttribute("data-theme") + r.getAttribute("data-palette") + mq.matches; };
+  let last = key();
   const check = () => {
-    const now = document.documentElement.getAttribute("data-theme") + mq.matches;
+    const now = key();
     if (now !== last) { last = now; fn(); }
   };
   mq.addEventListener("change", check);
   const mo = new MutationObserver(check);
-  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "class"] });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme", "data-palette", "class"] });
   return () => { mq.removeEventListener("change", check); mo.disconnect(); };
 }
 

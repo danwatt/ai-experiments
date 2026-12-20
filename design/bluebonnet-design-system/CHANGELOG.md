@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.2 palettes and role tokens · Dec 20, 2026
+
+- Ten palettes: Crude, Grid, Docket, Newsprint and Blueprint (taken from the oil and gas, ERCOT renewables,
+  judicial roll-off, Texas Lege and patent pages) and Chisos, Pecan, Marfa, Ballot and Print. Link
+  `dist/1.2/palettes/<id>.css` after `bluebonnet.css` and set `data-palette="<id>"` on `<html>` or any element;
+  light, dark, Auto, nested `data-theme` and print keep working, and the innermost palette wins.
+  `palettes/all.css` has them all; `palettes/bluebonnet.css` brings a section back to the default.
+- Role tokens: `brand`, `brand-deep`, `brand-soft`, `on-brand`, `accent`, `accent-soft`, `on-accent`, `highlight`,
+  `on-highlight`, `accent-2`. The flower tokens are now aliases of them, and every component uses the roles.
+  New badge modifiers `bb-badge--brand`, `--accent`, `--highlight`, `--accent-2`; the `Badge` tone type takes them.
+- Each palette's `chart-1` and `chart-2` are its brand and accent. The other series colors, the ramps and the map
+  lines are derived by the new `palettes.py`, which also checks contrast and the colorblind neighbor rule for every
+  palette (`python3 palettes.py`).
+- `onThemeChange()` and the tile map's theme follower also fire when `data-palette` changes.
+- Docs: a Palettes page, a palette picker in the header of every page, and the contrast table on Foundations
+  checks the palette in use.
+- Tokens Studio export: one set per palette and theme.
+
 ## 1.2 fixes found while building the demos · Dec 20, 2026
 
 - `pointLayer()`: `mark: "ring"` drew nothing; it's now hollow, and `fill` colors its outline. Marks with no `fill`

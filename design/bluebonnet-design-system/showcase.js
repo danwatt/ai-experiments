@@ -324,13 +324,13 @@
   var PAIRS = [
     ["ink", "surface", 4.5, "Body text on the page"], ["ink", "surface-raised", 4.5, "Body text on panels"],
     ["ink-muted", "surface", 4.5, "Secondary text"], ["ink-muted", "surface-raised", 4.5, "Secondary text on panels"], ["ink-muted", "surface-sunken", 4.5, "Table header text"],
-    ["bluebonnet", "surface", 4.5, "Links"], ["bluebonnet", "surface-raised", 4.5, "Links on panels"], ["bluebonnet-deep", "surface", 4.5, "Link hover"], ["link-visited", "surface", 4.5, "Visited links"],
-    ["on-bluebonnet", "bluebonnet", 4.5, "Primary button label"], ["on-paintbrush", "paintbrush", 4.5, "Accent button label"], ["on-danger", "danger", 4.5, "Danger button label"], ["on-firewheel", "firewheel", 4.5, "Firewheel badge and selection"],
-    ["bluebonnet", "bluebonnet-soft", 4.5, "Info badge and alert"], ["paintbrush", "paintbrush-soft", 4.5, "Paintbrush badge"], ["success", "success-soft", 4.5, "Success badge and alert"],
+    ["brand", "surface", 4.5, "Links"], ["brand", "surface-raised", 4.5, "Links on panels"], ["brand-deep", "surface", 4.5, "Link hover"], ["link-visited", "surface", 4.5, "Visited links"],
+    ["on-brand", "brand", 4.5, "Primary button label"], ["on-accent", "accent", 4.5, "Accent button label"], ["on-danger", "danger", 4.5, "Danger button label"], ["on-highlight", "highlight", 4.5, "Highlight badge and selection"],
+    ["brand", "brand-soft", 4.5, "Info badge and alert"], ["accent", "accent-soft", 4.5, "Accent badge"], ["success", "success-soft", 4.5, "Success badge and alert"],
     ["warning", "warning-soft", 4.5, "Warning badge and alert"], ["danger", "danger-soft", 4.5, "Danger badge and alert"], ["danger", "surface-raised", 4.5, "Field error text"],
     ["map-label", "map-land", 4.5, "Map labels on land"], ["map-label", "map-water", 4.5, "Map labels on water"],
     ["line-strong", "surface-raised", 3, "Input and checkbox border (non-text)"], ["line-strong", "surface", 3, "Control border on the page (non-text)"],
-    ["bluebonnet", "surface", 3, "Focus ring on the page (non-text)"], ["bluebonnet", "surface-raised", 3, "Focus ring on panels (non-text)"]
+    ["brand", "surface", 3, "Focus ring on the page (non-text)"], ["brand", "surface-raised", 3, "Focus ring on panels (non-text)"]
   ];
   function lum(hex) {
     var n = parseInt(hex.slice(1), 16);
@@ -341,7 +341,11 @@
   function Contrast(p) {
     var colors = {};
     p.tokens.color.tokens.forEach(function (t) { colors[t.name] = t.value; });
+    // With a palette on <html>, its values win: the table checks what the page shows.
+    var id = document.documentElement.getAttribute("data-palette");
+    var pal = id && (p.tokens.palettes ? p.tokens.palettes.list : []).filter(function (x) { return x.id === id; })[0];
     function resolve(name, theme) {
+      if (pal && pal.values[name]) return pal.values[name][theme];
       var v = colors[name]; if (typeof v === "string") { var m = /^\{(.+)\}$/.exec(v); return m ? resolve(m[1], theme) : v; }
       return v[theme] || v.light;
     }
@@ -359,7 +363,7 @@
       };
     }
     return h(React.Fragment, null,
-      h(B.Alert, { tone: fails ? "warning" : "success", title: fails ? fails + " pairs fall short of their target" : "Every pair meets its target in both themes" },
+      h(B.Alert, { tone: fails ? "warning" : "success", title: (pal ? pal.name + ": " : "") + (fails ? fails + " pairs fall short of their target" : "Every pair meets its target in both themes") },
         "Text pairs need 4.5:1 (WCAG AA); borders and focus rings need 3:1. Ratios are computed from tokens.json when the page loads, so they stay in step with the tokens."),
       h(B.Table, { compact: true, caption: "Foreground and background token pairs", rows: rows, columns: [
         { key: "sample", label: "Sample", render: function (r) { return h("span", { className: "contrast-sample", style: { color: "var(--" + r.fg + ")", background: "var(--" + r.bg + ")" } }, "Aa"); } },
@@ -400,7 +404,10 @@
 
   /* ---------- Boot ---------- */
   fetch("tokens.json").then(function (r) { return r.json(); }).then(function (tokens) {
-    root("contrast").render(h(Contrast, { tokens: tokens }));
+    var contrastRoot = root("contrast");
+    var draw = function () { contrastRoot.render(h(Contrast, { tokens: tokens, palette: document.documentElement.getAttribute("data-palette") })); };
+    draw();
+    new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-palette"] });
   }).catch(function () { var c = document.getElementById("contrast"); if (c) c.textContent = "Couldn't load tokens.json. Open this page through a web server, not as a file."; });
   root("guidance").render(h(Guidance));
 })();

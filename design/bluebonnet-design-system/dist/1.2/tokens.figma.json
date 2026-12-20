@@ -269,58 +269,108 @@
         "type": "color",
         "description": "Hints, captions, sources, axis labels and table headers (6:1 or better on every surface)."
       },
-      "bluebonnet": {
+      "brand": {
         "value": "#3149a3",
         "type": "color",
-        "description": "The brand. Primary buttons, links, focus ring, selected tab. Text-safe on `surface`, `surface-raised` and `bluebonnet-soft`."
+        "description": "The brand. Primary buttons, links, focus ring, selected tab. Text-safe on `surface`, `surface-raised` and `brand-soft`. Bluebonnet blue in the default palette."
       },
-      "bluebonnet-deep": {
+      "brand-deep": {
         "value": "#1f2f73",
         "type": "color",
-        "description": "Hover and pressed state of anything filled with `bluebonnet`."
+        "description": "Hover and pressed state of anything filled with `brand`."
       },
-      "bluebonnet-soft": {
+      "brand-soft": {
         "value": "#e3e7fb",
         "type": "color",
-        "description": "Selected rows, info alerts, the brand badge, highlighted table rows. Pair with `bluebonnet` or `ink` text."
+        "description": "Selected rows, info alerts, the brand badge, highlighted table rows. Pair with `brand` or `ink` text."
       },
-      "on-bluebonnet": {
+      "on-brand": {
         "value": "#ffffff",
         "type": "color",
-        "description": "Text and icons on `bluebonnet` and `bluebonnet-deep` fills."
+        "description": "Text and icons on `brand` and `brand-deep` fills."
       },
-      "paintbrush": {
+      "accent": {
         "value": "#bb3a20",
         "type": "color",
-        "description": "Indian paintbrush. The one warm accent: highlights, a single call to action per view. Not for errors; use `danger`. Charts use `chart-2`."
+        "description": "The one accent (Indian paintbrush red in the default palette): highlights, a single call to action per view. Not for errors; use `danger`. Charts use `chart-2`."
       },
-      "paintbrush-soft": {
+      "accent-soft": {
         "value": "#fbe6df",
         "type": "color",
-        "description": "Ground for the paintbrush badge. Pair with `paintbrush` text."
+        "description": "Ground for the paintbrush badge. Pair with `accent` text."
       },
-      "on-paintbrush": {
+      "on-accent": {
         "value": "#ffffff",
         "type": "color",
-        "description": "Text on `paintbrush` fills."
+        "description": "Text on `accent` fills."
       },
-      "firewheel": {
+      "highlight": {
         "value": "#f2b230",
         "type": "color",
-        "description": "Firewheel gold, the yellow tip of the Indian blanket. Fills only: badges, text selection. Never text on a light ground. Charts use `chart-4`."
+        "description": "The highlight fill (firewheel gold in the default palette). Fills only: badges, text selection. Never text on a light ground. Charts use `chart-4`."
       },
-      "on-firewheel": {
+      "on-highlight": {
         "value": "#1b2140",
         "type": "color",
-        "description": "Text on `firewheel` fills."
+        "description": "Text on `highlight` fills."
       },
-      "winecup": {
+      "accent-2": {
         "value": "#8e2a6b",
         "type": "color",
-        "description": "Winecup magenta. Visited links. Text-safe on `surface` and `surface-raised`. Charts use `chart-5`."
+        "description": "Visited links. Text-safe on `surface` and `surface-raised`. Charts use `chart-5`. Winecup magenta in the default palette."
+      },
+      "bluebonnet": {
+        "value": "{color.brand}",
+        "type": "color",
+        "description": "Alias of `brand`, kept so pages written before palettes keep working. New code uses `brand`."
+      },
+      "bluebonnet-deep": {
+        "value": "{color.brand-deep}",
+        "type": "color",
+        "description": "Alias of `brand-deep`, kept so pages written before palettes keep working. New code uses `brand-deep`."
+      },
+      "bluebonnet-soft": {
+        "value": "{color.brand-soft}",
+        "type": "color",
+        "description": "Alias of `brand-soft`, kept so pages written before palettes keep working. New code uses `brand-soft`."
+      },
+      "on-bluebonnet": {
+        "value": "{color.on-brand}",
+        "type": "color",
+        "description": "Alias of `on-brand`, kept so pages written before palettes keep working. New code uses `on-brand`."
+      },
+      "paintbrush": {
+        "value": "{color.accent}",
+        "type": "color",
+        "description": "Alias of `accent`, kept so pages written before palettes keep working. New code uses `accent`."
+      },
+      "paintbrush-soft": {
+        "value": "{color.accent-soft}",
+        "type": "color",
+        "description": "Alias of `accent-soft`, kept so pages written before palettes keep working. New code uses `accent-soft`."
+      },
+      "on-paintbrush": {
+        "value": "{color.on-accent}",
+        "type": "color",
+        "description": "Alias of `on-accent`, kept so pages written before palettes keep working. New code uses `on-accent`."
+      },
+      "firewheel": {
+        "value": "{color.highlight}",
+        "type": "color",
+        "description": "Alias of `highlight`, kept so pages written before palettes keep working. New code uses `highlight`."
+      },
+      "on-firewheel": {
+        "value": "{color.on-highlight}",
+        "type": "color",
+        "description": "Alias of `on-highlight`, kept so pages written before palettes keep working. New code uses `on-highlight`."
+      },
+      "winecup": {
+        "value": "{color.accent-2}",
+        "type": "color",
+        "description": "Alias of `accent-2`, kept so pages written before palettes keep working. New code uses `accent-2`."
       },
       "link-visited": {
-        "value": "{color.winecup}",
+        "value": "{color.accent-2}",
         "type": "color",
         "description": "Visited links. A bluebonnet's white banner spot turns wine-red once the flower has been visited; links do the same."
       },
@@ -628,58 +678,108 @@
         "type": "color",
         "description": "Hints, captions, sources, axis labels and table headers (6:1 or better on every surface)."
       },
-      "bluebonnet": {
+      "brand": {
         "value": "#8fa4ff",
         "type": "color",
-        "description": "The brand. Primary buttons, links, focus ring, selected tab. Text-safe on `surface`, `surface-raised` and `bluebonnet-soft`."
+        "description": "The brand. Primary buttons, links, focus ring, selected tab. Text-safe on `surface`, `surface-raised` and `brand-soft`. Bluebonnet blue in the default palette."
       },
-      "bluebonnet-deep": {
+      "brand-deep": {
         "value": "#c3cdff",
         "type": "color",
-        "description": "Hover and pressed state of anything filled with `bluebonnet`."
+        "description": "Hover and pressed state of anything filled with `brand`."
       },
-      "bluebonnet-soft": {
+      "brand-soft": {
         "value": "#252c4f",
         "type": "color",
-        "description": "Selected rows, info alerts, the brand badge, highlighted table rows. Pair with `bluebonnet` or `ink` text."
+        "description": "Selected rows, info alerts, the brand badge, highlighted table rows. Pair with `brand` or `ink` text."
       },
-      "on-bluebonnet": {
+      "on-brand": {
         "value": "#14171f",
         "type": "color",
-        "description": "Text and icons on `bluebonnet` and `bluebonnet-deep` fills."
+        "description": "Text and icons on `brand` and `brand-deep` fills."
       },
-      "paintbrush": {
+      "accent": {
         "value": "#ff8a6b",
         "type": "color",
-        "description": "Indian paintbrush. The one warm accent: highlights, a single call to action per view. Not for errors; use `danger`. Charts use `chart-2`."
+        "description": "The one accent (Indian paintbrush red in the default palette): highlights, a single call to action per view. Not for errors; use `danger`. Charts use `chart-2`."
       },
-      "paintbrush-soft": {
+      "accent-soft": {
         "value": "#3a1f17",
         "type": "color",
-        "description": "Ground for the paintbrush badge. Pair with `paintbrush` text."
+        "description": "Ground for the paintbrush badge. Pair with `accent` text."
       },
-      "on-paintbrush": {
+      "on-accent": {
         "value": "#14171f",
         "type": "color",
-        "description": "Text on `paintbrush` fills."
+        "description": "Text on `accent` fills."
       },
-      "firewheel": {
+      "highlight": {
         "value": "#f6c453",
         "type": "color",
-        "description": "Firewheel gold, the yellow tip of the Indian blanket. Fills only: badges, text selection. Never text on a light ground. Charts use `chart-4`."
+        "description": "The highlight fill (firewheel gold in the default palette). Fills only: badges, text selection. Never text on a light ground. Charts use `chart-4`."
       },
-      "on-firewheel": {
+      "on-highlight": {
         "value": "#14171f",
         "type": "color",
-        "description": "Text on `firewheel` fills."
+        "description": "Text on `highlight` fills."
       },
-      "winecup": {
+      "accent-2": {
         "value": "#e58ac4",
         "type": "color",
-        "description": "Winecup magenta. Visited links. Text-safe on `surface` and `surface-raised`. Charts use `chart-5`."
+        "description": "Visited links. Text-safe on `surface` and `surface-raised`. Charts use `chart-5`. Winecup magenta in the default palette."
+      },
+      "bluebonnet": {
+        "value": "{color.brand}",
+        "type": "color",
+        "description": "Alias of `brand`, kept so pages written before palettes keep working. New code uses `brand`."
+      },
+      "bluebonnet-deep": {
+        "value": "{color.brand-deep}",
+        "type": "color",
+        "description": "Alias of `brand-deep`, kept so pages written before palettes keep working. New code uses `brand-deep`."
+      },
+      "bluebonnet-soft": {
+        "value": "{color.brand-soft}",
+        "type": "color",
+        "description": "Alias of `brand-soft`, kept so pages written before palettes keep working. New code uses `brand-soft`."
+      },
+      "on-bluebonnet": {
+        "value": "{color.on-brand}",
+        "type": "color",
+        "description": "Alias of `on-brand`, kept so pages written before palettes keep working. New code uses `on-brand`."
+      },
+      "paintbrush": {
+        "value": "{color.accent}",
+        "type": "color",
+        "description": "Alias of `accent`, kept so pages written before palettes keep working. New code uses `accent`."
+      },
+      "paintbrush-soft": {
+        "value": "{color.accent-soft}",
+        "type": "color",
+        "description": "Alias of `accent-soft`, kept so pages written before palettes keep working. New code uses `accent-soft`."
+      },
+      "on-paintbrush": {
+        "value": "{color.on-accent}",
+        "type": "color",
+        "description": "Alias of `on-accent`, kept so pages written before palettes keep working. New code uses `on-accent`."
+      },
+      "firewheel": {
+        "value": "{color.highlight}",
+        "type": "color",
+        "description": "Alias of `highlight`, kept so pages written before palettes keep working. New code uses `highlight`."
+      },
+      "on-firewheel": {
+        "value": "{color.on-highlight}",
+        "type": "color",
+        "description": "Alias of `on-highlight`, kept so pages written before palettes keep working. New code uses `on-highlight`."
+      },
+      "winecup": {
+        "value": "{color.accent-2}",
+        "type": "color",
+        "description": "Alias of `accent-2`, kept so pages written before palettes keep working. New code uses `accent-2`."
       },
       "link-visited": {
-        "value": "{color.winecup}",
+        "value": "{color.accent-2}",
         "type": "color",
         "description": "Visited links. A bluebonnet's white banner spot turns wine-red once the flower has been visited; links do the same."
       },
@@ -955,7 +1055,4587 @@
     "tokenSetOrder": [
       "global",
       "light",
-      "dark"
+      "dark",
+      "crude-light",
+      "crude-dark",
+      "grid-light",
+      "grid-dark",
+      "docket-light",
+      "docket-dark",
+      "newsprint-light",
+      "newsprint-dark",
+      "blueprint-light",
+      "blueprint-dark",
+      "chisos-light",
+      "chisos-dark",
+      "pecan-light",
+      "pecan-dark",
+      "marfa-light",
+      "marfa-dark",
+      "ballot-light",
+      "ballot-dark",
+      "print-light",
+      "print-dark"
     ]
+  },
+  "crude-light": {
+    "color": {
+      "surface": {
+        "value": "#f6f1e6",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#fffcf5",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#ece4d3",
+        "type": "color"
+      },
+      "line": {
+        "value": "#ddd2bc",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#8a7d65",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#1f1a12",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#5e5444",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#8f5210",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#5c330a",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#f6e2c2",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#1f5fae",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#dce9fa",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#e8591a",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#1f1a12",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#7a3d8c",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#ece4d3",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#cfe0ef",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#8f5210",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#1f5fae",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#e8591a",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#7a3d8c",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#7e3123",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#0a938e",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#e2a520",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#dc7d94",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#50a9d9",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#a864a2",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#448335",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#7750b1",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#848f1e",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#3149a3",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#f28e42",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#564c91",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#a69a82",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#f6e2c2",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#e2c4a0",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#cda77e",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#b98a5c",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#a46e3a",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#8f5210",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#5c330a",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#1f5fae",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#668dbe",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#a8b9cb",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#ece5d5",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#ceb396",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#af8258",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#8f5210",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#1f5fae",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#aea28b",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#ece5d5",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#fffcf5",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#b3a78f",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#5e5444",
+        "type": "color"
+      }
+    }
+  },
+  "crude-dark": {
+    "color": {
+      "surface": {
+        "value": "#0e0d0b",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#1a1814",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#080706",
+        "type": "color"
+      },
+      "line": {
+        "value": "#2e2a23",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#716857",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#e8dcc4",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#9a8e78",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#f2a33a",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#ffd27a",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#3a2a12",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#0e0d0b",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#5ba8ff",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#14243a",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#0e0d0b",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#ff6b2c",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#0e0d0b",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#c792ea",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#1a1814",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#13243a",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#e99b2f",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#5ba8ff",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#ff6b2c",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#c792ea",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#ab594a",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#079a94",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#bf8909",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#d2748b",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#439ccc",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#9b5896",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#58994a",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#835cbe",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#798205",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#5f80e0",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#d67523",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#867dc8",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#665e4f",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#3a2a12",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#553c19",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#724f20",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#916326",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#b0782d",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#d08d33",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#f2a33a",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#5ba8ff",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#4a78ac",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#384b60",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#24211b",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#5f4728",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#a2702f",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#e99b2f",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#5ba8ff",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#554e41",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#1d1b17",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#3b362d",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#4e483c",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#9a8e78",
+        "type": "color"
+      }
+    }
+  },
+  "grid-light": {
+    "color": {
+      "surface": {
+        "value": "#f3f6f7",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#e6ecee",
+        "type": "color"
+      },
+      "line": {
+        "value": "#d3dcdf",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#6c7d86",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#12202a",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#4a5a63",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#0a7672",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#064744",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#d7f1ef",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#9a5b00",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#fbecd2",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#e0602f",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#12202a",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#6d4fc2",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#e6ecee",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#cde3ec",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#0a7672",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#9a5b00",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#6d4fc2",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#e0602f",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#0a938e",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#3149a3",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#dc7d94",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#e2a520",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#8e2a6b",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#448335",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#50a9d9",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#7e3123",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#7750b1",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#848f1e",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#564c91",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#f28e42",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#8f9da4",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#d7f1ef",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#b3d7d5",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#8ebebb",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#6aa6a2",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#438e8a",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#0a7672",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#064744",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#9a5b00",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#b58b60",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#cebba6",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#e6eced",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#a5c4c2",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#649c99",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#0a7672",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#9a5b00",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#99a7ad",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#e6eced",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#9eabb2",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#4a5a63",
+        "type": "color"
+      }
+    }
+  },
+  "grid-dark": {
+    "color": {
+      "surface": {
+        "value": "#101417",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#161c20",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#0b0e10",
+        "type": "color"
+      },
+      "line": {
+        "value": "#303b42",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#5f707a",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#e3e8e9",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#95a2a9",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#49c5c1",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#9fe6e2",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#12302f",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#101417",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#eab45c",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#33280f",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#101417",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#ff7a59",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#101417",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#a78bfa",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#161c20",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#10283a",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#47c4c0",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#d9a34b",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#a78bfa",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#ff7a59",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#079a94",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#5f80e0",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#d2748b",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#bf8909",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#b6508e",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#58994a",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#439ccc",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#ab594a",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#835cbe",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#798205",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#867dc8",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#d67523",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#586871",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#12302f",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#1b4645",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#245e5c",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#2d7674",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#36908d",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#3faaa6",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#49c5c1",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#d9a34b",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#997b49",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#5d5441",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#262f34",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#365d5f",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#418f8e",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#47c4c0",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#d9a34b",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#4c5a63",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#1f272c",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#39454d",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#47555d",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#95a2a9",
+        "type": "color"
+      }
+    }
+  },
+  "docket-light": {
+    "color": {
+      "surface": {
+        "value": "#f5f3ec",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#fffef9",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#ebe8dd",
+        "type": "color"
+      },
+      "line": {
+        "value": "#d6ded8",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#7d8c88",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#142e36",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#50666b",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#1f5560",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#12343c",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#dce9ea",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#8c560e",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#f5e6cc",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#d9a441",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#142e36",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#b55046",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#ebe8dd",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#d3e2e6",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#1f5560",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#8c560e",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#3149a3",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#b55046",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#7750b1",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#e2a520",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#0a938e",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#7e3123",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#50a9d9",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#448335",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#8e2a6b",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#848f1e",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#564c91",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#f28e42",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#a864a2",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#5e7b5b",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#9ba8a3",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#dce9ea",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#bbcfd2",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#9cb5ba",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#7d9ca3",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#5e848c",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#406c76",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#1f5560",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#8c560e",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#ac865d",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#cbb8a0",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#e9ebe4",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#a4b7b6",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#63848a",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#1f5560",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#8c560e",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#a4b0ab",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#e9ebe4",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#fffef9",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#a8b4af",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#50666b",
+        "type": "color"
+      }
+    }
+  },
+  "docket-dark": {
+    "color": {
+      "surface": {
+        "value": "#0f1a1d",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#152327",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#0a1214",
+        "type": "color"
+      },
+      "line": {
+        "value": "#27383d",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#5f7479",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#e8e6dc",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#a3b0ad",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#7cc4c9",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#b8e3e5",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#183539",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#0f1a1d",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#e0a85a",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#33260f",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#0f1a1d",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#f0c26a",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#0f1a1d",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#e48a7e",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#152327",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#14303a",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#74bcc1",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#daa254",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#5f80e0",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#e48a7e",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#835cbe",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#bf8909",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#079a94",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#ab594a",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#439ccc",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#58994a",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#b6508e",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#798205",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#867dc8",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#d67523",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#9b5896",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#7a9977",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#566b70",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#183539",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#274a4f",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#376165",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#47797d",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#589196",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#6aaaaf",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#7cc4c9",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#daa254",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#987a4d",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#5a5442",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#202f33",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#3a5a5f",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#568a8e",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#74bcc1",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#daa254",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#485b60",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#1b292d",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#324348",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#42555a",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#a3b0ad",
+        "type": "color"
+      }
+    }
+  },
+  "newsprint-light": {
+    "color": {
+      "surface": {
+        "value": "#f2ead8",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#fbf6ea",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#e7dcc4",
+        "type": "color"
+      },
+      "line": {
+        "value": "#cfc2a6",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#847a66",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#23201b",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#615a4c",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#23201b",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#e3d8c0",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#fbf6ea",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#b23c2c",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#f6dcd4",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#d9b15d",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#23201b",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#3f5a8c",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#e7dcc4",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#d4dbe0",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#3d3a35",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#b23c2c",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#3f5a8c",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#d9b15d",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#448335",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#8e2a6b",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#50a9d9",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#7750b1",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#0a938e",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#7e3123",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#3149a3",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#f28e42",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#564c91",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#848f1e",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#a864a2",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#e2a520",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#9e927c",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#e3d8c0",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#bfb6a1",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#9d9584",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#7c7567",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#5c574c",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#3f3a33",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#23201b",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#b23c2c",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#c7745f",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#d8a791",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#e4dac4",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#a8a191",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#706b61",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#3d3a35",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#b23c2c",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#a59a82",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#e4dac4",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#fbf6ea",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#a99d85",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#615a4c",
+        "type": "color"
+      }
+    }
+  },
+  "newsprint-dark": {
+    "color": {
+      "surface": {
+        "value": "#191815",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#22201c",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#121110",
+        "type": "color"
+      },
+      "line": {
+        "value": "#36332d",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#736d61",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#ece6d6",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#aaa291",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#ece6d6",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#34312a",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#191815",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#f07a62",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#3a1c16",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#191815",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#e6c070",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#191815",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#9fb0d6",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#22201c",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#1c2630",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#b3ae9e",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#e9745c",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#9daed4",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#cea858",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#58994a",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#b6508e",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#439ccc",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#835cbe",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#079a94",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#ab594a",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#5f80e0",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#d67523",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#867dc8",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#798205",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#9b5896",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#bf8909",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#696459",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#34312a",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#4f4c43",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#6c685e",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#8a867a",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#aaa598",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#cac5b6",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#ece6d6",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#e9745c",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#a65c4a",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#684438",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#2d2b26",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#56534b",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#837f73",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#b3ae9e",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#e9745c",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#5a554b",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#272521",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#423e37",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#544f46",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#aaa291",
+        "type": "color"
+      }
+    }
+  },
+  "blueprint-light": {
+    "color": {
+      "surface": {
+        "value": "#f7f8f4",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#eceee6",
+        "type": "color"
+      },
+      "line": {
+        "value": "#cfd6dc",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#7d8a96",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#16202a",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#4f5b67",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#1b5e9e",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#103b66",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#dbe8f5",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#b3261e",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#fbe4e0",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#e6a700",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#16202a",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#6a4c93",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#eceee6",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#d6e6f3",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#1b5e9e",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#b3261e",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#6a4c93",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#dc7d94",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#e6a700",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#8e2a6b",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#448335",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#50a9d9",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#7e3123",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#0a938e",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#f28e42",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#3149a3",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#e2a520",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#7750b1",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#848f1e",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#564c91",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#99a4ae",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#dbe8f5",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#b5cce4",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#8fb0d3",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#6a94c2",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#4579b0",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#1b5e9e",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#103b66",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#b3261e",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#cc7064",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#ddada6",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#e7eaea",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#a4bbd2",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#628cb9",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#1b5e9e",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#b3261e",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#a1abb5",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#e7eaea",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#a5afb8",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#4f5b67",
+        "type": "color"
+      }
+    }
+  },
+  "blueprint-dark": {
+    "color": {
+      "surface": {
+        "value": "#0c2a4a",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#113457",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#082039",
+        "type": "color"
+      },
+      "line": {
+        "value": "#2a5079",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#6f93bd",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#eaf2fb",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#a9c2de",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#9fd3ff",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#d6ecff",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#17406a",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#0c2a4a",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#ff8a7e",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#3d2033",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#0c2a4a",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#ffd166",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#0c2a4a",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#c9a7ff",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#113457",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#0a2240",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#81b4df",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#fc877b",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#bc9af1",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#d2748b",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#d4a737",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#b6508e",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#58994a",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#439ccc",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#ab594a",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#079a94",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#d67523",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#5f80e0",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#bf8909",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#835cbe",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#798205",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#867dc8",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#6489b3",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#17406a",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#2d5781",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#426e99",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#5886b2",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#6f9fcb",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#87b9e5",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#9fd3ff",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#fc877b",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#b3747a",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#6d5e74",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#21446b",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#3f6790",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#5f8db7",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#81b4df",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#fc877b",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#5378a1",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#1b3d61",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#385d86",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#4c719a",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#a9c2de",
+        "type": "color"
+      }
+    }
+  },
+  "chisos-light": {
+    "color": {
+      "surface": {
+        "value": "#f6f0e8",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#fffaf4",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#ece3d6",
+        "type": "color"
+      },
+      "line": {
+        "value": "#e0d3c2",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#8f7f6c",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#2a1d1a",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#6a5650",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#a4401c",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#6e2810",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#f8dfd2",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#5a4796",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#e6e0f5",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#e8a33d",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#2a1d1a",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#2f6f7a",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#ece3d6",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#d2e0e6",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#a4401c",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#5a4796",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#e8a33d",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#0a938e",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#7e3123",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#2f6f7a",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#dc7d94",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#50a9d9",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#448335",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#8e2a6b",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#848f1e",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#7750b1",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#e2a520",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#3149a3",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#f28e42",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#564c91",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#ab9c89",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#f8dfd2",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#e9bfad",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#d9a08a",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#c98067",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#b76143",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#a4401c",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#6e2810",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#5a4796",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#877baf",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#b8afc5",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#ede4d9",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#d8ae9a",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#c0785d",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#a4401c",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#5a4796",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#b3a492",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#ede4d9",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#fffaf4",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#b7a896",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#6a5650",
+        "type": "color"
+      }
+    }
+  },
+  "chisos-dark": {
+    "color": {
+      "surface": {
+        "value": "#1a1418",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#241c21",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#120d10",
+        "type": "color"
+      },
+      "line": {
+        "value": "#3a2f35",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#7a6a70",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#f1e6dc",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#b9a79d",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#ff8a5c",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#ffc2a6",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#3d2018",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#1a1418",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#b8a6ff",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#2a2440",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#1a1418",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#f4bf5a",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#1a1418",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#6fc1c9",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#241c21",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#1a2c33",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#fe895b",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#b09ef7",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#d8a43c",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#079a94",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#ab594a",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#6bbdc5",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#d2748b",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#439ccc",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#58994a",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#b6508e",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#798205",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#835cbe",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#bf8909",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#5f80e0",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#d67523",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#867dc8",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#706167",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#3d2018",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#5a3023",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#78412d",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#985239",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#b96444",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#dc7750",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#ff8a5c",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#b09ef7",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#8274ae",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#574c6a",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#30272c",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#6f473e",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#b4674d",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#fe895b",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#b09ef7",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#5f5158",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#2a2126",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#463a40",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#594c52",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#b9a79d",
+        "type": "color"
+      }
+    }
+  },
+  "pecan-light": {
+    "color": {
+      "surface": {
+        "value": "#f5f1ea",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#fffdf9",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#eae4d9",
+        "type": "color"
+      },
+      "line": {
+        "value": "#dcd3c4",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#857a6a",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#241c14",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#5f5446",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#6b4423",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#432812",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#efe1d1",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#2f5b8a",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#dde7f2",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#d99a2b",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#241c14",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#8c3b2e",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#eae4d9",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#d3e1ec",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#6b4423",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#2f5b8a",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#bb3a20",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#0a938e",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#e2a520",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#7750b1",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#dc7d94",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#50a9d9",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#448335",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#8e2a6b",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#848f1e",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#3149a3",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#f28e42",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#564c91",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#7e3123",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#5e7b5b",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#a39888",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#efe1d1",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#d8c5b2",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#c2aa94",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#ac8f77",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#96755a",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#805c3f",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#6b4423",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#2f5b8a",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#6c88a6",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#aab6c1",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#ebe5db",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#c0ac9b",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#95775e",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#6b4423",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#2f5b8a",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#aba191",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#ebe5db",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#fffdf9",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#b0a596",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#5f5446",
+        "type": "color"
+      }
+    }
+  },
+  "pecan-dark": {
+    "color": {
+      "surface": {
+        "value": "#17130f",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#201a15",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#100d0a",
+        "type": "color"
+      },
+      "line": {
+        "value": "#362d25",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#75685a",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#efe6d8",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#b0a493",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#d9a877",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#f0d3b3",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#35261a",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#17130f",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#8db4e0",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#1b2838",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#17130f",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#f0bb57",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#17130f",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#e08a78",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#201a15",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#182531",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#d4a372",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#8bb2dd",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#e36045",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#079a94",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#bf8909",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#835cbe",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#d2748b",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#439ccc",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#58994a",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#b6508e",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#798205",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#5f80e0",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#d67523",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#867dc8",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#ab594a",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#7a9977",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#6b5f52",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#35261a",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#4d3928",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#674e37",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#826346",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#9e7956",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#bb9066",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#d9a877",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#8bb2dd",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#6a8098",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#4b5058",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#2c251e",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#5f4c38",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#977654",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#d4a372",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#8bb2dd",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#5b4f44",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#26201a",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#42382f",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#54493f",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#b0a493",
+        "type": "color"
+      }
+    }
+  },
+  "marfa-light": {
+    "color": {
+      "surface": {
+        "value": "#f4f3f8",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#e8e7f1",
+        "type": "color"
+      },
+      "line": {
+        "value": "#d6d5e4",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#7a7a98",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#17182e",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#4f5070",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#3a3787",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#22205a",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#e3e2f6",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#8a5a00",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#f7ead0",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#f3c969",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#17182e",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#b0477a",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#e8e7f1",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#d8e0f2",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#3a3787",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#8a5a00",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#e1b857",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#7750b1",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#bb3a20",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#0a938e",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#7e3123",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#50a9d9",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#dc7d94",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#b0477a",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#448335",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#8e2a6b",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#848f1e",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#3149a3",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#f28e42",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#564c91",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#9999b2",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#e3e2f6",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#c4c4e4",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#a5a7d2",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#888bbf",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#6c6fad",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#52539a",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#3a3787",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#8a5a00",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#aa8860",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#c9b7a7",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#e8e7f0",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#a8abce",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#6d71ab",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#3a3787",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#8a5a00",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#a2a2ba",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#e8e7f0",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#a7a6bd",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#4f5070",
+        "type": "color"
+      }
+    }
+  },
+  "marfa-dark": {
+    "color": {
+      "surface": {
+        "value": "#0b0d1f",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#12152b",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#07081a",
+        "type": "color"
+      },
+      "line": {
+        "value": "#262a48",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#5e6390",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#ecebf7",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#a3a5c6",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#f3c969",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#ffe6a8",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#2e2915",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#0b0d1f",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#8fb3ff",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#1a2547",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#0b0d1f",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#ff8a5c",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#0b0d1f",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#d58bff",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#12152b",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#0d1a36",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#d1a846",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#89adf8",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#fe895b",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#835cbe",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#e36045",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#079a94",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#ab594a",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#439ccc",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#d2748b",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#d389fd",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#58994a",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#b6508e",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#798205",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#5f80e0",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#d67523",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#867dc8",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#555a85",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#2e2915",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#4b4122",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#695a2f",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#8a743d",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#ac8f4b",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#cfac5a",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#f3c969",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#89adf8",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#627ab4",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#3e4b75",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#1d213b",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#524c48",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#8f794d",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#d1a846",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#89adf8",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#474b72",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#181b33",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#313556",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#41466b",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#a3a5c6",
+        "type": "color"
+      }
+    }
+  },
+  "ballot-light": {
+    "color": {
+      "surface": {
+        "value": "#f5f5f4",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#eaeae8",
+        "type": "color"
+      },
+      "line": {
+        "value": "#d9d9d6",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#7f7f7a",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#1c1c1e",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#55555a",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#3a3d45",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#1f2126",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#e6e7ea",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#6b5a2a",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#f0ead8",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#c9a227",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#1c1c1e",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#6a5b7b",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#eaeae8",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#dde3e8",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#3a3d45",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#716030",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#0a938e",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#c9a227",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#8e2a6b",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#448335",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#7750b1",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#dc7d94",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#3149a3",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#bb3a20",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#50a9d9",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#7e3123",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#564c91",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#848f1e",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#a864a2",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#e2a520",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#9d9d99",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#e6e7ea",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#c7c8cc",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#a8aaaf",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#8b8d93",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#6f7178",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#54565e",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#3a3d45",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#716030",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#988c6c",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#c0baa9",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#eaeae8",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#abacae",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#707278",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#3a3d45",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#716030",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#a6a6a2",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#eaeae8",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#ababa7",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#55555a",
+        "type": "color"
+      }
+    }
+  },
+  "ballot-dark": {
+    "color": {
+      "surface": {
+        "value": "#151516",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#1e1e20",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#0e0e0f",
+        "type": "color"
+      },
+      "line": {
+        "value": "#333336",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#6e6e74",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#ececea",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#a8a8a4",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#c9ccd4",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#eef0f4",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#2b2d33",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#151516",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#d7bf7a",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#2e2915",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#151516",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#e3c04f",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#151516",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#b7a3d0",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#1e1e20",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#1c232b",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#abaeb5",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#a18a46",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#079a94",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#cdaa35",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#b6508e",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#58994a",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#835cbe",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#d2748b",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#5f80e0",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#e36045",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#439ccc",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#ab594a",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#867dc8",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#798205",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#9b5896",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#bf8909",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#65656a",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#2b2d33",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#42454b",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#5b5d64",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#75787f",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#90939a",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#acafb7",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#c9ccd4",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#a18a46",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#776840",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#4f4837",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#2a2a2c",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#525256",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#7d7f84",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#abaeb5",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#a18a46",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#56565a",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#242425",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#3e3e42",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#505054",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#a8a8a4",
+        "type": "color"
+      }
+    }
+  },
+  "print-light": {
+    "color": {
+      "surface": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#f0f0f0",
+        "type": "color"
+      },
+      "line": {
+        "value": "#bdbdbd",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#6b6b6b",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#3d3d3d",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#e6e6e6",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#555555",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#eeeeee",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#9a9a9a",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#333333",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#eeeeee",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#d6d6d6",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#8c8c8c",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#3d3d3d",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#c4c4c4",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#8e2a6b",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#448335",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#7750b1",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#dc7d94",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#848f1e",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#50a9d9",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#f28e42",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#a864a2",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#19615b",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#7e3123",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#564c91",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#5e7b5b",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#878787",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#e6e6e6",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#b4b4b4",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#858585",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#595959",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#303030",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#0c0c0c",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#8c8c8c",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#a8a8a8",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#c6c6c6",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#e4e4e4",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#848484",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#2f2f2f",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#8c8c8c",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#8f8f8f",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#e4e4e4",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#939393",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#3d3d3d",
+        "type": "color"
+      }
+    }
+  },
+  "print-dark": {
+    "color": {
+      "surface": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "surface-raised": {
+        "value": "#111111",
+        "type": "color"
+      },
+      "surface-sunken": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "line": {
+        "value": "#555555",
+        "type": "color"
+      },
+      "line-strong": {
+        "value": "#999999",
+        "type": "color"
+      },
+      "ink": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "ink-muted": {
+        "value": "#cccccc",
+        "type": "color"
+      },
+      "brand": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "brand-deep": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "brand-soft": {
+        "value": "#222222",
+        "type": "color"
+      },
+      "on-brand": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "accent": {
+        "value": "#bbbbbb",
+        "type": "color"
+      },
+      "accent-soft": {
+        "value": "#222222",
+        "type": "color"
+      },
+      "on-accent": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "highlight": {
+        "value": "#888888",
+        "type": "color"
+      },
+      "on-highlight": {
+        "value": "#000000",
+        "type": "color"
+      },
+      "accent-2": {
+        "value": "#dddddd",
+        "type": "color"
+      },
+      "map-land": {
+        "value": "#151515",
+        "type": "color"
+      },
+      "map-water": {
+        "value": "#2a2a2a",
+        "type": "color"
+      },
+      "chart-1": {
+        "value": "#f2f2f2",
+        "type": "color"
+      },
+      "chart-2": {
+        "value": "#7a7a7a",
+        "type": "color"
+      },
+      "chart-3": {
+        "value": "#c4c4c4",
+        "type": "color"
+      },
+      "chart-4": {
+        "value": "#4a4a4a",
+        "type": "color"
+      },
+      "chart-5": {
+        "value": "#b6508e",
+        "type": "color"
+      },
+      "chart-6": {
+        "value": "#58994a",
+        "type": "color"
+      },
+      "chart-7": {
+        "value": "#835cbe",
+        "type": "color"
+      },
+      "chart-8": {
+        "value": "#d2748b",
+        "type": "color"
+      },
+      "chart-9": {
+        "value": "#798205",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#439ccc",
+        "type": "color"
+      },
+      "chart-11": {
+        "value": "#d67523",
+        "type": "color"
+      },
+      "chart-12": {
+        "value": "#9b5896",
+        "type": "color"
+      },
+      "chart-13": {
+        "value": "#599d9a",
+        "type": "color"
+      },
+      "chart-14": {
+        "value": "#ab594a",
+        "type": "color"
+      },
+      "chart-15": {
+        "value": "#867dc8",
+        "type": "color"
+      },
+      "chart-16": {
+        "value": "#7a9977",
+        "type": "color"
+      },
+      "chart-other": {
+        "value": "#8e8e8e",
+        "type": "color"
+      },
+      "chart-seq-1": {
+        "value": "#222222",
+        "type": "color"
+      },
+      "chart-seq-2": {
+        "value": "#414141",
+        "type": "color"
+      },
+      "chart-seq-3": {
+        "value": "#636363",
+        "type": "color"
+      },
+      "chart-seq-4": {
+        "value": "#888888",
+        "type": "color"
+      },
+      "chart-seq-5": {
+        "value": "#aeaeae",
+        "type": "color"
+      },
+      "chart-seq-6": {
+        "value": "#d6d6d6",
+        "type": "color"
+      },
+      "chart-seq-7": {
+        "value": "#ffffff",
+        "type": "color"
+      },
+      "chart-div-1": {
+        "value": "#7a7a7a",
+        "type": "color"
+      },
+      "chart-div-2": {
+        "value": "#606060",
+        "type": "color"
+      },
+      "chart-div-3": {
+        "value": "#484848",
+        "type": "color"
+      },
+      "chart-div-4": {
+        "value": "#313131",
+        "type": "color"
+      },
+      "chart-div-5": {
+        "value": "#6b6b6b",
+        "type": "color"
+      },
+      "chart-div-6": {
+        "value": "#acacac",
+        "type": "color"
+      },
+      "chart-div-7": {
+        "value": "#f2f2f2",
+        "type": "color"
+      },
+      "chart-focus": {
+        "value": "#7a7a7a",
+        "type": "color"
+      },
+      "chart-context": {
+        "value": "#7d7d7d",
+        "type": "color"
+      },
+      "chart-band": {
+        "value": "#1c1c1c",
+        "type": "color"
+      },
+      "map-road": {
+        "value": "#626262",
+        "type": "color"
+      },
+      "map-boundary": {
+        "value": "#767676",
+        "type": "color"
+      },
+      "map-label": {
+        "value": "#cccccc",
+        "type": "color"
+      }
+    }
   }
 }
