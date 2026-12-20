@@ -58,18 +58,18 @@ p { margin: 0 0 10px; }
   <div class="bb-control">
     <span class="bb-control__label">Schools</span>
     <div class="bb-seg" id="lvlSeg">
-      <button data-v="all" aria-pressed="true">All</button>
-      <button data-v="Elementary" aria-pressed="false">Elementary</button>
-      <button data-v="Middle" aria-pressed="false">Middle</button>
-      <button data-v="High" aria-pressed="false">High</button>
-      <button data-v="Other" aria-pressed="false">Other</button>
+      <button data-value="all">All</button>
+      <button data-value="Elementary">Elementary</button>
+      <button data-value="Middle">Middle</button>
+      <button data-value="High">High</button>
+      <button data-value="Other">Other</button>
     </div>
   </div>
   <div class="bb-control">
     <span class="bb-control__label">Dollars</span>
     <div class="bb-seg" id="dollarSeg">
-      <button data-v="nominal" aria-pressed="true">Nominal</button>
-      <button data-v="real" aria-pressed="false" title="Adjusted with CPI-U to fiscal 2026 dollars">2026 $</button>
+      <button data-value="nominal">Nominal</button>
+      <button data-value="real" title="Adjusted with CPI-U to fiscal 2026 dollars">2026 $</button>
     </div>
   </div>
   <div class="bb-control yrs">
@@ -110,8 +110,8 @@ p { margin: 0 0 10px; }
   <div class="bb-panel__dek" id="rankSub"></div>
   <div class="row small" style="margin-bottom:6px">
     <div class="bb-seg" id="rankView">
-      <button data-v="fund" aria-pressed="true">By funding source</button>
-      <button data-v="func" aria-pressed="false">By function</button>
+      <button data-value="fund">By funding source</button>
+      <button data-value="func">By function</button>
     </div>
     <label><input type="checkbox" id="showSmall"> Include campuses with fewer than 150 students (special-education, alternative and early-childhood centers)</label>
   </div>
@@ -177,10 +177,10 @@ p { margin: 0 0 10px; }
 </script>
 <script type="module">
 import { chart, seriesLines, stackedColumns } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
-import { clickableRows, cssVar, floatingTip, fmt, kvHTML, kvList, stackedBars, stats, table, themeToggle, tipRow } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { clickableRows, cssVar, floatingTip, fmt, kvHTML, kvList, stackedBars, stats, table, themeToggle, tipRow, urlState, bindControls, yearPicker, onResize } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import { legend, robustDomain } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 import { leafletMap, leafletOutlines, leafletPoints } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-tiles.js";
-const BBMAP = import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js");  // markerLegend, rampLegend for the map legend
+import { continuous, mapPanel, markerLegend, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 (() => {
 const D = window.SCH;
 const $ = (s, r = document) => r.querySelector(s);
@@ -190,7 +190,9 @@ const DCOL = { "220905": "--d1", "220918": "--d2", "220910": "--d3", "220917": "
 const DNAME = Object.fromEntries(D.districts.map(d => [d.id, d.n]));
 const DSHORT = { "220905": "Fort Worth", "220918": "Eagle Mountain-Saginaw", "220910": "Lake Worth", "220917": "Castleberry" };
 const SCH = Object.fromEntries(D.schools.map(s => [s.id, s]));
-const S = { small: false, dist: "all", lvl: "all", year: Y[LI], dollars: "nominal", metric: "sppp", sel: null, rankView: "fund", tsort: "enr", tasc: false, msort: "e", masc: false, tfilter: "" };
+// #220905/220905010: district (or "all") and school, kept in the hash
+const url = urlState({ dist: "all", sel: null }, { path: ["dist", "sel"] });
+const S = Object.assign(url.state, { small: false, lvl: "all", year: Y[LI], dollars: "nominal", metric: "sppp", rankView: "fund", tsort: "enr", tasc: false, msort: "e", masc: false, tfilter: "" });
 const yi = () => Y.indexOf(S.year);
 const mj = () => MY.indexOf(S.year);   // meal-year index (FY and meal program year share the end year)
 
@@ -280,16 +282,10 @@ function drawBoundaries() {
   if (!map) return;
   return leafletOutlines(L, layerB, Object.entries(D.bounds).map(([d, geometry]) => ({ geometry, color: DCOL[d], on: S.dist === "all" || S.dist === d })));
 }
-function colorScale(vals, M) {
-  let [lo, hi] = robustDomain(vals, { clip: [0.05, 0.95] });
-  if (M.div) { const a = Math.max(Math.abs(lo), Math.abs(hi)) || 1; lo = -a; hi = a; }
-  const fn = x => {
-    if (x == null || !isFinite(x)) return css("--neutral");
-    if (M.div) { const t = Math.max(-1, Math.min(1, x / hi)); return `color-mix(in srgb, ${t < 0 ? css("--federal") : css("--local")} ${Math.round(15 + Math.abs(t) * 80)}%, ${css("--mid")})`; }
-    const t = Math.max(0, Math.min(1, (x - lo) / (hi - lo || 1))); return `color-mix(in srgb, ${css("--heat")} ${Math.round(22 + t * 78)}%, ${css("--heat-0")})`;
-  };
-  return { lo, hi, fn };
-}
+// 5th–95th percentile of the schools shown; diverging metrics center on 0
+const colorScale = (vals, M) => continuous(robustDomain(vals, { clip: [0.05, 0.95] }), M.div
+  ? { from: css("--federal"), mid: css("--mid"), to: css("--local"), mix: [0.15, 0.95] }
+  : { from: css("--heat-0"), to: css("--heat"), mix: [0.22, 1] });
 let fitKey = null;
 function drawMap(refit) {
   const i = yi(), M = METRICS[S.metric];
@@ -302,19 +298,16 @@ function drawMap(refit) {
   // Legend: color ramp (rampLegend) and enrollment circles drawn with rad() (markerLegend), then the district outlines.
   const box = $("#mapLegend");
   if (!box.querySelector(".bb-maplegend__ramp")) box.innerHTML = `<div class="bb-maplegend__ramp"></div><div class="bb-maplegend__key"></div><div class="bb-maplegend__list"></div>`;
-  const gradient = M.div ? `linear-gradient(90deg, ${css("--federal")}, ${css("--mid")}, ${css("--local")})` : `linear-gradient(90deg, color-mix(in srgb, ${css("--heat")} 22%, ${css("--heat-0")}), ${css("--heat")})`;
-  BBMAP.then(({ rampLegend, markerLegend }) => {
-    rampLegend(box.querySelector(".bb-maplegend__ramp"), { title: `${M.label}${M.meal ? ` (${syLabel(S.year)} meals)` : `, ${fyLabel(S.year)}`}`,
-      continuous: { domain: [sc.lo, sc.hi], gradient }, ticks: M.div ? [sc.lo, 0, sc.hi] : [sc.lo, sc.hi], format: v => (v === 0 ? M.fmt(0).replace(/^[+−-]/, "") : M.fmt(v)), noData: "No data" });
-    markerLegend(box.querySelector(".bb-maplegend__key"), { title: "Circle size: enrollment", sizes: { values: [300, 1000, 2500], r: rad, format: v => v.toLocaleString("en-US") } });
-  });
+  rampLegend(box.querySelector(".bb-maplegend__ramp"), { title: `${M.label}${M.meal ? ` (${syLabel(S.year)} meals)` : `, ${fyLabel(S.year)}`}`,
+    continuous: sc, ticks: sc.ticks, format: v => (v === 0 ? M.fmt(0).replace(/^[+−-]/, "") : M.fmt(v)), noData: "No data" });
+  markerLegend(box.querySelector(".bb-maplegend__key"), { title: "Circle size: enrollment", sizes: { values: [300, 1000, 2500], r: rad, format: v => v.toLocaleString("en-US") } });
   box.querySelector(".bb-maplegend__list").innerHTML = D.districts.map(d => `<span>${dot(d.id)}${DSHORT[d.id]}</span>`).join("");
   $("#mapTitle").textContent = `Schools in ${selLabel()}`;
   $("#mapSub").textContent = `${list.length} schools on the map. Circle size is enrollment and color is ${/^(Title|USDA)/.test(M.label) ? M.label : M.label[0].toLowerCase() + M.label.slice(1)}${M.meal ? " for the " + syLabel(S.year) + " school year" : " in " + fyLabel(S.year)}; colors span the 5th to 95th percentile of the schools shown. Click a school for its history; scroll-zoom turns on after you click the map.`;
   if (!map) return;
   const b = drawBoundaries();
   markers = leafletPoints(L, layerS, list.slice().sort((a, b2) => (enr(b2, i) || 0) - (enr(a, i) || 0)), {
-    radius: s => rad(enr(s, i) || meal(s, "e", MY.indexOf(Y[i]))), fill: s => sc.fn(M.f(s, i)), selected: s => s.id === S.sel,
+    radius: s => rad(enr(s, i) || meal(s, "e", MY.indexOf(Y[i]))), fill: s => sc.color(M.f(s, i)) ?? css("--neutral"), selected: s => s.id === S.sel,
     floating: tip, onPick: s => selectSchool(s.id),
     tip: s => { const v = M.f(s, i); return `<div class="bb-tip__title">${s.n}</div>${trow(DSHORT[s.d], s.lvl + (s.gr ? " · " + s.gr : ""))}${trow(M.label, v == null ? "—" : M.fmt(v))}${trow("Enrollment", enr(s, i) ? enr(s, i).toLocaleString() : "—")}${trow("Spending per student", money(METRICS.sppp.f(s, i)))}<div class="bb-tip__note">Click for details</div>`; },
   }).markers;
@@ -324,12 +317,8 @@ function drawMap(refit) {
 function selectSchool(id) { S.sel = S.sel === id ? null : id; renderAll(false); }
 
 // ---- side panel: Bluebonnet's mapPanel, beside the map on wide screens; on phones a pick rises as a sheet with a close button
-let panel = null;
-BBMAP.then(({ mapPanel }) => { panel = mapPanel($("#panel"), { desktopClose: true, onClose: () => { if (S.sel) { S.sel = null; renderAll(false); } } }); drawPanel(); });
-function setPanel(html) {
-  if (!panel) { $("#panel").innerHTML = html; return; }  // before mapPanel() loads; it then calls open() for a pick
-  panel.set(html, S.sel);  // summary, a new pick, or the same pick updated in place (a year or filter change)
-}
+const panel = mapPanel($("#panel"), { desktopClose: true, onClose: () => { if (S.sel) { S.sel = null; renderAll(false); } } });
+const setPanel = html => panel.set(html, S.sel);  // summary, a new pick, or the same pick updated in place (a year or filter change)
 function drawPanel() {
   const i = yi();
   if (!S.sel || !SCH[S.sel]) {
@@ -489,39 +478,25 @@ function drawTiles() {
 }
 
 // ---- controls
-function setSeg(id, v) { document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); }
-$("#distSeg").innerHTML = `<button data-v="all" aria-pressed="true">All four</button>` + D.districts.map(d => `<button data-v="${d.id}" aria-pressed="false"><i class="bb-dot bb-dot--square" style="--bb-swatch:var(${DCOL[d.id]}); --bb-dot-size:9px"></i>${DSHORT[d.id]}</button>`).join("");
-function drawYearBtns() {
-  const box = $("#yearBtns");
-  box.innerHTML = Y.map(y => `<button type="button" class="bb-chip" data-y="${y}" aria-pressed="${y === S.year}" title="${syLabel(y)} school year">${fyLabel(y)}</button>`).join("");
-  box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => setYear(+b.dataset.y)));
-}
+$("#distSeg").innerHTML = `<button data-value="all">All four</button>` + D.districts.map(d => `<button data-value="${d.id}"><i class="bb-dot bb-dot--square" style="--bb-swatch:var(${DCOL[d.id]}); --bb-dot-size:9px"></i>${DSHORT[d.id]}</button>`).join("");
 function setYear(y) { S.year = y; renderAll(false); }
+const years = yearPicker("yearBtns", { years: Y, value: S.year, label: fyLabel, title: y => `${syLabel(y)} school year`, onChange: setYear });
 function renderAll(refit) {
   if (S.sel && SCH[S.sel] && S.dist !== "all" && SCH[S.sel].d !== S.dist) S.sel = null;
-  drawYearBtns(); drawTiles(); drawMap(refit); drawPanel(); drawRank(); drawTrend(); drawMeals(); drawTable();
-  try { history.replaceState(null, "", "#" + [S.dist, S.sel || ""].join("/")); } catch (_) {}
+  years.set(S.year); drawTiles(); drawMap(refit); drawPanel(); drawRank(); drawTrend(); drawMeals(); drawTable();
+  url.write();
 }
-const seg = (id, key, refit) => $("#" + id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = b.dataset.v; setSeg(id, S[key]); renderAll(refit); });
-seg("distSeg", "dist", true); seg("lvlSeg", "lvl"); seg("dollarSeg", "dollars"); seg("rankView", "rankView");
-$("#metric").addEventListener("change", e => { S.metric = e.target.value; drawMap(false); });
-$("#showSmall").addEventListener("change", e => { S.small = e.target.checked; drawRank(); });
-$("#tableFilter").addEventListener("input", e => { S.tfilter = e.target.value; drawTable(); });
+const controls = bindControls(S, { dist: "distSeg", lvl: "lvlSeg", dollars: "dollarSeg", rankView: "rankView", metric: "metric", small: "showSmall", tfilter: "tableFilter" }, {
+  onChange: k => k === "metric" ? drawMap(false) : k === "small" ? drawRank() : k === "tfilter" ? drawTable() : renderAll(k === "dist"),
+});
 // Auto / Light / Dark: Bluebonnet's themeToggle draws the buttons, saves the choice and redraws on a pick or a system flip
 // clickableRows makes the table rows keyboard stops (Tab, then Enter or Space picks the school).
 themeToggle($("#themeSeg"), { key: "fw-schools-theme", onChange: () => renderAll(false) });
 clickableRows(document);
-document.addEventListener("keydown", e => {
-  if (e.defaultPrevented || e.target.closest("input, select")) return;
-  const i = yi();
-  if (e.key === "ArrowLeft" && i > 0) setYear(Y[i - 1]);
-  if (e.key === "ArrowRight" && i < NY - 1) setYear(Y[i + 1]);
-  if (e.key === "Escape" && S.sel) { S.sel = null; renderAll(false); }
-});
-const [hd, hs] = location.hash.slice(1).split("/");
-if (hd && (hd === "all" || DNAME[hd])) { S.dist = hd; setSeg("distSeg", hd); }
-if (hs && SCH[hs]) S.sel = hs;
-let rz, lastW = innerWidth; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; renderAll(false); if (map) map.invalidateSize(); } }, 150); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !e.target.closest("input, select") && S.sel) { S.sel = null; renderAll(false); } });
+const fromHash = () => { if (!DNAME[S.dist]) S.dist = "all"; if (!SCH[S.sel]) S.sel = null; controls.show(); };
+fromHash(); url.subscribe(() => { fromHash(); renderAll(true); });
+onResize(() => { renderAll(false); if (map) map.invalidateSize(); });
 initMap(); renderAll(true);
 })();
 </script>

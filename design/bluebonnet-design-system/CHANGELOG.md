@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.2 page JavaScript sweep: tables, URL state, controls, Sankey, 3D, canvas · Dec 19, 2026
+
+The rest of Tier 5 in `TASKS.md` (20, 21, 24, 25, 27–31) and Tier 4 items 14 and 15: pages keep their data
+parsing and hand the rest to Bluebonnet.
+
+- `table()` takes `groups` (a colgroup head row), `heat` columns (`--bb-heat`, `is-inv`), `window` (the focus
+  row with "⋯ n more" gaps), `pinned` rows and array totals. `tableHTML(head, rows)` writes static statements
+  (years across, `bb-table__sub` and `is-muted` rows, `data-src` cells). Texas ISD, Tarrant, hospitals,
+  renewables, temperature and the 3D midterm pages use them.
+- `urlState()` gains `hash` and `path` modes, `names`, `parse`, a live `state`, `write(patch)` (no notify) and
+  `bind()`; it follows `hashchange` and the back button. `bindControls(state, { key: control }, { onChange })`
+  keeps segs, radio groups, selects, checkboxes, text inputs and control apis in step with state.
+  `yearPicker()` (a select or chips, arrow keys), `tabs()` (roles, roving tabindex) and `prefToggle()`
+  (`themeToggle` is built on it) round out the controls; `isDark()` is exported.
+- `sankey(svg, { nodes, links, columns, link, labels, max, fit, tip })`: the hospitals and Tarrant flows.
+- `chart(el, (width) => definition, { height: (width) => … })` rebuilds when the width changes, and every chart
+  re-mounts once the web fonts load. `onResize(fn)` for HTML views.
+- `continuous(domain, { from, mid, to, mix, split, log })` with `ticks`; the three schools maps lost their color
+  functions and import `bluebonnet-map.js` up front.
+- Recipes: `areaChart()`, `barChart({ group, labels })`, `lineChart({ emphasis, stroke })`, `multiples()`, and
+  `before`/`after` that take one mark or a function of the plot size. Renewables, patent, `charts.js` and the
+  article template use them.
+- Small helpers: `loadJSON`, `rng`, `insideRings`, `alertHTML`.
+- New `bluebonnet-3d.js` (three.js passed in): `cameraRig()` presets and fly-to tweens, `dotTexture()`, `ease`.
+  The governor and president 3D pages use it.
+- New `bluebonnet-canvas.js`: `canvasStage()`, `canvasColors()`, `canvasText()` with a halo, easing and
+  `seekFromURL(player)`. The topology and ZIP-radius explainers use it.
+- CSS: `.bb-table tr.bb-table__sub`, `tr.is-muted`, `thead .bb-table__groups th`.
+
 ## 1.2 formats, HTML stacked bars, facts · Dec 19, 2026
 
 Items 22, 23 and 26 of `TASKS.md`: less page JavaScript on the data and schools pages.

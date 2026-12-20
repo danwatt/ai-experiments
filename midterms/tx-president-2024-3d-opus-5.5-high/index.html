@@ -135,8 +135,9 @@
 
 <script type="module">
 import * as THREE from "three";
+import { cameraRig, dotTexture, ease } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-3d.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { fmt, segmented, floatingTip, tipHTML, clickableRows, combobox, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, insideRings, rng, urlState, segmented, floatingTip, table, tipHTML, clickableRows, combobox, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import { legend as legendList } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 
 const data = await (await fetch("data/president.json")).json();
@@ -147,20 +148,14 @@ const BASE_LABEL = { pop: "total population", adult: "adults 18+", registered: "
 const SQMI = 2.589988; // km² per square mile
 
 // ---------- state
-const params = new URLSearchParams(location.hash.slice(1));
-const state = { view: params.get("view") || "pop", base: params.get("base") || "pop", hgt: params.get("hgt") || "density",
-                scale: params.get("scale") || "sqrt", nv: params.get("nv") || "show", drag: "turn", sel: params.has("vtd") ? +params.get("vtd") : null,
-                county: params.get("county") };
+const view = urlState({ view: "pop", base: "pop", hgt: "density", scale: "sqrt", nv: "show", sel: null, county: null },
+  { hash: true, names: { sel: "vtd" }, parse: { sel: Number } });
+const state = Object.assign(view.state, { drag: "turn" });
 if (state.view === "votes") { state.view = "pop"; state.nv = "hide"; } // older links
 const hideNV = () => state.nv === "hide";
 const measure = () => (hideNV() ? "presidential votes" : BASE_LABEL[state.base]);
 const Measure = () => measure()[0].toUpperCase() + measure().slice(1);
-const writeHash = () => {
-  const p = new URLSearchParams({ view: state.view, base: state.base, hgt: state.hgt, scale: state.scale, nv: state.nv });
-  if (state.county) p.set("county", state.county);
-  if (state.sel != null) p.set("vtd", state.sel);
-  history.replaceState(null, "", "#" + p);
-};
+const writeHash = view.write;
 
 // ---------- colors from Bluebonnet tokens
 const tok = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -490,11 +485,6 @@ function labelBuffer() {
 }
 
 // ---------- city labels, floating over the tallest tower near the city's center
-const insideRings = (rings, x, y) => { let c = false;
-  for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
-    const yi = r[i + 1], yj = r[j + 1];
-    if ((yi > y) !== (yj > y) && x < ((r[j] - r[i]) * (y - yi)) / (yj - yi) + r[i]) c = !c;
-  } return c; };
 const NEAR_KM = 10;
 const cities = data.cities.map((ct) => {
   const x = ct.x / 100 - CX, y = ct.y / 100 - CY;
@@ -542,27 +532,9 @@ function placeLabels() {
 }
 
 // ---------- camera presets
-const fitted = (f) => () => { // pull the camera back when the stage is narrow, so the whole state fits
-  const [p, t] = f();
-  const k = Math.max(1, 1.3 / camera.aspect);
-  return [p.clone().sub(t).multiplyScalar(k).add(t), t];
-};
-const CAMS = {
-  tilt: () => [new THREE.Vector3(SPAN * 0.18, -SPAN * 1.05, SPAN * 0.75), new THREE.Vector3(0, -SPAN * 0.04, 0)],
-  low: () => [new THREE.Vector3(SPAN * 0.35, -SPAN * 1.05, SPAN * 0.22), new THREE.Vector3(SPAN * 0.1, SPAN * 0.02, SPAN * 0.05)],
-};
-for (const k in CAMS) CAMS[k] = fitted(CAMS[k]);
-CAMS.top = () => {
-  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), w = (maxX - minX) / 100, h = (maxY - minY) / 100;
-  const d = 1.1 * Math.max(h / 2 / t, w / 2 / (t * camera.aspect));
-  return [new THREE.Vector3(0, -1, d), new THREE.Vector3(0, 0, 0)];
-};
-let fly = null;
-function flyTo(pos, target, dur = 900) {
-  tip?.hide();
-  fly = { t0: performance.now(), dur, p0: camera.position.clone(), t0v: controls.target.clone(), p1: pos, t1: target };
-}
-document.querySelectorAll("[data-cam]").forEach((b) => b.addEventListener("click", () => { const [p, t] = CAMS[b.dataset.cam](); flyTo(p, t); }));
+// tilt, low and top views (the [data-cam] buttons), and fly-to tweens
+const rig = cameraRig(THREE, { camera, controls, stage, width: SPAN, height: (maxY - minY) / 100, onFly: () => tip?.hide() }).bindButtons();
+const CAMS = rig.presets, flyTo = rig.flyTo;
 function flyToBox(x0, y0, x1, y1, top = 0) { // frame a box and the towers on it, keeping the current compass heading
   const t = new THREE.Vector3((x0 + x1) / 2, (y0 + y1) / 2, top * 0.35);
   const size = Math.max(x1 - x0, y1 - y0, 4);
@@ -583,28 +555,15 @@ function flyToBox(x0, y0, x1, y1, top = 0) { // frame a box and the towers on it
 // random sequence per precinct, so a dot keeps its place at every zoom level and only cells on screen are generated.
 const STEPS = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
 const MAX_DOTS = 450000, CELL = 2, PHI = 0.6180339887498949, DOT_Z = 0.1, DOT_FILL = 0.12, GREY_FADE = 0.45;
-function mulberry(seed) {
-  return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
 const cellSeed = (f, ix, iy) => { let h = Math.imul(f + 1, 374761393) ^ Math.imul(ix, 668265263) ^ Math.imul(iy, 1274126177); h = Math.imul(h ^ (h >>> 13), 1103515245); return h ^ (h >>> 16); };
-const dotTex = (() => {
-  const c = document.createElement("canvas"); c.width = c.height = 32;
-  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.beginPath(); g.arc(16, 16, 15, 0, Math.PI * 2); g.fill();
-  return new THREE.CanvasTexture(c);
-})();
-const dotMat = new THREE.PointsMaterial({ vertexColors: true, map: dotTex, alphaTest: 0.5, sizeAttenuation: false });
+const dotMat = new THREE.PointsMaterial({ vertexColors: true, map: dotTexture(THREE), alphaTest: 0.5, sizeAttenuation: false });
 const dotPts = new THREE.Points(new THREE.BufferGeometry(), dotMat);
 dotPts.frustumCulled = false;
 dotPts.renderOrder = -1;
 dotPts.visible = false;
 scene.add(dotPts);
 let dotKey = "", dotPPD = 0, built = null;
-function viewRect(grow = 1.15) {
-  const dist = camera.position.distanceTo(controls.target);
-  const hh = dist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), hw = hh * camera.aspect;
-  return { x0: controls.target.x - hw * grow, x1: controls.target.x + hw * grow, y0: controls.target.y - hh * grow, y1: controls.target.y + hh * grow, kmPerPx: (2 * hw) / stage.clientWidth };
-}
+const viewRect = rig.viewRect;
 function updateDots() {
   const r = viewRect(1), R = viewRect(1.8);
   const overlap = (d, q) => Math.max(0, Math.min(d.x1, q.x1) - Math.max(d.x0, q.x0)) * Math.max(0, Math.min(d.y1, q.y1) - Math.max(d.y0, q.y0));
@@ -639,7 +598,7 @@ function updateDots() {
     const ix0 = Math.floor(Math.max(v.x0, R.x0) / CELL), ix1 = Math.floor(Math.min(v.x1, R.x1) / CELL);
     const iy0 = Math.floor(Math.max(v.y0, R.y0) / CELL), iy1 = Math.floor(Math.min(v.y1, R.y1) / CELL);
     for (let ix = ix0; ix <= ix1; ix++) for (let iy = iy0; iy <= iy1; iy++) {
-      const rand = mulberry(cellSeed(v.i, ix, iy));
+      const rand = rng(cellSeed(v.i, ix, iy));
       const m = Math.floor(perCell) + (rand() < perCell % 1 ? 1 : 0), phase = rand();
       for (let q = 0; q < m; q++) {
         const x = (ix + rand()) * CELL, y = (iy + rand()) * CELL, rank = rand();
@@ -671,7 +630,7 @@ function setDrag() {
       ? "Drag or arrow keys to move · right-drag to turn · scroll or pinch to zoom · tap a precinct"
       : "Drag to turn · shift-drag, right-drag, two fingers or arrow keys to move · scroll or pinch to zoom · tap a precinct";
 }
-segmented(document.getElementById("drag"), { value: state.drag, onChange: (v) => { state.drag = v; setDrag(); } }).set(state.drag);
+segmented(document.getElementById("drag"), { value: state.drag, onChange: (v) => { state.drag = v; setDrag(); } });
 // keep the point the camera circles over Texas, so panning can't lose the map
 const HALF_W = (maxX - minX) / 200 * 1.05, HALF_H = (maxY - minY) / 200 * 1.05;
 const clampShift = new THREE.Vector3();
@@ -776,7 +735,7 @@ function focusCounty(c, { fly = true } = {}) {
   if (hovered && !inFocus(hovered)) { setHover(null); tip.hide(); }
   find.set(c);
   built = null; labelCam = "";
-  document.querySelectorAll("#table tbody tr").forEach((tr) => tr.classList.toggle("is-highlight", !!c && tr.dataset.fips === c.fips));
+  document.querySelectorAll("#table tbody tr").forEach((tr) => tr.classList.toggle("is-highlight", !!c && tr.dataset.id === c.fips));
   statewide();
   writeHash();
   if (!fly) return;
@@ -847,22 +806,17 @@ const COLS = [
   ["No vote", (c) => c.full.none / c.full.total, true, pct],
   ["Margin", (c) => (c.dem - c.rep) / (c.dem + c.rep + c.oth), true, (v) => fmt.margin(v)],
 ];
-function table() {
+let countyTable;
+function drawTable() {
   for (const c of counties) { c.parts = sumParts(c.vtds); c.full = sumParts(c.vtds, false); }
-  document.getElementById("thead").innerHTML = COLS.map(([h, , num], i) =>
-    `<th scope="col"${num ? ' class="bb-num"' : ""}>${i === 1 ? Measure() : h}</th>`).join("");
-  const key = (c) => c.parts.total;
-  const rows = [...counties].sort((a, b) => key(b) - key(a));
-  document.querySelector("#table tbody").innerHTML = rows.map((c) => `<tr data-fips="${c.fips}"${focused && focused.fips === c.fips ? ' class="is-highlight"' : ""}>${COLS.map(([, f, num, fm], i) => {
-    const v = f(c);
-    return `<td${num ? ' class="bb-num"' : ""}>${num ? (fm ? fm(v) : fmt.num(v)) : v}</td>`;
-  }).join("")}</tr>`).join("");
+  const measure = (c) => c.parts.total;
+  const columns = COLS.map(([h, f, num, fm], i) => ({ key: "k" + i, label: i === 1 ? Measure() : h, value: i === 1 ? measure : f, text: !num, format: num ? (fm ?? ((v) => fmt.num(v))) : undefined }));
+  countyTable ??= table(document.getElementById("table"), {
+    columns, labels: false, rowId: (c) => c.fips,
+    onRow: (c) => { focusCounty(c); stage.scrollIntoView({ behavior: "smooth", block: "center" }); },
+  });
+  countyTable.update([...counties].sort((a, b) => measure(b) - measure(a)), { columns, highlight: (c) => focused && focused.fips === c.fips });
 }
-document.querySelector("#table tbody").addEventListener("click", (e) => {
-  const tr = e.target.closest("tr"); if (!tr) return;
-  focusCounty(counties.find((c) => c.fips === tr.dataset.fips));
-  stage.scrollIntoView({ behavior: "smooth", block: "center" });
-});
 clickableRows(document); // rows take Tab focus; Enter or Space selects
 // county typeahead: names that start with what's typed, then names that contain it; empty shows the biggest counties
 const find = combobox(document.getElementById("find"), {
@@ -878,12 +832,11 @@ function refresh(animate = true) {
   show("scale", !["share", "dots"].includes(state.view));
   setMode();
   if (state.view === "dots") built = null;
-  update(animate); legend(); statewide(); table();
+  update(animate); legend(); statewide(); drawTable();
   showDetail(selected || hovered);
   writeHash();
 }
-for (const k of ["view", "nv", "base", "hgt", "scale"])
-  segmented(document.getElementById(k), { value: state[k], onChange: (v) => { state[k] = v; refresh(); } }).set(state[k]);
+view.bind({ view: "view", nv: "nv", base: "base", hgt: "hgt", scale: "scale" }).subscribe(() => refresh());
 
 // theme changes (the system setting or data-theme on <html>) recolor the materials
 onThemeChange(() => {
@@ -896,7 +849,6 @@ onThemeChange(() => {
 });
 
 // ---------- loop
-const ease = (t) => 1 - Math.pow(1 - t, 3);
 function frame(now) {
   if (anim) {
     const t = Math.min(1, (now - anim.t0) / anim.dur), e = ease(t);
@@ -904,14 +856,9 @@ function frame(now) {
     hTex.needsUpdate = true;
     if (t >= 1) anim = null;
   }
-  if (fly) {
-    const t = Math.min(1, (now - fly.t0) / fly.dur), e = ease(t);
-    camera.position.lerpVectors(fly.p0, fly.p1, e);
-    controls.target.lerpVectors(fly.t0v, fly.t1, e);
-    if (t >= 1) fly = null;
-  }
+  const flying = rig.tick(now);
   controls.update();
-  if (!fly) clampTarget();
+  if (!flying) clampTarget();
   for (const l of [hoverLine, selLine]) if (l.visible) l.position.z = l.userData.v.top + 0.06;
   countyLine.position.z = 0.4;
   if (state.view === "dots") updateDots();

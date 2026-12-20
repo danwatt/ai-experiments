@@ -163,12 +163,10 @@
 </article>
 
 <script type="module">
-import { defineChart, lineY, dot } from "@tanstack/charts";
-import { scaleLinear } from "@tanstack/charts/scales/linear";
+import { dot } from "@tanstack/charts";
 import { scalePoint } from "@tanstack/charts/scales/point";
-import { tooltip } from "@tanstack/charts/tooltip";
-import { theme, story } from "../dist/1.2/bluebonnet-charts.js";
-import { chart, refLine, span, callout, uncertainty, dumbbellChart, figureData, figureTools, lineChart, tipText, valueAxis } from "../dist/1.2/bluebonnet-marks.js";
+import { story } from "../dist/1.2/bluebonnet-charts.js";
+import { chart, refLine, span, callout, uncertainty, dumbbellChart, figureData, figureTools, lineChart, multiples, tipText, valueAxis } from "../dist/1.2/bluebonnet-marks.js";
 import { fmt, sparkline, stats, bars, downloadCSV, footnotes, printReady } from "../dist/1.2/bluebonnet-report.js";
 import { peakByYear, NORMAL_DOY, COUNTIES, REGIONS, WEEKS, weekly, doyLabel } from "./sample-data.js";
 
@@ -218,27 +216,18 @@ chart("chart-dumbbell", dumbbellChart(byPeak, { label: "county", a: "peak2025", 
 figureTools(document.getElementById("fig-dumbbell"), { rows: byPeak.map(({ county, peak2025, peak2026 }) => ({ county, peak_day_2025: peak2025, peak_day_2026: peak2026 })), name: "peak-by-county" });
 
 // ---------- Fig. 4: small multiples on one scale ----------
-const host = document.getElementById("multiples");
-const yMax = Math.max(...weekly.map((d) => d.reports));
-REGIONS.forEach((region, k) => {
-  const rows = weekly.filter((d) => d.region === region);
-  const peak = rows.reduce((a, b) => (b.reports > a.reports ? b : a));
-  const item = document.createElement("div");
-  item.className = "bb-multiples__item" + (k === 0 ? " is-focus" : "");
-  item.innerHTML = `<p class="bb-multiples__title">${region}</p><p class="bb-multiples__note">Peak ${peak.week}, ${peak.reports} reports</p><div class="bb-chart__plot"></div>`;
-  host.appendChild(item);
-  chart(item.querySelector(".bb-chart__plot"), defineChart({
-      marks: [
-        lineY(rows, { x: "week", y: "reports", strokeWidth: 2, stroke: k === 0 ? story.focus : "var(--chart-1)" }),
-        dot([peak], { x: "week", y: "reports", r: 3.5, fill: k === 0 ? story.focus : "var(--chart-1)" }),
-      ],
-      scales: {
-        x: { scale: () => scalePoint().domain(WEEKS).padding(0.05), axis: { ticks: { values: [WEEKS[0], WEEKS[5]] } } },
-        y: { scale: scaleLinear().domain([0, 140]), grid: true, axis: { ticks: { values: [0, 70, 140] } } },
-      },
-      margin: { left: 32, right: 8, top: 8 },
-      theme, tooltip,
-    }), { height: 150, label: `${region}: reports per week, peaking ${peak.week}`, id: "sm" + k });
+const peakOf = (region) => weekly.filter((d) => d.region === region).reduce((a, b) => (b.reports > a.reports ? b : a));
+multiples("multiples", REGIONS, {
+  focus: (r, k) => k === 0,
+  note: (r) => `Peak ${peakOf(r).week}, ${peakOf(r).reports} reports`,
+  label: (r) => `${r}: reports per week, peaking ${peakOf(r).week}`,
+  definition: (region, k) => lineChart(weekly.filter((d) => d.region === region), {
+    x: "week", y: "reports", stroke: k === 0 ? story.focus : "var(--chart-1)",
+    after: dot([peakOf(region)], { x: "week", y: "reports", r: 3.5, fill: k === 0 ? story.focus : "var(--chart-1)" }),
+    xAxis: { scale: () => scalePoint().domain(WEEKS).padding(0.05), axis: { ticks: { values: [WEEKS[0], WEEKS[5]] } } },
+    yAxis: valueAxis({ domain: [0, 140], nice: false, values: [0, 70, 140] }),
+    margin: { left: 32, right: 8, top: 8 },
+  }),
 });
 
 // ---------- Table 1: cell bars, heat cells, estimates, totals ----------

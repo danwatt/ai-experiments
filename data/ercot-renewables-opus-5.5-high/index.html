@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,16 +21,6 @@
         "d3-shape": "https://cdn.jsdelivr.net/npm/d3-shape@3.2.0/+esm"
       }
     }
-  </script>
-  <script>
-    // apply the saved or OS theme before first paint
-    (function () {
-      var t = 'auto';
-      try { t = localStorage.getItem('ercot-theme') || 'auto'; } catch (e) {}
-      var dark = t === 'dark' || (t === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      var h = document.documentElement, v = dark ? 'dark' : 'light';
-      h.setAttribute('data-theme', v);
-    })();
   </script>
   <style>
     /* Series colors for this page. Wind bluebonnet, solar firewheel, gas paintbrush, nuclear winecup,
@@ -64,11 +54,8 @@
   <nav class="bb-nav" aria-label="Site">
     <a class="bb-nav__brand" href="./">ERCOT fuel mix</a>
     <div class="bb-nav__end">
-      <div class="bb-seg" role="radiogroup" aria-label="Color theme">
-        <label><input type="radio" name="theme" id="th-auto" value="auto"><span>Auto</span></label>
-        <label><input type="radio" name="theme" id="th-light" value="light"><span>Light</span></label>
-        <label><input type="radio" name="theme" id="th-dark" value="dark"><span>Dark</span></label>
-      </div>
+      <div class="bb-seg" id="themeSeg" data-bb-theme-key="ercot-theme"></div>
+      <script src="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
     </div>
   </nav>
 

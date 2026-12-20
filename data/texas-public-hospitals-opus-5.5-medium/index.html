@@ -22,13 +22,6 @@
     }
   }
   </script>
-  <script>
-    (function () {
-      var t = 'auto';
-      try { t = localStorage.getItem('txhosp-theme') || 'auto'; } catch (e) {}
-      if (t !== 'auto') document.documentElement.setAttribute('data-theme', t);
-    })();
-  </script>
   <style>
     /* Chart series on Bluebonnet's chart tokens: patient revenue = chart-1 (bluebonnet), expenses = chart-2 (paintbrush),
        property tax = chart-5 (winecup); --c-n is chart-other, the neutral for "everything else", never a fourth identity hue. */

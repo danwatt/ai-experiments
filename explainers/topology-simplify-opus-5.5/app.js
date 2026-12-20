@@ -1,4 +1,5 @@
 import { themeToggle, player } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { canvasColors, canvasFont, canvasStage, canvasText, clamp, easeOut, lerp, rgba, seekFromURL, smooth, span } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-canvas.js";
 
 (function () {
   "use strict";
@@ -8,56 +9,28 @@ import { themeToggle, player } from "../../design/bluebonnet-design-system/dist/
 
   // ---------- theme ----------
   const root = document.documentElement;
-  let C = {};
-  function readColors() {
-    const cs = getComputedStyle(root);
-    const v = (n) => cs.getPropertyValue("--" + n).trim();
-    C = {
-      surface: v("surface"), raised: v("surface-raised"), sunken: v("surface-sunken"), line: v("line"), lineStrong: v("line-strong"),
-      ink: v("ink"), muted: v("ink-muted"), blue: v("bluebonnet"), blueDeep: v("bluebonnet-deep"), blueSoft: v("bluebonnet-soft"),
-      paint: v("paintbrush"), fire: v("firewheel"), wine: v("winecup"), success: v("success"), successSoft: v("success-soft"),
-      warning: v("warning"), danger: v("danger"), dangerSoft: v("danger-soft"), onBlue: v("on-bluebonnet"),
-    };
-  }
+  const C = {};
+  const readColors = () => canvasColors(C);  // the color and font tokens, reread on a theme change
   // Bluebonnet's Auto / Light / Dark switch (drawn before first paint by bluebonnet-theme.js): reread the colors
   // and redraw on a pick, or on a system flip while on Auto
   themeToggle(document.getElementById("themeSeg"), { key: "topo-theme", onChange: () => { readColors(); draw(); } });
 
-  function rgba(hex, a) {
-    const h = hex.replace("#", "");
-    const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16);
-    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
-  }
-
   // ---------- canvas ----------
+  // the stage keeps the canvas (and the offscreen buffer for gaps and overlaps) at the screen's pixel density;
+  // scenes draw in a 1600 × 900 design space, scaled to the canvas width
   const cv = document.getElementById("cv");
-  const ctx = cv.getContext("2d");
   const off = document.createElement("canvas");
   const octx = off.getContext("2d");
-  let scale = 1;
-  function resize() {
-    const r = cv.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cv.width = off.width = Math.round(r.width * dpr);
-    cv.height = off.height = Math.round(r.height * dpr);
-    scale = (r.width * dpr) / W;
-    draw();
-  }
-  window.addEventListener("resize", resize);
+  const stage = canvasStage(cv, { width: W, height: H, fit: "width", extra: [off], onResize: () => draw() });
+  const ctx = stage.ctx;
 
   // ---------- easing ----------
-  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-  const ease = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
-  const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
-  const span = (t, a, b) => ease((t - a) / (b - a));
-  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = smooth;
   const lerpP = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
 
   // ---------- drawing helpers ----------
   // Canvas text uses Bluebonnet's font tokens: labels in --font-ui, titles in --font-display.
-  const tok = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-  const FONT = { display: tok("--font-display", "Georgia, serif"), body: tok("--font-ui", "system-ui, sans-serif"), mono: tok("--font-mono", "ui-monospace, Menlo, monospace") };
-  function font(c, size, weight, fam) { c.font = `${weight || 400} ${size}px ${FONT[fam || "body"]}`; }
+  const font = (c, size, weight, fam) => canvasFont(c, size, weight, fam);
   function path(c, pts, closed) {
     c.beginPath();
     pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])));
@@ -68,16 +41,7 @@ import { themeToggle, player } from "../../design/bluebonnet-design-system/dist/
     if (fill) { c.fillStyle = fill; c.fill(); }
     if (stroke) { c.strokeStyle = stroke; c.lineWidth = lw || 2; c.stroke(); }
   }
-  function text(c, s, x, y, o) {
-    o = o || {};
-    font(c, o.size || 22, o.weight || 400, o.fam);
-    c.fillStyle = o.color || C.ink;
-    c.textAlign = o.align || "left";
-    c.textBaseline = o.base || "alphabetic";
-    if (o.spacing) c.letterSpacing = o.spacing + "px";
-    c.fillText(s, x, y);
-    if (o.spacing) c.letterSpacing = "0px";
-  }
+  const text = (c, s, x, y, o = {}) => canvasText(c, s, x, y, { size: 22, ...o });
   function pill(c, x, y, label, kind, a) {
     // a status badge: dot + word, on its soft ground
     const colors = { danger: [C.dangerSoft, C.danger], success: [C.successSoft, C.success], neutral: [C.raised, C.muted], blue: [C.blueSoft, C.blue] }[kind];
@@ -169,7 +133,7 @@ import { themeToggle, player } from "../../design/bluebonnet-design-system/dist/
   function drawGapsOverlaps(rings, cam, alphaGap, alphaOver, tolForBand) {
     const T = xf(cam);
     const sr = rings.map((r) => r.map(T));
-    const s = scale;
+    const s = stage.k;
     if (alphaOver > 0) {
       for (let i = 0; i < sr.length; i++) for (let j = i + 1; j < sr.length; j++) {
         octx.setTransform(1, 0, 0, 1, 0, 0); octx.globalCompositeOperation = "source-over";
@@ -739,7 +703,7 @@ import { themeToggle, player } from "../../design/bluebonnet-design-system/dist/
     if (!C.ink) readColors();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.setTransform(stage.k, 0, 0, stage.k, 0, 0);
     ctx.fillStyle = C.sunken; ctx.fillRect(0, 0, W, H);
     const s = SCENES[view.k];
     if (!s) return;
@@ -758,13 +722,9 @@ import { themeToggle, player } from "../../design/bluebonnet-design-system/dist/
     render: (t, s, info) => { view = { t, k: info.index, started: info.started }; draw(); },
   });
 
-  // dev hook: ?t=seconds jumps there paused
-  const qs = new URLSearchParams(location.search);
+  // dev hook: ?t=seconds (or #t=) jumps there paused
   readColors();
-  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
-    resize();
-    if (qs.has("t")) p.seek(parseFloat(qs.get("t")));
-  });
-  resize();
+  seekFromURL(p, { frameClass: null });
+  draw();
   window.__topo = { seek: p.seek, scenes: p.scenes.map((e) => [e.scene.id, e.start]) };
 })();

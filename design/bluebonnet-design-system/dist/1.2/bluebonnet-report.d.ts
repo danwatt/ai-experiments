@@ -79,6 +79,8 @@ export interface TableColumn<R = any> {
   rowHeader?: boolean;
   /** A .bb-cellbar scaled to the column's largest shown value. */
   bar?: boolean;
+  /** Shade cells by --bb-heat between the clip and 1 − clip quantiles of the shown rows (with .bb-table--heat). */
+  heat?: boolean | { clip?: number; color?: string };
   /** Extra classes on the cell, such as "bb-neg". */
   cls?: (v: any, row: R) => string | undefined;
   /** A data-src value, for sourceCells(). */
@@ -103,7 +105,13 @@ export interface TableOptions<R = any> {
   onRow?: (row: R, event: Event) => void;
   highlight?: (row: R) => boolean;
   rowClass?: (row: R) => string;
-  total?: TableTotal | ((rows: R[]) => TableTotal | null);
+  total?: TableTotal | TableTotal[] | ((rows: R[]) => TableTotal | TableTotal[] | null);
+  /** Rows drawn first through the columns as .is-total rows: unsorted, unshaded, not clickable. */
+  pinned?: Array<R | null | false> | ((rows: R[]) => Array<R | null | false>);
+  /** Keep the ends and the rows around focus (a rowId), with "⋯ n more" rows between. top: n keeps the first n and the focus. */
+  window?: { focus?: unknown; max?: number; edge?: number; tail?: number; around?: number; top?: number; note?: string };
+  /** A header row over the column heads. */
+  groups?: Array<{ label?: string; span?: number }>;
   /** Show this many rows, and a "Show all N" button in more. */
   limit?: number;
   more?: HTMLButtonElement;
@@ -137,7 +145,7 @@ export declare function esc(text: unknown): string;
 /** Round ticks from min to past top: niceTicks(873, 4) → { min: 0, max: 1000, ticks: [0, 250, 500, 750, 1000] }. */
 export declare function niceTicks(top: number, count?: number, min?: number): { min: number; max: number; ticks: number[] };
 /** A ranked list cut to its ends and the rows around the focus, with { gap: n } markers; rows get rank. */
-export declare function windowRows<R extends Record<string, any>>(sorted: R[], focus: unknown, opts?: { max?: number; edge?: number; around?: number; key?: string }): Array<(R & { rank: number }) | { gap: number }>;
+export declare function windowRows<R extends Record<string, any>>(sorted: R[], focus: unknown, opts?: { max?: number; edge?: number; tail?: number; around?: number; top?: number; key?: string | ((row: R) => unknown) }): Array<(R & { rank: number }) | { gap: number }>;
 
 export interface StackedBarRow {
   id?: string | number;
@@ -173,6 +181,10 @@ export declare function stackedBars<R extends StackedBarRow>(el: HTMLElement | s
   tip?: boolean | ((row: R, total: number) => string); total?: string | false;
   onPick?: (id: R["id"], row: R) => void;
 }): HTMLElement;
+
+export type TableHTMLCell = string | number | null | undefined | { html?: string | number | null; src?: string | number | null; cls?: string; style?: string };
+/** A static table as HTML from formatted cells; the first column is text, the rest numbers. Rows may be { cells, cls }. */
+export declare function tableHTML(head: TableHTMLCell[], rows: Array<TableHTMLCell[] | { cells: TableHTMLCell[]; cls?: string } | null | false>, opts?: { className?: string; rowHeader?: boolean; nullText?: string; caption?: string }): string;
 
 export declare function tipRow(label: string, value: string | number | null | undefined, opts?: { color?: string; total?: boolean }): string;
 /** The inside of a .bb-tip: bold title, large value, label–value rows, muted lines, italic note. All HTML, all optional. */
@@ -233,11 +245,63 @@ export declare function sortHeaders(box: Element, opts: {
   /** A newly picked column starts ascending when this returns true; otherwise descending. */
   firstAsc?: (key: string) => boolean;
 }): { th(key: string, label: string, cls?: string): string };
-export declare function urlState<S extends Record<string, number | boolean | string | string[]>>(defaults: S, opts?: { push?: boolean }): {
+/** Tie controls (element, id, or radio-group name; or a control api with set()) to keys of a state object. */
+export declare function bindControls<S extends Record<string, any>>(state: S, controls: Record<string, Element | string | { set(v: any): void }>, opts?: {
+  onChange?: (key: string, value: unknown, state: S) => void;
+  read?: (key: string, raw: string | boolean) => unknown;
+}): { show(): void };
+/** A year <select> (newest first) or .bb-chips buttons; ArrowLeft/ArrowRight step it from anywhere but a field. */
+export declare function yearPicker(root: Element | string, opts?: {
+  years?: number[]; value?: number; label?: (y: number) => string; title?: (y: number) => string;
+  onChange?: (y: number) => void; keys?: boolean;
+}): { readonly value: number; readonly years: number[]; set(y: number, years?: number[]): any };
+/** role="tab" buttons: aria-selected, roving tabindex, arrow keys, aria-controls panels. */
+export declare function tabs(root: Element, opts?: { value?: string; onChange?: (value: string) => void }): { value: string; set(v: string | number, fire?: boolean): any };
+export interface SankeyNode { id: string; col: number; label?: string | null; color?: string; opacity?: number; dim?: boolean; [k: string]: unknown }
+export interface SankeyLink { source: string; target: string; value: number; color?: string; opacity?: number; dim?: boolean; [k: string]: unknown }
+/** A Sankey diagram in an <svg> or a .bb-sankey box. */
+export declare function sankey(target: Element, opts: {
+  nodes: SankeyNode[]; links: SankeyLink[]; columns?: number[]; width?: number; height?: number; nodeWidth?: number; gap?: number;
+  minSlot?: number; spread?: number; align?: "top" | "center"; max?: number; fit?: boolean; minHeight?: number;
+  link?: "ribbon" | "stroke"; labels?: "stacked" | "inline"; labelIf?: (n: any) => boolean; format?: (v: number) => string;
+  value?: (n: any) => string | null; header?: string; label?: string; tip?: (d: any) => string | null | undefined | false;
+}): { nodes: any[]; links: any[]; totals: number[]; k: number; height: number };
+/** A remembered preference .bb-seg that sets attr on <html> (removed for the first option). */
+export declare function prefToggle(el: Element, opts: { key: string; attr: string; options: Array<[string, string]>; label?: string; fallback?: string; onChange?: (v: string) => void }): { value: string; set(v: string, fire?: boolean): void };
+/** fn(width) once the window width settles over min px from where it was. Returns a stop function. */
+export declare function onResize(fn: (width: number) => void, opts?: { min?: number; delay?: number }): () => void;
+/** True when the page is dark: data-theme on <html>, else the OS setting. */
+export declare function isDark(): boolean;
+/** Fetch and parse JSON once per URL (a failure is forgotten); rejects on a non-2xx status. */
+export declare function loadJSON<T = any>(url: string, opts?: { cache?: boolean }): Promise<T>;
+/** A seeded random number generator (mulberry32): the same sequence in [0, 1) for the same integer seed. */
+export declare function rng(seed: number): () => number;
+/** Is (x, y) inside these flat [x0, y0, x1, y1, …] rings? Even-odd, so holes stay out. */
+export declare function insideRings(rings: ArrayLike<number>[], x: number, y: number): boolean;
+/** A .bb-alert with its icon (info, warning, danger, success). title and body are HTML. */
+export declare function alertHTML(opts: { tone?: string; title?: string; body?: string; role?: string; className?: string }): string;
+export interface UrlState<S> {
+  /** The live state object (shared, not a copy). */
+  state: S;
   get(): S;
-  set(patch: Partial<S>): void;
+  set(patch: Partial<S>): UrlState<S>;
+  /** Write the URL (after a patch) without telling subscribers. */
+  write(patch?: Partial<S>): UrlState<S>;
   subscribe(f: (state: S) => void): () => boolean;
-};
+  /** Tie controls to keys: a .bb-seg, a radio group, a select, an input (element or id), or a control api ("from,to": yearRange). */
+  bind(controls: Record<string, Element | string | { set(v: any): void }>): UrlState<S>;
+}
+export declare function urlState<S extends Record<string, number | boolean | string | string[] | null>>(defaults: S, opts?: {
+  push?: boolean;
+  /** Keep the state in the hash as "#a=1&b=2" instead of the query string. */
+  hash?: boolean;
+  /** Keep these keys in the hash as path segments: ["view", "id"] reads "#county/220905". */
+  path?: Array<keyof S & string>;
+  /** URL names for keys that differ: { sel: "county" }. */
+  names?: Partial<Record<keyof S & string, string>>;
+  /** Parsers for keys whose default doesn't give the type (a null default reads as a string). */
+  parse?: Partial<Record<keyof S & string, (raw: string) => unknown>>;
+}): UrlState<S>;
 
 /** Wire a "Copy link" button. */
 export declare function copyLink(button: HTMLButtonElement, opts?: { url?: () => string; done?: string }): void;

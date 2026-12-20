@@ -630,6 +630,12 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
    low and high) on the td, and .is-inv on the darker cells (--bb-heat above about .6) for light text.
    --bb-heat-color picks the hue (bluebonnet by default). Leave a cell (or a total row) unshaded by leaving --bb-heat off.
    <table class="bb-table bb-table--heat"><tr><td>Llano</td><td style="--bb-heat:.82" class="is-inv">$9,410</td>… */
+/* Statement rows from tableHTML(): .bb-table__sub indents a line under the one above; .is-muted grays a row given for comparison. */
+.bb-table tr.bb-table__sub > :first-child { padding-left: var(--space-6); font-weight: 400; color: var(--ink-muted); }
+.bb-table tr.is-muted > * { color: var(--ink-muted); }
+/* A header row over the column heads: <tr class="bb-table__groups"><th colspan="3">2024-25</th>…, from table({ groups }). */
+.bb-table thead .bb-table__groups th { text-align: center; border-bottom: var(--rule-hair); padding-bottom: var(--space-1); }
+.bb-table thead .bb-table__groups th:empty { border-bottom: 0; }
 .bb-table--heat { font-size: 13px; }
 .bb-table--heat thead th { white-space: normal; min-width: 3.6rem; font-size: 11px; line-height: 14px; vertical-align: bottom; }
 .bb-table--heat thead th:first-child { min-width: 0; }

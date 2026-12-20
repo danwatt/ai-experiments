@@ -119,10 +119,22 @@ export interface Continuous {
   color(v: number | null | undefined): string | null;
   /** CSS linear-gradient of the ramp, for the legend. */
   gradient: string;
+  /** The ends, plus 0 when diverging: legend ticks. */
+  ticks: number[];
 }
 
 /** A continuous ramp over domain; values outside it take the end colors. */
-export declare function continuous(domain: [number, number], opts?: { scheme?: "sequential" | "diverging"; reverse?: boolean }): Continuous;
+export declare function continuous(domain: [number, number], opts?: {
+  scheme?: "sequential" | "diverging"; reverse?: boolean;
+  /** Your own end colors instead of a scheme; mid makes it diverging around 0. */
+  from?: string; to?: string; mid?: string;
+  /** Share of the end color at the near and far end, 0–1. */
+  mix?: [number, number];
+  /** Diverging: scale each side of 0 by its own end of the domain. */
+  split?: boolean;
+  /** Sequential: space the ramp by log10. */
+  log?: boolean;
+}): Continuous;
 
 export interface RampLegendOptions {
   title?: string;

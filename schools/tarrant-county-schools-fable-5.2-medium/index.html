@@ -67,9 +67,9 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-control">
     <span class="bb-control__label">View</span>
     <div class="bb-seg" id="viewSeg">
-      <button data-v="county" aria-pressed="true" title="All 16 districts side by side">County</button>
-      <button data-v="district" aria-pressed="false" title="One district: money flow, federal programs, school meals">District</button>
-      <button data-v="schools" aria-pressed="false" title="Every campus on a map">Schools</button>
+      <button data-value="county" title="All 16 districts side by side">County</button>
+      <button data-value="district" title="One district: money flow, federal programs, school meals">District</button>
+      <button data-value="schools" title="Every campus on a map">Schools</button>
     </div>
   </div>
   <div class="bb-control">
@@ -80,12 +80,12 @@ p { margin: 0 0 var(--space-3); }
     <span class="bb-control__label">Dollars</span>
     <div class="row">
       <div class="bb-seg" id="dollarSeg">
-        <button data-v="nominal" aria-pressed="true">Nominal</button>
-        <button data-v="real" aria-pressed="false" title="Adjusted with CPI-U to fiscal 2026 dollars">2026 dollars</button>
+        <button data-value="nominal">Nominal</button>
+        <button data-value="real" title="Adjusted with CPI-U to fiscal 2026 dollars">2026 dollars</button>
       </div>
       <div class="bb-seg" id="basisSeg">
-        <button data-v="pupil" aria-pressed="true">Per student</button>
-        <button data-v="total" aria-pressed="false">Total</button>
+        <button data-value="pupil">Per student</button>
+        <button data-value="total">Total</button>
       </div>
     </div>
   </div>
@@ -103,12 +103,12 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-panel__dek" id="c-revSub"></div>
   <div class="row small" style="margin-bottom:6px">
     <div class="bb-seg" id="c-revView">
-      <button data-v="dollars" aria-pressed="true">Dollars</button>
-      <button data-v="share" aria-pressed="false">Share of revenue</button>
+      <button data-value="dollars">Dollars</button>
+      <button data-value="share">Share of revenue</button>
     </div>
     <div class="bb-seg" id="c-revSort">
-      <button data-v="total" aria-pressed="true">Sort by total</button>
-      <button data-v="fed" aria-pressed="false">Sort by federal share</button>
+      <button data-value="total">Sort by total</button>
+      <button data-value="fed">Sort by federal share</button>
     </div>
   </div>
   <div class="bb-legend bb-legend--inline" id="c-revLegend"></div>
@@ -199,8 +199,8 @@ p { margin: 0 0 var(--space-3); }
 <div class="row small viewbar">
   <span id="d-modeWrap" class="row"><span class="bb-control__label">Data</span>
     <span class="bb-seg" id="d-modeSeg">
-      <button data-v="actual" aria-pressed="true" title="Audited actuals from TEA PEIMS, all governmental funds plus food service">Actual, all funds · FY2011–25</button>
-      <button data-v="budget" aria-pressed="false" title="Fort Worth ISD adopted budgets: General Fund, Food Service and Debt Service">Adopted budget · FY2023–27</button>
+      <button data-value="actual" title="Audited actuals from TEA PEIMS, all governmental funds plus food service">Actual, all funds · FY2011–25</button>
+      <button data-value="budget" title="Fort Worth ISD adopted budgets: General Fund, Food Service and Debt Service">Adopted budget · FY2023–27</button>
     </span></span>
   <button class="bb-btn bb-btn--quiet bb-btn--sm" id="d-toSchools"></button>
   <button class="bb-btn bb-btn--quiet bb-btn--sm" id="d-toCounty">Compare with the other 15 districts →</button>
@@ -305,16 +305,16 @@ p { margin: 0 0 var(--space-3); }
 <div class="row small viewbar">
   <span class="row"><span class="bb-control__label">Show</span>
     <span class="bb-seg" id="s-scopeSeg">
-      <button data-v="all" aria-pressed="true">All 16 districts</button>
-      <button data-v="district" aria-pressed="false" id="s-scopeOne">One district</button>
+      <button data-value="all">All 16 districts</button>
+      <button data-value="district" id="s-scopeOne">One district</button>
     </span></span>
   <span class="row"><span class="bb-control__label">Schools</span>
     <span class="bb-seg" id="s-lvlSeg">
-      <button data-v="all" aria-pressed="true">All</button>
-      <button data-v="Elementary" aria-pressed="false">Elementary</button>
-      <button data-v="Middle" aria-pressed="false">Middle</button>
-      <button data-v="High" aria-pressed="false">High</button>
-      <button data-v="Other" aria-pressed="false">Other</button>
+      <button data-value="all">All</button>
+      <button data-value="Elementary">Elementary</button>
+      <button data-value="Middle">Middle</button>
+      <button data-value="High">High</button>
+      <button data-value="Other">Other</button>
     </span></span>
   <button class="bb-btn bb-btn--quiet bb-btn--sm" id="s-toDistrict"></button>
 </div>
@@ -350,8 +350,8 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-panel__dek" id="s-rankSub"></div>
   <div class="row small" style="margin-bottom:6px">
     <div class="bb-seg" id="s-rankView">
-      <button data-v="fund" aria-pressed="true">By funding source</button>
-      <button data-v="func" aria-pressed="false">By function</button>
+      <button data-value="fund">By funding source</button>
+      <button data-value="func">By function</button>
     </div>
     <label><input type="checkbox" id="s-showSmall"> Include campuses with fewer than 150 students (special-education, alternative and early-childhood centers)</label>
   </div>
@@ -423,16 +423,16 @@ p { margin: 0 0 var(--space-3); }
 </script>
 <script type="module">
 import { chart, seriesLines, stackedColumns } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
-import { clickableRows, cssVar, floatingTip, fmt, kvHTML, kvList, stackedBars, stats, table, themeToggle, tipHTML, tipRow, windowRows } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { clickableRows, cssVar, floatingTip, fmt, kvHTML, kvList, stackedBars, stats, table, tableHTML, themeToggle, tipHTML, tipRow, urlState, windowRows, bindControls, yearPicker, onResize, segmented, sankey } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import { legend, robustDomain } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 import { leafletMap, leafletOutlines, leafletPoints } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-tiles.js";
+import { bins, choropleth, continuous, mapPanel, markerLegend, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import tarrant from "../../design/bluebonnet-design-system/dist/1.2/maps/tarrant.js";
 (() => {
 "use strict";
-const BBMAP = import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js");  // markerLegend, rampLegend for the map legend
 const D = window.TC;
 const $ = (s, r = document) => r.querySelector(s);
 const pfx = p => s => document.querySelector(s.replace("#", "#" + p));
-const NS = "http://www.w3.org/2000/svg";
 const css = cssVar;  // a token's computed color, for Leaflet and color-mix strings
 const YEARS = D.years, LAST = YEARS[YEARS.length - 1], REAL_BASE = 2026;
 const DIST = D.districts, IDS = DIST.map(d => d.id);
@@ -452,19 +452,6 @@ const syLabel = fmt.sy;
 const cap = fmt.cap;
 const ordinal = fmt.ordinal;
 
-// ---- svg helpers
-function el(tag, attrs = {}, parent) {
-  const e = document.createElementNS(NS, tag);
-  for (const k in attrs) e.setAttribute(k, attrs[k]);
-  if (parent) parent.appendChild(e);
-  return e;
-}
-function svgRoot(container, w, h) {
-  container.innerHTML = "";
-  const s = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "img", class: "bb-chart__svg" });
-  container.appendChild(s);
-  return s;
-}
 
 // ---- tooltip and legend
 // Bluebonnet's floatingTip: beside the pointer, flipped at the window edges, hidden on scroll
@@ -473,7 +460,6 @@ const showTip = (ev, html) => tip?.show(html, ev.clientX, ev.clientY);
 const hideTip = () => tip?.hide();
 const trow = (label, val, color, cls = "") => tipRow(label, val, { color, total: cls === "sep" });
 // cls: ln (line), dash (dashed), dot, ring; none is a filled square
-function setSeg(id, v) { document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); }
 
 // ---- shared actions (defined below, after the views)
 let render, setYear, setFocus, setView, writeHash;
@@ -581,6 +567,7 @@ function drawRevenue() {
 }
 
 // ---- federal share over time
+let fedRamp, fedMap;
 function drawFedShare() {
   const series = IDS.map(id => ({ id, values: Object.fromEntries(YEARS.map(y => [y, fedShare(id, y)])) }));
   const ref = { values: Object.fromEntries(YEARS.map(y => [y, fedShare("ALL", y)])) };
@@ -591,16 +578,19 @@ function drawFedShare() {
   $("#fedShareCallout").innerHTML = `<b>${NAME[f]}:</b> ${P(pre)} federal in FY2019, peaking at ${P(peak)} in ${fyLabel(py)}, ${P(now)} in ${fyLabel(LAST)}. ` +
     `Countywide the federal share went ${P(fedShare("ALL", 2019))} → ${P(Math.max(...YEARS.map(y => fedShare("ALL", y))))} → ${P(fedShare("ALL", LAST))}. ` +
     `In ${fyLabel(LAST)} the most federally dependent districts were ${ranked.slice(0, 3).map(([id, v]) => `${NAME[id]} (${P(v)})`).join(", ")}; the least, ${ranked.slice(-2).map(([id, v]) => `${NAME[id]} (${P(v)})`).join(" and ")}.`;
-  // The district map beside the chart is drawn by the module script at the end of the page (bluebonnet-map.js).
-  const byLea = Object.fromEntries(DIST.map(d => [d.lea, d.id]));
-  window.bbFedMap = {
-    year: fyLabel(S.year), focus: DIST.find(d => d.id === S.focus)?.lea || null,
-    values: Object.fromEntries(DIST.map(d => [d.lea, fedShare(d.id, S.year)])),
-    all: IDS.flatMap(id => YEARS.map(y => fedShare(id, y))),
-    name: lea => byLea[lea] ? DIST.find(d => d.id === byLea[lea]).name : null, fmt: v => P(v),
-    pick: lea => { if (byLea[lea]) setFocus(byLea[lea]); },
-  };
-  window.drawFedMap?.();
+  // The district map beside the chart: quintiles over every district and year, so a color means the same share in any year
+  const byLea = Object.fromEntries(DIST.map(d => [d.lea, d.id])), nameOf = lea => byLea[lea] ? DIST.find(d => d.id === byLea[lea]).name : null;
+  fedRamp ??= bins(IDS.flatMap(id => YEARS.map(y => fedShare(id, y))), { n: 5 });
+  fedMap ??= choropleth($("#fedMap"), tarrant, {
+    label: "Tarrant County school districts shaded by federal share of revenue", cities: { label: 1, dots: 0 },
+    tip: lea => tipHTML({ title: nameOf(lea) || tarrant.areas[lea].name,
+      lines: [nameOf(lea) ? `${P(fedShare(byLea[lea], S.year))} federal, ${fyLabel(S.year)}` : "Based outside the county; not in this page's data"] }),
+    onSelect: (next, lea) => { if (byLea[lea]) setFocus(byLea[lea]); }, // picking the focus district again keeps it
+  });
+  $("#fedMapTitle").textContent = `Federal share, ${fyLabel(S.year)}`;
+  fedMap.update({ value: Object.fromEntries(DIST.map(d => [d.lea, fedShare(d.id, S.year)])), scale: fedRamp,
+    selected: DIST.find(d => d.id === S.focus)?.lea || null,
+    legend: { el: $("#fedMapLegend"), format: v => P(v).replace(/\.0%$/, "%"), noData: "Based outside the county" } });
 }
 
 // ---- federal programs
@@ -644,6 +634,7 @@ function matched(id) {
   for (const [k, v] of Object.entries(a)) { const k2 = (+k.slice(0, 4) + 1) + k.slice(4); if (b[k2]) { x += v; z += b[k2]; } }
   return [x, z];
 }
+let reimbTable, heatTable, sumTable;
 function drawMeals() {
   // dumbbell
   const rows = IDS.map(id => ({ id, a: freeShare(id, 2025), b: freeShare(id, 2026) }));
@@ -667,11 +658,19 @@ function drawMeals() {
   const rr = IDS.filter(id => meal(id, 2026)).map(id => { const [a, b] = matched(id); return { id, a, b }; }).sort((p, q) => (p.b / p.a) - (q.b / q.a));
   const ta = rr.reduce((s, r) => s + r.a, 0), tb = rr.reduce((s, r) => s + r.b, 0);
   const ex = rr.filter(r => r.id !== "220905"), xa = ex.reduce((s, r) => s + r.a, 0), xb = ex.reduce((s, r) => s + r.b, 0);
-  const cell = (d, rel) => `<td class="${d < -0.005 ? "bb-neg" : d > 0.005 ? "bb-pos" : ""}">${rel ? pct(d) : (d < 0 ? "−" : "+") + money(Math.abs(d), { noPupil: true })}</td>`;
-  const tr = (label, a, b, cls = "") => `<tr class="${cls}"><td>${label}</td><td>${money(a, { noPupil: true })}</td><td>${money(b, { noPupil: true })}</td>${cell(b - a)}${cell(b / a - 1, true)}</tr>`;
-  $("#reimb").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>%</th></tr></thead><tbody>` +
-    tr("All 15 in the program", ta, tb, "is-total") + tr("All except Fort Worth", xa, xb, "is-total") +
-    rr.map(r => tr(NAME[r.id], r.a, r.b, r.id === S.focus ? "is-highlight" : "")).join("") + `</tbody></table>`;
+  const tone = d => d < -0.005 ? "bb-neg" : d > 0.005 ? "bb-pos" : "";
+  const nm = v => money(v, { noPupil: true });
+  reimbTable ??= table($("#reimb"), {
+    className: "bb-table--nums bb-table--nowrap bb-table--compact", labels: false,
+    columns: [
+      { key: "name", label: "District", text: true, value: r => r.label || NAME[r.id] },
+      { key: "a", label: "2024-25", format: nm }, { key: "b", label: "2025-26", format: nm },
+      { key: "d", label: "Change", value: r => r.b - r.a, format: v => (v < 0 ? "−" : "+") + nm(Math.abs(v)), cls: tone },
+      { key: "p", label: "%", value: r => r.b / r.a - 1, format: v => pct(v), cls: tone },
+    ],
+    rowId: r => r.id, highlight: r => r.id === S.focus,
+  });
+  reimbTable.update(rr, { pinned: [{ label: "All 15 in the program", a: ta, b: tb }, { label: "All except Fort Worth", a: xa, b: xb }] });
 
   // callout
   const fw5 = freeShare("220905", 2025), fw6 = freeShare("220905", 2026), [fa, fb] = matched("220905");
@@ -713,18 +712,13 @@ function drawSpend() {
     return { id, vals, op: vals[OP_END] };
   });
   const body = rows.filter(r => r.id !== "ALL").sort((a, b) => b.op - a.op);
-  const cols = SPEND_COLS.map((_, j) => { const v = body.map(r => r.vals[j]); return [Math.min(...v), Math.max(...v)]; });
-  const shade = (v, [lo, hi], isAll) => {
-    if (isAll || hi <= lo) return "";
-    const f = (v - lo) / (hi - lo);
-    return `${Math.round(8 + f * 72) > 52 ? ' class="is-inv"' : ""} style="--bb-heat:${f.toFixed(3)}"`;
-  };
-  const fmt = v => money(v);
-  const tr = r => `<tr class="${r.id === S.focus ? "is-highlight" : ""}${r.id === "ALL" ? " is-total" : ""}" data-id="${r.id}"><td>${NAME[r.id]}</td>` +
-    r.vals.map((v, j) => { const b = !SPEND_COLS[j][1]; return `<td${shade(v, cols[j], r.id === "ALL")}>${b ? "<b>" : ""}${fmt(v)}${b ? "</b>" : ""}</td>`; }).join("") + `</tr>`;
-  $("#heat").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>` +
-    tr(rows.find(r => r.id === "ALL")) + body.map(tr).join("") + `</tbody></table>`;
-  $("#heat").querySelectorAll("tbody tr:not(.is-total)").forEach(row => row.addEventListener("click", () => setFocus(row.dataset.id)));
+  heatTable ??= table($("#heat"), {
+    className: "bb-table--nums bb-table--nowrap bb-table--compact bb-table--heat", labels: false,
+    columns: [{ key: "name", label: "District", text: true, value: r => NAME[r.id] },
+      ...SPEND_COLS.map(([l, ks], j) => ({ key: "c" + j, label: l, value: r => r.vals[j], format: v => ks ? money(v) : `<b>${money(v)}</b>`, heat: { clip: 0 } }))],
+    rowId: r => r.id, onRow: r => setFocus(r.id), highlight: r => r.id === S.focus,
+  });
+  heatTable.update(body, { pinned: [rows.find(r => r.id === "ALL")] });
   $("#spendSub").textContent = `${fyLabel(y)}, all funds, ${unitNote()}. Sorted by operating spending, which leaves out debt, construction and recapture. Click a row to follow that district.`;
 }
 
@@ -741,16 +735,21 @@ function drawEnroll() {
 // ---- table
 function drawTable() {
   const y = S.year;
-  const head = ["District", "Enrollment", "Revenue", "Local", "State", "Federal", "Federal share", "USDA meals", "COVID relief", "Spending", "Free share 2024-25", "Free share 2025-26"];
-  const row = id => {
-    const r = fin(id, y), lv = levels(r), t = sum(r.s), m = id === "ALL" ? null : [freeShare(id, 2025), freeShare(id, 2026)];
-    const mm = id === "ALL" ? [mealsAll(2025), mealsAll(2026)].map(x => x.free / x.enroll) : m;
-    return `<tr class="${id === S.focus ? "is-highlight" : ""}${id === "ALL" ? " is-total" : ""}"><td>${NAME[id]}</td><td>${r.e.toLocaleString()}</td>` +
-      [t, lv.local, lv.state, lv.fed + lv.cn].map(v => `<td>${money(conv(v, y, id))}</td>`).join("") +
-      `<td>${P((lv.fed + lv.cn) / t)}</td><td>${money(conv(lv.cn, y, id))}</td><td>${money(conv(r.s.fed_covid || 0, y, id))}</td><td>${money(conv(sum(r.u), y, id))}</td>` +
-      mm.map(v => `<td>${v == null ? "—" : P(v)}</td>`).join("") + "</tr>";
+  const rec = id => {
+    const r = fin(id, y), lv = levels(r), t = sum(r.s), c = v => conv(v, y, id);
+    const mm = id === "ALL" ? [mealsAll(2025), mealsAll(2026)].map(x => x.free / x.enroll) : [freeShare(id, 2025), freeShare(id, 2026)];
+    return { id, e: r.e, t: c(t), local: c(lv.local), state: c(lv.state), fed: c(lv.fed + lv.cn), fs: (lv.fed + lv.cn) / t, cn: c(lv.cn), covid: c(r.s.fed_covid || 0), spend: c(sum(r.u)), f5: mm[0], f6: mm[1] };
   };
-  $("#table").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--compact"><thead><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${["ALL"].concat(IDS.slice().sort((a, b) => NAME[a].localeCompare(NAME[b]))).map(row).join("")}</tbody></table>`;
+  const m = v => money(v), p = v => P(v);
+  sumTable ??= table($("#table"), {
+    className: "bb-table--nums bb-table--nowrap bb-table--compact", labels: false, nullText: "—",
+    columns: [{ key: "name", label: "District", text: true, value: r => NAME[r.id] }, { key: "e", label: "Enrollment", format: v => v.toLocaleString() },
+      { key: "t", label: "Revenue", format: m }, { key: "local", label: "Local", format: m }, { key: "state", label: "State", format: m }, { key: "fed", label: "Federal", format: m },
+      { key: "fs", label: "Federal share", format: p }, { key: "cn", label: "USDA meals", format: m }, { key: "covid", label: "COVID relief", format: m }, { key: "spend", label: "Spending", format: m },
+      { key: "f5", label: "Free share 2024-25", format: p }, { key: "f6", label: "Free share 2025-26", format: p }],
+    rowId: r => r.id, highlight: r => r.id === S.focus,
+  });
+  sumTable.update(IDS.slice().sort((a, b) => NAME[a].localeCompare(NAME[b])).map(rec), { pinned: [rec("ALL")] });
   $("#tableSub").textContent = `${fyLabel(y)}, ${unitNote()}. Free shares are from school-meal claims and don't change with the year.`;
 }
 
@@ -832,8 +831,7 @@ function sankeyMax() {
   if (sankeyMaxCache[key]) return sankeyMaxCache[key];
   let mx = 0;
   for (const y of years()) {
-    const cols = [0, 0, 0];
-    const nodes = {};
+    const cols = [0, 0, 0], nodes = {};
     rec(y).links.forEach(([a, b, v]) => { nodes[a] = nodes[a] || [0, 0]; nodes[b] = nodes[b] || [0, 0]; nodes[a][1] += v; nodes[b][0] += v; });
     for (const k in nodes) cols[nodeInfo(k).col] += conv(Math.max(...nodes[k]), y);
     mx = Math.max(mx, ...cols);
@@ -843,79 +841,34 @@ function sankeyMax() {
 
 function drawSankey() {
   const y = Yr(), r = rec(y);
-  const W = 1000, H = 760, padY = 6, nodeW = 14;
-  const colX = [290, 505, 722];
-  const nodes = {};
-  r.links.forEach(([a, b, v]) => {
-    for (const k of [a, b]) if (!nodes[k]) nodes[k] = { k, ...nodeInfo(k), vin: 0, vout: 0, inL: [], outL: [] };
+  const ids = [...new Set(r.links.flatMap(([a, b]) => [a, b]))].sort((a, b) => orderOf(a) - orderOf(b));
+  const fedGroup = g => g === "federal" || g === "cn";
+  const nodes = ids.map(id => {
+    const n = nodeInfo(id);
+    return { id, ...n, color: n.group === "use" || n.group === "fund" ? "var(--ink-muted)" : groupColor(n.group), dim: S.fedOnly && !fedGroup(n.group) };
   });
-  const links = r.links.map(([a, b, v]) => ({ s: nodes[a], t: nodes[b], v: conv(v, y), raw: v }));
-  links.forEach(l => { l.s.vout += l.v; l.t.vin += l.v; l.s.outL.push(l); l.t.inL.push(l); });
-  const cols = [[], [], []];
-  Object.values(nodes).forEach(n => { n.v = Math.max(n.vin, n.vout); cols[n.col].push(n); });
-  cols.forEach(c => c.sort((a, b) => orderOf(a.k) - orderOf(b.k)));
-  const colTot = cols.map(c => c.reduce((a, n) => a + n.v, 0));
-  const maxN = Math.max(...cols.map(c => c.length));
-  const avail = H - 20 - padY * (maxN - 1);
-  const ref = S.fixed ? Math.max(sankeyMax(), ...colTot) : Math.max(...colTot);
-  const k = avail / ref;
-  cols.forEach((c, ci) => {
-    let yy = 10;
-    c.forEach(n => { n.x = colX[ci]; n.y = yy; n.h = Math.max(1, n.v * k); yy += n.h + padY; });
+  const info = Object.fromEntries(nodes.map(n => [n.id, n]));
+  const links = r.links.map(([a, b, v]) => {
+    const s = info[a], color = s.col === 0 ? groupColor(s.group) : a === "CN" ? css("--cn") : a === "FG" ? css("--federal") : css("--neutral-link");
+    return { source: a, target: b, value: conv(v, y), color, dim: S.fedOnly && !(fedGroup(s.group) || a === "FG" || a === "CN") };
   });
-  // link offsets
-  Object.values(nodes).forEach(n => {
-    n.outL.sort((a, b) => a.t.y - b.t.y); n.inL.sort((a, b) => a.s.y - b.s.y);
-    let o = 0; n.outL.forEach(l => { l.sy = n.y + o + l.v * k / 2; o += l.v * k; });
-    o = 0; n.inL.forEach(l => { l.ty = n.y + o + l.v * k / 2; o += l.v * k; });
+  const out = sankey($("#sankey"), {
+    nodes, links, width: 1000, height: 760, columns: [290, 505, 722], gap: 6, link: "stroke", labels: "inline", fit: true,
+    max: S.fixed ? sankeyMax() : undefined, format: v => money(v),
+    labelIf: n => n.h >= 6 || (n.col === 1 && n.h >= 3), value: n => n.col === 1 && n.h <= 18 ? null : money(n.value),
+    label: `Sankey diagram of ${fyLabel(y)} revenue sources, funds and spending`,
+    tip: d => d.link
+      ? tipHTML({ title: `${d.source.label} → ${d.target.label}`, rows: [[fyLabel(y), money(d.value)], ["Share of what leaves " + d.source.label, (d.share * 100).toFixed(1) + "%"]] })
+      : tipHTML({ title: d.label, rows: [[fyLabel(y), money(d.value)], ["Share of column", (d.share * 100).toFixed(1) + "%"]] }),
   });
-  const usedH = Math.max(...cols.map(c => c.length ? c[c.length - 1].y + c[c.length - 1].h : 0)) + 12;
-  const s = svgRoot($("#sankey"), W, Math.max(260, usedH));
-  s.setAttribute("aria-label", `Sankey diagram of ${fyLabel(y)} revenue sources, funds and spending`);
-  const gl = el("g", {}, s);
-  const isFed = l => ["federal", "cn"].includes(l.s.group) || (l.s.k === "FG") || (l.s.k === "CN");
-  links.forEach(l => {
-    const x0 = l.s.x + nodeW, x1 = l.t.x, xm = (x0 + x1) / 2;
-    let color;
-    if (l.s.col === 0) color = groupColor(l.s.group);
-    else if (l.s.k === "CN") color = css("--cn");
-    else if (l.s.k === "FG") color = css("--federal");
-    else color = css("--neutral-link");
-    const dim = S.fedOnly && !isFed(l);
-    const p = el("path", {
-      d: `M${x0},${l.sy}C${xm},${l.sy} ${xm},${l.ty} ${x1},${l.ty}`,
-      class: "bb-sankey__link" + (dim ? " is-dim" : ""), stroke: color, "stroke-width": Math.max(1, l.v * k),
-    }, gl);
-    p.addEventListener("mousemove", ev => {
-      const share = l.v / l.s.vout;
-      showTip(ev, `<div class="bb-tip__title">${l.s.label} → ${l.t.label}</div>${trow(fyLabel(y), money(l.v))}${trow("Share of what leaves " + l.s.label, (share * 100).toFixed(1) + "%")}`);
-    });
-    p.addEventListener("mouseleave", hideTip);
-  });
-  const total = colTot[0];
-  Object.values(nodes).forEach(n => {
-    const fill = n.group === "use" || n.group === "fund" ? css("--ink-muted") : groupColor(n.group);
-    const dim = S.fedOnly && !["federal", "cn"].includes(n.group);
-    const rect = el("rect", { x: n.x, y: n.y, width: nodeW, height: n.h, fill, rx: 2, class: dim ? "is-dim" : "" }, s);
-    rect.addEventListener("mousemove", ev => showTip(ev, `<div class="bb-tip__title">${n.label}</div>${trow(fyLabel(y), money(n.v))}${trow("Share of column", (n.v / colTot[n.col] * 100).toFixed(1) + "%")}`));
-    rect.addEventListener("mouseleave", hideTip);
-    if (n.h >= 6 || (n.col === 1 && n.h >= 3)) {
-      const left = n.col === 0, mid = n.col === 1;
-      const tx = left ? n.x - 6 : n.x + nodeW + 6;
-      const t = el("text", { x: tx, y: n.y + n.h / 2 + 4, "text-anchor": left ? "end" : "start", class: "bb-sankey__label" + (dim ? " is-dim" : "") }, s);
-      t.textContent = n.label;
-      if (!mid || n.h > 18) {
-        const vt = el("tspan", { class: "bb-sankey__value", dx: 6 }, t);
-        vt.textContent = money(n.v);
-      }
-    }
-  });
+  const links2 = out.links;
   // header
   const yrLbl = mode() === "actual" ? `${fyLabel(y)} actual (${syLabel(y)} school year)` : `${fyLabel(y)} adopted budget (${syLabel(y)})`;
   $("#sankeyTitle").textContent = "Money flow, " + yrLbl;
-  const fed = links.filter(l => l.s.col === 0 && ["federal", "cn"].includes(l.s.group)).reduce((a, l) => a + l.v, 0);
-  const rev = links.filter(l => l.s.col === 0 && l.s.k !== "bal_in").reduce((a, l) => a + l.v, 0);
-  const sp = links.filter(l => l.t.col === 2 && l.t.k !== "bal_out").reduce((a, l) => a + l.v, 0);
+  const sumOf = f => links2.filter(f).reduce((a, l) => a + l.value, 0);
+  const fed = sumOf(l => l.s.col === 0 && fedGroup(l.s.group));
+  const rev = sumOf(l => l.s.col === 0 && l.source !== "bal_in");
+  const sp = sumOf(l => l.t.col === 2 && l.target !== "bal_out");
   $("#sankeySub").innerHTML = `Revenue ${money(rev)} · spending ${money(sp)} · federal share of revenue <b>${(fed / rev * 100).toFixed(1)}%</b>. ${unitNote()}. ` +
     (mode() === "actual" ? "Left: where the money comes from. Middle: the fund it lands in. Right: what it pays for." : `Source: ${r.doc}; adopted ${r.adopted}. Only the General, Food Service and Debt Service funds are adopted, so federal grants such as Title I and IDEA aren't shown.`);
   drawChanges();
@@ -1133,21 +1086,20 @@ function drawTable() {
   const n = v => (v || 0).toLocaleString(), mm = v => "$" + ((v || 0) / 1e6).toFixed(2) + "M";
   const mealHead = ["School year", "Sites", "Enrollment (Oct claims)", "Free share", "Breakfasts", "Lunches", "SSO meals", "CACFP meals", "School-year reimbursement", "SSO reimbursement", "CACFP reimbursement"];
   const mealRows = MY.map(y => { const m = M(y); return [syLabel(y), m.sites ?? "—", m.enroll ? m.enroll.toLocaleString() : "—", m.enroll ? P(m.free / m.enroll) : "—", n(m.breakfasts), n(m.lunches), n(m.ssoMeals), n(m.cacfpMeals), mm((m.reimbB || 0) + (m.reimbL || 0) + (m.reimbS || 0)), mm(m.ssoReimb), mm(m.cacfpReimb)]; });
-  const t = (h, rs) => `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--compact bb-table--sticky"><thead><tr>${h.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rs.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const t = (h, rs) => tableHTML(h, rs, { className: "bb-table--nums bb-table--nowrap bb-table--compact bb-table--sticky" });
   $("#table").innerHTML = t(head, rows) + `<h3 style="margin-top:18px">School meals (TDA claims, nominal)</h3>` + t(mealHead, mealRows);
 }
 
 // ---- controls
-$("#modeSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setMode(b.dataset.v); });
-$("#fixedScale").addEventListener("change", e => { S.fixed = e.target.checked; drawSankey(); });
-$("#fedOnly").addEventListener("change", e => { S.fedOnly = e.target.checked; drawSankey(); });
+const modeSeg = segmented($("#modeSeg"), { onChange: setMode });
+bindControls(S, { fixed: $("#fixedScale"), fedOnly: $("#fedOnly") }, { onChange: () => drawSankey() });
 $("#toSchools").addEventListener("click", () => { S.scope = "district"; setView("schools"); });
 $("#toCounty").addEventListener("click", () => setView("county"));
 
 return {
   years: () => ({ list: years(), sel: Yr(), pick: setYear }),
   render() {
-    $("#modeWrap").hidden = !hasBud(); setSeg("d-modeSeg", mode());
+    $("#modeWrap").hidden = !hasBud(); modeSeg.set(mode());
     $("#toSchools").textContent = `See ${full()}'s schools on the map →`;
     drawTiles(); drawSankey(); drawRevenue(); drawFederal(); drawMultiples(); drawMeals(); drawTable();
   },
@@ -1241,16 +1193,10 @@ function drawBoundaries() {
   if (!map) return;
   return leafletOutlines(L, layerB, Object.entries(D.bounds).map(([d, geometry]) => ({ geometry, color: `--chart-${DSLOT[d]}`, on: sdist() === "all" || sdist() === d })));
 }
-function colorScale(vals, M) {
-  let [lo, hi] = robustDomain(vals, { clip: [0.05, 0.95] });
-  if (M.div) { const a = Math.max(Math.abs(lo), Math.abs(hi)) || 1; lo = -a; hi = a; }
-  const fn = x => {
-    if (x == null || !isFinite(x)) return css("--neutral");
-    if (M.div) { const t = Math.max(-1, Math.min(1, x / hi)); return `color-mix(in srgb, ${t < 0 ? css("--federal") : css("--local")} ${Math.round(15 + Math.abs(t) * 80)}%, ${css("--mid")})`; }
-    const t = Math.max(0, Math.min(1, (x - lo) / (hi - lo || 1))); return `color-mix(in srgb, ${css("--heat")} ${Math.round(22 + t * 78)}%, ${css("--heat-0")})`;
-  };
-  return { lo, hi, fn };
-}
+// 5th–95th percentile of the schools shown; diverging metrics center on 0
+const colorScale = (vals, M) => continuous(robustDomain(vals, { clip: [0.05, 0.95] }), M.div
+  ? { from: css("--federal"), mid: css("--mid"), to: css("--local"), mix: [0.15, 0.95] }
+  : { from: css("--heat-0"), to: css("--heat"), mix: [0.22, 1] });
 let fitKey = null;
 function drawMap(refit) {
   const i = yi(), M = METRICS[S.metric];
@@ -1263,19 +1209,16 @@ function drawMap(refit) {
   // Legend: color ramp (rampLegend) and enrollment circles drawn with rad() (markerLegend), then the district outlines.
   const box = $("#mapLegend");
   if (!box.querySelector(".bb-maplegend__ramp")) box.innerHTML = `<div class="bb-maplegend__ramp"></div><div class="bb-maplegend__key"></div><div class="bb-maplegend__list"></div>`;
-  const gradient = M.div ? `linear-gradient(90deg, ${css("--federal")}, ${css("--mid")}, ${css("--local")})` : `linear-gradient(90deg, color-mix(in srgb, ${css("--heat")} 22%, ${css("--heat-0")}), ${css("--heat")})`;
-  BBMAP.then(({ rampLegend, markerLegend }) => {
-    rampLegend(box.querySelector(".bb-maplegend__ramp"), { title: `${M.label}${M.meal ? ` (${syLabel(S.year)} meals)` : `, ${fyLabel(S.year)}`}`,
-      continuous: { domain: [sc.lo, sc.hi], gradient }, ticks: M.div ? [sc.lo, 0, sc.hi] : [sc.lo, sc.hi], format: v => (v === 0 ? M.fmt(0).replace(/^[+−-]/, "") : M.fmt(v)), noData: "No data" });
-    markerLegend(box.querySelector(".bb-maplegend__key"), { title: "Circle size: enrollment", sizes: { values: [300, 1000, 2500], r: rad, format: v => v.toLocaleString("en-US") } });
-  });
+  rampLegend(box.querySelector(".bb-maplegend__ramp"), { title: `${M.label}${M.meal ? ` (${syLabel(S.year)} meals)` : `, ${fyLabel(S.year)}`}`,
+    continuous: sc, ticks: sc.ticks, format: v => (v === 0 ? M.fmt(0).replace(/^[+−-]/, "") : M.fmt(v)), noData: "No data" });
+  markerLegend(box.querySelector(".bb-maplegend__key"), { title: "Circle size: enrollment", sizes: { values: [300, 1000, 2500], r: rad, format: v => v.toLocaleString("en-US") } });
   box.querySelector(".bb-maplegend__list").innerHTML = D.districts.map(d => `<span>${dot(d.id)}${DSHORT[d.id]}</span>`).join("");
   $("#mapTitle").textContent = `Schools in ${selLabel()}`;
   $("#mapSub").textContent = `${list.length} schools on the map. Circle size is enrollment and color is ${/^(Title|USDA)/.test(M.label) ? M.label : M.label[0].toLowerCase() + M.label.slice(1)}${M.meal ? " for the " + syLabel(S.year) + " school year" : " in " + fyLabel(S.year)}; colors span the 5th to 95th percentile of the schools shown. Click a school for its history; scroll-zoom turns on after you click the map.`;
   if (!map) return;
   const b = drawBoundaries();
   markers = leafletPoints(L, layerS, list.slice().sort((a, b2) => (enr(b2, i) || 0) - (enr(a, i) || 0)), {
-    radius: s => rad(enr(s, i) || meal(s, "e", MY.indexOf(Y[i]))), fill: s => sc.fn(M.f(s, i)), selected: s => s.id === S.sel,
+    radius: s => rad(enr(s, i) || meal(s, "e", MY.indexOf(Y[i]))), fill: s => sc.color(M.f(s, i)) ?? css("--neutral"), selected: s => s.id === S.sel,
     floating: tip, onPick: s => selectSchool(s.id),
     tip: s => { const v = M.f(s, i); return `<div class="bb-tip__title">${s.n}</div>${trow(DSHORT[s.d], s.lvl + (s.gr ? " · " + s.gr : ""))}${trow(M.label, v == null ? "—" : M.fmt(v))}${trow("Enrollment", enr(s, i) ? enr(s, i).toLocaleString() : "—")}${trow("Spending per student", money(METRICS.sppp.f(s, i)))}<div class="bb-tip__note">Click for details</div>`; },
   }).markers;
@@ -1285,12 +1228,8 @@ function drawMap(refit) {
 function selectSchool(id) { S.sel = S.sel === id ? null : id; renderAll(false); }
 
 // ---- side panel: Bluebonnet's mapPanel, beside the map on wide screens; on phones a pick rises as a sheet with a close button
-let panel = null;
-BBMAP.then(({ mapPanel }) => { panel = mapPanel($("#panel"), { desktopClose: true, onClose: () => { if (S.sel) { S.sel = null; renderAll(false); } } }); if (S.view === "schools") drawPanel(); });
-function setPanel(html) {
-  if (!panel) { $("#panel").innerHTML = html; return; }  // before mapPanel() loads; it then calls open() for a pick
-  panel.set(html, S.sel);  // summary, a new pick, or the same pick updated in place (a year or filter change)
-}
+const panel = mapPanel($("#panel"), { desktopClose: true, onClose: () => { if (S.sel) { S.sel = null; renderAll(false); } } });
+const setPanel = html => panel.set(html, S.sel);  // summary, a new pick, or the same pick updated in place (a year or filter change)
 function drawPanel() {
   const i = yi();
   if (!S.sel || !SCH[S.sel]) {
@@ -1455,16 +1394,14 @@ let inited = false;
 function renderAll(refit) {
   if (!inited) { inited = true; initMap(); refit = true; }
   if (S.sel && SCH[S.sel] && sdist() !== "all" && SCH[S.sel].d !== sdist()) S.sel = null;
-  $("#scopeOne").textContent = NAME[S.focus] + " ISD only"; setSeg("s-scopeSeg", S.scope); setSeg("s-lvlSeg", S.lvl);
+  $("#scopeOne").textContent = NAME[S.focus] + " ISD only"; controls.show();
   $("#toDistrict").textContent = `${NAME[S.sel ? SCH[S.sel].d : S.focus]} ISD's budget →`;
   drawTiles(); drawMap(refit); drawPanel(); drawRank(); drawTrend(); drawMeals(); drawTable();
   writeHash();
 }
-const seg = (id, key, refit) => $("#" + id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = b.dataset.v; setSeg("s-" + id, S[key]); renderAll(refit); });
-seg("scopeSeg", "scope", true); seg("lvlSeg", "lvl"); seg("rankView", "rankView");
-$("#metric").addEventListener("change", e => { S.metric = e.target.value; drawMap(false); });
-$("#showSmall").addEventListener("change", e => { S.small = e.target.checked; drawRank(); });
-$("#tableFilter").addEventListener("input", e => { S.tfilter = e.target.value; drawTable(); });
+const controls = bindControls(S, { scope: $("#scopeSeg"), lvl: $("#lvlSeg"), rankView: $("#rankView"), metric: $("#metric"), small: $("#showSmall"), tfilter: $("#tableFilter") }, {
+  onChange: k => k === "metric" ? drawMap(false) : k === "small" ? drawRank() : k === "tfilter" ? drawTable() : renderAll(k === "scope"),
+});
 $("#toDistrict").addEventListener("click", () => { if (S.sel) S.focus = SCH[S.sel].d; setFocus(S.focus, "district"); });
 
 return {
@@ -1478,27 +1415,17 @@ return {
 
 // ============================================================================================================= shell
 const VIEWS = { county: County, district: District, schools: Schools };
-// Year: newest first; each view has its own list (the district view adds budget years). Arrow keys still step through it.
-function drawYears() {
-  const { list, sel } = VIEWS[S.view].years(), box = $("#yearSel"), key = list.join();
-  if (box.dataset.list !== key) {
-    box.innerHTML = list.slice().reverse().map(y => `<option value="${y}">${fyLabel(y)} (${syLabel(y)})</option>`).join("");
-    box.dataset.list = key;
-  }
-  box.value = sel;
-}
-$("#yearSel").addEventListener("change", e => VIEWS[S.view].years().pick(+e.target.value));
-writeHash = () => {
-  const h = S.view === "schools" ? ["schools", S.scope === "all" ? "all" : S.focus, S.sel || ""].join("/").replace(/\/$/, "") : S.view + "/" + S.focus;
-  try { history.replaceState(null, "", "#" + h); } catch (_) {}
-};
+// Year: newest first; each view has its own list (the district view adds budget years). Arrow keys step through it.
+const yearSel = yearPicker("yearSel", { label: y => `${fyLabel(y)} (${syLabel(y)})`, onChange: y => VIEWS[S.view].years().pick(y) });
+// #county/220905 · #district/220905 · #schools/all · #schools/220905/220905010
+const url = urlState({ view: "", d: "", sch: "" }, { path: ["view", "d", "sch"] });
+writeHash = () => url.write({ view: S.view, d: S.view === "schools" && S.scope === "all" ? "all" : S.focus, sch: S.view === "schools" ? S.sel : "" });
 render = refit => {
   document.querySelectorAll(".view").forEach(v => { v.hidden = v.id !== "view-" + S.view; });
-  setSeg("viewSeg", S.view); setSeg("dollarSeg", S.dollars); setSeg("basisSeg", S.basis);
+  shell.show();
   $("#basisSeg").hidden = S.view === "schools";
-  $("#focus").value = S.focus;
   VIEWS[S.view].render(refit);
-  drawYears();
+  const { list, sel } = VIEWS[S.view].years(); yearSel.set(sel, list);
   writeHash();
 };
 setYear = y => { S.year = y; render(); };
@@ -1506,62 +1433,28 @@ setFocus = (id, view) => { S.focus = id; hideTip(); if (view) S.view = view; ren
 setView = v => { if (S.view === v) return; S.view = v; hideTip(); render(true); scrollTo({ top: 0 }); };
 
 $("#focus").innerHTML = DIST.slice().sort((a, b) => a.short.localeCompare(b.short)).map(d => `<option value="${d.id}">${d.short} ISD</option>`).join("");
-$("#focus").addEventListener("change", e => setFocus(e.target.value));
-$("#viewSeg").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); });
-for (const [id, key] of [["dollarSeg", "dollars"], ["basisSeg", "basis"]])
-  $("#" + id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; S[key] = b.dataset.v; render(); });
+const shell = bindControls(S, { view: "viewSeg", dollars: "dollarSeg", basis: "basisSeg", focus: "focus" }, {
+  onChange: k => { hideTip(); render(k === "view" || k === "focus"); if (k === "view") scrollTo({ top: 0 }); },
+});
 // Auto / Light / Dark: Bluebonnet's themeToggle keeps the choice and redraws on a pick or a system flip while on Auto.
 // clickableRows makes the clickable table rows keyboard stops (Tab, then Enter or Space picks the district or school).
 themeToggle($("#themeSeg"), { key: "tarrant-schools-theme", onChange: () => render() });
 clickableRows(document);
-document.addEventListener("keydown", e => {
-  if (e.defaultPrevented || e.target.closest("input, select")) return;  // arrow keys inside a .bb-seg (the theme switch) are its own
-  const { list, sel, pick } = VIEWS[S.view].years(), i = list.indexOf(sel);
-  if (e.key === "ArrowLeft" && i > 0) pick(list[i - 1]);
-  if (e.key === "ArrowRight" && i < list.length - 1) pick(list[i + 1]);
-  if (e.key === "Escape" && S.view === "schools") Schools.clear();
-});
-let rz, lastW = innerWidth;
-addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; render(); Schools.resize(); } }, 150); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && S.view === "schools" && !e.target.closest("input, select")) Schools.clear(); });
+onResize(() => { render(); Schools.resize(); });
 
-// #county/220905 · #district/220905 · #schools/all · #schools/220905/220905010
 function readHash() {
-  const [v, d, s] = location.hash.slice(1).split("/");
+  const { view: v, d, sch: s } = url.state;
   if (!VIEWS[v]) return false;
   S.view = v;
   if (v === "schools") { if (d && NAME[d] && d !== "ALL") { S.focus = d; S.scope = "district"; } else S.scope = "all"; S.sel = s && Schools.has(s) ? s : null; if (S.sel) S.focus = s.slice(0, 6); }
   else if (d && NAME[d] && d !== "ALL") S.focus = d;
   return true;
 }
-addEventListener("hashchange", () => { if (readHash()) render(true); });
+url.subscribe(() => { if (readHash()) render(true); });
 readHash();
 render(true);
 })();
-</script>
-<script type="module">
-// District map beside the federal-share chart. The page's main script publishes window.bbFedMap on each render.
-import { bins, choropleth } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
-import { tipHTML } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
-import tarrant from "../../design/bluebonnet-design-system/dist/1.2/maps/tarrant.js";
-let cmap, ramp;
-window.drawFedMap = () => {
-  const c = window.bbFedMap, el = document.getElementById("c-fedMap");
-  if (!c || !el) return;
-  ramp ??= bins(c.all, { n: 5 });  // quintiles over every district and year, so a color means the same share in any year
-  cmap ??= choropleth(el, tarrant, {
-    label: "Tarrant County school districts shaded by federal share of revenue",
-    cities: { label: 1, dots: 0 },
-    tip: (lea) => {
-      const m = window.bbFedMap, n = m.name(lea);
-      return tipHTML({ title: n || tarrant.areas[lea].name, lines: [n ? `${m.fmt(m.values[lea])} federal, ${m.year}` : "Based outside the county; not in this page's data"] });
-    },
-    onSelect: (next, lea) => window.bbFedMap.pick(lea), // picking the focus district again keeps it
-  });
-  document.getElementById("c-fedMapTitle").textContent = `Federal share, ${c.year}`;
-  cmap.update({ value: c.values, scale: ramp, selected: c.focus,
-    legend: { el: document.getElementById("c-fedMapLegend"), format: (v) => c.fmt(v).replace(/\.0%$/, "%"), noData: "Based outside the county" } });
-};
-window.drawFedMap();
 </script>
 </body>
 </html>

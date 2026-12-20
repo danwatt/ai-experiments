@@ -5,7 +5,7 @@ import { quantile, robustDomain, theme } from "../../design/bluebonnet-design-sy
 import { barChart, chart, figureData, figureTools, lineChart, refLine, tipText, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 import { basemap, choropleth, continuous, mapPanel, markerLegend, pointLayer, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { clickableRows, combobox, copyLink, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, stats, tipHTML, urlState, yearRange, esc, factsHTML } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { clickableRows, combobox, loadJSON, copyLink, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, sparkline, stats, tipHTML, urlState, yearRange, esc, factsHTML, table } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const T = window.TEMPS;
 const FIRST = T.first, N = T.years, LAST = FIRST + N - 1;
@@ -93,7 +93,7 @@ function derive(packed) {
 const STATE = derive(T.state);
 const cache = new Map([["", Promise.resolve(STATE)]]);
 function seriesFor(fips) {
-  if (!cache.has(fips)) cache.set(fips, fetch(`counties/${fips}.json`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(derive));
+  if (!cache.has(fips)) cache.set(fips, loadJSON(`counties/${fips}.json`).then(derive));
   return cache.get(fips);
 }
 const placeName = (fips) => (fips ? `${T.counties[fips]} County` : "Texas");
@@ -138,8 +138,6 @@ const placeName = (fips) => (fips ? `${T.counties[fips]} County` : "Texas");
 
 // ---------- State ----------
 const view = urlState({ place: "", el: "avg", season: "year", a: RECENT, b: 0, st: "off", sfrom: FIRST, sto: LAST, smin: 0, sid: "" });
-const segEl = segmented(document.getElementById("el"), { value: view.get().el, onChange: (el) => view.set({ el }) });
-const segSeason = segmented(document.getElementById("season"), { value: view.get().season, onChange: (season) => view.set({ season }) });
 const monthSel = document.getElementById("month");
 monthSel.insertAdjacentHTML("beforeend", MONTH_KEYS.map((k, i) => `<option value="${k}">${MONTH_NAMES[i]}</option>`).join(""));
 monthSel.addEventListener("change", () => view.set({ season: monthSel.value || "year" }));
@@ -158,9 +156,7 @@ copyLink(document.getElementById("share"));
 const selA = document.getElementById("block-a"), selB = document.getElementById("block-b");
 const opts = BLOCKS.map((_, i) => `<option value="${i}">${BLOCKS[i][0] % 10 === 0 && i !== RECENT ? `${BLOCKS[i][0]}s` : `${BLOCKS[i][0]}–${BLOCKS[i][1]}`}</option>`).join("");
 selA.innerHTML = opts; selB.innerHTML = opts;
-selA.addEventListener("change", () => view.set({ a: +selA.value }));
-selB.addEventListener("change", () => view.set({ b: +selB.value }));
-const segSt = segmented(document.getElementById("st"), { value: view.get().st, onChange: (st) => view.set({ st }) });
+view.bind({ el: "el", season: "season", st: "st", a: selA, b: selB });
 
 // ---------- Color ----------
 const BIN_DOMAIN = ["0", "1", "2", "3", "4", "5", "6"];
@@ -175,7 +171,6 @@ function niceStep(x) {
 }
 
 // ---------- Main chart ----------
-const narrow = () => innerWidth < 640;
 
 function drawMain(S, s) {
   const vals = values(S[s.el][s.season]);
@@ -211,16 +206,16 @@ function drawMain(S, s) {
 
   const lo = Math.min(...rows.map((r) => r.t)), hi = Math.max(...rows.map((r) => r.t));
   const pad = (hi - lo) * 0.06;
-  const xTicks = narrow() ? [1900, 1940, 1980, 2020] : [1900, 1920, 1940, 1960, 1980, 2000, 2020];
-  chart("chart-main", defineChart({
+  // a function of the chart's width: chart() builds it again when the layout narrows or widens
+  chart("chart-main", (w, narrow = w < 600) => defineChart({
     marks: [
-      ...(narrow() ? refLine(base, {}) : refLine(base, { label: "1901–2000 average", at: FIRST + 1, dy: hi - base < (hi - lo) * 0.12 ? 14 : -6 })),
-      dot(rows, { x: "year", y: "t", color: "bin", r: narrow() ? 2.6 : 3.6, stroke: "var(--ink-muted)", strokeOpacity: 0.35, strokeWidth: 0.75 }),
+      ...(narrow ? refLine(base, {}) : refLine(base, { label: "1901–2000 average", at: FIRST + 1, dy: hi - base < (hi - lo) * 0.12 ? 14 : -6 })),
+      dot(rows, { x: "year", y: "t", color: "bin", r: narrow ? 2.6 : 3.6, stroke: "var(--ink-muted)", strokeOpacity: 0.35, strokeWidth: 0.75 }),
       lineY(rollRows, { x: "year", y: "t", stroke: "var(--ink)", strokeWidth: 2.25 }),
       lineY(trRows, { x: "year", y: "t", stroke: "var(--chart-focus)", strokeWidth: 2, strokeDasharray: "6 4" }),
     ],
     scales: {
-      x: yearAxis(FIRST, LAST, { pad: 1, values: xTicks }),
+      x: yearAxis(FIRST, LAST, { pad: 1, values: narrow ? [1900, 1940, 1980, 2020] : [1900, 1920, 1940, 1960, 1980, 2000, 2020] }),
       y: valueAxis({ domain: [lo - pad, hi + pad], label: "°F", format: (v) => `${fmt.num(v)}°` }),
     },
     color: { domain: BIN_DOMAIN, range: BIN_RANGE },
@@ -244,7 +239,7 @@ function drawMain(S, s) {
         return { title: String(y), rows };
       },
     },
-  }), { height: narrow() ? 300 : 380, label: `${word} in ${where} each year from ${FIRST} to ${lastY}, with a 10-year average and the trend since ${TREND_FROM}` });
+  }), { height: (w) => (w < 600 ? 300 : 380), label: `${word} in ${where} each year from ${FIRST} to ${lastY}, with a 10-year average and the trend since ${TREND_FROM}` });
 
   const table = YEARS.map((y, i) => ({ year: y, t: vals[i], anom: vals[i] == null ? null : vals[i] - base, roll: roll[i] })).filter((r) => r.t != null).reverse();
   const cols = [
@@ -314,16 +309,15 @@ function drawNights(S, s) {
     ? `${where}: ${d.min > 0.3 ? "days and nights have warmed by about the same amount" : "days and nights have changed by about the same amount"}${s.season === "year" ? "" : ` in ${periodWord(s.season)}`}`
     : `${where}: ${lead === "min" ? "nights have warmed more than days" : "days have warmed more than nights"}${s.season === "year" ? "" : ` in ${periodWord(s.season)}`}`;
   document.getElementById("nights-note").textContent = `10-year average of the ${s.season === "year" ? "yearly" : periodWord(s.season)} mean daily high and mean daily low, each compared with its own 1901–2000 average, °F. In ${ra}–${rb}: highs ${ddeg(d.max)}, lows ${ddeg(d.min)}.`;
-  const xTicks = narrow() ? [1910, 1950, 1990, 2020] : [1910, 1930, 1950, 1970, 1990, 2010];
-  chart("chart-nights", lineChart(rows, {
+  chart("chart-nights", (w, narrow = w < 600) => lineChart(rows, {
     x: "year", y: "v", z: "el", strokeWidth: 2.25, before: refLine(0, {}),
-    labels: (r) => `${narrow() ? r.el.split(" ")[1] : r.el} ${fmt.change(r.v, { digits: 1 })}°`,
-    xAxis: yearAxis(FIRST + 9, LAST, { pad: 1, values: xTicks }),
+    labels: (r) => `${narrow ? r.el.split(" ")[1] : r.el} ${fmt.change(r.v, { digits: 1 })}°`,
+    xAxis: yearAxis(FIRST + 9, LAST, { pad: 1, values: narrow ? [1910, 1950, 1990, 2020] : [1910, 1930, 1950, 1970, 1990, 2010] }),
     yAxis: valueAxis({ label: "°F vs. 1901–2000", format: (v) => (Math.abs(v) < 1e-9 ? "0°" : `${fmt.change(v, { digits: 1 })}°`) }),
     color: { domain: ["Daytime high", "Overnight low"], range: ["var(--chart-div-1)", "var(--chart-div-7)"] },
-    margin: { right: narrow() ? 64 : 140 },
+    margin: { right: narrow ? 64 : 140 },
     tip: tipText((d) => `${d.year - 9}–${d.year}, ${d.el.toLowerCase()}: ${fmt.change(d.v, { digits: 2 })}°F`),
-  }), { height: narrow() ? 260 : 320, label: `10-year averages of daytime highs and overnight lows in ${where}, compared with 1901–2000` });
+  }), { height: (w) => (w < 600 ? 260 : 320), label: `10-year averages of daytime highs and overnight lows in ${where}, compared with 1901–2000` });
   figureTools(document.getElementById("fig-nights"), { name: `texas-days-nights-${s.place || "statewide"}-${s.season}`, rows: YEARS.map((y, i) => ({ year: y, high_f: series[0].vals[i], low_f: series[1].vals[i] })) });
 
   const sm = window.__summary;
@@ -342,10 +336,7 @@ let mapState = null;
 
 // Ten-year means per county. Seasons come with data.js; single months load from county-months.json the first time one is picked.
 let monthBlocks = null;
-const loadMonths = () => (monthBlocks ??= fetch("county-months.json").then((r) => {
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return r.json();
-}).then((M) => {
+const loadMonths = () => (monthBlocks ??= loadJSON("county-months.json").then((M) => {
   const nb = M.blocks, split = (str) => Object.fromEntries(M.months.map((k, i) => [k, unpack(str.slice(i * nb * 2, (i + 1) * nb * 2))]));
   const byEl = (o) => Object.fromEntries(Object.entries(o).map(([el, str]) => [el, split(str)]));
   return { state: byEl(M.state), counties: Object.fromEntries(Object.entries(M.counties).map(([f, o]) => [f, byEl(o)])) };
@@ -458,7 +449,7 @@ const cdoLink = (id) => `https://www.ncei.noaa.gov/cdo-web/datasets/GHCND/statio
 
 markerLegend(document.getElementById("st-legend-len"), { title: "Years with records", r: 4, items: LEN.map(([, label], i) => ({ label, color: LEN_COLOR[i] })) });
 const stYears = yearRange(document.getElementById("st-years"), { min: FIRST, max: LAST, from: view.get().sfrom, to: view.get().sto, label: "Reported in any year", play: true, onChange: ([sfrom, sto]) => view.set({ sfrom, sto }) });
-const segMin = segmented(document.getElementById("st-min"), { value: String(view.get().smin), onChange: (v) => view.set({ smin: +v }) });
+view.bind({ smin: "st-min", "sfrom,sto": stYears });
 const ST_BY_NAME = [...ST].sort((p, q) => p.name.localeCompare(q.name));
 const stNameById = new Map(ST.map((st) => [st.id.toLowerCase(), st.name.toLowerCase()]));
 // Suggest only stations that pass the current filters, so a pick always lands on a visible dot. A full station id finds its station.
@@ -483,10 +474,16 @@ function stationTip(st) {
   return tipHTML({ title: esc(st.name), value: `${fmt.num(st.n)} years`, lines: [esc(runText(st))],
     note: `${st.id}${st.elev != null ? ` · ${fmt.num(st.elev)} ft` : ""}` });
 }
-clickableRows(document.getElementById("st-table")); // tab stops and Enter on the station rows
-document.querySelector("#st-table tbody").addEventListener("click", (e) => {
-  const tr = e.target.closest("tr[data-sid]");
-  if (tr && !e.target.closest("a")) view.set({ sid: tr.dataset.sid });
+const stTable = table(document.getElementById("st-table"), {
+  labels: false, rowId: (st) => st.id, onRow: (st, e) => { if (!e?.target.closest?.("a")) view.set({ sid: st.id }); },
+  columns: [
+    { key: "name", label: "Station", text: true, cell: (st) => `<i class="bb-dot" style="--bb-swatch:${LEN_COLOR[lenBin(st.n)]};--bb-dot-size:9px"></i>${esc(st.name)}` },
+    { key: "id", label: "GHCN ID", text: true, cell: (st) => `<a href="${cdoLink(st.id)}" target="_blank" rel="noopener" class="bb-id">${st.id}</a>` },
+    { key: "n", label: 'Years<span class="bb-unit">with records</span>' },
+    { key: "span", label: "First–last", text: true, value: (st) => `${st.first}–${st.last}` },
+    { key: "used", label: 'Years used<span class="bb-unit">1895–2026</span>', text: true, cell: (st) => miniTimeline(st) },
+    { key: "elev", label: 'Elevation<span class="bb-unit">ft</span>', format: (v) => fmt.num(v) },
+  ],
 });
 document.getElementById("st-csv").addEventListener("click", () => {
   downloadCSV(shownStations.map((st) => ({ ghcn_id: st.id, name: st.name, latitude: st.lat, longitude: st.lon, elevation_ft: st.elev, first_year: st.first, last_year: st.last, years_with_records: st.n, years_used: runText(st, 99) })), "texas-nclimdiv-stations.csv");
@@ -508,7 +505,6 @@ function timeline(st) {
 }
 
 function drawStations(s) {
-  stYears.set([s.sfrom, s.sto]); segMin.set(String(s.smin));
   const a = Math.min(s.sfrom, s.sto), b = Math.max(s.sfrom, s.sto);
   const all = a === FIRST && b === LAST;
   shownStations = ST.filter((st) => st.n >= s.smin && activeIn(st, a, b));
@@ -540,12 +536,7 @@ function drawStations(s) {
   }
 
   const rows = [...shownStations].sort((p, q) => q.n - p.n || p.name.localeCompare(q.name));
-  document.getElementById("st-caption").textContent = `Stations shown, longest record first`;
-  document.querySelector("#st-table tbody").innerHTML = rows.map((st) => `<tr data-sid="${st.id}"${st.id === s.sid ? ' class="is-highlight"' : ""}>
-    <td><i class="bb-dot" style="--bb-swatch:${LEN_COLOR[lenBin(st.n)]};--bb-dot-size:9px"></i>${esc(st.name)}</td>
-    <td><a href="${cdoLink(st.id)}" target="_blank" rel="noopener" class="bb-id">${st.id}</a></td>
-    <td class="bb-num">${st.n}</td><td>${st.first}–${st.last}</td><td>${miniTimeline(st)}</td>
-    <td class="bb-num">${st.elev == null ? "–" : fmt.num(st.elev)}</td></tr>`).join("");
+  stTable.update(rows, { caption: "Stations shown, longest record first", highlight: (st) => st.id === s.sid });
 }
 document.getElementById("st-detail").addEventListener("click", (e) => {
   const a = e.target.closest("[data-pick]");
@@ -568,10 +559,8 @@ async function render({ force = false } = {}) {
   if (key === lastKey && !force) return;
   lastKey = key;
   if (!PERIOD_MONTHS[s.season]) s.season = "year";
-  segEl.set(s.el); segSeason.set(s.season); segSt.set(s.st);
   monthSel.value = isMonth(s.season) ? s.season : "";
   monthSel.classList.toggle("is-on", isMonth(s.season));
-  selA.value = String(s.a); selB.value = String(s.b);
   if (s.place && !T.counties[s.place]) s.place = "";
   placeBox.set(s.place ? placeByFips.get(s.place) : null);
   cmap.update({ selected: s.place || null });
@@ -589,8 +578,6 @@ async function render({ force = false } = {}) {
 }
 view.subscribe(() => render());
 render();
-let lastNarrow = narrow();
-addEventListener("resize", () => { if (narrow() !== lastNarrow) { lastNarrow = narrow(); render({ force: true }); } });
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => requestAnimationFrame(() => render({ force: true }))); // after the new theme's CSS variables apply
 footnotes();
 printReady();

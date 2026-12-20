@@ -308,21 +308,46 @@ export function bins(values, { n = 7, method = "quantile", breaks, scheme = "seq
 /**
  * A continuous ramp, for values you'd rather not bin: `continuous([-2, 2], { scheme: "diverging" })`.
  * Colors are color-mix() of the neighboring ramp tokens, so they follow the light or dark theme with
- * no redraw. Returns { domain, color(v), gradient } (gradient is a CSS linear-gradient for the legend).
+ * no redraw. Returns { domain, color(v), gradient, ticks } (gradient is a CSS linear-gradient for the legend,
+ * ticks the ends, plus 0 when diverging).
+ * Your own ends instead of a scheme: from and to (any CSS colors; resolved ones for Leaflet, which can't read
+ * var()), and mid for a diverging ramp centered on 0. mix: [a, b] is how much of the end color shows at the
+ * near and far end (a sequential ramp from a pale tint, or a diverging one that never quite reaches the end).
+ * split: true scales each side of 0 by its own end of the domain, so a long tail on one side doesn't wash out
+ * the other. log: true spaces a sequential ramp by log10 (values under 1 count as 1).
+ *   continuous([lo, hi], { from: css("--heat-0"), to: css("--heat"), mix: [0.22, 1] })
+ *   continuous([-a, b], { from: css("--federal"), mid: css("--mid"), to: css("--local"), split: true })
  */
-export function continuous(domain, { scheme = "sequential", reverse = false } = {}) {
+export function continuous(domain, { scheme = "sequential", reverse = false, from, to, mid, mix = [0, 1], split = false, log = false } = {}) {
   const [lo, hi] = domain;
+  const ok = (v) => typeof v === "number" && Number.isFinite(v);
+  if (from != null || to != null) {
+    const [m0, m1] = mix, pct = (t) => Math.round((m0 + t * (m1 - m0)) * 100);
+    const blend = (c, t, base) => { const p = pct(t); return p >= 100 ? c : p <= 0 ? base : `color-mix(in srgb, ${c} ${p}%, ${base})`; };
+    if (mid != null) {
+      const a = Math.max(Math.abs(lo), Math.abs(hi)) || 1;
+      const color = (v) => {
+        if (!ok(v)) return null;
+        const t = split ? (v >= 0 ? Math.min(1, v / (hi || 1)) : Math.max(-1, v / (-lo || 1))) : Math.max(-1, Math.min(1, v / a));
+        return blend(t < 0 ? from : to, Math.abs(t), mid);
+      };
+      return { domain: [lo, hi], color, ticks: [lo, 0, hi], gradient: `linear-gradient(90deg, ${blend(from, 1, mid)}, ${mid}, ${blend(to, 1, mid)})` };
+    }
+    const tr = (v) => (log ? Math.log10(Math.max(1, v)) : v);
+    const color = (v) => (ok(v) ? blend(to, Math.max(0, Math.min(1, (tr(v) - tr(lo)) / (tr(hi) - tr(lo) || 1))), from) : null);
+    return { domain: [lo, hi], color, ticks: [lo, hi], gradient: `linear-gradient(90deg, ${blend(to, 0, from)}, ${blend(to, 1, from)})` };
+  }
   let stops = steps(scheme, 7);
   if (reverse) stops = stops.reverse();
   const color = (v) => {
-    if (typeof v !== "number" || !Number.isFinite(v)) return null;
+    if (!ok(v)) return null;
     const t = Math.max(0, Math.min(1, hi === lo ? 0.5 : (v - lo) / (hi - lo))) * 6;
     const i = Math.min(5, Math.floor(t)), f = t - i;
     if (f < 0.005) return stops[i];
     if (f > 0.995) return stops[i + 1];
     return `color-mix(in oklab, ${stops[i + 1]} ${Math.round(f * 100)}%, ${stops[i]})`;
   };
-  return { domain: [lo, hi], color, gradient: `linear-gradient(90deg, ${stops.join(", ")})` };
+  return { domain: [lo, hi], color, ticks: scheme === "diverging" ? [lo, 0, hi] : [lo, hi], gradient: `linear-gradient(90deg, ${stops.join(", ")})` };
 }
 
 /**

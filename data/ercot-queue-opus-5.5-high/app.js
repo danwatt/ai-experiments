@@ -4,7 +4,7 @@ import { categorical, focus } from "../../design/bluebonnet-design-system/dist/1
 import { barChart, chart, figureData, lineChart, monthPos, tipText, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 import { bins, choropleth, pointLayer } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { bars, combobox, stats, table, copyLink, downloadCSV, fmt, footnotes, printReady, segmented, sparkline, tipHTML, urlState, yearRange, esc, factsHTML } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { bars, combobox, stats, table, copyLink, downloadCSV, fmt, footnotes, printReady, sparkline, tipHTML, urlState, yearRange, esc, factsHTML } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const Q = window.QUEUE;
 const P = Q.projects, S = Q.summary, LL = Q.largeLoads;
@@ -69,15 +69,13 @@ const COUNTIES = Object.values(BM.counties).map((c) => c.name)
 const fipsByName = Object.fromEntries(Object.entries(BM.counties).map(([f, c]) => [c.name.toLowerCase(), f]));
 
 const view = urlState({ type: "all", stage: 0, from: YMIN, to: YMAX, county: "", dc: true });
-const segType = segmented(document.getElementById("type"), { value: view.get().type, onChange: (type) => view.set({ type }) });
-const segStage = segmented(document.getElementById("stage"), { value: String(view.get().stage), onChange: (v) => view.set({ stage: +v }) });
 const range = yearRange(document.getElementById("years"), { min: YMIN, max: YMAX, from: view.get().from, to: view.get().to, label: "Projected online", onChange: ([from, to]) => view.set({ from, to }) });
 const countyPick = combobox(document.getElementById("county"), {
   items: COUNTIES, meta: (c) => (MW_BY_COUNTY[c] ? mwFmt(MW_BY_COUNTY[c]) : "none listed"),
   normalize: (q) => q.replace(/ county$/, ""), clearLabel: "Show all counties",
   onPick: (county) => view.set({ county }), onClear: () => view.set({ county: "" }),
 });
-document.getElementById("dc-toggle").addEventListener("change", (e) => view.set({ dc: e.target.checked }));
+view.bind({ type: "type", stage: "stage", dc: "dc-toggle", "from,to": range, county: countyPick });
 copyLink(document.getElementById("share"));
 
 function matches(p, s, { county = true } = {}) {
@@ -164,9 +162,6 @@ function drawCod(rows, s) {
 // ---------- Render ----------
 let shown = [];
 function render(s) {
-  segType.set(s.type); segStage.set(String(s.stage)); range.set([s.from, s.to]);
-  countyPick.set(s.county || null); document.getElementById("dc-toggle").checked = s.dc;
-
   // map: everything but the county filter
   const mapRows = P.filter((p) => matches(p, s, { county: false }));
   byCounty = {};

@@ -10,8 +10,11 @@
 {
   "imports": {
     "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
+    "@tanstack/charts/export": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/export.js",
+    "@tanstack/charts/mark/decorative": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/mark-decorative.js",
     "@tanstack/charts/scales/band": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/band.js",
     "@tanstack/charts/scales/linear": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/linear.js",
+    "@tanstack/charts/scales/point": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/scales/point.js",
     "@tanstack/charts/tooltip": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/tooltip.js",
     "d3-array": "https://cdn.jsdelivr.net/npm/d3-array@3.2.4/+esm",
     "d3-scale": "https://cdn.jsdelivr.net/npm/d3-scale@4.0.2/+esm",
@@ -40,9 +43,9 @@
 
 <section id="fig">
   <div class="fig-tabs" role="tablist" aria-label="Embodiment">
-    <button role="tab" data-fig="2" aria-selected="true">FIG. 2 · every term linked</button>
-    <button role="tab" data-fig="3">FIG. 3 · search words linked</button>
-    <button role="tab" data-fig="4">FIG. 4 · split files</button>
+    <button role="tab" data-value="2" aria-selected="true">FIG. 2 · every term linked</button>
+    <button role="tab" data-value="3">FIG. 3 · search words linked</button>
+    <button role="tab" data-value="4">FIG. 4 · split files</button>
   </div>
   <div class="box text-box">
     <div class="box-label">TEXT <span class="hint">tap a word to follow its links</span></div>

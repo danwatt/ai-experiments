@@ -1,6 +1,6 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
-//   import { fmt, esc, sparkline, bars, stackedBars, windowRows, niceTicks, dataTable, table, downloadCSV, urlState, segmented, yearRange,
+//   import { fmt, esc, sparkline, bars, stackedBars, windowRows, niceTicks, tableHTML, dataTable, table, downloadCSV, urlState, segmented, yearRange,
 //            copyLink, footnotes, printReady, floatingTip, tipHTML, tipRow, cssVar, combobox, chartNotes,
 //            clickableRows, sourceCells, themeToggle, onThemeChange, player } from "./bluebonnet-report.js";
 //
@@ -174,14 +174,18 @@ export function niceTicks(top, count = 4, min = 0) {
 /**
  * A long ranked list cut down to what a reader needs: the first and last `edge` rows and `around` rows either side
  * of the focus, with { gap: n } markers where rows were left out. Rows get rank (1-based place in sorted).
+ * key: the field (or a function of the row) that focus matches; default "id". tail: rows kept at the end (default
+ * edge). top: n keeps the first n and the focus only (a "top 15, plus yours" list).
  * Lists of `max` rows or fewer come back whole. Works for table rows too (render a gap as "⋯ n more").
  *   windowRows(sorted, "220905", { max: 36, edge: 8, around: 4 })
  */
-export function windowRows(sorted, focus, { max = 36, edge = 8, around = 4, key = "id" } = {}) {
+export function windowRows(sorted, focus, { top, max = top ?? 36, edge = top ?? 8, tail = top != null ? 0 : edge, around = top != null ? 0 : 4, key = "id" } = {}) {
   const ranked = sorted.map((r, i) => Object.assign(r, { rank: i + 1 }));
   if (ranked.length <= max) return ranked;
-  const fi = ranked.findIndex((r) => r[key] === focus), keep = new Set();
-  for (let i = 0; i < edge; i++) { keep.add(i); keep.add(ranked.length - 1 - i); }
+  const keyOf = typeof key === "function" ? key : (r) => r[key];
+  const fi = focus == null ? -1 : ranked.findIndex((r) => keyOf(r) === focus), keep = new Set();
+  for (let i = 0; i < edge; i++) keep.add(i);
+  for (let i = 0; i < tail; i++) keep.add(ranked.length - 1 - i);
   for (let i = fi - around; fi >= 0 && i <= fi + around; i++) if (i >= 0 && i < ranked.length) keep.add(i);
   const out = []; let last = -1;
   [...keep].sort((a, b) => a - b).forEach((i) => { if (i > last + 1) out.push({ gap: i - last - 1 }); out.push(ranked[i]); last = i; });
@@ -190,6 +194,125 @@ export function windowRows(sorted, focus, { max = 36, edge = 8, around = 4, key 
 
 const barState = new WeakMap();
 let barTip;
+/**
+ * A Sankey diagram in an <svg> (or a .bb-sankey box, which gets one): nodes in columns, links between them.
+ *   sankey(svgEl, {
+ *     nodes: [{ id: "tax", label: "Property tax", col: 0, color: "var(--chart-3)" }, { id: "sys", col: 1, label: null }, …],
+ *     links: [{ source: "tax", target: "sys", value: 816e6 }, …],
+ *     columns: [210, 443, 676], width: 900, height: 430, format: (v) => fmt.money(v),
+ *     tip: (d) => d.link ? tipHTML({ title: `${d.source.label} → ${d.target.label}` }) : tipHTML({ title: d.label }) })
+ * Nodes keep the order given within their column; a node's value is the larger of what flows in and out.
+ * Columns share one scale: the biggest column total, or max (a fixed scale across years).
+ * link: "ribbon" draws filled bands (.bb-sankey__flow), "stroke" stroked links (.bb-sankey__link).
+ * Node and link options: color (a link takes its source's), opacity (a multiplier), dim (.is-dim), and label: null
+ * for no label. minSlot gives each node at least that much room so a two-line label fits beside it; spread adds up
+ * to that much space between nodes when a column has room; align: "center" centers each column. labels:
+ * "stacked" puts the value on a line under the name, "inline" beside it. value(n) is the value text (default
+ * format(n.value)); labelIf(n) hides labels on thin nodes. header is a line at the top of the middle column.
+ * fit: true trims the height to what's drawn. tip(d) is HTML for the shared floating tip: d is a node
+ * ({ label, value, share of its column }) or a link ({ link: true, source, target, value, share of its source }).
+ * Returns { nodes, links, totals, k } (k: pixels per unit).
+ */
+const sankeyState = new WeakMap();
+export function sankey(target, {
+  nodes = [], links = [], columns, width = 900, height = 430, nodeWidth = 14, gap = 12, minSlot = 0, spread = 0,
+  align = "top", max, fit = false, minHeight = 260, link = "ribbon", labels = "stacked", labelIf, format = String,
+  value, header, tip, label,
+} = {}) {
+  const NS = "http://www.w3.org/2000/svg";
+  let svg = target instanceof SVGSVGElement ? target : target.querySelector(":scope > svg");
+  if (!svg) { svg = document.createElementNS(NS, "svg"); target.append(svg); }
+  const mk = (tag, attrs, parent = svg, text) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) if (v != null && v !== "") e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    parent.append(e); return e;
+  };
+  const byId = new Map(nodes.map((n) => [n.id, { ...n, ins: [], outs: [], vin: 0, vout: 0 }]));
+  const L = links.filter((l) => l.value > 0 && byId.has(l.source) && byId.has(l.target))
+    .map((l) => ({ ...l, s: byId.get(l.source), t: byId.get(l.target) }));
+  L.forEach((l) => { l.s.outs.push(l); l.s.vout += l.value; l.t.ins.push(l); l.t.vin += l.value; });
+  const N = [...byId.values()].filter((n) => n.vin || n.vout);
+  N.forEach((n) => { n.value = Math.max(n.vin, n.vout); });
+  const ncol = Math.max(0, ...N.map((n) => n.col)) + 1, cols = Array.from({ length: ncol }, () => []);
+  N.forEach((n) => cols[n.col].push(n));
+  const X = columns ?? cols.map((_, i) => Math.round(width * 0.25 + (ncol > 1 ? (i * (width * 0.5 - nodeWidth)) / (ncol - 1) : 0)));
+  const totals = cols.map((c) => c.reduce((t, n) => t + n.value, 0));
+  const top = header ? 34 : 10, avail = height - top - 10, most = Math.max(1, ...cols.map((c) => c.length));
+  const need = (c, k) => c.reduce((t, n) => t + Math.max(n.value * k, minSlot), 0) + gap * (c.length - 1);
+  let k = (avail - gap * (most - 1)) / (max ?? Math.max(...totals, 1e-9));
+  if (minSlot) while (k > 0 && cols.some((c) => need(c, k) > avail)) k *= 0.97;
+  cols.forEach((c, ci) => {
+    const extra = spread ? Math.max(0, Math.min(spread, (avail - need(c, k)) / Math.max(c.length - 1, 1))) : 0;
+    let y = top;
+    c.forEach((n) => {
+      const slot = Math.max(n.value * k, minSlot);
+      n.h = Math.max(n.value * k, 1); n.x = X[ci]; n.y = y + (slot - n.h) / 2; n.mid = y + slot / 2;
+      n.share = totals[ci] ? n.value / totals[ci] : 0;
+      y += slot + gap + extra;
+    });
+    if (align === "center" && c.length) { const shift = (avail - (y - gap - extra - top)) / 2; c.forEach((n) => { n.y += shift; n.mid += shift; }); }
+  });
+  N.forEach((n) => {
+    n.outs.sort((a, b) => a.t.y - b.t.y); n.ins.sort((a, b) => a.s.y - b.s.y);
+    let o = 0; n.outs.forEach((l) => { l.sy = n.y + o; o += l.value * k; });
+    o = 0; n.ins.forEach((l) => { l.ty = n.y + o; o += l.value * k; });
+  });
+  L.forEach((l) => { l.share = l.s.vout ? l.value / l.s.vout : 0; });
+  const bottom = Math.max(0, ...N.map((n) => Math.max(n.y + n.h, n.mid + (labels === "stacked" ? 18 : 6))));
+  const H = fit ? Math.max(minHeight, Math.ceil(bottom + 12)) : height;
+  svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
+  if (!svg.getAttribute("role")) svg.setAttribute("role", "img");
+  if (label) svg.setAttribute("aria-label", label);
+  [...svg.children].forEach((e) => { if (!["title", "desc"].includes(e.tagName)) e.remove(); });
+  const items = [];
+  const gl = mk("g", {});
+  L.forEach((l) => {
+    const x0 = l.s.x + nodeWidth, x1 = l.t.x, m = (x0 + x1) / 2, w = l.value * k, color = l.color ?? l.s.color ?? "var(--ink-muted)";
+    const ribbon = link === "ribbon";
+    const p = mk("path", {
+      d: ribbon ? `M${x0},${l.sy}C${m},${l.sy} ${m},${l.ty} ${x1},${l.ty}L${x1},${l.ty + w}C${m},${l.ty + w} ${m},${l.sy + w} ${x0},${l.sy + w}Z`
+        : `M${x0},${l.sy + w / 2}C${m},${l.sy + w / 2} ${m},${l.ty + w / 2} ${x1},${l.ty + w / 2}`,
+      class: (ribbon ? "bb-sankey__flow" : "bb-sankey__link") + (l.dim ? " is-dim" : ""),
+      "stroke-width": ribbon ? null : Math.max(1, w), "data-i": items.length,
+    }, gl);
+    p.style[ribbon ? "fill" : "stroke"] = color;
+    if (l.opacity != null && !l.dim) p.style[ribbon ? "fillOpacity" : "strokeOpacity"] = ((ribbon ? 0.42 : 0.45) * l.opacity).toFixed(2);
+    items.push({ link: true, ...l, source: l.s, target: l.t });
+  });
+  const valueText = (n) => (value ? value(n) : format(n.value));
+  N.forEach((n) => {
+    const r = mk("rect", { x: n.x, y: n.y, width: nodeWidth, height: n.h, rx: 2, class: n.dim ? "is-dim" : null, "data-i": items.length });
+    r.style.fill = n.color ?? "var(--ink-muted)";
+    if (n.opacity != null) r.style.fillOpacity = n.opacity;
+    items.push(n);
+    if (n.label == null || (labelIf && !labelIf(n))) return;
+    const left = n.col === 0 && ncol > 1, tx = left ? n.x - (labels === "stacked" ? 8 : 6) : n.x + nodeWidth + (labels === "stacked" ? 8 : 6);
+    const anchor = left ? "end" : "start", v = valueText(n), dim = n.dim ? " is-dim" : "";
+    if (labels === "stacked") {
+      mk("text", { x: tx, y: n.mid - 2, "text-anchor": anchor, class: "bb-sankey__label" + dim }, svg, n.label);
+      if (v != null) mk("text", { x: tx, y: n.mid + 13, "text-anchor": anchor, class: "bb-sankey__value" + dim }, svg, v);
+    } else {
+      const t = mk("text", { x: tx, y: n.mid + 4, "text-anchor": anchor, class: "bb-sankey__label" + dim }, svg, n.label);
+      if (v != null) mk("tspan", { class: "bb-sankey__value", dx: 6 }, t, v);
+    }
+  });
+  if (header) mk("text", { x: X[Math.floor(ncol / 2)] + nodeWidth / 2, y: 16, "text-anchor": "middle", class: "bb-sankey__total" }, svg, header);
+  const first = !sankeyState.has(svg);
+  sankeyState.set(svg, { items, tip });
+  if (first) {
+    svg.addEventListener("mousemove", (e) => {
+      const st = sankeyState.get(svg), i = e.target.closest?.("[data-i]")?.dataset.i;
+      const html = st.tip && i != null && st.tip(st.items[+i]);
+      if (!html) return barTip?.hide();
+      barTip ??= floatingTip();
+      barTip.show(html, e.clientX, e.clientY);
+    });
+    svg.addEventListener("mouseleave", () => barTip?.hide());
+  }
+  return { nodes: N, links: L, totals, k, height: H };
+}
+
 /**
  * Horizontal bars in HTML (.bb-bars--stacked) with an axis, for a ranked list of places: stacked by series, as
  * shares of 100%, or as a dumbbell (two values per row). Drawn into el (an element or its id); call again to redraw.
@@ -290,6 +413,29 @@ export function stackedBars(el, rows, {
 }
 
 /**
+ * A static table as HTML, for a matrix the page has already formatted (years down, measures across, or a
+ * statement with measures down and years across). head: column heads (HTML). rows: arrays of cells, or
+ * { cells, cls } for a row class ("is-total", "is-muted", "bb-table__sub" for an indented line). A cell is HTML,
+ * or { html, src, cls, style } (src becomes data-src, for sourceCells); null prints nullText. The first column is
+ * text (a <th scope="row"> with rowHeader), the rest numbers.
+ *   tableHTML(["$ millions", "FY2023", "FY2024"], [["Revenue", "1,204", "1,310"], { cells: ["Margin", "4%", "−1%"], cls: "is-muted" }],
+ *     { className: "bb-table--compact", rowHeader: true })
+ */
+export function tableHTML(head, rows, { className = "", rowHeader = false, nullText = "–", caption } = {}) {
+  const cell = (c, i, tag) => {
+    const o = c != null && typeof c === "object" ? c : { html: c };
+    const cls = [i === 0 ? "bb-txt" : "bb-num", o.cls].filter(Boolean).join(" ");
+    const t = tag === "th" ? `th scope="${i === 0 && rowHeader ? "row" : "col"}"` : i === 0 && rowHeader ? 'th scope="row"' : "td";
+    return `<${t} class="${cls}"${o.style ? ` style="${esc(o.style)}"` : ""}${o.src != null ? ` data-src="${esc(o.src)}"` : ""}>${o.html ?? nullText}</${t.slice(0, 2)}>`;
+  };
+  const body = rows.filter(Boolean).map((r) => {
+    const o = Array.isArray(r) ? { cells: r } : r;
+    return `<tr${o.cls ? ` class="${esc(o.cls)}"` : ""}>${o.cells.map((c, i) => cell(c, i, "td")).join("")}</tr>`;
+  }).join("");
+  return `<table class="bb-table${className ? " " + className : ""}">${caption ? `<caption>${caption}</caption>` : ""}<thead><tr>${head.map((h, i) => cell(h, i, "th")).join("")}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+/**
  * The data behind a chart as a folded table: returns HTML for <details class="bb-chart__table">.
  * cols: [{ key, label, numeric, format }]. Put it at the end of the .bb-chart figure.
  */
@@ -310,6 +456,19 @@ export function toCSV(rows, cols) {
 }
 
 /** Download rows as a CSV file. */
+const jsonLoads = new Map();
+/**
+ * Fetch and parse a JSON file, once: later calls for the same URL share the first promise (a failed load is
+ * forgotten, so the next call retries). A non-2xx response rejects with the URL and status. cache: false skips
+ * the memo.
+ */
+export function loadJSON(url, { cache = true } = {}) {
+  if (cache && jsonLoads.has(url)) return jsonLoads.get(url);
+  const p = fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.json(); });
+  if (cache) { jsonLoads.set(url, p); p.catch(() => jsonLoads.delete(url)); }
+  return p;
+}
+
 export function downloadCSV(rows, filename = "data.csv", cols) {
   const url = URL.createObjectURL(new Blob([toCSV(rows, cols)], { type: "text/csv;charset=utf-8" }));
   const a = Object.assign(document.createElement("a"), { href: url, download: filename });
@@ -367,8 +526,13 @@ export function sortHeaders(box, { get, set, firstAsc = () => false }) {
  * Options: sort ({ key, asc }; leave out for a fixed order), onSort(s), firstAsc(key), rowId(r) (data-id),
  * onRow(r, event) (rows become .bb-table--rows with keyboard access), highlight(r) (.is-highlight),
  * rowClass(r), total ({ cells: { key: HTML }, position: "top" | "bottom" }, or a function of the shown rows
- * that returns one), limit and more (a button: "Show all N"), empty, caption, className, labels (data-label on
- * each cell, for .bb-table--cards; default true).
+ * that returns one, or an array of them), pinned (rows drawn first through the columns as .is-total rows, unsorted
+ * and unshaded; or a function of the shown rows), limit and more (a button: "Show all N"), window ({ focus, max,
+ * edge, around, note }: keep the ends and the rows around focus, a rowId, with "⋯ n more" rows between; rows get
+ * rank), groups ([{ label, span }]: a header row over the column heads), empty, caption, className, labels
+ * (data-label on each cell, for .bb-table--cards; default true).
+ * A column's heat: true (or { clip: 0.05, color }) shades its cells by --bb-heat between the clip and 1 − clip
+ * quantiles of the shown rows (add .bb-table--heat to the table); dark cells get .is-inv.
  * Returns { update(rows, opts), sort(key, asc), rows(), csv(filename), el }.
  */
 export function table(el, opts = {}) {
@@ -414,30 +578,50 @@ export function table(el, opts = {}) {
     const all = sorted();
     shownRows = o.limit && !showAll ? all.slice(0, o.limit) : all;
     const max = cols.map((c) => (c.bar ? Math.max(0, ...shownRows.map((r) => +val(c, r) || 0)) || 1 : 0));
+    const heat = cols.map((c) => {
+      if (!c.heat) return null;
+      const clip = c.heat.clip ?? 0.05, v = shownRows.map((r) => val(c, r)).filter(isNum).sort((a, b) => a - b);
+      return v.length ? [v[Math.floor((v.length - 1) * clip)], v[Math.floor((v.length - 1) * (1 - clip))]] : null;
+    });
+    const win = o.window && o.rowId ? windowRows(shownRows, o.window.focus, { ...o.window, key: o.rowId }) : null;
     const lbl = (c) => (o.labels ? ` data-label="${esc(c.cardLabel ?? plain(c.label ?? c.key))}"` : "");
     const head = cols.map((c, i) => {
       const cls = text[i] ? "bb-txt" : "bb-num";
       return sorter && c.sort !== false ? sorter.th(c.key, c.label ?? esc(c.key), cls) : `<th scope="col" class="${cls}">${c.label ?? esc(c.key)}</th>`;
     }).join("");
-    const cell = (c, i, r) => {
+    const cell = (c, i, r, pin) => {
       const v = val(c, r);
       let html = c.cell ? c.cell(r, v) : v == null ? o.nullText : c.format ? c.format(v, r) : esc(v);
       if (c.bar && v != null) html = `<span class="bb-cellbar" style="--v:${Math.max(0, +v || 0) / max[i]}">${html}</span>`;
-      const cls = [text[i] ? "bb-txt" : "bb-num", c.cls?.(v, r)].filter(Boolean).join(" ");
+      let shade = "", inv = false;
+      if (heat[i] && !pin && isNum(v)) {
+        const [lo, hi] = heat[i], f = hi > lo ? Math.max(0, Math.min(1, (v - lo) / (hi - lo))) : 0;
+        shade = `--bb-heat:${f.toFixed(3)}${c.heat.color ? `; --bb-heat-color:${esc(c.heat.color)}` : ""}`;
+        inv = f > 0.6;
+      }
+      const cls = [text[i] ? "bb-txt" : "bb-num", inv && "is-inv", c.cls?.(v, r)].filter(Boolean).join(" ");
       const src = c.src ? c.src(r) : null;
       const tag = c.rowHeader ? 'th scope="row"' : "td";
-      return `<${tag} class="${cls}"${lbl(c)}${src != null ? ` data-src="${esc(src)}"` : ""}>${html}</${tag.slice(0, 2)}>`;
+      return `<${tag} class="${cls}"${lbl(c)}${shade ? ` style="${shade}"` : ""}${src != null ? ` data-src="${esc(src)}"` : ""}>${html}</${tag.slice(0, 2)}>`;
     };
-    const body = shownRows.map((r, n) => {
-      const cls = [o.highlight?.(r) ? "is-highlight" : "", o.rowClass?.(r) || ""].filter(Boolean).join(" ");
-      const id = o.rowId ? ` data-id="${esc(o.rowId(r))}"` : "";
-      return `<tr data-row="${n}"${id}${cls ? ` class="${cls}"` : ""}>${cols.map((c, i) => cell(c, i, r)).join("")}</tr>`;
-    }).join("");
-    const t = typeof o.total === "function" ? o.total(all) : o.total;
-    const totalRow = t ? `<tr class="is-total">${cols.map((c, i) => `<td class="${text[i] ? "bb-txt" : "bb-num"}"${lbl(c)}>${t.cells?.[c.key] ?? ""}</td>`).join("")}</tr>` : "";
+    const rowTR = (r, n, pin) => {
+      const cls = [pin && "is-total", !pin && o.highlight?.(r) ? "is-highlight" : "", o.rowClass?.(r) || ""].filter(Boolean).join(" ");
+      const id = o.rowId && !pin ? ` data-id="${esc(o.rowId(r))}"` : "";
+      return `<tr${pin ? "" : ` data-row="${n}"`}${id}${cls ? ` class="${cls}"` : ""}>${cols.map((c, i) => cell(c, i, r, pin)).join("")}</tr>`;
+    };
+    const gapTR = (g) => `<tr class="is-gap"><td colspan="${cols.length}">⋯${o.window.top != null ? "" : ` ${g.gap} more`}${o.window.note ? `, ${o.window.note}` : ""}</td></tr>`;
+    const body = win
+      ? win.map((r) => (r.gap ? gapTR(r) : rowTR(r, shownRows.indexOf(r)))).join("")
+      : shownRows.map((r, n) => rowTR(r, n)).join("");
+    const pins = typeof o.pinned === "function" ? o.pinned(all) : o.pinned;
+    const pinRows = (pins || []).filter(Boolean).map((r) => rowTR(r, 0, true)).join("");
+    const ts = [].concat((typeof o.total === "function" ? o.total(all) : o.total) || []).filter(Boolean);
+    const totalTR = (t) => `<tr class="is-total">${cols.map((c, i) => `<td class="${text[i] ? "bb-txt" : "bb-num"}"${lbl(c)}>${t.cells?.[c.key] ?? ""}</td>`).join("")}</tr>`;
+    const top = ts.filter((t) => t.position !== "bottom").map(totalTR).join(""), bottom = ts.filter((t) => t.position === "bottom").map(totalTR).join("");
     const empty = !all.length && o.empty ? `<tr><td colspan="${cols.length}">${o.empty}</td></tr>` : "";
-    const rowsHTML = t?.position === "bottom" ? body + totalRow : totalRow + body;
-    const inner = `${o.caption ? `<caption>${o.caption}</caption>` : ""}<thead><tr>${head}</tr></thead><tbody>${rowsHTML || empty}</tbody>`;
+    const rowsHTML = body ? top + pinRows + body + bottom : "";
+    const groups = o.groups ? `<tr class="bb-table__groups">${o.groups.map((g) => `<th scope="colgroup"${g.span > 1 ? ` colspan="${g.span}"` : ""}>${g.label ?? ""}</th>`).join("")}</tr>` : "";
+    const inner = `${o.caption ? `<caption>${o.caption}</caption>` : ""}<thead>${groups}<tr>${head}</tr></thead><tbody>${rowsHTML || empty || top + pinRows}</tbody>`;
     const classes = ["bb-table", o.onRow ? "bb-table--rows" : "", o.className || ""].filter(Boolean).join(" ");
     if (own) {
       const wrap = el.scrollTop; // keep the place in a scrolling box across redraws
@@ -467,36 +651,68 @@ export function table(el, opts = {}) {
  * The current view in the URL, so a link reopens the same filters.
  *   const view = urlState({ year: 2024, county: "Llano", show: ["peak"] });
  *   view.get().year; view.set({ year: 2025 }); view.subscribe((s) => render(s));
- * Types follow the defaults: numbers, booleans, strings, arrays (comma-separated).
- * Values equal to their default are left out of the URL.
+ * Types follow the defaults: numbers, booleans, strings, arrays (comma-separated); parse: { key: fn } for others
+ * (a null default reads as a string). Values equal to their default are left out of the URL.
+ * Where it lives: the query string (default); hash: true for "#view=pop&county=48439"; path: ["view", "id"] for
+ * "#county/220905" (segments in that order). names: { sel: "county" } when a URL name differs from the key.
+ * The hash forms follow hashchange (a link or the back button), the query string popstate.
+ * view.state is the live state object: read it anywhere; after changing it directly, call view.write(). write(patch)
+ * also updates the URL without telling subscribers (for a page that redraws itself).
+ * view.bind({ year: selectEl, mode: segEl, small: checkbox }) ties controls to keys both ways: a .bb-seg (buttons
+ * with data-value), a group of radios, a <select> or an <input> (an element or its id). Controls show the state on
+ * load and after every change, and changing one sets its key. A control api (yearRange, combobox) is only kept in
+ * step: bind({ "from,to": range, county: picker }); its own onChange still calls view.set.
  */
-export function urlState(defaults, { push = false } = {}) {
-  const subs = new Set();
-  const parse = () => {
-    const q = new URLSearchParams(location.search), out = {};
-    for (const [k, d] of Object.entries(defaults)) {
-      if (!q.has(k)) { out[k] = d; continue; }
-      const raw = q.get(k);
-      out[k] = Array.isArray(d) ? (raw ? raw.split(",") : []) : typeof d === "number" ? (Number.isFinite(+raw) ? +raw : d) : typeof d === "boolean" ? raw === "1" || raw === "true" : raw;
-    }
-    return out;
+export function urlState(defaults, { push = false, hash = false, path, names = {}, parse: parsers = {} } = {}) {
+  const subs = new Set(), shows = [], keys = Object.keys(defaults);
+  const param = (k) => names[k] ?? k;
+  const read = (k, raw) => {
+    const d = defaults[k];
+    if (parsers[k]) return parsers[k](raw);
+    return Array.isArray(d) ? (raw ? raw.split(",") : []) : typeof d === "number" ? (Number.isFinite(+raw) && raw !== "" ? +raw : d)
+      : typeof d === "boolean" ? raw === "1" || raw === "true" || raw === true : raw;
   };
-  let state = parse();
+  const enc = (v) => (Array.isArray(v) ? v.join(",") : typeof v === "boolean" ? (v ? "1" : "0") : String(v));
+  const source = () => {
+    if (path) {
+      const seg = location.hash.slice(1).split("/").map((x) => { try { return decodeURIComponent(x); } catch { return x; } });
+      return new Map(path.map((k, i) => [k, seg[i]]).filter(([, v]) => v != null && v !== ""));
+    }
+    const q = new URLSearchParams(hash ? location.hash.slice(1) : location.search);
+    return new Map(keys.filter((k) => q.has(param(k))).map((k) => [k, q.get(param(k))]));
+  };
+  const parseAll = () => { const m = source(), out = {}; for (const k of keys) out[k] = m.has(k) ? read(k, m.get(k)) : defaults[k]; return out; };
+  const state = parseAll();
+  const isDefault = (k) => { const d = defaults[k], v = state[k]; return v == null || v === "" || (Array.isArray(d) ? String(v) === String(d) : v === d); };
   const write = () => {
-    const q = new URLSearchParams(location.search);
-    for (const [k, d] of Object.entries(defaults)) {
-      const v = state[k], same = Array.isArray(d) ? String(v) === String(d) : v === d;
-      if (same) q.delete(k); else q.set(k, Array.isArray(v) ? v.join(",") : typeof v === "boolean" ? (v ? "1" : "0") : String(v));
+    let url;
+    if (path) {
+      const seg = path.map((k) => (state[k] == null ? "" : encodeURIComponent(enc(state[k]))));
+      while (seg.length && seg[seg.length - 1] === "") seg.pop();
+      url = location.pathname + location.search + (seg.length ? "#" + seg.join("/") : "");
+    } else {
+      const q = new URLSearchParams(hash ? location.hash.slice(1) : location.search);
+      for (const k of keys) { if (isDefault(k)) q.delete(param(k)); else q.set(param(k), enc(state[k])); }
+      const str = q.toString();
+      url = hash ? location.pathname + location.search + (str ? "#" + str : "") : location.pathname + (str ? "?" + str : "") + location.hash;
     }
-    const s = q.toString(), url = location.pathname + (s ? "?" + s : "") + location.hash;
-    history[push ? "pushState" : "replaceState"](null, "", url);
+    if (url !== location.pathname + location.search + location.hash) history[push ? "pushState" : "replaceState"](null, "", url);
   };
-  addEventListener("popstate", () => { state = parse(); subs.forEach((f) => f(state)); });
-  return {
+  const notify = () => { shows.forEach((f) => f()); subs.forEach((f) => f(state)); };
+  addEventListener(hash || path ? "hashchange" : "popstate", () => { Object.assign(state, parseAll()); notify(); });
+  const api = {
+    state,
     get: () => ({ ...state }),
-    set(patch) { state = { ...state, ...patch }; write(); subs.forEach((f) => f(state)); },
+    set(patch) { Object.assign(state, patch); write(); notify(); return api; },
+    write(patch) { if (patch) Object.assign(state, patch); write(); return api; }, // update the URL without telling subscribers
     subscribe(f) { subs.add(f); return () => subs.delete(f); },
+    bind(controls) {
+      const c = bindControls(state, controls, { read, onChange: (k, v) => api.set({ [k]: v }) });
+      shows.push(c.show);
+      return api;
+    },
   };
+  return api;
 }
 
 /** Wire a "Copy link" button: copies the current URL (with its view state) and confirms in the label. */
@@ -514,9 +730,47 @@ export function copyLink(button, { url = () => location.href, done = "Link copie
 }
 
 /**
- * Wire a .bb-seg of buttons: one pressed at a time, arrow keys move between them.
- * Returns { value, set(value) }. Each button needs data-value.
+ * Call fn(width) after the window's width settles more than min px away from where it was (not on every
+ * resize event, and not for a phone's toolbar sliding, which changes only the height). For HTML views laid out
+ * by script; chart() handles its own charts. Returns a function that stops listening.
+ *   onResize(() => renderAll());
  */
+export function onResize(fn, { min = 40, delay = 150 } = {}) {
+  let t, last = innerWidth;
+  const h = () => { clearTimeout(t); t = setTimeout(() => { if (Math.abs(innerWidth - last) > min) { last = innerWidth; fn(innerWidth); } }, delay); };
+  addEventListener("resize", h);
+  return () => removeEventListener("resize", h);
+}
+
+/**
+ * A seeded random number generator (mulberry32): rng(seed)() gives the same sequence of numbers in [0, 1) for the
+ * same integer seed, so scattered dots or jittered points land in the same places on every redraw.
+ */
+export function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Is (x, y) inside these rings? Each ring is a flat [x0, y0, x1, y1, …] array; even-odd, so holes stay out. */
+export function insideRings(rings, x, y) {
+  let c = false;
+  for (const r of rings) for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+    const yi = r[i + 1], yj = r[j + 1];
+    if ((yi > y) !== (yj > y) && x < ((r[j] - r[i]) * (y - yi)) / (yj - yi) + r[i]) c = !c;
+  }
+  return c;
+}
+
+/** True when the page is dark: data-theme on <html>, or the OS setting when there is none (Auto). */
+export const isDark = () => {
+  const t = document.documentElement.getAttribute("data-theme");
+  return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+};
+
 /**
  * Call fn whenever the page's colors change: the OS light/dark setting, or data-theme (or a class) on <html>,
  * which is what themeToggle() and anything else sets. For charts, canvases and 3D scenes that read colors once
@@ -537,29 +791,158 @@ export function onThemeChange(fn) {
 }
 
 /**
- * Auto / Light / Dark switch: renders a .bb-seg into el, sets data-theme on <html> (removed for Auto), remembers the
- * choice in localStorage under key, and calls onChange(theme) after a pick and when the system theme flips while on
- * Auto, so canvas or SVG drawn with resolved colors can redraw. Call it early, before drawing, to avoid a flash.
- *   themeToggle(document.getElementById("theme"), { key: "tx-isd-theme", onChange: renderAll });
+ * Tie controls to the keys of a state object, both ways.
+ *   const ctl = bindControls(S, { dist: "distSeg", metric: "metric", small: "showSmall" }, { onChange: (key) => draw(key) });
+ *   ctl.show(); // after the state changed elsewhere
+ * A control is an element, its id, or a radio group's name: a .bb-seg (buttons with data-value), a group of radios, a <select>,
+ * a checkbox, or a text input (which sets its key as you type). A control api with set() (yearRange, combobox,
+ * yearPicker) is only kept in step; "from,to" passes it [state.from, state.to]. Picked values take the type of the
+ * key's current value (number, boolean, string) unless read(key, raw) is given. onChange(key, value, state) runs
+ * after the state is set; without it nothing redraws.
  */
-export function themeToggle(el, { key = "bb-theme", onChange, fallback = el.dataset.bbThemeDefault || "auto" } = {}) {
-  const root = document.documentElement;
-  let saved = fallback; // before the reader picks: data-bb-theme-default on el, or Auto
+export function bindControls(state, controls, { onChange, read } = {}) {
+  const enc = (v) => (Array.isArray(v) ? v.join(",") : typeof v === "boolean" ? (v ? "1" : "0") : v == null ? "" : String(v));
+  const coerce = read ?? ((k, raw) => (typeof state[k] === "number" ? (raw === "" || !Number.isFinite(+raw) ? state[k] : +raw)
+    : typeof state[k] === "boolean" ? raw === true || raw === "1" || raw === "true" : raw));
+  const put = (k, v) => { if (onChange) onChange(k, v, state); };
+  const set = (k, raw) => { const v = coerce(k, raw); state[k] = v; put(k, v); };
+  const shows = [];
+  const byName = (n) => document.querySelector(`input[type=radio][name="${CSS.escape(n)}"]`)?.closest("[role=radiogroup], fieldset, .bb-seg");
+  for (const [k, ref] of Object.entries(controls)) {
+    const el = typeof ref === "string" ? document.getElementById(ref) ?? byName(ref) : ref;
+    if (!el) continue;
+    let show;
+    if (!(el instanceof Element)) { // a control api: kept in step, its own onChange sets the state
+      const ks = k.split(",");
+      show = () => { const v = ks.length > 1 ? ks.map((x) => state[x]) : state[k]; el.set(v === "" ? null : v); };
+    } else if (el.matches("select, input, textarea")) {
+      const box = el.type === "checkbox" || el.type === "radio";
+      show = () => { if (box) el.checked = !!state[k]; else if (document.activeElement !== el || el.tagName === "SELECT") el.value = enc(state[k]); };
+      const text = !box && el.tagName !== "SELECT" && !["range", "number", "date"].includes(el.type);
+      el.addEventListener(text ? "input" : "change", () => set(k, box ? el.checked : el.value));
+    } else if (el.querySelector("input[type=radio]")) {
+      show = () => el.querySelectorAll("input[type=radio]").forEach((r) => { r.checked = r.value === enc(state[k]); });
+      el.addEventListener("change", (e) => { if (e.target.type === "radio") set(k, e.target.value); });
+    } else {
+      const seg = segmented(el, { value: enc(state[k]), onChange: (v) => set(k, v) });
+      show = () => seg.set(enc(state[k]));
+    }
+    shows.push(show); show();
+  }
+  return { show() { shows.forEach((f) => f()); } };
+}
+
+/**
+ * A year control: a <select> (newest first) or a .bb-chips row of buttons (oldest first). ArrowLeft and
+ * ArrowRight step the year from anywhere on the page but a field.
+ *   const yp = yearPicker("yearSel", { years: Y, value: 2024, label: (y) => `FY${y}`, onChange: (y) => setYear(y) });
+ *   yp.set(2025); yp.set(2025, otherYears) // a new list redraws the options
+ * title(y) adds a tooltip to chips. keys: false leaves the arrow keys alone.
+ */
+export function yearPicker(root, { years = [], value, label = String, title, onChange, keys = true } = {}) {
+  const el = typeof root === "string" ? document.getElementById(root) : root;
+  const isSelect = el.tagName === "SELECT";
+  let list = [], cur;
+  const draw = () => {
+    if (isSelect) { el.innerHTML = list.slice().reverse().map((y) => `<option value="${y}">${esc(label(y))}</option>`).join(""); return; }
+    if (!el.getAttribute("role")) el.setAttribute("role", "group");
+    el.innerHTML = list.map((y) => `<button type="button" class="bb-chip" data-value="${y}"${title ? ` title="${esc(title(y))}"` : ""}>${esc(label(y))}</button>`).join("");
+  };
+  const show = () => {
+    if (isSelect) el.value = String(cur);
+    else el.querySelectorAll("button[data-value]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === String(cur))));
+  };
+  const pick = (y) => { if (y === cur) return; cur = y; show(); onChange?.(y); };
+  if (isSelect) el.addEventListener("change", () => pick(+el.value));
+  else el.addEventListener("click", (e) => { const b = e.target.closest("button[data-value]"); if (b) pick(+b.dataset.value); });
+  if (keys) document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.("input, select, textarea, [contenteditable]")) return;
+    const d = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0, next = list[list.indexOf(cur) + d];
+    if (d && next != null) { e.preventDefault(); pick(next); }
+  });
+  const api = {
+    get value() { return cur; },
+    get years() { return list; },
+    set(y, ys) { if (ys && ys.join() !== list.join()) { list = [...ys]; draw(); } cur = y; show(); return api; },
+  };
+  return api.set(value ?? years[years.length - 1], years);
+}
+
+/**
+ * Tabs: the role="tab" buttons inside root (a .bb-tabs__list or any tablist). Sets aria-selected and a roving
+ * tabindex, steps with the arrow keys, Home and End, and shows only the selected tab's panel (aria-controls).
+ * A tab's value is its data-value (or its index).
+ *   const t = tabs(document.querySelector(".bb-tabs__list"), { onChange: (v) => draw(v) }); t.set("2");
+ */
+export function tabs(root, { value, onChange } = {}) {
+  const list = [...root.querySelectorAll('[role="tab"]')];
+  if (!root.getAttribute("role")) root.setAttribute("role", "tablist");
+  const val = (t) => t.dataset.value ?? String(list.indexOf(t));
+  const api = {
+    value: value ?? val(list.find((t) => t.getAttribute("aria-selected") === "true") || list[0]),
+    set(v, fire = false) {
+      api.value = String(v);
+      for (const t of list) {
+        const on = val(t) === api.value;
+        t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1;
+        const panel = t.getAttribute("aria-controls") && document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      }
+      if (fire) onChange?.(api.value);
+      return api;
+    },
+  };
+  list.forEach((t, i) => {
+    if (t.tagName === "BUTTON") t.type = "button";
+    t.addEventListener("click", () => api.set(val(t), true));
+    t.addEventListener("keydown", (e) => {
+      const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: list.length - 1 }[e.key];
+      if (n == null) return;
+      e.preventDefault(); const next = list[(n + list.length) % list.length]; next.focus(); api.set(val(next), true);
+    });
+  });
+  return api.set(api.value);
+}
+
+/**
+ * A remembered page preference as a .bb-seg: renders the options into el, sets attr on <html> (removed for the
+ * first option, the default look), keeps the choice in localStorage under key and calls onChange(value) after a pick.
+ *   prefToggle(el, { key: "bluebonnet-density", attr: "data-density", label: "Density",
+ *                    options: [["comfortable", "Comfortable"], ["compact", "Compact"]] });
+ */
+export function prefToggle(el, { key, attr, options, label, fallback = options[0][0], onChange } = {}) {
+  const root = document.documentElement, values = options.map((o) => o[0]);
+  let saved = fallback;
   try { saved = localStorage.getItem(key) || fallback; } catch (_) { /* storage blocked */ }
-  if (!["auto", "light", "dark"].includes(saved)) saved = "auto";
-  const apply = (v) => (v === "auto" ? root.removeAttribute("data-theme") : root.setAttribute("data-theme", v));
+  if (!values.includes(saved)) saved = values.includes(fallback) ? fallback : values[0];
+  const apply = (v) => (v === values[0] ? root.removeAttribute(attr) : root.setAttribute(attr, v));
   el.classList.add("bb-seg");
-  if (!el.getAttribute("aria-label")) el.setAttribute("aria-label", "Color theme");
-  el.innerHTML = [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]].map(([v, l]) => `<button type="button" data-value="${v}">${l}</button>`).join("");
+  if (label && !el.getAttribute("aria-label")) el.setAttribute("aria-label", label);
+  if (!el.querySelector("button[data-value]")) el.innerHTML = options.map(([v, l]) => `<button type="button" data-value="${esc(v)}">${esc(l)}</button>`).join("");
   apply(saved);
-  const seg = segmented(el, {
+  return segmented(el, {
     value: saved,
     onChange: (v) => { apply(v); try { localStorage.setItem(key, v); } catch (_) { /* storage blocked */ } onChange?.(v); },
   });
+}
+
+/**
+ * Auto / Light / Dark switch: prefToggle on data-theme (removed for Auto), and onChange(theme) also runs when the
+ * system theme flips while on Auto, so canvas or SVG drawn with resolved colors can redraw. Call it early, before
+ * drawing, to avoid a flash, or draw the switch with bluebonnet-theme.js while the page parses.
+ *   themeToggle(document.getElementById("theme"), { key: "tx-isd-theme", onChange: renderAll });
+ */
+export function themeToggle(el, { key = "bb-theme", onChange, fallback = el.dataset.bbThemeDefault || "auto" } = {}) {
+  const seg = prefToggle(el, { key, attr: "data-theme", label: "Color theme", fallback, onChange,
+    options: [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (seg.value === "auto") onChange?.("auto"); });
   return seg;
 }
 
+/**
+ * Wire a .bb-seg of buttons: one pressed at a time, arrow keys move between them.
+ * Returns { value, set(value) }. Each button needs data-value.
+ */
 export function segmented(root, { onChange, value } = {}) {
   const btns = [...root.querySelectorAll("button[data-value]")];
   if (!root.getAttribute("role")) root.setAttribute("role", "group");
@@ -723,6 +1106,22 @@ export function tipHTML({ title, value, sub, rows = [], lines = [], note } = {})
     rows.filter(Boolean).map(row).join("") +
     lines.filter((l) => l != null && l !== "").map((l) => `<p class="bb-tip__row">${l}</p>`).join("") +
     (note ? `<p class="bb-tip__note">${note}</p>` : "");
+}
+
+const ALERT_ICON = {
+  info: "M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2ZM11.2 14H8.8v-1.4h.6V10h-.6V8.8h1.8v3.8h.6Z",
+  warning: "M10 2.2 1.6 17h16.8ZM10.9 14.6H9.1v-1.8h1.8Zm0-3H9.1V7.4h1.8Z",
+  danger: "M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm.9 12.6H9.1v-1.8h1.8Zm0-3.2H9.1V5.6h1.8Z",
+  success: "M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm-1.2 11.4L5.6 10.2l1.3-1.3 1.9 1.9 4.3-4.3 1.3 1.3Z",
+};
+/**
+ * A .bb-alert with its icon: alertHTML({ tone: "warning", title: "Short year", body: "FY2021 covers 9 months." }).
+ * tone: info, warning, danger, success (an icon each), or any other .bb-alert modifier (no icon). role defaults to
+ * "note" ("alert" for danger, so screen readers announce it); className adds classes. title and body are HTML.
+ */
+export function alertHTML({ tone = "info", title, body = "", role = tone === "danger" ? "alert" : "note", className = "" } = {}) {
+  const icon = ALERT_ICON[tone] ? `<svg class="bb-alert__icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="${ALERT_ICON[tone]}"/></svg>` : "";
+  return `<div class="bb-alert bb-alert--${tone}${className ? " " + className : ""}" role="${role}">${icon}<div>${title ? `<p class="bb-alert__title">${title}</p>` : ""}<div class="bb-alert__body">${body}</div></div></div>`;
 }
 
 /**

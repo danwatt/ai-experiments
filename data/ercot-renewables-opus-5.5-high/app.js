@@ -1,12 +1,10 @@
 // Texas grid transition: charts are TanStack Charts on Bluebonnet 1.2 (import map in index.html).
-import { areaY, barX, crosshair, defineChart, dot, group, lineY, ruleX, stack, text } from '@tanstack/charts';
+import { ruleX, text } from '@tanstack/charts';
 import { decorative } from '@tanstack/charts/mark/decorative';
-import { scaleBand } from '@tanstack/charts/scales/band';
 import { scaleLinear } from '@tanstack/charts/scales/linear';
-import { tooltip } from '@tanstack/charts/tooltip';
 import { legend, theme as chartTheme } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
-import { capAbove, chart, endLabels, lineChart, monthPos, noteBadges, offScale, span, tipRows, valueAxis, yearAxis, yearTicks, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
-import { chartNotes, fmt, stats } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+import { areaChart, barChart, capAbove, chart, lineChart, monthPos, noteBadges, offScale, span, tipRows, valueAxis, yearAxis, yearTicks, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
+import { chartNotes, fmt, stats, table, downloadCSV, bindControls, themeToggle, isDark } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
 import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js';
 
 (function () {
@@ -59,7 +57,6 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
   const pct = (v, d = 1) => fmt.pct(v, { digits: d, from: 'percent' });
   const twh = (gwh, d = 1) => fmt.unit(gwh / 1000, 'TWh', { digits: d });
   const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 
   const state = { from: firstYear, to: lastYear, unit: 'share', focus: N - 1, cmp: 10, heat: 'windsolar', duck: 'net', duckType: 'season', duckSeason: 1, duckMonth: 3,
     priceStat: 'median', priceType: 'season', priceSeason: 2, priceMonth: 7 };
@@ -112,7 +109,6 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
   // Colors are CSS var() references, so the charts follow the theme without being redrawn.
   const cv = name => `var(${name})`;
   const tipRow = (label, value, color) => ({ label, value, color });
-  const tipNote = label => ({ label, value: '' });
   // Top and bottom margins are locked so a data value's pixel height can be worked out for badges and labels.
   const GUIDE = { top: 16, bottom: 30 };
   // A round axis maximum with about n steps: 0–100, 0–250, 0–4,000.
@@ -122,7 +118,6 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw);
     return Math.ceil(max / step - 1e-9) * step;
   }
-  const hover = () => crosshair({ x: true, y: false });
 
   // ---------- monthly mix ----------
 
@@ -140,38 +135,23 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
       decorative(ruleX([ft], { id: 'focus-rule', stroke: cv('--ink'), strokeOpacity: 1, strokeWidth: 1.5 })),
       decorative(text([{ x: ft, y: top, label: label(fi) }], { id: 'focus-label', x: 'x', y: 'y', text: 'label', anchor: nearRight ? 'end' : 'start', dx: nearRight ? -4 : 4, dy: 10, fontSize: 12, fontWeight: 600, fill: cv('--ink') })),
     ];
-    chart('mix', defineChart({
-      chart: ({ width }) => ({
-        marks: [
-          areaY(rows, { id: 'mix', x: 't', y: 'v', z: 's', color: 's', layout: stack({ order: MIX.map(s => s.label) }), fillOpacity: 0.88, stroke: cv('--surface'), strokeWidth: 1 }),
-          hover(),
-          ...focusMarks,
-        ],
-        scales: {
-          x: { scale: scaleLinear().domain([t0, t1]), axis: { ticks: { values: yearTicks(state.from, state.to, { width: width - 80, every: 40 }), format: y => String(Math.round(y)) } } },
-          y: { scale: scaleLinear().domain([0, top]), grid: true, axis: { ticks: asShare ? { values: [0, 20, 40, 60, 80, 100], format: y => y + '%' } : { count: 5, format: y => y + ' TWh' } } },
-        },
-        color: { domain: MIX.map(s => s.label), range: MIX.map(s => cv(s.css)) },
-        theme: chartTheme,
-      }),
-      focus: 'group-x',
+    chart('mix', areaChart(rows, {
+      x: 't', y: 'v', z: 's', stack: MIX.map(s => s.label),
+      color: { domain: MIX.map(s => s.label), range: MIX.map(s => cv(s.css)) },
+      xAxis: ({ width }) => yearAxis(t0, t1, { values: yearTicks(state.from, state.to, { width: width - 80, every: 40 }) }),
+      yAxis: valueAxis({ domain: [0, top], nice: false, ...(asShare ? { values: [0, 20, 40, 60, 80, 100], format: y => y + '%' } : { count: 5, format: y => y + ' TWh' }) }),
+      after: focusMarks,
       maxFocusDistance: Infinity,
-      tooltip: {
-        use: tooltip,
-        sticky: false,
-        content: points => {
-          const i = points[0]?.datum.i;
-          if (i == null) return { title: '', rows: [] };
-          const rows = [];
-          MIX.slice().reverse().forEach(s => {
-            const g = V[s.key][i];
-            rows.push(tipRow(s.label, `${pct(100 * g / TOTAL[i])} · ${twh(g, 2)}`, cv(s.css)));
-            if (s.key === 'gas' && F.gasCC[i] > 0) rows.push(tipNote(`Combined cycle ${twh(F.gasCC[i], 2)}, other ${twh(F.gasOther[i], 2)}`));
-          });
-          rows.push(tipNote(`Total ${twh(TOTAL[i])} · wind + solar ${pct(share(['wind', 'solar'], i))}`));
-          return { title: label(i), rows };
-        },
-      },
+      tip: tipRows(({ i }) => {
+        const rows = [];
+        MIX.slice().reverse().forEach(s => {
+          const g = V[s.key][i];
+          rows.push(tipRow(s.label, `${pct(100 * g / TOTAL[i])} · ${twh(g, 2)}`, cv(s.css)));
+          if (s.key === 'gas' && F.gasCC[i] > 0) rows.push(`Combined cycle ${twh(F.gasCC[i], 2)}, other ${twh(F.gasOther[i], 2)}`);
+        });
+        rows.push(`Total ${twh(TOTAL[i])} · wind + solar ${pct(share(['wind', 'solar'], i))}`);
+        return { title: label(i), rows };
+      }, { sticky: false }),
     }), { onSelect: p => { if (p && p.datum && p.datum.i != null) setFocus(p.datum.i); } });
     legend('legend-mix', MIX.slice().reverse().map(s => ({ label: s.label, color: cv(s.css) })));
     document.getElementById('mix-sub').textContent = (asShare
@@ -195,37 +175,14 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const whens = c >= 0 ? [c, f] : [f];
     const rows = SOURCES.flatMap(s => whens.map(i => ({ s: s.label, key: s.key, css: s.css, i, when: label(i), focus: i === f, v: val(s.key, i) })));
     const names = SOURCES.map(s => s.label);
-    const PAD = 0.2, GPAD = 0.1;
-    chart('month', defineChart({
-      chart: ({ height }) => {
-        // the focus bar is the lower one in each band: find its center so the value label lines up
-        const plot = height - GUIDE.top - GUIDE.bottom;
-        const band = plot / (names.length + PAD) * (1 - PAD);
-        const dy = whens.length > 1 ? band / (2 + GPAD) / 2 : 0;
-        return {
-          marks: [
-            barX(rows, { id: 'bars', x: 'v', y: 's', z: 'when', ...(whens.length > 1 ? { layout: group({ padding: GPAD }) } : {}),
-              fill: d => d.focus ? cv(d.css) : `color-mix(in srgb, ${cv(d.css)} 32%, transparent)`, radius: { end: 4 } }),
-            decorative(text(rows.filter(d => d.focus), { id: 'values', x: 'v', y: 's', text: d => fmtV(d.v), anchor: 'start', dx: 6, dy, fontSize: 12, fontWeight: 600, fill: cv('--ink') })),
-          ],
-          scales: {
-            x: { scale: scaleLinear().domain([0, niceTop(Math.max(...rows.map(d => d.v)), 4)]), grid: true, axis: { ticks: { count: 4, format: x => asShare ? x + '%' : x + ' TWh' } } },
-            y: { scale: scaleBand().domain(names).padding(PAD) },
-          },
-          margin: { ...GUIDE, right: 64 },
-          theme: chartTheme,
-        };
-      },
-      focus: 'group-y',
-      tooltip: {
-        use: tooltip,
-        content: points => {
-          const d = points[0]?.datum;
-          if (!d) return { title: '', rows: [] };
-          return { title: d.s, rows: whens.slice().reverse().map(i => tipRow(label(i), `${pct(100 * V[d.key][i] / TOTAL[i])} · ${twh(V[d.key][i], 2)}`,
-            i === f ? cv(d.css) : `color-mix(in srgb, ${cv(d.css)} 32%, transparent)`)) };
-        },
-      },
+    const faded = css => `color-mix(in srgb, ${cv(css)} 32%, transparent)`;
+    chart('month', barChart(rows, {
+      x: 'v', y: 's', z: 'when', horizontal: true, group: whens.length > 1 ? 0.1 : false, domain: names, padding: 0.2, radius: 4,
+      fill: d => d.focus ? cv(d.css) : faded(d.css),
+      labels: { format: fmtV, filter: d => d.focus },  // the focus month's values, at the ends of its bars
+      valueAxis: valueAxis({ domain: [0, niceTop(Math.max(...rows.map(d => d.v)), 4)], nice: false, count: 4, format: x => asShare ? x + '%' : x + ' TWh' }),
+      margin: { ...GUIDE, right: 64 },
+      tip: tipRows(d => ({ title: d.s, rows: whens.slice().reverse().map(i => tipRow(label(i), `${pct(100 * V[d.key][i] / TOTAL[i])} · ${twh(V[d.key][i], 2)}`, i === f ? cv(d.css) : faded(d.css))) })),
     }));
 
     const neutral = cv('--ink-muted');
@@ -349,37 +306,19 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
       ? { scale: scaleLinear().domain([0, niceTop(Math.max(...vals))]), grid: true, axis: { ticks: { format: yTick } } }
       : { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { format: yTick } } };
     const title = opts.title || (x => `${clock(x - 0.25)} – ${clock(x)}`);
-    chart(id, defineChart({
-      chart: ({ width }) => ({
-        marks: [
-          ...(opts.zero ? zeroLine() : []),
-          hover(),
-          lineY(rows.filter(r => r.year !== newest), { id: 'older', x: 'x', y: 'v', z: 'year', color: 'year', strokeWidth: 2 }),
-          lineY(rows.filter(r => r.year === newest), { id: 'newest', x: 'x', y: 'v', z: 'year', color: 'year', strokeWidth: 3 }),
-          ...endLabels(rows, { x: 'x', y: 'v', z: 'year', dx: 8 }),
-        ],
-        scales: {
-          x: { scale: scaleLinear().domain([0, 24]), axis: { ticks: { values: width < 560 ? [0, 6, 12, 18, 24] : [0, 3, 6, 9, 12, 15, 18, 21, 24], format: clock } } },
-          y,
-        },
-        color: { domain: series.map(s => String(s.year)), range: series.map(s => yrVar(s.year)) },
-        margin: { right: 44 },
-        theme: chartTheme,
-      }),
-      focus: 'group-x',
+    chart(id, lineChart(rows, {
+      x: 'x', y: 'v', z: 'year', emphasis: newest, crosshair: true, labels: { dx: 8 },
+      before: opts.zero ? zeroLine() : [],
+      xAxis: ({ width }) => ({ scale: scaleLinear().domain([0, 24]), axis: { ticks: { values: width < 560 ? [0, 6, 12, 18, 24] : [0, 3, 6, 9, 12, 15, 18, 21, 24], format: clock } } }),
+      yAxis: y,
+      color: { domain: series.map(s => String(s.year)), range: series.map(s => yrVar(s.year)) },
+      margin: { right: 44 },
       maxFocusDistance: Infinity,
-      tooltip: {
-        use: tooltip,
-        content: points => {
-          const x = points[0]?.datum.x;
-          if (x == null) return { title: '', rows: [] };
-          const at = rows.filter(r => r.x === x).sort((a, b) => +b.year - +a.year);
-          return { title: title(x), rows: at.map(r => tipRow(r.year, fmtV(r.v), yrVar(+r.year))) };
-        },
-      },
+      tip: tipRows(({ x }) => ({ title: title(x), rows: rows.filter(r => r.x === x).sort((a, b) => +b.year - +a.year).map(r => tipRow(r.year, fmtV(r.v), yrVar(+r.year))) })),
     }));
   }
 
+  let shapeTable;
   function renderDuck() {
     const series = duckSeries(METRIC[state.duck]);
     const note = missingNote(series);
@@ -418,16 +357,16 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
       const a = clock(HOURS[r.at]), b = clock(HOURS[r.at + 12]);
       return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)}–${b}` : `${a} – ${b}`;
     };
-    document.getElementById('shape').innerHTML = `
-      <thead><tr><th scope="col">Year</th><th scope="col" class="bb-num">Low</th><th scope="col" class="bb-num">Peak</th><th scope="col" class="bb-num">Peak − low</th><th scope="col" class="bb-num">Steepest 3-hr rise</th>${withBatt ? '<th scope="col" class="bb-num">Net of batteries</th>' : ''}</tr></thead>
-      <tbody>${rows.slice().reverse().map(r => `<tr>
-        <td><span class="bb-legend__item"><span class="bb-legend__swatch" style="background:${yrColor(r.year)}"></span>${r.year}</span></td>
-        <td class="bb-num">${gw(r.v[r.lo])}${at(r.lo)}</td>
-        <td class="bb-num">${gw(r.v[r.hi])}${at(r.hi)}</td>
-        <td class="bb-num">${gw(r.v[r.hi] - r.v[r.lo])}</td>
-        <td class="bb-num">${gw(r.ramp)}<span class="bb-subline">${span({ at: r.rampAt })}</span></td>
-        ${withBatt ? `<td class="bb-num">${r.nb ? `${gw(r.nb.ramp)}<span class="bb-subline">${span(r.nb)}</span>` : '–'}</td>` : ''}
-      </tr>`).join('')}</tbody>`;
+    const shapeCols = [
+      { key: 'year', label: 'Year', text: true, cell: r => `<span class="bb-legend__item"><span class="bb-legend__swatch" style="background:${yrColor(r.year)}"></span>${r.year}</span>` },
+      { key: 'lo', label: 'Low', value: r => r.v[r.lo], cell: r => gw(r.v[r.lo]) + at(r.lo) },
+      { key: 'hi', label: 'Peak', value: r => r.v[r.hi], cell: r => gw(r.v[r.hi]) + at(r.hi) },
+      { key: 'gap', label: 'Peak − low', value: r => r.v[r.hi] - r.v[r.lo], format: v => gw(v) },
+      { key: 'ramp', label: 'Steepest 3-hr rise', cell: r => `${gw(r.ramp)}<span class="bb-subline">${span({ at: r.rampAt })}</span>` },
+      withBatt && { key: 'nb', label: 'Net of batteries', cell: r => r.nb ? `${gw(r.nb.ramp)}<span class="bb-subline">${span(r.nb)}</span>` : '–' },
+    ].filter(Boolean);
+    shapeTable ??= table(document.getElementById('shape'), { labels: false, columns: shapeCols });
+    shapeTable.update(rows.slice().reverse(), { columns: shapeCols });
   }
 
   function fillPeriod(id, p) {
@@ -503,43 +442,27 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     const t0 = monthPos(ms[0]), t1 = monthPos(ms[ms.length - 1]);
     const bands = PRICE_EVENTS.filter(e => e.from && ms.some(m => m >= e.from && m <= e.to));
     const notes = PRICE_EVENTS.filter(e => ms.includes(e.m)).map(e => ({ n: e.n, t: monthPos(e.m), v: PR.mean[idx[ms.indexOf(e.m)]] }));
-    chart('price', defineChart({
-      chart: ({ width, height }) => {
-        const narrow = width < 560;
-        return {
-          marks: [
-            ...bands.flatMap(e => span(monthPos(e.from) - 1 / 24, monthPos(e.to) + 1 / 24, { y: [0, top] })),
-            hover(),
-            lineY(rows, { id: 'price', x: 't', y: 'v', z: 's', color: 's', strokeWidth: 2 }),
-            ...offScale(rows, { x: 't', y: 'v', cap, color: d => colorOf(d.s), format: d => `${prLabel(d.m)}: ${usd(d.v)}` + (narrow ? '' : ' (off scale)') }),
-            ...noteBadges(notes, { x: 't', y: 'v', plot: { height, margin: GUIDE, domain: [0, top] } }),
-          ],
-          scales: {
-            x: { scale: scaleLinear().domain([t0, t1]), axis: { ticks: { values: yearTicks(Math.ceil(t0), Math.floor(t1), { width: width - 80, every: 40 }), format: y => String(Math.round(y)) } } },
-            y: { scale: scaleLinear().domain([0, top]), grid: true, axis: { ticks: { count: 5, format: v => usd(v) } } },
-          },
-          color: { domain: SER.map(s => s.label), range: SER.map(s => s.color) },
-          margin: { ...GUIDE },
-          clip: true,
-          theme: chartTheme,
-        };
-      },
-      focus: 'group-x',
+    chart('price', lineChart(rows, {
+      x: 't', y: 'v', z: 's', crosshair: true, clip: true,
+      before: bands.flatMap(e => span(monthPos(e.from) - 1 / 24, monthPos(e.to) + 1 / 24, { y: [0, top] })),
+      after: [({ width, height }) => [
+        ...offScale(rows, { x: 't', y: 'v', cap, color: d => colorOf(d.s), format: d => `${prLabel(d.m)}: ${usd(d.v)}` + (width < 560 ? '' : ' (off scale)') }),
+        ...noteBadges(notes, { x: 't', y: 'v', plot: { height, margin: GUIDE, domain: [0, top] } }),
+      ]],
+      xAxis: ({ width }) => yearAxis(t0, t1, { values: yearTicks(Math.ceil(t0), Math.floor(t1), { width: width - 80, every: 40 }) }),
+      yAxis: valueAxis({ domain: [0, top], nice: false, count: 5, format: v => usd(v) }),
+      color: { domain: SER.map(s => s.label), range: SER.map(s => s.color) },
+      margin: { ...GUIDE },
       maxFocusDistance: Infinity,
-      tooltip: {
-        use: tooltip,
-        content: points => {
-          const i = points[0]?.datum.i;
-          if (i == null) return { title: '', rows: [] };
-          const m = PR.months[i];
-          const note = eventAt(m) || PRICE_EVENTS.find(e => e.from && m >= e.from && m <= e.to);
-          return { title: prLabel(m), rows: [
-            ...SER.map(s => tipRow(s.label, usd(PR[s.key][i], 2) + '/MWh', s.color)),
-            tipNote(`Highest hour ${usd(PR.max[i])}/MWh`),
-            ...(note ? [tipNote(`Note ${note.n}: ${note.title}`)] : []),
-          ] };
-        },
-      },
+      tip: tipRows(({ i }) => {
+        const m = PR.months[i];
+        const note = eventAt(m) || PRICE_EVENTS.find(e => e.from && m >= e.from && m <= e.to);
+        return { title: prLabel(m), rows: [
+          ...SER.map(s => tipRow(s.label, usd(PR[s.key][i], 2) + '/MWh', s.color)),
+          `Highest hour ${usd(PR.max[i])}/MWh`,
+          note ? `Note ${note.n}: ${note.title}` : null,
+        ] };
+      }),
     }));
     renderPriceNotes(ms);
     legend('legend-price', SER.map(s => ({ label: s.label, color: s.color })), { line: true });
@@ -616,27 +539,22 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     ['Battery charging', i => F.storageCharge[i]], ['Total', i => TOTAL[i]]
   ];
 
+  const n0 = v => Math.round(v).toLocaleString();
+  let monthTable;
   function renderTable() {
-    const idx = rangeIdx().reverse();
-    const n0 = v => Math.round(v).toLocaleString();
-    let html = '<thead><tr><th scope="col">Month</th>' + COLS.map(c => `<th scope="col" class="bb-num">${c[0]}</th>`).join('') +
-      '<th scope="col" class="bb-num">Wind + solar %</th></tr></thead><tbody>';
-    idx.forEach(i => {
-      html += `<tr><td>${label(i)}</td>` + COLS.map(c => `<td class="bb-num">${n0(c[1](i))}</td>`).join('') +
-        `<td class="bb-num">${pct(share(['wind', 'solar'], i))}</td></tr>`;
+    monthTable ??= table(document.getElementById('table'), {
+      labels: false,
+      columns: [{ key: 'month', label: 'Month', text: true, value: i => label(i) },
+        ...COLS.map(([l, f], k) => ({ key: 'c' + k, label: l, value: f, format: n0 })),
+        { key: 'ws', label: 'Wind + solar %', value: i => share(['wind', 'solar'], i), format: v => pct(v) }],
     });
-    document.getElementById('table').innerHTML = html + '</tbody>';
+    monthTable.update(rangeIdx().reverse());
   }
 
   function downloadCsv() {
-    const rows = [['month', ...COLS.map(c => c[0].toLowerCase().replace(/[^a-z]+/g, '_').replace(/_$/, '') + '_gwh')]];
-    for (let i = 0; i < N; i++) rows.push([D.months[i], ...COLS.map(c => c[1](i).toFixed(1))]);
-    const blob = new Blob([rows.map(r => r.join(',')).join('\n') + '\n'], { type: 'text/csv' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'ercot-monthly-generation-by-fuel.csv';
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const slug = l => l.toLowerCase().replace(/[^a-z]+/g, '_').replace(/_$/, '') + '_gwh';
+    downloadCSV([...Array(N).keys()], 'ercot-monthly-generation-by-fuel.csv',
+      [{ key: i => D.months[i], label: 'month' }, ...COLS.map(([l, f]) => ({ key: i => f(i).toFixed(1), label: slug(l) }))]);
   }
 
   // ---------- controls ----------
@@ -683,37 +601,17 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
     for (let y = firstYear; y <= lastYear; y++) yrs.push(`<option value="${y}">${y}</option>`);
     const from = document.getElementById('from'), to = document.getElementById('to');
     from.innerHTML = to.innerHTML = yrs.join('');
-    from.addEventListener('change', () => { state.from = Math.min(+from.value, state.to); syncRange(); renderAll(); });
-    to.addEventListener('change', () => { state.to = Math.max(+to.value, state.from); syncRange(); renderAll(); });
     document.querySelectorAll('[data-span]').forEach(b => b.addEventListener('click', () => {
       const span = +b.dataset.span;
       state.to = lastYear;
       state.from = span ? lastYear - span + 1 : firstYear;
       syncRange(); renderAll();
     }));
-    document.querySelectorAll('input[name=unit]').forEach(r => r.addEventListener('change', () => {
-      state.unit = r.value; renderMix(); renderFocus();
-    }));
-    document.querySelectorAll('input[name=hm]').forEach(r => r.addEventListener('change', () => {
-      state.heat = r.value; renderHeat();
-    }));
-    document.querySelectorAll('input[name=dm]').forEach(r => r.addEventListener('change', () => {
-      state.duck = r.value; renderDuck();
-    }));
-    document.querySelectorAll('input[name=dp]').forEach(r => r.addEventListener('change', () => {
-      state.duckType = r.value; fillDuckPeriod(); renderDuck();
-    }));
     document.getElementById('duck-period').addEventListener('change', e => {
       if (state.duckType === 'season') state.duckSeason = +e.target.value; else state.duckMonth = +e.target.value;
       renderDuck();
     });
     fillDuckPeriod();
-    document.querySelectorAll('input[name=ps]').forEach(r => r.addEventListener('change', () => {
-      state.priceStat = r.value; renderPriceTod();
-    }));
-    document.querySelectorAll('input[name=pp]').forEach(r => r.addEventListener('change', () => {
-      state.priceType = r.value; fillPeriod('price-period', pricePeriod()); renderPriceTod();
-    }));
     document.getElementById('price-period').addEventListener('change', e => {
       if (state.priceType === 'season') state.priceSeason = +e.target.value; else state.priceMonth = +e.target.value;
       renderPriceTod();
@@ -722,35 +620,26 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
 
     const focus = document.getElementById('focus');
     focus.innerHTML = D.months.map((_, i) => i).reverse().map(i => `<option value="${i}">${label(i)}</option>`).join('');
-    focus.value = String(state.focus);
-    focus.addEventListener('change', () => { state.focus = +focus.value; fillCmp(); renderMix(); renderFocus(); });
-    document.getElementById('cmp').addEventListener('change', e => { state.cmp = +e.target.value; renderFocus(); });
     fillCmp();
+    // radio groups by name, selects by id; each change redraws only what it touches
+    const redraw = {
+      from: () => { state.from = Math.min(state.from, state.to); syncRange(); renderAll(); },
+      to: () => { state.to = Math.max(state.to, state.from); syncRange(); renderAll(); },
+      unit: () => { renderMix(); renderFocus(); }, heat: renderHeat, duck: renderDuck,
+      duckType: () => { fillDuckPeriod(); renderDuck(); }, priceStat: renderPriceTod,
+      priceType: () => { fillPeriod('price-period', pricePeriod()); renderPriceTod(); },
+      focus: () => { fillCmp(); renderMix(); renderFocus(); }, cmp: renderFocus,
+    };
+    bindControls(state, { from: 'from', to: 'to', unit: 'unit', heat: 'hm', duck: 'dm', duckType: 'dp', priceStat: 'ps', priceType: 'pp', focus: 'focus', cmp: 'cmp' },
+      { onChange: k => redraw[k]() });
 
     document.getElementById('csv').addEventListener('click', downloadCsv);
 
-    // theme: auto follows the OS; light/dark override it
-    let theme = 'auto';
-    try { theme = localStorage.getItem('ercot-theme') || 'auto'; } catch (e) {}
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const applyTheme = () => {
-      const dark = theme === 'dark' || (theme === 'auto' && mq.matches);
-      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-      renderAll();
-    };
-    document.getElementById('th-' + theme).checked = true;
-    document.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => {
-      theme = r.value;
-      try { localStorage.setItem('ercot-theme', theme); } catch (e) {}
-      applyTheme();
-    }));
-    mq.addEventListener('change', () => { if (theme === 'auto') applyTheme(); });
+    themeToggle(document.getElementById('themeSeg'), { key: 'ercot-theme', onChange: renderAll });
 
     renderStats();
     syncRange();
     renderAll();
-    // chart margins are measured from the axis labels; measure again once the web fonts arrive
-    if (document.fonts) document.fonts.ready.then(renderAll);
     // chart heights change at the phone breakpoint (.chart-box in index.html)
     window.matchMedia('(max-width: 600px)').addEventListener('change', renderAll); // Bluebonnet's --bb-plot-h-sm breakpoint
   }

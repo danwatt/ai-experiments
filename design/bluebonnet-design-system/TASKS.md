@@ -96,10 +96,17 @@ Survey: Dec 19, 2026. Line numbers drift; search for the named function.
 
 ## Tier 4: two pages each
 
-- [ ] **14. `bluebonnet-3d.js`** (stage, fly-to, dot density, palette). midterms governor and president,
+- [x] **14. `bluebonnet-3d.js`** (stage, fly-to, dot density, palette). midterms governor and president,
   about 300 shared lines.
-- [ ] **15. `bluebonnet-canvas.js`** (DPR sizing, easing, text halo, `#t=` deep link). topology-simplify
+  Done: `cameraRig(THREE, { camera, controls, stage, width, height, onFly })` (tilt/low/top presets that fit a
+  narrow stage, `fly`, `flyTo`, `tick` for the frame loop, `[data-cam]` buttons, `viewRect`), `dotTexture`,
+  `ease`; `rng` and `insideRings` in report.js. The tower meshes, GPU picking and dot generation differ
+  between the pages (counties vs precincts, a float height texture) and stay with them.
+- [x] **15. `bluebonnet-canvas.js`** (DPR sizing, easing, text halo, `#t=` deep link). topology-simplify
   and zip-radius-voronoi explainers.
+  Done: `canvasStage(canvas, { width, height, fit, extra, observe, onResize })`, `canvasColors()`,
+  `canvasFont`/`canvasText` (halo, letter spacing), `rgba`, `clamp`/`lerp`/`ramp`/`smooth`/`easeOut`/
+  `easeInOut`/`span`, and `seekFromURL(player)`. Both explainers use them; their scenes stay their own.
 - [ ] **16. MapLibre `tileMap` / `themedPaint` / `layerPopups`.** Only race-map today
   (irving-frost-marathon is generated from it). Wait for a second tile-map page.
 
@@ -114,20 +121,32 @@ Survey: Dec 19, 2026. Line numbers drift; search for the named function.
   `charts.js`); `themeToggle` in ercot-renewables; `onThemeChange` in temperature (misses the in-page
   switch); `urlState` in election-gas and midterms; `combobox` in the governor page; `sparkline` in
   hospitals; `zeroLine()` in `charts.js`; `continuous()` in texas-isd, fort-worth, tarrant-county.
+  Since done by Tier 5: themeToggle in renewables, urlState in the midterms pages, `continuous()` on the three
+  schools pages, and the renewables, patent and `charts.js` band scales (now `barChart`).
 
 ## Tier 5: page JavaScript sweep (Dec 19, 2026)
 
 Goal: page JS only parses data and sets up shared components. Ranked by lines removed and pages touched;
 line counts are estimates from a read-through. Retirement pages left out (moved to their own repo).
 
-- [ ] **20. `table()` options:** `groups` (colspan heads), `rowGroups`, `heat` columns (`--bb-heat`, `is-inv`),
+- [x] **20. `table()` options:** `groups` (colspan heads), `rowGroups`, `heat` columns (`--bb-heat`, `is-inv`),
   `transpose` (years as columns), `window` (focus rows with "⋯" gaps), `widths`. ~40 string-built tables:
   tarrant-county, texas-isd, hospitals, renewables, temperature, election-gas, patent, governor, president,
   templates. ~450 lines, 12 pages.
-- [ ] **21. Remaining raw or hand charts onto recipes:** `areaChart` (stacked area), grouped bars and value
+  Done: `groups`, `heat` columns, `window` (and `top`), `pinned` rows, `total` arrays, plus `tableHTML()` for
+  static statements (years as columns, `bb-table__sub`/`is-muted` rows, `data-src` cells). Texas ISD (heat,
+  reimbursement, drops, recapture ranks), Tarrant (county tables, district statements), hospitals (summary,
+  statement, audit), renewables (shape, months), temperature stations, governor and president counties.
+  Left: patent's styled `table.num` lists, election-gas (model-comparison run).
+- [x] **21. Remaining raw or hand charts onto recipes:** `areaChart` (stacked area), grouped bars and value
   labels on `barChart`, a "newest year heavier" emphasis on lines, hollow "preliminary" points. renewables
   (mix, focus, time, price ~200 lines), election-gas SVG chart (74), patent bars (35), `charts.js` docs (40),
   article small multiples. ~400 lines, 5 pages.
+  Done: `areaChart()`, `barChart({ group, labels })`, `lineChart({ emphasis, stroke })`, `multiples()`, and
+  `before`/`after` that take one mark or a function of the plot size. Renewables (mix, focus month, daily
+  shapes, price), patent bars, `charts.js` (lines, rain, annotations, budget, gap, capped) and the article's
+  small multiples. Left raw on purpose: the docs heatmap and projected-range demos (they show plain TanStack
+  marks); election-gas (model-comparison run). No page has hollow "preliminary" points, so none were added.
 - [x] **22. `stackedBars(el, rows, { series, share, window, tip, onPick })`** in report.js: the HTML `.bb-bars`
   stacked builder (`hbars`), rank bars, dumbbells; absorbs `niceMax` and `windowRows`. ~215 lines, 3 schools pages.
   Done: `stackedBars` (stacked, share, `variant: "dumbbell"`, `clip`, `window`, `head`, `columns`), `windowRows`,
@@ -136,29 +155,52 @@ line counts are estimates from a read-through. Retirement pages left out (moved 
   Local formatters on 14 pages (tarrant-county defines `money` three times). ~200 lines.
   Done, plus `fmt.cap`, a free unit and `zero` on `fmt.change`, `fmt.tick` using K from 1,000. Schools pages keep
   one-line `money`/`P`/`pct` names over `fmt`; election-gas left alone (a model-comparison run).
-- [ ] **24. `urlState` hash/path mode and `bind()`** to write state back to controls on load and `hashchange`.
+- [x] **24. `urlState` hash/path mode and `bind()`** to write state back to controls on load and `hashchange`.
   Hand hash code on fort-worth, tarrant-county, texas-isd, hospitals, election-gas, governor, president;
   write-back on queue and temperature. ~120 lines, 9 pages.
-- [ ] **25. Controls: `select()`, `yearPicker({ years, keys, variant })`, `tabs()`, radio `segmented`.** Hand
+  Done: `hash`, `path`, `names`, `parse`, live `state`, `write(patch)` (no notify), `bind()` for segs, radios,
+  selects, inputs and control apis. All seven pages but election-gas; hash links now also follow the back
+  button and edited hashes.
+- [x] **25. Controls: `select()`, `yearPicker({ years, keys, variant })`, `tabs()`, radio `segmented`.** Hand
   `setSeg`, year chips with arrow-key stepping (three schools pages), selects (renewables, hospitals,
   temperature, election-gas), tabs (patent, election-gas). ~190 lines, 9 pages.
+  Done as `bindControls(state, { key: control }, { onChange })` (segs, radios by group name, selects,
+  checkboxes, text inputs, control apis; `urlState.bind` uses it), `yearPicker()` (select or chips, arrow
+  keys, a changing year list) and `tabs()`. Schools pages lost `setSeg`, `seg()` and their key handlers;
+  renewables' radios and selects, patent's tabs. Hospitals' few selects stay (they read the DOM directly).
 - [x] **26. Adopt `stats`, `kvHTML`/`kvList`, `legend`, `tipHTML` where still hand-built;** add `factsHTML()`
   for `.bb-facts`, a dotted swatch and `note` on `legend`. Schools pages, renewables, hospitals,
   election-gas, queue, temperature, duck, patent, governor, president, brief. ~250 lines, 13 pages.
   Done: `factsHTML()`, `.bb-legend__swatch--dots`, `tipHTML({ sub })`, `legend()` without a color. Still
   hand-built: brief template tiles (static markup), renewables year swatches in a table cell, temperature's
   station-count legend line, the schools map tips (`trow`), Tarrant's Sankey tips (moves with #27).
-- [ ] **27. `sankey(svg, { ins, outs, format, tip })`** (the `bb-sankey__*` CSS exists): hospitals and
+- [x] **27. `sankey(svg, { ins, outs, format, tip })`** (the `bb-sankey__*` CSS exists): hospitals and
   tarrant-county. ~200 lines.
-- [ ] **28. Theme toggles:** `themeToggle`/`bluebonnet-theme.js` on renewables, duck, hospitals (inline
+  Done as `sankey(svg, { nodes, links, columns, link: "ribbon" | "stroke", labels: "stacked" | "inline",
+  minSlot, spread, align, max, fit, header, tip })` with the shared floating tip. Hospitals (two-sided ribbons,
+  now with hover tips) and Tarrant (three columns, fixed scale, federal highlight).
+- [x] **28. Theme toggles:** `themeToggle`/`bluebonnet-theme.js` on renewables, duck, hospitals (inline
   pre-paint copy), docs page; `prefToggle()` for the density switch. ~80 lines, 4 pages.
-- [ ] **29. Redraw:** `chart()` re-mounts on size change and `fonts.ready`; `onResize(fn)` for HTML views;
+  Done: `prefToggle()` (themeToggle is built on it), `isDark()`; renewables and duck share `ercot-theme` through
+  `bluebonnet-theme.js` (Auto now leaves `data-theme` off), hospitals lost its copy, the docs page uses both.
+- [x] **29. Redraw:** `chart()` re-mounts on size change and `fonts.ready`; `onResize(fn)` for HTML views;
   drop temperature's `narrow()` threading. ~50 lines, 7 pages.
-- [ ] **30. Schools map scaffolding:** `continuous()` with end tokens, log and split diverging domains; static
+  Done: `chart(el, (width) => definition, { height: (width) => … })` rebuilds past a 40px width change; every
+  chart re-mounts once when the fonts load. `onResize(fn)` on the three schools pages; temperature's charts
+  take the width, renewables lost its `fonts.ready` redraw.
+- [x] **30. Schools map scaffolding:** `continuous()` with end tokens, log and split diverging domains; static
   import of map.js instead of the lazy race-guarded one; fold tarrant's second module script in. ~90 lines.
-- [ ] **31. Small helpers:** `copyText`, `dialog`/`toast`, `downloadBlob`, `loadJSON` with a stale-response
+  Done: `continuous(domain, { from, mid, to, mix, split, log })` (also returns `ticks`); Fort Worth, Tarrant and
+  Texas ISD dropped their color functions and gradients, import map.js (and the Texas map) statically, and
+  Tarrant's federal-share map moved into the main script.
+- [x] **31. Small helpers:** `copyText`, `dialog`/`toast`, `downloadBlob`, `loadJSON` with a stale-response
   guard, `multiples(el, items)`, seeded `rng` and point-in-polygon, `figureData({ pivot })`, `fill(root,
   values)` for `[data-k]` slots, `alertHTML`, `swatchHTML`.
+  Done: `loadJSON` (once per URL, retried after a failure; temperature), `multiples` (article), `rng` and
+  `insideRings` (3D pages, ZIP explainer), `alertHTML` (hospitals flags). Skipped, each with one or no
+  Bluebonnet user: `copyText` (docs only), `dialog`/`toast` (hospitals' source dialog is its own), `downloadBlob`
+  (judicial rolloff doesn't load Bluebonnet), `fill()` (patent's one-line `setK`), `figureData({ pivot })` and
+  `swatchHTML` (legends are static markup).
 - Also: tarrant-county's schools view (~340 lines) is a near copy of fort-worth; after 22–26 a shared
   schools-explorer module would remove the rest. Items 14 and 15 (3D, canvas) are ~600 and ~250 lines.
 

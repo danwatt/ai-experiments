@@ -11,10 +11,12 @@ type AxisArg = Scale | ((ctx: { width: number; height: number }) => Scale);
 
 // ---------- mounting ----------
 
-/** Mount a chart into el (or the element with that id), destroying the one already there. null clears. */
-export declare function chart(el: HTMLElement | string, definition: Definition | null, opts?: {
+/** Mount a chart into el (or the element with that id), destroying the one already there. null clears.
+ *  A definition or height given as a function of el's width is rebuilt when that width changes by over 40px;
+ *  every chart is mounted again once the web fonts load. */
+export declare function chart(el: HTMLElement | string, definition: Definition | ((width: number) => Definition) | null, opts?: {
   /** Default: el's own height (--bb-plot-h), then 300. */
-  height?: number;
+  height?: number | ((width: number) => number);
   /** aria-label; default el's data-label. */
   label?: string;
   /** idPrefix; default el.id. */
@@ -65,10 +67,12 @@ export declare function hatch(color?: string, id?: string): string;
 
 // ---------- recipes (each returns a chart definition for chart()) ----------
 
+/** Marks, or a function of the plot size for marks that need it (badges, labels placed in pixels). */
+export type MarkArg = Mark | Mark[] | ((size: { width: number; height: number }) => Mark | Mark[]);
 export interface RecipeOptions {
   tip?: unknown;
-  before?: Mark[];
-  after?: Mark[];
+  before?: MarkArg | MarkArg[];
+  after?: MarkArg | MarkArg[];
   margin?: { top?: number; right?: number; bottom?: number; left?: number };
   theme?: unknown;
   /** TanStack focus mode; the recipe picks one by default. */
@@ -88,6 +92,22 @@ export declare function lineChart<R>(rows: R[], opts?: RecipeOptions & {
   crosshair?: boolean;
   points?: boolean;
   strokeWidth?: number;
+  /** One line's color; chart-1 when there is no z. */
+  stroke?: string;
+  /** A z value drawn on top, a pixel heavier (the newest year). */
+  emphasis?: string | number;
+  xAxis?: AxisArg;
+  yAxis?: AxisArg;
+}): Definition;
+/** Stacked areas by z (bottom first in stack order), with a crosshair and a group tooltip. */
+export declare function areaChart<R>(rows: R[], opts?: RecipeOptions & {
+  x?: string; y?: string; z?: string;
+  /** true, the series order, or false to overlap. */
+  stack?: boolean | string[];
+  offset?: string;
+  color?: ColorMap;
+  fillOpacity?: number; stroke?: string; strokeWidth?: number;
+  crosshair?: boolean;
   xAxis?: AxisArg;
   yAxis?: AxisArg;
 }): Definition;
@@ -107,7 +127,21 @@ export declare function barChart<R>(rows: R[], opts?: RecipeOptions & {
   valueAxis?: Scale;
   bandAxis?: AxisArg;
   zero?: boolean;
+  /** z series side by side in each band: true, or the padding between them. */
+  group?: boolean | number;
+  /** Values at the bar ends. */
+  labels?: ((value: number, row: R) => string) | { format: (value: number, row: R) => string; filter?: (row: R) => boolean; fontSize?: number; fontWeight?: number };
 }): Definition;
+/** Small multiples: one titled .bb-multiples__item and chart per item in el. Returns the chart handles. */
+export declare function multiples<T>(el: string | HTMLElement, items: T[], opts: {
+  definition: (item: T, index: number) => Definition;
+  title?: (item: T, index: number) => string;
+  note?: (item: T, index: number) => string;
+  focus?: (item: T, index: number) => boolean;
+  label?: (item: T, index: number) => string;
+  height?: number;
+  id?: string;
+}): unknown[];
 // ---------- series-shaped data ----------
 
 export interface Series {

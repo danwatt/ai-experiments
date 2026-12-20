@@ -1,7 +1,7 @@
 import { terms, link, figure, search as chainSearch } from "./codec/linktext.js";
 import { PagedText } from "./codec/pagedreader.js";
 import { STOP } from "./codec/stopwords.js";
-import { esc } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { esc, tabs } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const num = (n) => n.toLocaleString("en-US");  // keeps decimals, unlike fmt.num
@@ -128,13 +128,7 @@ function trace(p, mode) {
 function initFig() {
   $("#fig-input").value = PATENT_TEXT;
   renderFig();
-  document.querySelectorAll(".fig-tabs button").forEach((b) =>
-    b.addEventListener("click", () => {
-      document.querySelectorAll(".fig-tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
-      F.fig = +b.dataset.fig;
-      clearMarks();
-      renderFig();
-    }));
+  tabs(document.querySelector(".fig-tabs"), { onChange: (v) => { F.fig = +v; clearMarks(); renderFig(); } });
   $("#fig").addEventListener("click", (e) => {
     const tok = e.target.closest(".tok");
     if (tok) return trace(+tok.dataset.p, "read");
@@ -474,35 +468,21 @@ const KIND_COLORS = ["var(--chart-focus)", "var(--chart-1)", "var(--chart-contex
 const drawSizes = (rows) => drawBars("#chart-sizes", rows, { height: 500, aria: "Compressed size of the KJV by method", id: "sizes" });
 
 async function drawBars(sel, rows, { height, aria, id }) {
-  const { barX, defineChart, mountChart, text } = await import("@tanstack/charts");
-  const { scaleBand } = await import("@tanstack/charts/scales/band");
-  const { scaleLinear } = await import("@tanstack/charts/scales/linear");
-  const { tooltip } = await import("@tanstack/charts/tooltip");
+  const { barChart, chart, valueAxis } = await import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js");
   const kinds = KINDS.filter((k) => rows.some((r) => r.kind === k));
-  const colors = kinds.map((k) => KIND_COLORS[KINDS.indexOf(k)]);
+  const color = { domain: kinds, range: kinds.map((k) => KIND_COLORS[KINDS.indexOf(k)]) };
   const el = $(sel);
   // phones: shorter margins, and only the percentage beside each bar
-  const narrow = el.clientWidth < 560;
-  const label = narrow ? "pct" : "note";
-  const definition = defineChart({
-    marks: [
-      barX(rows, { x: "bytes", y: "label", color: "kind", radius: { end: 3 } }),
-      text(rows, { x: "bytes", y: "label", text: label, anchor: "start", dx: 6, fontSize: 12, fill: "currentColor" }),
-    ],
-    scales: {
-      x: { scale: scaleLinear, nice: true, grid: true, axis: { label: "Bytes", ticks: { format: (d) => `${d / 1e6} MB`, count: narrow ? 3 : 5 } } },
-      y: { scale: () => scaleBand().domain(rows.map((r) => r.label)).padding(0.28) },
-    },
-    color: { domain: kinds, range: colors },
+  chart(el, (w, narrow = w < 560) => barChart(rows, {
+    x: "bytes", y: "label", z: "kind", horizontal: true, padding: 0.28, radius: 3, color,
+    labels: { format: (v, r) => r[narrow ? "pct" : "note"], fontWeight: 400 },
+    valueAxis: valueAxis({ label: "Bytes", format: (d) => `${d / 1e6} MB`, count: narrow ? 3 : 5 }),
     margin: narrow ? { left: 150, right: 52 } : { left: 200, right: 120 },
-    tooltip,
-  });
-  el.textContent = "";
-  mountChart(el, { definition, height, ariaLabel: aria, idPrefix: id });
-  const legend = document.createElement("p");
-  legend.className = "muted";
-  legend.innerHTML = kinds.map((k, i) => `<span style="color:${colors[i]}">■</span> ${k}`).join(" &nbsp; ");
-  el.after(legend);
+  }), { height, label: aria, id });
+  // this page loads Bluebonnet's tokens, not its components: a plain key in the page's own style
+  const key = Object.assign(document.createElement("p"), { className: "muted" });
+  key.innerHTML = kinds.map((k, i) => `<span style="color:${color.range[i]}">■</span> ${k}`).join(" &nbsp; ");
+  el.after(key);
 }
 
 function barRows(rows, plain) {

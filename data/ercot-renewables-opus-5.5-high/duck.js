@@ -1,4 +1,4 @@
-import { player, fmt } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+import { player, fmt, themeToggle } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
 import { legend as legendList } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
 
 (function () {
@@ -449,22 +449,8 @@ import { legend as legendList } from '../../design/bluebonnet-design-system/dist
 
   new ResizeObserver(() => { if (D) redraw(); }).observe(svg.node());
 
-  // theme: auto follows the OS; light/dark override it (shared with the explorer page)
-  let theme = 'auto';
-  try { theme = localStorage.getItem('ercot-theme') || 'auto'; } catch (e) {}
-  const mq = window.matchMedia('(prefers-color-scheme: dark)');
-  const applyTheme = () => {
-    const dark = theme === 'dark' || (theme === 'auto' && mq.matches);
-      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    if (D) redraw();
-  };
-  document.getElementById('th-' + theme).checked = true;
-  document.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => {
-    theme = r.value;
-    try { localStorage.setItem('ercot-theme', theme); } catch (e) {}
-    applyTheme();
-  }));
-  mq.addEventListener('change', () => { if (theme === 'auto') applyTheme(); });
+  // the same saved choice as the explorer page
+  themeToggle(document.getElementById('themeSeg'), { key: 'ercot-theme', onChange: () => { if (D) redraw(); } });
 
   legend();
   load('spring');

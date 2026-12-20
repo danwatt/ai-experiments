@@ -1,7 +1,7 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
    and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
 import { bins, choropleth, continuous, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
-import { fmt, heatStrip, stats, kvHTML, segmented, sourceCells, table, themeToggle, tipHTML, esc } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { alertHTML, fmt, heatStrip, sankey, stats, tableHTML, urlState, kvHTML, segmented, sourceCells, table, themeToggle, tipHTML, esc } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
 import { barY, defineChart, dot, stack } from "@tanstack/charts";
 import { robustDomain, theme as chartTheme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
@@ -41,7 +41,8 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
 
   // ---------- sources: every table cell that can be traced gets data-src, and hovering it shows where the number is ----------
   const SRC = [];
-  const srcOf = spec => spec ? ` data-src="${SRC.push(spec) - 1}"` : "";
+  const srcIndex = spec => spec ? SRC.push(spec) - 1 : null;
+  const srcOf = spec => spec ? ` data-src="${srcIndex(spec)}"` : "";
   const td = (html, spec, extra) => `<td class="bb-num"${extra || ""}${srcOf(spec)}>${html}</td>`;
   const fmtDate = fmt.date;
   const dollars = v => fmt.money(v, { compact: false });
@@ -204,11 +205,7 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
   }
 
   // ---------- detail ----------
-  const ICON = {
-    info: "M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 4.2a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2ZM11.2 14H8.8v-1.4h.6V10h-.6V8.8h1.8v3.8h.6Z",
-    warning: "M10 2.2 1.6 17h16.8ZM10.9 14.6H9.1v-1.8h1.8Zm0-3H9.1V7.4h1.8Z",
-  };
-  const alertBox = (tone, title, body) => `<div class="bb-alert bb-alert--${tone} flag" role="note"><svg class="bb-alert__icon" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="${ICON[tone]}"/></svg><div><p class="bb-alert__title">${title}</p><div class="bb-alert__body">${body}</div></div></div>`;
+  const alertBox = (tone, title, body) => alertHTML({ tone, title, body, className: "flag" });
   const pick = document.getElementById("pick");
   let current = "450039";
   function fillPicker() {
@@ -220,7 +217,7 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
   function openDetail(id, scroll) {
     current = id;
     pick.value = id;
-    try { history.replaceState(null, "", "#h=" + id); } catch (e) {}
+    url.write({ h: id });
     renderDetail();
     if (scroll) document.getElementById("detail").scrollIntoView({ block: "start" });
   }
@@ -310,9 +307,10 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
       ["Discharges", y => y.dis != null ? y.dis.toLocaleString() : "–", c("dis")],
     ];
     const ys = YEARS.map(fy => yearOf(h, fy));
-    const head = `<tr><th scope="col">$ millions</th>${YEARS.map((fy, i) => `<th scope="col" class="bb-num">FY${fy}${partial(ys[i]) ? "*" : ""}</th>`).join("")}</tr>`;
-    const body = rows.filter(([l]) => !l.startsWith("  ") || ys.some(y => y && y.tax != null)).map(([l, f, sf]) => `<tr><th scope="row" style="white-space:nowrap;${l.startsWith("  ") ? "padding-left:28px;font-weight:400;color:var(--ink-muted)" : ""}">${l.trim()}</th>${ys.map(y => y ? td(f(y), sf(y)) : td("–")).join("")}</tr>`).join("");
-    document.getElementById("dTable").innerHTML = `<table class="bb-table"><thead>${head}</thead><tbody>${body}</tbody></table>` +
+    const cell = (y, f, sf) => y ? { html: f(y), src: srcIndex(sf(y)) } : null;
+    const tableRows = rows.filter(([l]) => !l.startsWith("  ") || ys.some(y => y && y.tax != null))
+      .map(([l, f, sf]) => ({ cls: l.startsWith("  ") ? "bb-table__sub" : "", cells: [l.trim(), ...ys.map(y => cell(y, f, sf))] }));
+    document.getElementById("dTable").innerHTML = tableHTML(["$ millions", ...YEARS.map((fy, i) => `FY${fy}${partial(ys[i]) ? "*" : ""}`)], tableRows, { rowHeader: true, className: "bb-table--nowrap" }) +
       (ys.some(partial) ? `<p class="bb-chart__note">* Short reporting period, see the note above.</p>` : "");
     document.querySelectorAll("#dTable tbody tr").forEach(tr => tr.style.cursor = "default");
   }
@@ -341,10 +339,9 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
       ["Change in net position", a => `<b class="${a.chg < 0 ? "bb-neg" : ""}">${mil(a.chg)}</b>`, "chg"],
       ["Capital spending (cash)", a => mil(a.capex), "capex"],
     ];
-    const head = `<tr><th scope="col">$ millions</th>${YEARS.map((fy, i) => `<th scope="col" class="bb-num">FY${fy}${ys[i] && ys[i].months ? "*" : ""}</th>`).join("")}</tr>`;
-    const body = rows.map(([l, f, k]) => `<tr><th scope="row" style="white-space:nowrap">${l}</th>${ys.map((a, i) => a ? td(f(a), auditSrc(h, YEARS[i], k)) : td("–")).join("")}</tr>`).join("") +
-      `<tr><th scope="row" style="white-space:nowrap;font-weight:400;color:var(--ink-muted)">Cost report net income, for comparison</th>${cr.map(y => y ? td(mil(y.net), cmsSrc(h, y, "net"), ' style="color:var(--ink-muted)"') : td("–")).join("")}</tr>`;
-    document.getElementById("auditTable").innerHTML = `<table class="bb-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    const auditRows = rows.map(([l, f, k]) => [l, ...ys.map((a, i) => a ? { html: f(a), src: srcIndex(auditSrc(h, YEARS[i], k)) } : null)])
+      .concat([{ cls: "is-muted bb-table__sub", cells: ["Cost report net income, for comparison", ...cr.map(y => y ? { html: mil(y.net), src: srcIndex(cmsSrc(h, y, "net")) } : null)] }]);
+    document.getElementById("auditTable").innerHTML = tableHTML(["$ millions", ...YEARS.map((fy, i) => `FY${fy}${ys[i] && ys[i].months ? "*" : ""}`)], auditRows, { rowHeader: true, className: "bb-table--nowrap" });
     const src = Object.entries(A.sources).map(([k, u]) => `<a href="${esc(u)}">${esc(k)}</a>`).join(", ");
     document.getElementById("auditNote").innerHTML = esc(A.notes) + (ys.some(a => a && a.months) ? " * Short period." : "") + " Audited statements: " + src + ".";
   }
@@ -377,7 +374,6 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
     }));
   }
   // ---------- Sankey: one audited year, sources -> system -> uses ----------
-  const SVGNS = "http://www.w3.org/2000/svg";
   const yearSel = document.getElementById("sankeyYear");
   let sankeyFy = null;
   yearSel.addEventListener("change", () => { sankeyFy = yearSel.value; drawSankey(); });
@@ -414,54 +410,20 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
     yearSel.value = sankeyFy;
     const a = h.audit.years[sankeyFy], { ins, outs } = sankeyFlows(a);
     const total = ins.reduce((t, f) => t + f[1], 0), totalOut = outs.reduce((t, f) => t + f[1], 0);
-    const W = 900, top = 34, H = 430, nodeW = 14, gap = 12, xL = 210, xC = 443, xR = 676;
-    // Every node gets a slot at least MIN tall so its two-line label sits beside it; shrink the scale until both sides fit.
-    const MIN = 24, avail = H - top - 10;
-    const need = (flows, kk) => flows.reduce((t, f) => t + Math.max(f[1] * kk, MIN), 0) + gap * (flows.length - 1);
-    let k = (avail - gap * (Math.max(ins.length, outs.length) - 1)) / total;
-    while (k > 0 && Math.max(need(ins, k), need(outs, k)) > avail) k *= 0.97;
-    const ch = total * k, cy = top + (H - top - 10 - ch) / 2;
-    const el = (tag, attrs, text) => { const e = document.createElementNS(SVGNS, tag); for (const [kk, v] of Object.entries(attrs)) e.setAttribute(kk, v); if (text != null) e.textContent = text; return e; };
-    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    [...svg.querySelectorAll(":scope > :not(title)")].forEach(e => e.remove());
     document.getElementById("sankeyTitle").textContent = `${h.name}, FY${sankeyFy}: ${money(total)} came in and went out. ` +
       ins.map(f => f[0] + " " + money(f[1])).join(", ") + ". Uses: " + outs.map(f => f[0] + " " + money(f[1])).join(", ") + ".";
-    const ribbon = (x0, y0a, y0b, x1, y1a, y1b, fill, op, tip) => {
-      const m = (x0 + x1) / 2;
-      const p = el("path", { class: "bb-sankey__flow", d: `M${x0},${y0a}C${m},${y0a} ${m},${y1a} ${x1},${y1a}L${x1},${y1b}C${m},${y1b} ${m},${y0b} ${x0},${y0b}Z`, style: `fill:${fill}` });
-      if (op) p.style.fillOpacity = (0.42 * op).toFixed(2);
-      p.appendChild(el("title", {}, tip)); svg.appendChild(p);
-    };
-    const side = (flows, x, isIn) => {
-      // slot = max(height, MIN); the bar sits in the middle of its slot, the label at the slot's center
-      const extra = Math.max(0, Math.min(36, (avail - need(flows, k)) / Math.max(flows.length - 1, 1)));
-      let y = top, cyRun = cy;
-      const nodes = flows.map(f => {
-        const hh = Math.max(f[1] * k, 1.5), slot = Math.max(f[1] * k, MIN);
-        const nd = { f, y: y + (slot - hh) / 2, h: hh, mid: y + slot / 2, cy: cyRun };
-        y += slot + gap + extra; cyRun += f[1] * k; return nd;
-      });
-      const shift = (top + avail - (y - gap - extra)) / 2;
-      nodes.forEach(nd => { nd.y += shift; nd.mid += shift; });
-      nodes.forEach(nd => {
-        const [name, v, color, tip, op] = nd.f;
-        const t = `${name}: ${money(v)} (${pct(v / total)}). ${tip}.`;
-        if (isIn) ribbon(x + nodeW, nd.y, nd.y + nd.h, xC, nd.cy, nd.cy + v * k, color, op, t);
-        else ribbon(xC + nodeW, nd.cy, nd.cy + v * k, x, nd.y, nd.y + nd.h, color, op, t);
-        const r = el("rect", { x, y: nd.y, width: nodeW, height: nd.h, rx: 2, style: `fill:${color}` + (op ? `;fill-opacity:${op}` : "") });
-        r.appendChild(el("title", {}, t)); svg.appendChild(r);
-      });
-      const ly = nodes.map(nd => nd.mid);
-      nodes.forEach((nd, i) => {
-        const [name, v] = nd.f, tx = isIn ? x - 8 : x + nodeW + 8, anchor = isIn ? "end" : "start";
-        svg.appendChild(el("text", { x: tx, y: ly[i] - 2, "text-anchor": anchor, class: "bb-sankey__label" }, name));
-        svg.appendChild(el("text", { x: tx, y: ly[i] + 13, "text-anchor": anchor, class: "bb-sankey__value" }, `${money(v)} · ${pct(v / total)}`));
-      });
-    };
-    side(ins, xL, true);
-    side(outs, xR, false);
-    svg.appendChild(el("rect", { x: xC, y: cy, width: nodeW, height: ch, rx: 2, style: "fill:var(--ink-muted)" }));
-    svg.appendChild(el("text", { x: xC + nodeW / 2, y: 16, "text-anchor": "middle", class: "bb-sankey__total" }, money(total) + " in · " + money(totalOut) + " out"));
+    // [name, value, color, note, opacity] in and out of one center node
+    const node = (side, col) => side.map(([label, v, color, note, opacity], i) => ({ id: `${col}-${i}`, col, label, color, opacity, note }));
+    const inN = node(ins, 0), outN = node(outs, 2);
+    sankey(svg, {
+      width: 900, height: 430, columns: [210, 443, 676], minSlot: 24, spread: 36, align: "center",
+      header: money(total) + " in · " + money(totalOut) + " out",
+      nodes: [...inN, { id: "sys", col: 1, label: null }, ...outN],
+      links: [...inN.map((n, i) => ({ source: n.id, target: "sys", value: ins[i][1], opacity: n.opacity })),
+        ...outN.map((n, i) => ({ source: "sys", target: n.id, value: outs[i][1], color: n.color }))],
+      value: n => `${money(n.value)} · ${pct(n.share)}`,
+      tip: d => { const n = d.link ? (d.source.col === 0 ? d.source : d.target) : d; return n.note ? tipHTML({ title: esc(n.label), value: money(n.value), sub: pct(n.value / total), lines: [esc(n.note)] }) : ""; },
+    });
     const sal = a.expSal / a.opExp;
     const lumped = { "450289": +sankeyFy < 2022, "450213": true, "450686": true }[h.id];
     document.getElementById("sankeyNote").textContent =
@@ -473,22 +435,28 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
       "Hover a band for detail.";
   }
 
+  let auditTable;
   function auditSummary() {
     const sys = BIG6.map(id => byId[id]).filter(h => h.audit);
     const sum = (h, k) => Object.values(h.audit.years).reduce((t, a) => t + (a[k] || 0), 0);
     const yrs = h => Object.keys(h.audit.years).sort();
-    const cell = (v, spec) => td(`<span class="${v < 0 ? "bb-neg" : ""}">${money(v)}</span>`, spec);
-    const head = `<tr><th scope="col">System</th><th scope="col" class="bb-num">Operating result</th><th scope="col" class="bb-num">Property tax</th><th scope="col" class="bb-num">Investment return</th><th scope="col" class="bb-num">Change in net position</th><th scope="col" class="bb-num">Capital spending</th><th scope="col" class="bb-num">Years</th><th scope="col" class="bb-num">Operating result</th><th scope="col" class="bb-num">Property tax</th><th scope="col" class="bb-num">Change in net position</th></tr>`;
-    const body = sys.map(h => {
-      const a = auditYear(h, D.last) || {}, y = yrs(h);
-      return `<tr data-id="${h.id}" tabindex="0"><td><b>${esc(h.name)}</b><span class="bb-subline">${esc(h.audit.entity.split(" d/b/a")[0])}</span></td>${["opInc", "tax", "invest", "chg", "capex"].map(k => cell(a[k], auditSrc(h, D.last, k))).join("")}<td class="bb-num">FY${y[0].slice(2)}–${y[y.length - 1].slice(2)}</td>${["opInc", "tax", "chg"].map(k => cell(sum(h, k), auditSrc(h, y, k))).join("")}</tr>`;
-    }).join("");
-    const el = document.getElementById("auditSummary");
-    el.innerHTML = `<table class="bb-table bb-table--rows bb-table--sticky bb-table--wraphead audit-table" style="--bb-th-min:5rem"><thead><tr><th></th><th colspan="5" scope="colgroup" class="bb-num">FY${D.last}</th><th colspan="4" scope="colgroup" class="bb-num">All audited years</th></tr>${head}</thead><tbody>${body}</tbody></table>`;
-    el.querySelectorAll("tbody tr").forEach(tr => {
-      tr.addEventListener("click", () => openDetail(tr.dataset.id, true));
-      tr.addEventListener("keydown", e => { if (e.key === "Enter") openDetail(tr.dataset.id, true); });
+    const neg = v => v < 0 ? "bb-neg" : "";
+    const last = k => ({ key: "l" + k, value: h => (auditYear(h, D.last) || {})[k], format: v => money(v), cls: neg, src: h => srcIndex(auditSrc(h, D.last, k)) });
+    const all = k => ({ key: "a" + k, value: h => sum(h, k), format: v => money(v), cls: neg, src: h => srcIndex(auditSrc(h, yrs(h), k)) });
+    auditTable ??= table(document.getElementById("auditSummary"), {
+      className: "bb-table--sticky bb-table--wraphead audit-table", labels: false,
+      groups: [{ label: "" }, { label: `FY${D.last}`, span: 5 }, { label: "All audited years", span: 4 }],
+      columns: [
+        { key: "name", label: "System", text: true, cell: h => `<b>${esc(h.name)}</b><span class="bb-subline">${esc(h.audit.entity.split(" d/b/a")[0])}</span>` },
+        { ...last("opInc"), label: "Operating result" }, { ...last("tax"), label: "Property tax" }, { ...last("invest"), label: "Investment return" },
+        { ...last("chg"), label: "Change in net position" }, { ...last("capex"), label: "Capital spending" },
+        { key: "years", label: "Years", value: h => { const y = yrs(h); return `FY${y[0].slice(2)}–${y[y.length - 1].slice(2)}`; }, text: false },
+        { ...all("opInc"), label: "Operating result" }, { ...all("tax"), label: "Property tax" }, { ...all("chg"), label: "Change in net position" },
+      ],
+      rowId: h => h.id, onRow: h => openDetail(h.id, true),
     });
+    auditTable.el.style.setProperty("--bb-th-min", "5rem");
+    auditTable.update(sys);
     document.querySelectorAll(".auditLast").forEach(e => e.textContent = D.last);
     auditStrip();
   }
@@ -700,8 +668,9 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
   tiles();
   grid6();
   fillPicker();
-  const m = location.hash.match(/h=(\d+)/);
-  if (m && byId[m[1]]) current = m[1];
+  const url = urlState({ h: "" }, { hash: true }); // #h=450015
+  if (byId[url.state.h]) current = url.state.h;
+  url.subscribe(({ h }) => { if (byId[h] && h !== current) openDetail(h, true); });
   pick.value = current;
   drawGrid6();
   drawMap();

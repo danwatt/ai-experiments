@@ -1,7 +1,8 @@
 // Within 10 miles: narrated motion graphic on ZIP code radius search and Voronoi cells.
 // Every frame is drawn from the clock alone (render(t)), so seeking and scrubbing just work.
 // Scene timing comes from narration.js (sentence start/end times measured from the rendered audio).
-import { themeToggle, player } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+import { themeToggle, player, rng } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+import { canvasColors, canvasFont, canvasStage, canvasText, clamp, easeInOut, easeOut, lerp, ramp, rgba, seekFromURL, span } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-canvas.js';
 
 (() => {
   'use strict';
@@ -13,15 +14,7 @@ import { themeToggle, player } from '../../design/bluebonnet-design-system/dist/
   const SEARCH = [27, 19];
   const DOWNTOWN = [31, 17];
 
-  function mulberry32(a) {
-    return function () {
-      a |= 0; a = a + 0x6D2B79F5 | 0;
-      let t = Math.imul(a ^ a >>> 15, 1 | a);
-      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-      return ((t ^ t >>> 14) >>> 0) / 4294967296;
-    };
-  }
-  const rnd = mulberry32(20261112);
+  const rnd = rng(20261112);
   const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
   const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
@@ -199,52 +192,24 @@ import { themeToggle, player } from '../../design/bluebonnet-design-system/dist/
   const storesInCircle = stores.filter((p) => dist(p, SEARCH) <= R).length;
 
   // ---------------------------------------------------------------- canvas, colors, helpers
-  const cv = $('cv'), ctx = cv.getContext('2d');
-  let cw = 0, ch = 0, dpr = 1, sc = 1, ox = 0, oy = 0, u = 1;
-  const X = (x) => ox + x * sc, Y = (y) => oy + y * sc;
+  // the stage keeps the canvas at the screen's pixel density and fits the 64 × 36 world in it; u scales text and
+  // strokes with the stage width
+  let p = null, cw = 0, ch = 0, sc = 1, u = 1;
+  const sync = (st) => { cw = st.w; ch = st.h; sc = st.scale; u = Math.max(cw / 1000, 0.62); };
+  const stage = canvasStage($('cv'), { width: W, height: H, observe: $('stage'), onResize: (st) => { sync(st); p?.draw(); } });
+  const ctx = stage.ctx, X = stage.X, Y = stage.Y;
+  sync(stage);
 
-  const C = {};
-  function readColors() {
-    const cs = getComputedStyle(document.documentElement);
-    const g = (n) => cs.getPropertyValue('--' + n).trim();
-    Object.assign(C, {
-      surface: g('surface'), raised: g('surface-raised'), sunken: g('surface-sunken'), line: g('line'), lineStrong: g('line-strong'),
-      ink: g('ink'), muted: g('ink-muted'), blue: g('bluebonnet'), blueSoft: g('bluebonnet-soft'), paint: g('paintbrush'),
-      fire: g('firewheel'), onFire: g('on-firewheel'), wine: g('winecup'), onBlue: g('on-bluebonnet'),
-    });
-    C.dark = cs.getPropertyValue('color-scheme').trim() === 'dark';
-  }
-  function rgba(hex, a) {
-    let h = hex.replace('#', '');
-    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
-    const n = parseInt(h, 16);
-    return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${Math.max(0, Math.min(1, a))})`;
-  }
+  const C = canvasColors();
+  const readColors = () => canvasColors(C);
 
-  const clamp01 = (v) => Math.max(0, Math.min(1, v));
-  const ramp = (s, a, b) => clamp01((s - a) / (b - a));
-  const easeIO = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
-  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-  const ep = (s, a, b) => easeIO(ramp(s, a, b));
+  const clamp01 = clamp;
+  const ep = (s, a, b) => span(s, a, b, easeInOut);
   const pop = (s, a, dur = 0.35) => { const t = ramp(s, a, a + dur); return t <= 0 ? 0 : 1 + 0.25 * Math.sin(t * Math.PI) * (1 - t) + (easeOut(t) - 1); };
-  const lerp = (a, b, t) => a + (b - a) * t;
 
   // Canvas text uses Bluebonnet's font tokens: labels in --font-ui, titles in --font-display.
-  const tok = (name, fallback) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-  const FAM = {
-    body: tok('--font-ui', 'system-ui, sans-serif'),
-    mono: tok('--font-mono', 'ui-monospace, Menlo, monospace'),
-    display: tok('--font-display', 'Georgia, serif'),
-  };
-  function font(size, weight = 400, fam = 'body') { ctx.font = `${weight} ${size * u}px ${FAM[fam]}`; }
-  function text(s, x, y, o = {}) {
-    font(o.size || 13, o.weight || 400, o.fam || 'body');
-    ctx.fillStyle = o.color || C.ink;
-    ctx.textAlign = o.align || 'left';
-    ctx.textBaseline = o.base || 'alphabetic';
-    if (o.halo) { ctx.lineWidth = 4 * u; ctx.strokeStyle = o.halo; ctx.lineJoin = 'round'; ctx.strokeText(s, x, y); }
-    ctx.fillText(s, x, y);
-  }
+  const font = (size, weight = 400, fam = 'body') => canvasFont(ctx, size * u, weight, fam);
+  const text = (s, x, y, o = {}) => canvasText(ctx, s, x, y, { ...o, size: (o.size || 13) * u, haloWidth: 4 * u });
   function polyPath(poly) {
     ctx.beginPath();
     poly.forEach((p, k) => (k ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))));
@@ -722,7 +687,7 @@ import { themeToggle, player } from '../../design/bluebonnet-design-system/dist/
     const hold = 0.7, move = 1.5, seg = hold + move;
     const k = Math.floor(t / seg), f = t - k * seg;
     const a = probePath[Math.min(k, probePath.length - 1)], b = probePath[Math.min(k + 1, probePath.length - 1)];
-    const e = f < move ? easeIO(f / move) : 1;
+    const e = f < move ? easeInOut(f / move) : 1;
     return k >= probePath.length - 1 ? a : [lerp(a[0], b[0], e), lerp(a[1], b[1], e)];
   }
   S.reverse = (s, d, L, E) => {
@@ -917,25 +882,14 @@ import { themeToggle, player } from '../../design/bluebonnet-design-system/dist/
 
   function render(t, sc) {
     if (!cw) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0);
     ctx.globalAlpha = 1;
     sc.draw(t, sc.dur, sc.L, sc.E);
   }
 
-  function resize() {
-    const r = cv.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cw = r.width; ch = r.height;
-    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
-    sc = Math.min(cw / W, ch / H); ox = (cw - W * sc) / 2; oy = (ch - H * sc) / 2;
-    u = Math.max(cw / 1000, 0.62);
-    p.draw(); // only called once the player exists
-  }
-
   // ---------------------------------------------------------------- playback
-  readColors();
   const start = $('start'), classify = scenes.find((x) => x.id === 'classify');
-  const p = player(document.querySelector('.bb-player'), {
+  p = player(document.querySelector('.bb-player'), {
     scenes, render, audio: $('audio'), duration: N.duration, drift: 0.12,
     poster: classify.start + classify.dur - 0.6, // the stage before the first play
     idle: 'Press play to start.', step: 5,
@@ -952,14 +906,10 @@ import { themeToggle, player } from '../../design/bluebonnet-design-system/dist/
   themeToggle($('themeSeg'), { key: 'zipvor-theme', onChange: () => { readColors(); p.draw(); } });
 
   $('voice').textContent = N.voice;
-  new ResizeObserver(resize).observe($('stage'));
-  if (document.fonts) document.fonts.ready.then(() => p.draw());
-  resize();
+  p.draw();
 
   // deep link: #t=95 opens paused at 1:35; ?frame shows only the stage (for thumbnails)
-  const m = /t=([\d.]+)/.exec(location.hash);
-  if (m) p.seek(parseFloat(m[1]));
-  if (/[?&]frame/.test(location.search)) document.documentElement.classList.add('frame-only');
+  seekFromURL(p);
 
   // debug hook for screenshots: window.__seek(seconds)
   window.__seek = (v) => p.seek(v);

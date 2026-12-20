@@ -66,22 +66,22 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-control">
     <span class="bb-control__label">Compare with</span>
     <div class="bb-seg" id="peerSeg">
-      <button data-v="county" aria-pressed="false">County</button>
-      <button data-v="region" aria-pressed="true">Region</button>
-      <button data-v="size" aria-pressed="false">Similar size</button>
-      <button data-v="state" aria-pressed="false">Texas</button>
+      <button data-value="county">County</button>
+      <button data-value="region">Region</button>
+      <button data-value="size">Similar size</button>
+      <button data-value="state">Texas</button>
     </div>
   </div>
   <div class="bb-control">
     <span class="bb-control__label">Dollars</span>
     <div class="row">
       <div class="bb-seg" id="dollarSeg">
-        <button data-v="nominal" aria-pressed="true">Nominal</button>
-        <button data-v="real" aria-pressed="false" title="Adjusted with CPI-U to fiscal 2026 dollars">2026 $</button>
+        <button data-value="nominal">Nominal</button>
+        <button data-value="real" title="Adjusted with CPI-U to fiscal 2026 dollars">2026 $</button>
       </div>
       <div class="bb-seg" id="basisSeg">
-        <button data-v="pupil" aria-pressed="true">Per student</button>
-        <button data-v="total" aria-pressed="false">Total</button>
+        <button data-value="pupil">Per student</button>
+        <button data-value="total">Total</button>
       </div>
     </div>
   </div>
@@ -97,9 +97,9 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-panel__dek" id="trendSub"></div>
   <div class="row small" style="margin-bottom:6px">
     <div class="bb-seg" id="scopeSeg">
-      <button data-v="state" aria-pressed="true">Texas</button>
-      <button data-v="group" aria-pressed="false" id="scopeGroupBtn">Peer group</button>
-      <button data-v="focus" aria-pressed="false" id="scopeFocusBtn">District</button>
+      <button data-value="state">Texas</button>
+      <button data-value="group" id="scopeGroupBtn">Peer group</button>
+      <button data-value="focus" id="scopeFocusBtn">District</button>
     </div>
   </div>
   <div class="bb-split" style="--bb-split-min: 24rem">
@@ -150,12 +150,12 @@ p { margin: 0 0 var(--space-3); }
   <div class="bb-panel__dek" id="revSub"></div>
   <div class="row small" style="margin-bottom:6px">
     <div class="bb-seg" id="revView">
-      <button data-v="dollars" aria-pressed="true">Dollars</button>
-      <button data-v="share" aria-pressed="false">Share of revenue</button>
+      <button data-value="dollars">Dollars</button>
+      <button data-value="share">Share of revenue</button>
     </div>
     <div class="bb-seg" id="revSort">
-      <button data-v="total" aria-pressed="true">Sort by total</button>
-      <button data-v="fed" aria-pressed="false">Sort by federal share</button>
+      <button data-value="total">Sort by total</button>
+      <button data-value="fed">Sort by federal share</button>
     </div>
   </div>
   <div class="bb-legend bb-legend--inline" id="peerRevLegend"></div>
@@ -238,12 +238,12 @@ p { margin: 0 0 var(--space-3); }
   <p class="bb-chart__note" id="rcpScatterNote"></p>
   <div class="row small" style="margin:14px 0 8px">
     <div class="bb-seg" id="rcpUnit">
-      <button data-v="dist" aria-pressed="true">Districts</button>
-      <button data-v="county" aria-pressed="false">Counties</button>
+      <button data-value="dist">Districts</button>
+      <button data-value="county">Counties</button>
     </div>
     <div class="bb-seg" id="rcpBasis">
-      <button data-v="total" aria-pressed="true">Total</button>
-      <button data-v="pupil" aria-pressed="false">Per student</button>
+      <button data-value="total">Total</button>
+      <button data-value="pupil">Per student</button>
     </div>
   </div>
   <div class="bb-split" style="--bb-split-min: 24rem">
@@ -308,8 +308,10 @@ p { margin: 0 0 var(--space-3); }
 }
 </script>
 <script type="module">
+import { choropleth, continuous } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import texas from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
 import { chart, refLine, scaleLog, scaleSqrt, scatterChart, seriesLines, stackedColumns, tipRows } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
-import { clickableRows, combobox, cssVar, floatingTip, fmt, kvHTML, kvList, niceTicks, stackedBars, stats, table, themeToggle, tipHTML, tipRow, windowRows } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { clickableRows, combobox, cssVar, floatingTip, fmt, kvHTML, kvList, niceTicks, stackedBars, stats, table, themeToggle, tipHTML, tipRow, urlState, bindControls, yearPicker, onResize } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import { legend, robustDomain } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 (() => {
 const D = window.TX;
@@ -346,7 +348,8 @@ function agg(key, ids) {
 }
 const TX = agg("TX", ALLIDS); NAME.TX = "Texas";
 
-const S = { focus: "220905", peer: "region", year: Y[LI], dollars: "nominal", basis: "pupil", revView: "dollars", revSort: "total", scope: "state", metric: "fedshare", tsort: "enr", tasc: false, tfilter: "" };
+const url = urlState({ focus: "220905" }, { path: ["focus"] }); // #220905
+const S = Object.assign(url.state, { peer: "region", year: Y[LI], dollars: "nominal", basis: "pupil", revView: "dollars", revSort: "total", scope: "state", metric: "fedshare", tsort: "enr", tasc: false, tfilter: "" });
 // Sortable table headers (Bluebonnet sortHeaders); the table waits for it on a first draw.
 function peerIds(peer = S.peer, id = S.focus) {
   const f = INFO[id];
@@ -518,11 +521,9 @@ const byCounty = {};
 OPEN.forEach(id => (byCounty[INFO[id].county] ||= []).push(id));
 // County map on Bluebonnet's Texas base map (counties, Interstates and U.S. highways, cities, water).
 // TEA numbers counties alphabetically: FIPS = 48 + (2 × TEA − 1).
-const BB = "../../design/bluebonnet-design-system/dist/1.2/";
-const MAPLIB = Promise.all([import(BB + "maps/texas.js"), import(BB + "bluebonnet-map.js")]);
 const fipsOf = c => "48" + String(2 * +c - 1).padStart(3, "0");
 const teaOf = f => String((+f.slice(2) + 1) / 2).padStart(3, "0");
-let cmap = null, mapNow = null, mapWaiting = false;
+let cmap = null, mapNow = null;
 function countyTip(c) {
   const g = D.counties[c]; if (!g || !mapNow) return "";
   const { M, vals } = mapNow, ids = byCounty[c] || [];
@@ -531,19 +532,10 @@ function countyTip(c) {
 function pickCounty(c) {
   const ids = byCounty[c]; if (!ids) return;
   const big = ids.slice().sort((a, b) => (enr(b, LI) || 0) - (enr(a, LI) || 0))[0];
-  S.peer = "county"; setSeg("peerSeg", "county"); setFocus(big);
+  S.peer = "county"; setFocus(big);
 }
 function paintMap(scale, fc, legend) {
-  if (!cmap) {
-    if (!mapWaiting) {
-      mapWaiting = true;
-      MAPLIB.then(([{ default: texas }, { choropleth }]) => {
-        cmap = choropleth($("#map"), texas, { label: "Texas counties", tip: f => countyTip(teaOf(f)), onSelect: (next, f) => pickCounty(teaOf(f)) });
-        drawMap();
-      });
-    }
-    return;
-  }
+  cmap ??= choropleth($("#map"), texas, { label: "Texas counties", tip: f => countyTip(teaOf(f)), onSelect: (next, f) => pickCounty(teaOf(f)) });
   cmap.update({ value: f => mapNow.vals[teaOf(f)], scale, selected: fipsOf(fc), legend });
   cmap.map.svg.setAttribute("aria-label", `Texas counties shaded by ${mapNow.M.label}`);
 }
@@ -552,34 +544,26 @@ function drawMap() {
   const vals = Object.fromEntries(Object.keys(D.counties).map(c => [c, byCounty[c] ? M.f(byCounty[c], i) : null]));
   const vs = Object.values(vals).filter(v => v != null && isFinite(v)).sort((a, b) => a - b);
   let [lo, hi] = robustDomain(vs, { clip: [0.03, 0.97] });
-  const tr = v => M.log ? Math.log10(Math.max(1, v)) : v;
   if (M.div) {
     // scale each side on its own (90th percentile of its magnitudes), so a few extreme counties on one side
     // don't wash out the other
     const side = arr => { const a = arr.map(Math.abs).sort((x, y) => x - y); return a.length ? a[Math.floor((a.length - 1) * 0.9)] : 0; };
     hi = side(vs.filter(v => v > 0)) || 1; lo = -(side(vs.filter(v => v < 0)) || 1);
   }
-  const color = v => {
-    if (v == null || !isFinite(v)) return null;   // basemap leaves map-land: no data
-    if (M.div) {
-      const t = v >= 0 ? Math.min(1, v / hi) : Math.max(-1, v / -lo);
-      return `color-mix(in srgb, ${t < 0 ? css("--federal") : css("--local")} ${Math.round(Math.abs(t) * 85)}%, ${css("--map-mid")})`;
-    }
-    const t = Math.max(0, Math.min(1, (tr(v) - tr(lo)) / (tr(hi) - tr(lo) || 1)));
-    return `color-mix(in srgb, ${css("--heat")} ${Math.round(8 + t * 84)}%, ${css("--map-0")})`;
-  };
+  const sc = continuous([lo, hi], M.div   // no data → null: the base map's land color
+    ? { from: css("--federal"), mid: css("--map-mid"), to: css("--local"), mix: [0, 0.85], split: true }
+    : { from: css("--map-0"), to: css("--heat"), mix: [0.08, 0.92], log: M.log });
   const fc = INFO[S.focus].county;
   mapNow = { M, vals };
-  const grad = M.div ? `linear-gradient(90deg, ${css("--federal")}, ${css("--map-mid")}, ${css("--local")})` : `linear-gradient(90deg, color-mix(in srgb, ${css("--heat")} 8%, ${css("--map-0")}), ${css("--heat")})`;
   // The page's own ramp, with the legend on a 0–1 domain: its gradient, labeled at the ends (and at 0 in the middle when diverging)
-  paintMap({ color, domain: [0, 1], gradient: grad }, fc, {
+  paintMap({ color: sc.color, domain: [0, 1], gradient: sc.gradient }, fc, {
     el: $("#mapLegend"), title: M.label + (M.year ? `, ${fyLabel(S.year)}` : ""),
     ticks: M.div ? [0, 0.5, 1] : [0, 1], format: t => t === 0 ? M.fmt(lo) : t === 1 ? M.fmt(hi) : "0", noData: "No data",
   });
   // ranks: largest counties by students, top and bottom
   const big = Object.keys(vals).filter(c => vals[c] != null && byCounty[c] && byCounty[c].reduce((a, id) => a + (enr(id, LI) || 0), 0) >= 20000);
   const sorted = big.sort((a, b) => vals[b] - vals[a]);
-  const pickCounty = c => { const b = byCounty[c].slice().sort((a, d) => (enr(d, LI) || 0) - (enr(a, LI) || 0))[0]; S.peer = "county"; setSeg("peerSeg", "county"); setFocus(b); };
+  const pickCounty = c => { const b = byCounty[c].slice().sort((a, d) => (enr(d, LI) || 0) - (enr(a, LI) || 0))[0]; S.peer = "county"; setFocus(b); };
   const box = $("#mapRanks");
   if (box.children.length !== 3) box.innerHTML = "<div></div><div></div><div></div>";
   [["Highest, counties with 20,000+ students", sorted.slice(0, 5)], ["Lowest", sorted.slice(-5).reverse()], [`${CNAME[fc]} County`, [fc]]]
@@ -660,23 +644,38 @@ function drawMeals() {
   // largest drops statewide
   const drops = OPEN.filter(id => (enr(id, LI) || 0) >= 1000 && freeShare(id, M25) != null && freeShare(id, M26) != null)
     .map(id => ({ id, d: freeShare(id, M26) - freeShare(id, M25) })).sort((a, b) => a.d - b.d);
-  const top = drops.slice(0, 12);
-  if (!top.some(r => r.id === S.focus)) { const f = drops.find(r => r.id === S.focus); if (f) top.push(Object.assign({ gapBefore: true }, f)); }
-  const rk = id => drops.findIndex(r => r.id === id) + 1;
-  $("#drops").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th class="bb-txt">CEP</th></tr></thead><tbody>` +
-    top.map(r => `${r.gapBefore ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` : ""}<tr class="${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td><span class="bb-muted">${rk(r.id)}.</span> ${NAME[r.id]}</td><td>${P(freeShare(r.id, M25))}</td><td>${P(freeShare(r.id, M26))}</td><td class="${r.d < 0 ? "bb-neg" : "bb-pos"}">${pts(r.d)}</td><td class="bb-txt">${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}</td></tr>`).join("") + `</tbody></table>`;
-  $("#drops").querySelectorAll("tr[data-id]").forEach(tr => tr.addEventListener("click", () => setFocus(tr.dataset.id)));
+  dropsTable ??= table($("#drops"), {
+    className: "bb-table--nums bb-table--nowrap bb-table--compact", labels: false,
+    columns: [
+      { key: "name", label: "District", text: true, cell: r => `<span class="bb-muted">${r.rank}.</span> ${NAME[r.id]}` },
+      { key: "a", label: "2024-25", value: r => freeShare(r.id, M25), format: v => P(v) },
+      { key: "b", label: "2025-26", value: r => freeShare(r.id, M26), format: v => P(v) },
+      { key: "d", label: "Change", format: v => pts(v), cls: v => v < 0 ? "bb-neg" : "bb-pos" },
+      { key: "cep", label: "CEP", text: true, value: r => `${cepLabel(cepShare(r.id, M25))} → ${cepLabel(cepShare(r.id, M26))}` },
+    ],
+    rowId: r => r.id, onRow: r => setFocus(r.id), highlight: r => r.id === S.focus,
+  });
+  dropsTable.update(drops, { window: { focus: S.focus, top: 12 } });
 
   // reimbursement table for the peer group
   const rr = ids.filter(id => meal(id) && meal(id).match[0] > 0).map(id => ({ id, a: meal(id).match[0], b: meal(id).match[1] })).sort((p, q) => q.a - p.a);
-  const cell = (d, rel) => `<td class="${d < -0.005 ? "bb-neg" : d > 0.005 ? "bb-pos" : ""}">${rel ? pct(d) : (d < 0 ? "−" : "+") + money(Math.abs(d), { noPupil: true })}</td>`;
-  const tr = (label, a, b, cls = "", id = "") => `<tr class="${cls}" ${id ? `data-id="${id}"` : ""}><td>${label}</td><td>${money(a, { noPupil: true })}</td><td>${money(b, { noPupil: true })}</td>${cell(b - a)}${cell(b / a - 1, true)}</tr>`;
   const ga = rr.reduce((s, r) => s + r.a, 0), gb = rr.reduce((s, r) => s + r.b, 0), tx = mealAgg(OPEN, M26);
-  const rwin = windowRows(rr, S.focus, { max: 16, edge: 6, around: 2 });
-  $("#reimb").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact"><thead><tr><th>District</th><th>2024-25</th><th>2025-26</th><th>Change</th><th>%</th></tr></thead><tbody>` +
-    tr("Texas", tx.a, tx.b, "is-total") + (S.peer !== "state" ? tr(cap(peerLabel()), ga, gb, "is-total") : "") +
-    rwin.map(r => r.gap ? `<tr class="is-gap"><td colspan="5">⋯ ${r.gap} more, sorted by 2024-25 reimbursement</td></tr>` : tr(NAME[r.id], r.a, r.b, (r.id === S.focus ? "is-highlight" : ""), r.id)).join("") + `</tbody></table>`;
-  $("#reimb").querySelectorAll("tr[data-id]").forEach(t => t.addEventListener("click", () => setFocus(t.dataset.id)));
+  const tone = d => d < -0.005 ? "bb-neg" : d > 0.005 ? "bb-pos" : "";
+  const nm = v => money(v, { noPupil: true });
+  reimbTable ??= table($("#reimb"), {
+    className: "bb-table--nums bb-table--nowrap bb-table--compact", labels: false,
+    columns: [
+      { key: "name", label: "District", text: true, value: r => r.label || NAME[r.id] },
+      { key: "a", label: "2024-25", format: nm }, { key: "b", label: "2025-26", format: nm },
+      { key: "d", label: "Change", value: r => r.b - r.a, format: v => (v < 0 ? "−" : "+") + nm(Math.abs(v)), cls: tone },
+      { key: "p", label: "%", value: r => r.b / r.a - 1, format: v => pct(v), cls: tone },
+    ],
+    rowId: r => r.id, onRow: r => setFocus(r.id), highlight: r => r.id === S.focus,
+  });
+  reimbTable.update(rr, {
+    window: { focus: S.focus, max: 16, edge: 6, around: 2, note: "sorted by 2024-25 reimbursement" },
+    pinned: [{ label: "Texas", a: tx.a, b: tx.b }, S.peer !== "state" && { label: cap(peerLabel()), a: ga, b: gb }],
+  });
 
   // callout
   const t5 = mealAgg(OPEN, M25), t6 = mealAgg(OPEN, M26);
@@ -702,6 +701,7 @@ function drawMeals() {
 // ---- spending heat table
 const SPEND_COLS = [["Instruction", ["instr"]], ["Curriculum, libraries & campus leaders", ["supp"]], ["Counseling, health & social work", ["stud"]], ["Transportation", ["trans"]], ["Food service", ["food"]], ["Extracurricular & community", ["extra", "comm"]], ["Central admin", ["admin"]], ["Facilities, security & IT", ["ops"]], ["Operating total", null], ["Debt & construction", ["cap"]], ["Recapture & other payments", ["inter"]], ["Total", null]];
 const OP_END = SPEND_COLS.findIndex(c => c[0] === "Operating total");
+let heatTable, reimbTable, dropsTable, rcpTables = {};
 function drawSpend() {
   const i = yi();
   const mk = id => {
@@ -711,15 +711,17 @@ function drawSpend() {
     return { id, vals, op: vals[OP_END] };
   };
   const sorted = peerIds().filter(id => enr(id, i)).map(mk).sort((a, b) => b.op - a.op);
-  const cols = SPEND_COLS.map((_, j) => { const v = sorted.map(r => r.vals[j]).sort((a, b) => a - b); return [v[Math.floor(v.length * .05)], v[Math.floor(v.length * .95)]]; });
-  const shade = (v, [lo, hi]) => { if (hi <= lo) return ""; const f = Math.max(0, Math.min(1, (v - lo) / (hi - lo))); return `${Math.round(8 + f * 72) > 52 ? ' class="is-inv"' : ""} style="--bb-heat:${f.toFixed(3)}"`; };
-  const tr = (r, cls, label) => `<tr class="${cls}${r.id === S.focus ? " is-highlight" : ""}" data-id="${r.id}"><td>${r.rank ? `<span class="bb-muted">${r.rank}.</span> ` : ""}${label || NAME[r.id]}</td>` +
-    r.vals.map((v, j) => { const b = !SPEND_COLS[j][1]; return `<td${cls === "is-total" ? "" : shade(v, cols[j])}>${b ? "<b>" : ""}${money(v)}${b ? "</b>" : ""}</td>`; }).join("") + `</tr>`;
   const g = groupKey();
-  const head = (S.peer === "state" ? "" : tr(mk(g), "is-total", NAME[g])) + tr(mk(TX), "is-total", "Texas");
-  $("#heat").innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--heat"><thead><tr><th>District</th>${SPEND_COLS.map(([l]) => `<th>${l}</th>`).join("")}</tr></thead><tbody>${head}` +
-    windowRows(sorted, S.focus, { max: 30, edge: 8, around: 3 }).map(r => r.gap ? `<tr class="is-gap"><td colspan="${SPEND_COLS.length + 1}">⋯ ${r.gap} more</td></tr>` : tr(r, "")).join("") + `</tbody></table>`;
-  $("#heat").querySelectorAll("tbody tr[data-id]:not(.is-total)").forEach(row => row.addEventListener("click", () => setFocus(row.dataset.id)));
+  heatTable ??= table($("#heat"), {
+    className: "bb-table--nums bb-table--nowrap bb-table--compact bb-table--heat", labels: false,
+    columns: [{ key: "name", label: "District", text: true, cell: r => `${r.rank ? `<span class="bb-muted">${r.rank}.</span> ` : ""}${r.label || NAME[r.id]}` },
+      ...SPEND_COLS.map(([l, ks], j) => ({ key: "c" + j, label: l, value: r => r.vals[j], format: v => ks ? money(v) : `<b>${money(v)}</b>`, heat: true }))],
+    rowId: r => r.id, onRow: r => setFocus(r.id), highlight: r => r.id === S.focus,
+  });
+  heatTable.update(sorted, {
+    window: { focus: S.focus, max: 30, edge: 8, around: 3 },
+    pinned: [S.peer !== "state" && { ...mk(g), label: NAME[g] }, { ...mk(TX), label: "Texas" }],
+  });
   $("#spendSub").textContent = `${fyLabel(S.year)}, all funds, ${unitNote()}, ${peerLabel()}. Sorted by operating spending, which leaves out debt, construction and recapture. Click a row to follow that district.`;
 }
 
@@ -772,21 +774,25 @@ function drawRecapture() {
   const val = (u, k) => pupil ? (u.e ? u[k] / u.e : null) : u[k];
   const pool2 = pupil ? units.filter(u => u.e >= minE) : units;
   const isFocus = u => county ? u.key === c : u.key === f;
-  const table = (box, rows, extraRow) => {
-    const fm = v => pupil ? money(v, { pupil: true }) : money(v, { noPupil: true });
-    const tr = (u, rk) => `<tr class="${isFocus(u) ? " is-highlight" : ""}" data-k="${u.key}"><td><span class="bb-muted">${rk}.</span> ${u.label} <span class="bb-muted small">${u.sub}</span></td><td>${kMoney(wealthOf(u.ids, i))}</td><td>${fm(val(u, "paid"))}</td><td>${fm(val(u, "share"))}</td><td class="${u.net < 0 ? "bb-neg" : "bb-pos"}">${u.net > 0 ? "+" : ""}${fm(val(u, "net"))}</td></tr>`;
-    $(box).innerHTML = `<table class="bb-table bb-table--nums bb-table--nowrap bb-table--rows bb-table--compact bb-table--wraphead rtab"><thead><tr><th>${county ? "County" : "District"}</th><th title="Taxable property value per student in average daily attendance">Property per student</th><th>Paid</th><th>Est. share</th><th>Net</th></tr></thead><tbody>` +
-      rows.map((u, k) => tr(u, k + 1)).join("") + (extraRow ? `<tr class="is-gap"><td colspan="5">⋯</td></tr>` + tr(extraRow[0], extraRow[1]) : "") + `</tbody></table>`;
-    $(box).querySelectorAll("tr[data-k]").forEach(t => t.addEventListener("click", () => {
-      const k = t.dataset.k;
-      if (county) { const big = byCounty[k].slice().sort((a, b) => (enr(b, LI) || 0) - (enr(a, LI) || 0))[0]; S.peer = "county"; setSeg("peerSeg", "county"); setFocus(big); }
-      else setFocus(k);
-    }));
+  const fm = v => pupil ? money(v, { pupil: true }) : money(v, { noPupil: true });
+  const pickUnit = u => {
+    if (!county) return setFocus(u.key);
+    const big = byCounty[u.key].slice().sort((a, b) => (enr(b, LI) || 0) - (enr(a, LI) || 0))[0]; S.peer = "county"; setFocus(big);
+  };
+  const rankCols = [
+    { key: "name", label: county ? "County" : "District", text: true, cell: u => `<span class="bb-muted">${u.rank}.</span> ${u.label} <span class="bb-muted small">${u.sub}</span>` },
+    { key: "wealth", label: '<span title="Taxable property value per student in average daily attendance">Property per student</span>', value: u => wealthOf(u.ids, i), format: v => kMoney(v) },
+    { key: "paid", label: "Paid", value: u => val(u, "paid"), format: v => fm(v) },
+    { key: "share", label: "Est. share", value: u => val(u, "share"), format: v => fm(v) },
+    { key: "net", label: "Net", value: u => val(u, "net"), format: v => (v > 0 ? "+" : "") + fm(v), cls: (v, u) => u.net < 0 ? "bb-neg" : "bb-pos" },
+  ];
+  const rankTable = (box, rows) => {
+    rcpTables[box] ??= table($(box), { className: "bb-table--nums bb-table--nowrap bb-table--compact bb-table--wraphead rtab", labels: false, columns: rankCols, rowId: u => u.key, onRow: u => pickUnit(u) });
+    rcpTables[box].update(rows, { columns: rankCols, onRow: pickUnit, highlight: isFocus, window: { focus: county ? c : f, top: 15 } });
   };
   const payS = pool2.slice().sort((a, b) => val(b, "paid") - val(a, "paid")), gainS = pool2.slice().sort((a, b) => val(b, "net") - val(a, "net"));
-  const N = 15, fx = sorted => { const k = sorted.findIndex(isFocus); return k >= N ? [sorted[k], k + 1] : null; };
-  table("#rcpPay", payS.slice(0, N), fx(payS));
-  table("#rcpGain", gainS.slice(0, N), fx(gainS));
+  rankTable("#rcpPay", payS);
+  rankTable("#rcpGain", gainS);
   const unitWord = county ? "counties" : "districts";
   $("#rcpPayTitle").textContent = `${cap(unitWord)} that pay the most, ${fyLabel(S.year)}${pupil ? ", per student" : ""}`;
   $("#rcpGainTitle").textContent = `${cap(unitWord)} that gain the most (estimated)${pupil ? ", per student" : ""}`;
@@ -860,25 +866,16 @@ function drawTable() {
 }
 
 // ---- controls
-function setSeg(id, v) { document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v)); }
-function drawYearBtns() {
-  const sel = $("#yearSel");
-  if (!sel.options.length) {
-    sel.innerHTML = Y.slice().reverse().map(y => `<option value="${y}">${fyLabel(y)} (${syLabel(y)})</option>`).join("");
-    sel.addEventListener("change", () => setYear(+sel.value));
-  }
-  sel.value = S.year;
-}
 function drawFocusLine() {
   const f = INFO[S.focus];
   $("#focusLine").innerHTML = `Following <b>${NAME[S.focus]}</b> · ${CNAME[f.county]} County · Region ${f.region} (${REGION[f.region]}) · ${enr(S.focus, LI).toLocaleString()} students · compared with ${peerLabel()} (${peerIds().length} districts)`;
   districtBox?.set(S.focus);
 }
 function setYear(y) { S.year = y; renderAll(); }
+const years = yearPicker("yearSel", { years: Y, value: S.year, label: y => `${fyLabel(y)} (${syLabel(y)})`, onChange: setYear });
 function setFocus(id) {
   if (!INFO[id] || !OPEN.includes(id)) return;
-  S.focus = id; hideTip();
-  try { history.replaceState(null, "", "#" + id); } catch (_) {}
+  S.focus = id; hideTip(); url.write();
   renderAll();
 }
 // District search: Bluebonnet's combobox, not a <datalist>, which many browsers (and embedded webviews) never show.
@@ -894,27 +891,21 @@ const BY_NAME = OPEN.slice().sort((a, b) => NAME[a].localeCompare(NAME[b]));
   });
   districtBox.set(S.focus);
 }
-$("#tableFilter").addEventListener("input", e => { S.tfilter = e.target.value; drawTable(); });
-$("#metric").addEventListener("change", e => { S.metric = e.target.value; drawMap(); });
 function renderAll() {
-  drawYearBtns(); drawFocusLine(); drawTrend(); drawMap(); drawPeerRevenue(); drawFedShare(); drawFederal(); drawMeals(); drawSpend(); drawRecapture(); drawEnroll(); drawTable();
+  years.set(S.year); controls.show(); drawFocusLine(); drawTrend(); drawMap(); drawPeerRevenue(); drawFedShare(); drawFederal(); drawMeals(); drawSpend(); drawRecapture(); drawEnroll(); drawTable();
 }
-const seg = (id, key, after) => $("#" + id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; S[key] = b.dataset.v; setSeg(id, S[key]); if (after) after(); renderAll(); });
-seg("dollarSeg", "dollars");
-["rcpUnit", "rcpBasis"].forEach(id => $("#" + id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; RS[id === "rcpUnit" ? "unit" : "basis"] = b.dataset.v; setSeg(id, b.dataset.v); drawRecapture(); })); seg("basisSeg", "basis"); seg("revView", "revView"); seg("revSort", "revSort"); seg("scopeSeg", "scope");
-seg("peerSeg", "peer", () => { if (S.peer === "state" && S.scope === "group") { S.scope = "state"; setSeg("scopeSeg", "state"); } });
+const controls = bindControls(S, { dollars: "dollarSeg", basis: "basisSeg", revView: "revView", revSort: "revSort", scope: "scopeSeg", peer: "peerSeg" }, {
+  onChange: k => { if (k === "peer" && S.peer === "state" && S.scope === "group") S.scope = "state"; renderAll(); },
+});
+bindControls(RS, { unit: "rcpUnit", basis: "rcpBasis" }, { onChange: () => drawRecapture() });
+bindControls(S, { tfilter: "tableFilter", metric: "metric" }, { onChange: k => k === "metric" ? drawMap() : drawTable() });
 // Auto / Light / Dark: Bluebonnet's themeToggle draws the buttons, saves the choice and redraws on a pick or a system flip
 themeToggle($("#themeSeg"), { key: "tx-isd-theme", onChange: () => { drawTiles(); renderAll(); } });
 // rows of .bb-table--rows tables get a tab stop, and Enter or Space follows that district (re-rendered rows too)
 clickableRows(document);
-document.addEventListener("keydown", e => {
-  if (e.defaultPrevented || e.target.closest("input, select")) return;
-  const i = yi();
-  if (e.key === "ArrowLeft" && i > 0) setYear(Y[i - 1]);
-  if (e.key === "ArrowRight" && i < NY - 1) setYear(Y[i + 1]);
-});
-const h = location.hash.slice(1); if (INFO[h] && OPEN.includes(h)) S.focus = h;
-let rz, lastW = innerWidth; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(innerWidth - lastW) > 40) { lastW = innerWidth; renderAll(); } }, 150); });
+const fromHash = () => { if (!INFO[S.focus] || !OPEN.includes(S.focus)) S.focus = "220905"; };
+fromHash(); url.subscribe(() => { fromHash(); hideTip(); renderAll(); });
+onResize(() => renderAll());
 drawTiles(); renderAll();
 })();
 </script>

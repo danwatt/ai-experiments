@@ -14,7 +14,7 @@
 // Needs an import map for "@tanstack/charts", its scales, "@tanstack/charts/tooltip",
 // "@tanstack/charts/export" and "@tanstack/charts/mark/decorative" (see templates/article.html).
 
-import { areaY, barX, barY, crosshair, dot, defineChart, link, lineY, mountChart, rect, ruleX, ruleY, stack, text } from "@tanstack/charts";
+import { areaY, barX, barY, crosshair, dot, defineChart, group, link, lineY, mountChart, rect, ruleX, ruleY, stack, text } from "@tanstack/charts";
 import { renderChartImage } from "@tanstack/charts/export";
 import { decorative } from "@tanstack/charts/mark/decorative";
 import { scaleBand } from "@tanstack/charts/scales/band";
@@ -22,7 +22,7 @@ import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { dash, focus as focusColors, quantile, story, theme } from "./bluebonnet-charts.js";
-import { dataTable, downloadCSV } from "./bluebonnet-report.js";
+import { dataTable, downloadCSV, esc } from "./bluebonnet-report.js";
 
 // ---------- mounting ----------
 const live = new WeakMap();
@@ -33,29 +33,57 @@ const live = new WeakMap();
  * pile up, which clearing the element alone leaves behind. A null definition just clears el.
  *   chart("chart-trend", defineChart({ ... }));                     // height from CSS, label from data-label
  *   chart(el, definition, { height: 320, label: "GW by year", onPick: (d) => setYear(d.year) });
+ *   chart(el, (width) => defineChart({ ... width < 600 ? fewer ticks : more ... }), { height: (w) => (w < 600 ? 260 : 320) });
  * height defaults to el's own height (.bb-chart__plot sets it with --bb-plot-h), then 300. label (the
  * chart's aria-label) defaults to data-label, id (the idPrefix for the chart's ids) to el.id. onPick(datum)
  * answers a click, Enter or Space on a mark (onSelect gets the raw point, or null off the marks). Any other
  * option goes to mountChart. Returns the chart handle, or null.
+ * A definition (or height) given as a function of el's width is built again when that width changes by more
+ * than 40px, so ticks, labels and margins can follow the layout. Every chart is mounted again once the web
+ * fonts load, since its margins are measured from the axis labels.
  */
-export function chart(el, definition, { height, label, id, onPick, ...host } = {}) {
+export function chart(el, definition, opts = {}) {
   const box = typeof el === "string" ? document.getElementById(el) : el;
   if (!box) throw new Error(`Bluebonnet chart(): no element ${el}`);
-  live.get(box)?.destroy();
+  live.get(box)?.handle?.destroy();
   live.delete(box);
   box.textContent = "";
   if (!definition) return null;
+  const width = box.clientWidth, sized = typeof definition === "function" || typeof opts.height === "function";
+  const { height, label, id, onPick, ...host } = opts;
   const handle = mountChart(box, {
-    definition,
-    height: height ?? (box.clientHeight || 300),
+    definition: typeof definition === "function" ? definition(width) : definition,
+    height: (typeof height === "function" ? height(width) : height) ?? (box.clientHeight || 300),
     ariaLabel: label ?? box.dataset.label ?? box.getAttribute("aria-label") ?? "Chart",
     idPrefix: id ?? (box.id || undefined),
     ...(onPick ? { onSelect: (p) => p?.datum && onPick(p.datum, p) } : {}),
     ...host,
   });
-  live.set(box, handle);
+  live.set(box, { handle, definition, opts, width, sized });
+  const fontsPending = document.fonts && document.fonts.status !== "loaded";
+  if (fontsPending) mounted.add(box);
+  if (sized && typeof ResizeObserver !== "undefined" && !watched.has(box)) {
+    watched.add(box);
+    let t;
+    new ResizeObserver(() => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const m = live.get(box);
+        if (m?.sized && Math.abs(box.clientWidth - m.width) > 40) chart(box, m.definition, m.opts);
+      }, 120);
+    }).observe(box);
+  }
+  if (fontsPending && !fontsHooked) {
+    fontsHooked = true;
+    document.fonts.ready.then(() => {
+      const boxes = [...mounted]; mounted.clear();
+      for (const b of boxes) { const m = live.get(b); if (b.isConnected && m) chart(b, m.definition, m.opts); }
+    });
+  }
   return handle;
 }
+const mounted = new Set(), watched = new WeakSet();
+let fontsHooked = false;
 
 // ---------- Axes and tooltips ----------
 
@@ -361,8 +389,14 @@ export function hatch(color = "var(--chart-1)", id = "bb-hatch") {
 const uniq = (rows, key) => [...new Set(rows.map((r) => (typeof key === "function" ? key(r) : r[key])))];
 const axisFor = (a, ctx) => (typeof a === "function" ? a(ctx) : a);
 function define({ marks, x, y, color, margin, th, focus: f, tip, rest }) {
-  const build = (ctx) => tidy({ marks, scales: { x: axisFor(x, ctx), y: axisFor(y, ctx) }, color, margin, theme: th });
-  const dynamic = typeof x === "function" || typeof y === "function";
+  // marks, like the axes, may be a function of { width, height }, and so may any entry (before/after marks
+  // that depend on the size), returning a mark or an array of marks
+  const sized = (m) => typeof m === "function" && !m.type;
+  const build = (ctx) => tidy({
+    marks: [].concat(axisFor(marks, ctx)).flatMap((m) => (sized(m) ? [].concat(m(ctx)) : [m])),
+    scales: { x: axisFor(x, ctx), y: axisFor(y, ctx) }, color, margin, theme: th,
+  });
+  const dynamic = typeof x === "function" || typeof y === "function" || typeof marks === "function" || marks.some(sized);
   return defineChart(tidy({ ...(dynamic ? { chart: build } : build()), focus: f, tooltip: tip, ...rest }));
 }
 
@@ -372,22 +406,49 @@ function define({ marks, x, y, color, margin, th, focus: f, tip, rest }) {
  *     xAxis: yearAxis(2016, 2026), yAxis: valueAxis({ label: "GW" }), tip: tipText((d) => …) }))
  * color: a { domain, range } (categorical(), focus()); with focus and no color, focus() over the z values.
  * labels: true, a format function or endLabels() options. gaps: draw with gapLine (dashed over missing x).
- * crosshair: a vertical hover rule. xAxis/yAxis: scales, or functions of { width, height } for ticks that
- * depend on size. before/after: extra marks under or over the lines. Other options go to defineChart.
+ * stroke: one line's color (chart-1 when there is no z). crosshair: a vertical hover rule. emphasis: a z value drawn on top, a pixel heavier (the newest year).
+ * xAxis/yAxis: scales, or functions of { width, height } for ticks that depend on size. before/after: extra
+ * marks under or over the lines. Other options go to defineChart.
  */
 export function lineChart(rows, {
-  x = "x", y = "y", z, color, focus: focusKeys, labels, gaps = false, crosshair: hair = false, points,
-  strokeWidth = 2, xAxis = { scale: scaleLinear }, yAxis = valueAxis(), tip = tooltip, before = [], after = [],
+  x = "x", y = "y", z, color, focus: focusKeys, labels, gaps = false, crosshair: hair = false, points, emphasis,
+  strokeWidth = 2, stroke = z ? undefined : "var(--chart-1)", xAxis = { scale: scaleLinear }, yAxis = valueAxis(), tip = tooltip, before = [], after = [],
   margin, theme: th = theme, chartFocus = z ? "group-x" : "nearest-x", id = "line", ...rest
 } = {}) {
   const series = z ? { z, color: z } : {};
   const colors = color ?? (focusKeys != null && z ? focusColors(uniq(rows, z), focusKeys) : undefined);
-  const line = gaps ? gapLine(rows, { id, x, y, ...series, strokeWidth }) : [lineY(rows, tidy({ id, x, y, ...series, strokeWidth, points }))];
+  const draw = (rs, k, w) => (gaps ? gapLine(rs, tidy({ id: k, x, y, ...series, stroke, strokeWidth: w })) : [lineY(rs, tidy({ id: k, x, y, ...series, stroke, strokeWidth: w, points }))]);
+  // emphasis: one z value (the newest year, say) drawn last and a pixel heavier
+  const heavy = emphasis != null && z ? (r) => String(r[z]) === String(emphasis) : null;
+  const line = heavy
+    ? [...draw(rows.filter((r) => !heavy(r)), id, strokeWidth), ...draw(rows.filter(heavy), `${id}-emphasis`, strokeWidth + 1)]
+    : draw(rows, id, strokeWidth);
   const lab = labels ? endLabels(rows, { x, y, z, focus: focusKeys, ...(typeof labels === "function" ? { format: labels } : typeof labels === "object" ? labels : {}) }) : [];
   return define({
-    marks: [...before, ...(hair ? [crosshair({ x: true, y: false })] : []), ...line, ...lab, ...after],
+    marks: [...[].concat(before), ...(hair ? [crosshair({ x: true, y: false })] : []), ...line, ...lab, ...[].concat(after)],
     x: xAxis, y: yAxis, color: colors, margin: labels ? { right: 96, ...margin } : margin,
     th, focus: chartFocus, tip, rest,
+  });
+}
+
+/**
+ * Area chart, stacked by z (bottom first in stack order), with a crosshair and a group tooltip:
+ *   chart("mix", areaChart(rows, { x: "t", y: "gwh", z: "fuel", stack: FUELS, color: categorical(FUELS),
+ *     xAxis: yearAxis(2011, 2026), yAxis: valueAxis({ label: "TWh" }), tip: tipRows((d) => …) }))
+ * stack: false overlaps the areas instead. Series are split by a thin surface-colored line.
+ */
+export function areaChart(rows, {
+  x = "x", y = "y", z, stack: order = true, offset, color, fillOpacity = 0.88, stroke = "var(--surface)", strokeWidth = 1,
+  crosshair: hair = true, xAxis = { scale: scaleLinear }, yAxis = valueAxis(), tip = tooltip, before = [], after = [],
+  margin, theme: th = theme, chartFocus = "group-x", id = "area", ...rest
+} = {}) {
+  const mark = areaY(rows, tidy({
+    id, x, y, z, color: z, fillOpacity, stroke, strokeWidth,
+    layout: z && order ? stack(tidy({ order: Array.isArray(order) ? order : undefined, offset })) : undefined,
+  }));
+  return define({
+    marks: [...[].concat(before), mark, ...(hair ? [crosshair({ x: true, y: false })] : []), ...[].concat(after)],
+    x: xAxis, y: yAxis, color, margin, th, focus: chartFocus, tip, rest,
   });
 }
 
@@ -399,26 +460,64 @@ export function lineChart(rows, {
  *   chart("dist", barChart(rows, { x: "v", y: "name", horizontal: true, fill: (r) => r.hospital ? c1 : other }))
  * x and y name the category and value keys as the marks use them (category on y when horizontal).
  * offset: "diverging" stacks negatives below zero. zero: true draws the zero rule. fill: a fixed or per-bar
- * color instead of z. bandAxis / valueAxis replace the default scales (bandAxis may be a function of { width }).
+ * color instead of z. group: true (or a padding) sets the z series side by side in each band. labels: a format
+ * (v, row) for values at the bar ends, or { format, filter, fontSize, fontWeight }. bandAxis / valueAxis replace the default scales (bandAxis may be a function of { width }).
  */
 export function barChart(rows, {
-  x = "x", y = "y", z, horizontal = false, stack: order, offset, domain, padding = 0.25, color, fill,
-  radius = 2, valueAxis: vAxis = valueAxis(), bandAxis, tip = tooltip, zero = false, before = [], after = [],
+  x = "x", y = "y", z, horizontal = false, stack: order, offset, group: grouped, domain, padding = 0.25, color, fill,
+  radius = 2, valueAxis: vAxis = valueAxis(), bandAxis, labels, tip = tooltip, zero = false, before = [], after = [],
   margin, theme: th = theme, chartFocus, id = "bars", ...rest
 } = {}) {
-  const cat = horizontal ? y : x;
-  const band = bandAxis ?? slots(domain ?? uniq(rows, cat), { padding });
-  const stacked = !!order && !!z;
+  const cat = horizontal ? y : x, val = horizontal ? x : y;
+  const cats = domain ?? uniq(rows, cat);
+  const band = bandAxis ?? slots(cats, { padding });
+  const stacked = !!order && !!z && !grouped;
+  const gpad = grouped === true ? 0.1 : grouped;
+  const zs = grouped && z ? uniq(rows, z) : [];
   const mark = (horizontal ? barX : barY)(rows, tidy({
-    id, x, y, color: z, fill,
-    layout: stacked ? stack(tidy({ order: Array.isArray(order) ? order : undefined, offset })) : undefined,
+    id, x, y, z: grouped ? z : undefined, color: z, fill,
+    layout: stacked ? stack(tidy({ order: Array.isArray(order) ? order : undefined, offset })) : zs.length > 1 ? group({ padding: gpad }) : undefined,
     stroke: stacked ? "var(--surface-raised)" : undefined, strokeWidth: stacked ? 1 : undefined,
     radius: radius ? { end: radius } : undefined,
   }));
+  // labels: values at the bar ends. A format function, or { format, filter, fontSize }. Grouped bars are
+  // labeled each in its own slot of the band.
+  const lab = labels ? (typeof labels === "function" ? { format: labels } : labels) : null;
+  const valueLabels = lab && (({ width, height }) => {
+    const m = { top: 16, bottom: 30, left: 0, right: 0, ...margin }, pad = band.padding ?? padding;
+    const plot = horizontal ? height - m.top - m.bottom : width - m.left - m.right;
+    const bw = (plot / (cats.length + pad)) * (1 - pad), slot = zs.length > 1 ? bw / (zs.length + gpad) : 0;
+    const shown = rows.filter((r) => r[val] != null && (!lab.filter || lab.filter(r)));
+    const at = (r) => (zs.length > 1 ? (zs.indexOf(r[z]) - (zs.length - 1) / 2) * slot : 0);
+    return [...new Set(shown.map(at))].map((off, k) => decorative(text(shown.filter((r) => at(r) === off), {
+      id: `${id}-values-${k}`, x, y, text: (r) => lab.format(r[val], r), fontSize: lab.fontSize ?? 12, fontWeight: lab.fontWeight ?? 600, fill: story.ink,
+      ...(horizontal ? { anchor: "start", dx: 6, dy: off } : { anchor: "middle", dy: -6, dx: off }),
+    })));
+  });
+  const fixed = [...(zero ? zeroLine({ axis: horizontal ? "x" : "y" }) : []), ...[].concat(before), mark];
   return define({
-    marks: [...(zero ? zeroLine({ axis: horizontal ? "x" : "y" }) : []), ...before, mark, ...after],
+    marks: valueLabels ? (ctx) => [...fixed, ...valueLabels(ctx), ...[].concat(after)] : [...fixed, ...[].concat(after)],
     x: horizontal ? vAxis : band, y: horizontal ? band : vAxis, color, margin, th,
     focus: chartFocus ?? (z ? (horizontal ? "group-y" : "group-x") : horizontal ? "nearest-y" : "nearest-x"), tip, rest,
+  });
+}
+
+/**
+ * Small multiples: one .bb-multiples__item per item in el (a .bb-multiples grid), each with a title, an optional
+ * note and its own chart, all on whatever shared scale definition gives them. Replaces what el held.
+ *   multiples("multiples", REGIONS, { title: (r) => r, note: (r) => `Peak ${peakOf(r).week}`, focus: (r, k) => k === 0,
+ *     height: 150, definition: (r, k) => lineChart(rowsOf(r), { … }) })
+ * title, note and label (each chart's aria-label) are text. Returns the chart handles.
+ */
+export function multiples(el, items, { title = String, note, focus: isFocus, label, definition, height = 150, id = "sm" } = {}) {
+  const box = typeof el === "string" ? document.getElementById(el) : el;
+  box.textContent = "";
+  return items.map((it, k) => {
+    const item = document.createElement("div");
+    item.className = "bb-multiples__item" + (isFocus?.(it, k) ? " is-focus" : "");
+    item.innerHTML = `<p class="bb-multiples__title">${esc(title(it, k))}</p>${note ? `<p class="bb-multiples__note">${esc(note(it, k))}</p>` : ""}<div class="bb-chart__plot"></div>`;
+    box.append(item);
+    return chart(item.querySelector(".bb-chart__plot"), definition(it, k), { height, label: label ? label(it, k) : title(it, k), id: `${id}${k}` });
   });
 }
 
@@ -621,7 +720,7 @@ export function scatterChart(rows, {
     marks.push(dot(on, { id: nid("focus"), x, y, r: r * 2, fill: focusFill, stroke: "var(--surface-raised)", strokeWidth: 2, key }));
     if (label) marks.push(decorative(text(on.map((d) => ({ ...d, _label: String(label(d)) })), { id: nid("focus-label"), x, y, text: "_label", key: () => "focus", anchor: "start", dx: 9, dy: -6, fontSize: 12, fontWeight: 700, fill: story.ink })));
   }
-  return define({ marks: [...before, ...marks, ...after], x: xAxis, y: yAxis, margin, th: theme, focus: "nearest", tip, rest });
+  return define({ marks: [...[].concat(before), ...marks, ...[].concat(after)], x: xAxis, y: yAxis, margin, th: theme, focus: "nearest", tip, rest });
 }
 
 /**

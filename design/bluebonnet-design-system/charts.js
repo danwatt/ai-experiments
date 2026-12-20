@@ -2,13 +2,13 @@
 // The import map in index.html resolves the bare specifiers to the package's own ES modules on jsDelivr,
 // so this file reads the same as it would in a bundled app. Sample data, not real field reports.
 
-import { barX, barY, cell, colorLegend, defineChart, lineY, ruleY, stack, text } from "@tanstack/charts";
+import { cell, colorLegend, defineChart } from "@tanstack/charts";
 import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
 import { scaleThreshold } from "d3-scale";
-import { categorical, dash, diverging, focus, sequential, theme } from "./dist/1.2/bluebonnet-charts.js";
+import { categorical, dash, diverging, sequential, theme } from "./dist/1.2/bluebonnet-charts.js";
 
 const WEEKS = ["Mar 2", "Mar 9", "Mar 16", "Mar 23", "Mar 30", "Apr 6", "Apr 13", "Apr 20", "Apr 27", "May 4"];
 
@@ -22,24 +22,14 @@ const REGIONS = {
 const regionNames = Object.keys(REGIONS);
 const reports = regionNames.flatMap((region) =>
   REGIONS[region].map((n, i) => ({ id: `${region}-${WEEKS[i]}`, region, week: WEEKS[i], reports: n })));
-// Direct labels at each line's end, nudged apart so close finishes don't overprint (gap in data units).
-const lastWeek = reports.filter((r) => r.week === WEEKS[WEEKS.length - 1]).sort((a, b) => a.reports - b.reports);
-lastWeek.forEach((r, i) => { r.labelY = i ? Math.max(r.reports, lastWeek[i - 1].labelY + 7) : r.reports; });
-
-const reportsChart = defineChart({
-  marks: [
-    lineY(reports, { x: "week", y: "reports", z: "region", strokeWidth: 2 }),
-    text(lastWeek, { x: "week", y: "labelY", text: "region", anchor: "start", dx: 8, fontSize: 12, fontWeight: 600, fill: "var(--ink-muted)" }),
-  ],
-  scales: {
-    x: { scale: () => scalePoint().padding(0.1) },
-    y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "Reports per week" } },
-  },
-  margin: { right: 100 },
+// lineChart() in bluebonnet-marks.js: one line per region, labeled at its end (nudged apart, so close finishes
+// don't overprint), with a group tooltip
+const reportsChart = lineChart(reports, {
+  x: "week", y: "reports", z: "region", labels: { gap: 7 },
+  xAxis: { scale: () => scalePoint().padding(0.1) },
+  yAxis: valueAxis({ label: "Reports per week" }),
   color: categorical(regionNames, { legend: colorLegend({ placement: "bottom" }) }),
-  focus: "group-x",
-  theme,
-  tooltip,
+  margin: { right: 100 },
 });
 
 // ---------- 2. Stacked bars: all twelve series (slots 9–12 are opt-in) ----------
@@ -89,22 +79,10 @@ const RAIN = [["Sep", -1.8], ["Oct", 2.4], ["Nov", 0.6], ["Dec", -0.9], ["Jan", 
 const rain = RAIN.map(([month, inches]) => ({ id: month, month, inches }));
 const RAIN_CUTS = [-1.5, -0.75, -0.25, 0.25, 0.75, 1.5];
 
-const rainChart = defineChart({
-  marks: [
-    barY(rain, { x: "month", y: "inches", color: "inches", radius: { end: 4 } }),
-    ruleY([0], { stroke: "var(--line-strong)" }),
-  ],
-  scales: {
-    x: { scale: () => scaleBand().domain(RAIN.map((r) => r[0])).padding(0.35) },
-    y: { scale: scaleLinear, nice: true, grid: true, axis: { label: "Inches vs normal" } },
-  },
-  color: {
-    scale: scaleThreshold,
-    domain: RAIN_CUTS,
-    range: diverging,
-    legend: colorLegend({ label: "Drier ← → wetter (in)", placement: "bottom" }),
-  },
-  tooltip,
+const rainChart = barChart(rain, {
+  x: "month", y: "inches", z: "inches", padding: 0.35, radius: 4, zero: true,
+  valueAxis: valueAxis({ label: "Inches vs normal" }),
+  color: { scale: scaleThreshold, domain: RAIN_CUTS, range: diverging, legend: colorLegend({ label: "Drier ← → wetter (in)", placement: "bottom" }) },
 });
 
 // ---------- mount ----------
@@ -119,12 +97,7 @@ for (const [id, definition, height, ariaLabel] of CHARTS) {
 }
 
 // ---------- data tables (exact values without color) ----------
-function table(caption, head, rows) {
-  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-  return `<details class="bb-chart__table"><summary>Show data table</summary><div class="bb-table-wrap"><table class="bb-table">
-<caption>${esc(caption)}</caption><thead><tr>${head.map((h, i) => `<th${i ? ' class="bb-num"' : ""}>${esc(h)}</th>`).join("")}</tr></thead>
-<tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class="bb-num"' : ""}>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
-}
+const table = (caption, head, rows) => `<details class="bb-chart__table"><summary>Show data table</summary><div class="bb-table-wrap">${tableHTML(head, rows.map((r) => r.map(esc)), { caption: esc(caption) })}</div></details>`;
 const TABLES = {
   "chart-reports": table("Reports per week", ["Week", ...regionNames], WEEKS.map((w, i) => [w, ...regionNames.map((r) => REGIONS[r][i])])),
   "chart-sightings": table("Sightings by species", ["Species", ...Object.keys(COUNTY_SIGHTINGS)], SPECIES.map((s, i) => [s, ...Object.values(COUNTY_SIGHTINGS).map((c) => c[i])])),
@@ -137,8 +110,8 @@ for (const [id, html] of Object.entries(TABLES)) {
 
 // ---------- 1.2: annotations, the story color, recipes ----------
 import { defineChart as define2, lineY as line2 } from "@tanstack/charts";
-import { chart, refLine, span, callout, endLabels, uncertainty, dumbbellChart, slopeChart, figureTools, zeroLine, gapLine, slots, capAbove, offScale, noteBadges, barChart, tipText, valueAxis } from "./dist/1.2/bluebonnet-marks.js";
-import { chartNotes, fmt } from "./dist/1.2/bluebonnet-report.js";
+import { chart, refLine, span, callout, uncertainty, dumbbellChart, slopeChart, figureTools, capAbove, offScale, noteBadges, barChart, lineChart, tipText, valueAxis, yearAxis } from "./dist/1.2/bluebonnet-marks.js";
+import { chartNotes, esc, fmt, tableHTML } from "./dist/1.2/bluebonnet-report.js";
 import { COUNTIES, regionTotals, doyLabel } from "./templates/sample-data.js";
 
 const PEAKS = {
@@ -146,24 +119,14 @@ const PEAKS = {
 };
 const yrs = [2022, 2023, 2024, 2025, 2026];
 const peakRows = Object.entries(PEAKS).flatMap(([county, v]) => v.map((doy, i) => ({ id: `${county}-${yrs[i]}`, county, year: yrs[i], doy })));
-const names = Object.keys(PEAKS);
-const annotChart = define2({
-  marks: [
-    ...span(2022.5, 2023.5, { y: [82, 106], label: "Dry spring", labelAt: 106 }),
-    ...refLine(96, { label: "Average", at: 2026, anchor: "end", dx: -4 }),
-    line2(peakRows, { x: "year", y: "doy", z: "county", strokeWidth: 2 }),
-    ...callout({ year: 2026, doy: 85 }, { x: "year", y: "doy", text: "Mar 26, earliest yet", labelX: 2024.6, labelY: 84, anchor: "end" }),
-    ...endLabels(peakRows, { x: "year", y: "doy", z: "county", focus: "Llano" }),
-  ],
-  scales: {
-    x: { scale: scaleLinear().domain([2022, 2026]), axis: { ticks: { values: yrs, format: String } } },
-    y: { scale: scaleLinear().domain([82, 106]), grid: true, axis: { ticks: { format: doyLabel, values: [84, 90, 96, 102] } } },
-  },
-  color: focus(names, "Llano"),
+const annotChart = lineChart(peakRows, {
+  x: "year", y: "doy", z: "county", focus: "Llano", labels: true,
+  before: [...span(2022.5, 2023.5, { y: [82, 106], label: "Dry spring", labelAt: 106 }), ...refLine(96, { label: "Average", at: 2026, anchor: "end", dx: -4 })],
+  after: callout({ year: 2026, doy: 85 }, { x: "year", y: "doy", text: "Mar 26, earliest yet", labelX: 2024.6, labelY: 84, anchor: "end" }),
+  xAxis: yearAxis(2022, 2026, { values: yrs }),
+  yAxis: valueAxis({ domain: [82, 106], nice: false, values: [84, 90, 96, 102], format: doyLabel }),
   margin: { right: 84 },
-  focus: "group-x",
-  theme,
-  tooltip: { use: tooltip, format: (p) => `${p.datum.county} ${p.datum.year}: ${doyLabel(p.datum.doy)}` },
+  tip: tipText((d) => `${d.county} ${d.year}: ${doyLabel(d.doy)}`),
 });
 
 const actual = [610, 655, 702, 828, 1030].map((n, i) => ({ year: yrs[i], n }));
@@ -200,27 +163,18 @@ const SURVEY = [[2016, 410000, 520], [2017, 455000, 575], [2018, 430000, 610], [
   [2021, 380000, 702], [2022, 610000, 828], [2023, 655000, 900], [2024, 590000, 870], [2025, 720000, 960], [2026, 805000, 1030]];
 const surveyYears = Array.from({ length: 10 }, (_, i) => String(2017 + i));
 const budget = SURVEY.slice(1).map(([year, usd], i) => ({ id: String(year), year: String(year), since: SURVEY[i][0], change: usd - SURVEY[i][1] }));
-const budgetChart = defineChart({
-  marks: [
-    ...zeroLine(),
-    barY(budget, { x: "year", y: "change", fill: (d) => (d.change < 0 ? "var(--chart-2)" : "var(--chart-1)") }),
-  ],
-  scales: {
-    x: slots(surveyYears),
-    y: { scale: scaleLinear, nice: true, grid: true, axis: { ticks: { count: 5, format: (v) => fmt.tick(v, { unit: "$" }) } } },
-  },
-  theme,
-  tooltip: { use: tooltip, format: (p) => `${p.datum.year}: ${fmt.change(p.datum.change, { unit: "$" })} since ${p.datum.since}` },
+const budgetChart = barChart(budget, {
+  x: "year", y: "change", domain: surveyYears, zero: true, radius: 0,
+  fill: (d) => (d.change < 0 ? "var(--chart-2)" : "var(--chart-1)"),
+  valueAxis: valueAxis({ count: 5, format: (v) => fmt.tick(v, { unit: "$" }) }),
+  tip: tipText((d) => `${d.year}: ${fmt.change(d.change, { unit: "$" })} since ${d.since}`),
 });
 const reportsByYear = SURVEY.map(([year, , n]) => ({ id: String(year), year, n }));
-const gapChart = defineChart({
-  marks: [...gapLine(reportsByYear, { x: "year", y: "n", strokeWidth: 2, stroke: "var(--chart-1)" })],
-  scales: {
-    x: { scale: scaleLinear().domain([2016, 2026]), axis: { ticks: { values: [2016, 2018, 2020, 2022, 2024, 2026], format: String } } },
-    y: { scale: scaleLinear().domain([0, 1200]), grid: true, axis: { label: "Reports" } },
-  },
-  theme,
-  tooltip: { use: tooltip, format: (p) => `${p.datum.year}: ${fmt.num(p.datum.n)} reports` },
+const gapChart = lineChart(reportsByYear, {
+  x: "year", y: "n", gaps: true,
+  xAxis: yearAxis(2016, 2026, { values: [2016, 2018, 2020, 2022, 2024, 2026] }),
+  yAxis: valueAxis({ domain: [0, 1200], nice: false, label: "Reports" }),
+  tip: tipText((d) => `${d.year}: ${fmt.num(d.n)} reports`),
 });
 
 // Reports per day, Mar 1 (day 60) to Apr 19; a TV segment on Mar 22 and peak bloom on Apr 4.
@@ -234,22 +188,16 @@ const NOTES = [
   { n: 2, doy: 94, when: "Apr 4", title: "Peak bloom in Llano", text: "The busiest day without outside help." },
 ];
 const CAP_MARGIN = { top: 16, bottom: 30 };
-const cappedChart = defineChart({
-  chart: ({ height }) => ({
-    marks: [
-      lineY(daily, { x: "doy", y: "n", strokeWidth: 2, stroke: "var(--chart-1)" }),
-      ...offScale(daily, { x: "doy", y: "n", cap: dailyCap, color: "var(--chart-1)", dx: 22, format: (d) => `${doyLabel(d.doy)}: ${fmt.num(d.n)} (off scale)` }),
-      ...noteBadges(NOTES.map((d) => ({ ...d, y: DAILY[d.doy - 60] })), { x: "doy", y: "y", plot: { height, margin: CAP_MARGIN, domain: [0, dailyTop] } }),
-    ],
-    scales: {
-      x: { scale: scaleLinear().domain([60, 109]), axis: { ticks: { values: [60, 74, 91, 105], format: doyLabel } } },
-      y: { scale: scaleLinear().domain([0, dailyTop]), grid: true, axis: { ticks: { count: 5 } } },
-    },
-    margin: CAP_MARGIN,
-    clip: true,
-    theme,
-  }),
-  tooltip: { use: tooltip, format: (p) => `${doyLabel(p.datum.doy)}: ${fmt.num(p.datum.n)} reports` },
+const cappedChart = lineChart(daily, {
+  x: "doy", y: "n", clip: true, margin: CAP_MARGIN,
+  // the off-scale label and the numbered badges need the plot's height, so they're built per size
+  after: [({ height }) => [
+    ...offScale(daily, { x: "doy", y: "n", cap: dailyCap, color: "var(--chart-1)", dx: 22, format: (d) => `${doyLabel(d.doy)}: ${fmt.num(d.n)} (off scale)` }),
+    ...noteBadges(NOTES.map((d) => ({ ...d, y: DAILY[d.doy - 60] })), { x: "doy", y: "y", plot: { height, margin: CAP_MARGIN, domain: [0, dailyTop] } }),
+  ]],
+  xAxis: { scale: scaleLinear().domain([60, 109]), axis: { ticks: { values: [60, 74, 91, 105], format: doyLabel } } },
+  yAxis: valueAxis({ domain: [0, dailyTop], nice: false, count: 5 }),
+  tip: tipText((d) => `${doyLabel(d.doy)}: ${fmt.num(d.n)} reports`),
 });
 for (const [id, definition, height, ariaLabel] of [
   ["chart-budget", budgetChart, 280, "Change in the survey budget from the last counted year, 2017 to 2026; no count in 2020"],

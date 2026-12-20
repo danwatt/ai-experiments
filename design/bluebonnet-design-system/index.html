@@ -28,10 +28,6 @@
   .wrap { max-width: 1080px; margin: 0 auto; padding-block: var(--space-6) var(--space-12); padding-left: max(var(--space-4), env(safe-area-inset-left, 0px)); padding-right: max(var(--space-4), env(safe-area-inset-right, 0px)); }
   .topbar { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; }
   .topbar a { font-weight: 600; }
-  .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-md); overflow: hidden; }
-  .seg button { appearance: none; border: 0; background: var(--surface-raised); color: var(--ink-muted); font: var(--text-control); font-weight: 600; padding: 6px var(--space-3); cursor: pointer; }
-  .seg button + button { border-left: 1px solid var(--line); }
-  .seg button[aria-pressed="true"] { background: var(--bluebonnet); color: var(--on-bluebonnet); }
 
   .masthead { margin-top: var(--space-8); padding-bottom: var(--space-6); border-bottom: 3px double var(--ink); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-6); align-items: end; }
   .masthead h1 { margin: 0; font-size: clamp(52px, 9vw, 96px); line-height: .9; letter-spacing: -.03em; }
@@ -161,15 +157,9 @@
   <div class="topbar">
     <a href="../../">← All experiments</a>
     <div class="row">
-      <div class="seg" role="group" aria-label="Density">
-        <button type="button" data-density-choice="comfortable" aria-pressed="true">Comfortable</button>
-        <button type="button" data-density-choice="compact" aria-pressed="false">Compact</button>
-      </div>
-      <div class="seg" role="group" aria-label="Theme">
-        <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
-        <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
-        <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
-      </div>
+      <div class="bb-seg" id="densitySeg"></div>
+      <div class="bb-seg" id="themeSeg" data-bb-theme-key="bluebonnet-theme"></div>
+      <script src="dist/1.2/bluebonnet-theme.js"></script>
     </div>
   </div>
 
@@ -258,6 +248,7 @@
           </div>
           <p class="bb-stamp">Data as of Apr 12, 2026</p> <p class="bb-stamp bb-stamp--stale">Data as of Oct 1, 2025: refresh overdue</p>
           <p><button class="bb-download" type="button">Download these rows (CSV)</button></p>
+          <p><code>urlState(defaults, { hash, path })</code> keeps view state in the address (query, <code>#key=value</code> or <code>#view/id</code>) and follows the back button; <code>bindControls(state, { key: control }, { onChange })</code> keeps segs, radio groups, selects, checkboxes, inputs and control apis in step with it. <code>yearPicker(el, { years })</code> is a year select or chips with arrow-key stepping, <code>tabs(el)</code> wires a tab list, and <code>prefToggle(el, { key, attr, options })</code> is the remembered switch behind <code>themeToggle</code> and the density toggle in the bar above.</p>
         </div>
       </div>
 
@@ -456,7 +447,7 @@
               </div>
             </div>
           </section>
-          <p>Red marks a negative amount (<code>.bb-neg</code>); the muted line under a name is <code>.bb-subline</code>. <code>.bb-head__tools</code>, first in a page head, floats the theme switch or a share button to its top right. <code>.bb-head--compact</code> is the smaller head for tools, maps and explorers, and for long titles: a 24–36px title up to 48ch wide and a body-size dek.</p>
+          <p>Red marks a negative amount (<code>.bb-neg</code>); the muted line under a name is <code>.bb-subline</code>. <code>.bb-head__tools</code>, first in a page head, floats the theme switch or a share button to its top right. <code>.bb-head--compact</code> is the smaller head for tools, maps and explorers, and for long titles: a 24–36px title up to 48ch wide and a body-size dek. <code>sankey(svg, { nodes, links, columns })</code> in <code>report.js</code> draws the flows from node and link lists: ribbons or strokes, stacked or inline labels, a fixed scale across views (<code>max</code>) and tips on hover.</p>
         </div>
       </div>
 
@@ -501,7 +492,7 @@
         <div class="part__demo">
           <div class="bb-table-wrap" id="spec-table"></div>
           <p class="bb-notice" id="spec-table-out">Click a column to sort, a row to pick its county.</p>
-          <p><code>table(el, { columns, sort, onRow, highlight, total })</code> in <code>report.js</code> draws a <code>.bb-table</code> from rows and redraws it with <code>update(rows)</code>, keeping the sort. Columns take <code>value</code>, <code>format</code>, <code>bar</code> (a <code>.bb-cellbar</code>), <code>cls</code> and <code>src</code> (a number with its source); nulls show a dash and sort last. Rows get tab stops and Enter, a <code>limit</code> adds “Show all”, and <code>csv()</code> downloads what's shown.</p>
+          <p><code>table(el, { columns, sort, onRow, highlight, total })</code> in <code>report.js</code> draws a <code>.bb-table</code> from rows and redraws it with <code>update(rows)</code>, keeping the sort. Columns take <code>value</code>, <code>format</code>, <code>bar</code> (a <code>.bb-cellbar</code>), <code>cls</code> and <code>src</code> (a number with its source); nulls show a dash and sort last. Rows get tab stops and Enter, a <code>limit</code> adds “Show all”, and <code>csv()</code> downloads what's shown. <code>groups</code> adds a head row over column spans, a column's <code>heat</code> shades it (<code>is-inv</code> when lower is better), <code>pinned</code> rows stay on top, and <code>window: { focus, max }</code> shows the rows around a pick with “⋯ n more” gaps. For a statement already formatted, <code>tableHTML(head, rows)</code> writes the static table: years across, <code>bb-table__sub</code> and <code>is-muted</code> rows, cells with a <code>data-src</code>.</p>
         </div>
       </div>
 
@@ -595,7 +586,7 @@
             <span class="bb-stage__label" style="left: 62%; top: 30%">Austin</span>
             <p class="bb-stage__hint">Drag to turn · scroll or pinch to zoom · tap a county</p>
           </div>
-          <p><code>.bb-stage</code> is a ruled full-width box; <code>__tools</code> sit top right, <code>__hint</code> bottom left, <code>__loading</code> in the middle and <code>__label</code>s (placed by script) carry a halo and a dot. <code>--bb-stage-h</code> sets the height.</p>
+          <p><code>.bb-stage</code> is a ruled full-width box; <code>__tools</code> sit top right, <code>__hint</code> bottom left, <code>__loading</code> in the middle and <code>__label</code>s (placed by script) carry a halo and a dot. <code>--bb-stage-h</code> sets the height. For a three.js scene, <code>cameraRig(THREE, { camera, controls, width, height })</code> in <code>bluebonnet-3d.js</code> gives the tilt, low and top views for <code>[data-cam]</code> buttons, fly-to tweens and the ground area in view; <code>dotTexture()</code> draws round dots.</p>
         </div>
       </div>
 
@@ -617,7 +608,7 @@
             <div class="bb-player__caption" style="--bb-player-caption-h: 0" aria-live="polite"><p class="bb-player__kicker">&nbsp;</p><p class="bb-player__line">&nbsp;</p></div>
           </div>
           <ol class="bb-player__chapters"></ol>
-          <p><code>player(el, { scenes, render })</code> from <code>report.js</code> runs it: the clock, play/pause/replay, prev/next, time, scrub ticks, chapters, the caption (text, HTML or timed <code>cues</code>), Space and the arrow keys (here only while focus is in the player: <code>keys: "player"</code>), and a narration clip per scene (or one for the whole timeline) that drives the clock. Mark buttons <code>data-bb-player="play"</code> (<code>prev</code>, <code>next</code>, <code>mute</code>, <code>captions</code>, <code>rate</code>) and their icons <code>data-bb-icon</code>.</p>
+          <p><code>player(el, { scenes, render })</code> from <code>report.js</code> runs it: the clock, play/pause/replay, prev/next, time, scrub ticks, chapters, the caption (text, HTML or timed <code>cues</code>), Space and the arrow keys (here only while focus is in the player: <code>keys: "player"</code>), and a narration clip per scene (or one for the whole timeline) that drives the clock. Mark buttons <code>data-bb-player="play"</code> (<code>prev</code>, <code>next</code>, <code>mute</code>, <code>captions</code>, <code>rate</code>) and their icons <code>data-bb-icon</code>. A canvas-drawn explainer gets the rest from <code>bluebonnet-canvas.js</code>: <code>canvasStage()</code> keeps the canvas sharp and its design space fitted, <code>canvasColors()</code> and <code>canvasText()</code> draw in the tokens (labels with a halo), the easing helpers time the scenes, and <code>seekFromURL(player)</code> opens at <code>#t=95</code>.</p>
         </div>
       </div>
     </div>
@@ -667,7 +658,7 @@
   <section aria-labelledby="h-maps">
     <p class="text-label eyebrow">Maps</p>
     <h2 id="h-maps">Base layer and legend</h2>
-    <p>Five <code>map-*</code> tokens draw the quiet base map (land, water, roads, boundaries, labels) so data fills from the chart ramps read first. <code>bluebonnet-map.js</code> draws Texas from <code>maps/texas.js</code>: 254 counties, Interstates and U.S. highways, and city labels that keep their size on a phone. <code>bins()</code> sorts values into ramp steps, <code>rampLegend()</code> labels the breaks with a no-data swatch, and <code>.bb-mapgrid</code> puts the legend and the picked county's figures beside the map. <code>choropleth()</code> does all of it in one call: base map, fill, legend, detail panel and a pick that clears when you pick the county again. On a phone, the figures for a tapped county rise from the bottom of the screen.</p>
+    <p>Five <code>map-*</code> tokens draw the quiet base map (land, water, roads, boundaries, labels) so data fills from the chart ramps read first. <code>bluebonnet-map.js</code> draws Texas from <code>maps/texas.js</code>: 254 counties, Interstates and U.S. highways, and city labels that keep their size on a phone. <code>bins()</code> sorts values into ramp steps (or <code>continuous(domain, { from, to, mid, split, log })</code> blends between two tokens, or three around zero), <code>rampLegend()</code> labels the breaks with a no-data swatch, and <code>.bb-mapgrid</code> puts the legend and the picked county's figures beside the map. <code>choropleth()</code> does all of it in one call: base map, fill, legend, detail panel and a pick that clears when you pick the county again. On a phone, the figures for a tapped county rise from the bottom of the screen.</p>
     <figure class="bb-chart bb-chart--unnumbered" id="spec-map-fig">
       <div class="bb-chart__head">
         <div>
@@ -760,7 +751,7 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
     <h2 id="h-charts">Data in the field</h2>
     <p>Eight series colors in a fixed order, four more you opt into, one ramp for magnitude and one for values around a center. Assign series in order. Stop at eight unless the chart is a stack or labeled lines; past twelve, fold the rest into Other or use small multiples. Slots 13–16 are for maps of up to 16 areas, assigned so touching areas stay apart. The order was checked for colorblind separation between neighbors in both themes.</p>
     <p>Mount every TanStack chart with <code>chart(el, definition, { height, label })</code> from <code>bluebonnet-marks.js</code>. It destroys the chart already in the box before drawing the new one, so a page that redraws on every filter change doesn't pile up pointer listeners and tooltips. Height comes from <code>--bb-plot-h</code> and the label from <code>data-label</code> unless you pass them.</p>
-    <p>For the common shapes, <code>lineChart(rows, { x, y, z, focus, labels, xAxis, yAxis, tip })</code> and <code>barChart(rows, { x, y, z, horizontal, stack, domain, valueAxis, tip })</code> return the whole definition: theme, focus mode, end labels, stack borders and band slots set the Bluebonnet way. Add marks with <code>before</code> and <code>after</code>; anything else goes to <code>defineChart</code>. The axes come from <code>valueAxis({ label, format, domain })</code> and <code>yearAxis(from, to)</code>, the tooltips from <code>tipText(d =&gt; …)</code> for one line and <code>tipRows(d =&gt; ({ title, rows }))</code> for a list. <code>figureData(fig, rows, cols)</code> puts the folded data table and the PNG and CSV buttons under a figure, and can run on every redraw. <code>legend(el, colors)</code> writes a swatch list from the same <code>{ domain, range }</code> the chart uses, and <code>robustDomain(values)</code> gives a color-scale domain that a few outliers can't stretch. The stacked sightings chart below is one <code>barChart</code> call. Pages that keep data as series over shared years (<code>{ key, label, color, values }</code>) can skip the reshaping: <code>stackedColumns(years, series, { selected, format })</code> draws stacked columns with a sunken band on the selected year and a group tooltip with a total; <code>seriesLines(years, series, { focus, ref })</code> draws a few named lines, or one district against the rest in context gray with the county dashed; <code>scatterChart()</code> draws a focus dot among the rest, and <code>scaleLog()</code>/<code>scaleSqrt()</code> fill in the scales TanStack lacks. <code>chart(el, def, { onPick })</code> answers a click or Enter on a mark.</p>
+    <p>For the common shapes, <code>lineChart(rows, { x, y, z, focus, labels, xAxis, yAxis, tip })</code> and <code>barChart(rows, { x, y, z, horizontal, stack, domain, valueAxis, tip })</code> return the whole definition: theme, focus mode, end labels, stack borders and band slots set the Bluebonnet way. Add marks with <code>before</code> and <code>after</code>; anything else goes to <code>defineChart</code>. The axes come from <code>valueAxis({ label, format, domain })</code> and <code>yearAxis(from, to)</code>, the tooltips from <code>tipText(d =&gt; …)</code> for one line and <code>tipRows(d =&gt; ({ title, rows }))</code> for a list. <code>figureData(fig, rows, cols)</code> puts the folded data table and the PNG and CSV buttons under a figure, and can run on every redraw. <code>legend(el, colors)</code> writes a swatch list from the same <code>{ domain, range }</code> the chart uses, and <code>robustDomain(values)</code> gives a color-scale domain that a few outliers can't stretch. The stacked sightings chart below is one <code>barChart</code> call. Pages that keep data as series over shared years (<code>{ key, label, color, values }</code>) can skip the reshaping: <code>stackedColumns(years, series, { selected, format })</code> draws stacked columns with a sunken band on the selected year and a group tooltip with a total; <code>seriesLines(years, series, { focus, ref })</code> draws a few named lines, or one district against the rest in context gray with the county dashed; <code>scatterChart()</code> draws a focus dot among the rest, and <code>scaleLog()</code>/<code>scaleSqrt()</code> fill in the scales TanStack lacks. <code>chart(el, def, { onPick })</code> answers a click or Enter on a mark; give it <code>(width) =&gt; definition</code> and it rebuilds when the box changes width. <code>areaChart()</code> stacks areas, <code>barChart({ group, labels })</code> sets series side by side and writes values at the bar ends, <code>lineChart({ emphasis })</code> draws one line (the newest year) on top and heavier, and <code>multiples(el, items, { definition })</code> lays out titled small multiples on one scale. <code>before</code> and <code>after</code> also take a function of the plot size, for badges and labels placed in pixels.</p>
     <div class="series" id="series"></div>
     <div class="ramp-row"><span>chart-seq-1–7</span><div class="ramp" id="ramp-seq"></div></div>
     <div class="ramp-row"><span>chart-div-1–7</span><div class="ramp" id="ramp-div"></div></div>
@@ -923,44 +914,6 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
 <script src="showcase.js"></script>
 <script>
 (function () {
-  // Theme switch: system (no attribute), light or dark.
-  var KEY = "bluebonnet-theme";
-  function apply(choice) {
-    if (choice === "system") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", choice);
-    document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.dataset.themeChoice === choice ? "true" : "false");
-    });
-  }
-  var saved = "system";
-  try { saved = localStorage.getItem(KEY) || "system"; } catch (e) {}
-  apply(saved);
-  document.querySelectorAll("[data-theme-choice]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      apply(b.dataset.themeChoice);
-      try { localStorage.setItem(KEY, b.dataset.themeChoice); } catch (e) {}
-    });
-  });
-
-  // Density: comfortable (no attribute) or compact.
-  var DKEY = "bluebonnet-density";
-  function applyDensity(choice) {
-    if (choice === "compact") document.documentElement.setAttribute("data-density", "compact");
-    else document.documentElement.removeAttribute("data-density");
-    document.querySelectorAll("[data-density-choice]").forEach(function (b) {
-      b.setAttribute("aria-pressed", b.dataset.densityChoice === choice ? "true" : "false");
-    });
-  }
-  var savedDensity = "comfortable";
-  try { savedDensity = localStorage.getItem(DKEY) || "comfortable"; } catch (e) {}
-  applyDensity(savedDensity);
-  document.querySelectorAll("[data-density-choice]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      applyDensity(b.dataset.densityChoice);
-      try { localStorage.setItem(DKEY, b.dataset.densityChoice); } catch (e) {}
-    });
-  });
-
   // Copy a token to the clipboard; the button label confirms, a live region tells screen readers.
   var status = el("p", { class: "bb-sr-only", role: "status" }); document.body.appendChild(status);
   function copy(text, btn, label) {
@@ -1074,7 +1027,10 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
 })();
 </script>
 <script type="module">
-import { sparkline, segmented, yearRange, footnotes, combobox, esc, factsHTML, fmt, heatStrip, sourceCells, player, table, tipHTML } from "./dist/1.2/bluebonnet-report.js";
+import { sparkline, segmented, yearRange, footnotes, combobox, esc, factsHTML, fmt, heatStrip, sourceCells, player, table, tipHTML, themeToggle, prefToggle } from "./dist/1.2/bluebonnet-report.js";
+themeToggle(document.getElementById("themeSeg"), { key: "bluebonnet-theme" });
+prefToggle(document.getElementById("densitySeg"), { key: "bluebonnet-density", attr: "data-density", label: "Density",
+  options: [["comfortable", "Comfortable"], ["compact", "Compact"]] });
 import { basemap, bins, choropleth, continuous, rampLegend, mapPanel, markerLegend } from "./dist/1.2/bluebonnet-map.js";
 import texas from "./dist/1.2/maps/texas.js";
 import { COUNTIES } from "./templates/sample-data.js";
