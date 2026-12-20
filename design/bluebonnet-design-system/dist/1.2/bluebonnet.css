@@ -1354,12 +1354,13 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 /* A series switched off, or drawn faint in the chart: fade its swatch to match. */
 .bb-legend__swatch.is-faded { opacity: .35; }
 .bb-legend__swatch { width: 14px; height: 14px; flex: none; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); box-sizing: border-box; background: var(--bb-swatch, transparent); }
-/* Swatch shapes that match the mark: a line, a dashed (projected) line, a dot, a shaded span, a hatched (estimated) bar. */
+/* Swatch shapes that match the mark: a line, a dashed (projected) line, a dotted (second reference) line, a dot, a shaded span, a hatched (estimated) bar. */
 .bb-legend__swatch--line { width: 18px; height: 0; border: 0; border-top: 2px solid var(--bb-swatch, currentColor); border-radius: 0; background: none !important; }
 .bb-legend__swatch--dash { width: 18px; height: 0; border: 0; border-top: 2px dashed var(--bb-swatch, currentColor); border-radius: 0; background: none !important; }
 .bb-legend__swatch--dot { width: 10px; height: 10px; border-radius: var(--radius-pill); }
 .bb-legend__swatch--band { width: 18px; height: 12px; background: var(--chart-band) !important; border: 0; }
 .bb-legend__swatch--hatch { background: repeating-linear-gradient(135deg, var(--bb-swatch, var(--chart-1)) 0 2px, transparent 2px 4px) !important; border-color: var(--bb-swatch, var(--chart-1)); }
+.bb-legend__swatch--dots { width: 18px; height: 0; border: 0; border-top: 2px dotted var(--bb-swatch, currentColor); border-radius: 0; background: none !important; }
 .bb-legend__swatch--ref { width: 18px; height: 0; border: 0; border-top: 1px dashed var(--line-strong); border-radius: 0; background: none !important; }
 /* Marker shapes, for charts that tell categories apart by shape rather than color. Add --hollow for estimates. */
 .bb-legend__swatch--dot, .bb-legend__swatch--square, .bb-legend__swatch--diamond { width: 10px; height: 10px; border: 0; background: var(--bb-swatch, var(--chart-1)); }

@@ -4,7 +4,7 @@ import { categorical, focus } from "../../design/bluebonnet-design-system/dist/1
 import { barChart, chart, figureData, lineChart, monthPos, tipText, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 import { bins, choropleth, pointLayer } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { bars, combobox, stats, table, copyLink, downloadCSV, fmt, footnotes, printReady, segmented, sparkline, tipHTML, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { bars, combobox, stats, table, copyLink, downloadCSV, fmt, footnotes, printReady, segmented, sparkline, tipHTML, urlState, yearRange, esc, factsHTML } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const Q = window.QUEUE;
 const P = Q.projects, S = Q.summary, LL = Q.largeLoads;
@@ -18,7 +18,6 @@ const STAGES = ["In study", "Signed agreement", "Funded", "Energized"];
 const STAGE_COLOR = ["var(--chart-seq-2)", "var(--chart-seq-4)", "var(--chart-seq-6)", "var(--chart-seq-7)"];
 const YMIN = 2025, YMAX = 2033;
 
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const gw = (mw, d = 1) => fmt.num(mw / 1000, { digits: d }) + " GW";
 const mwFmt = (mw) => (Math.abs(mw) >= 1000 ? gw(mw) : fmt.num(mw) + " MW");
 const sum = (rows, f = (p) => p.mw) => rows.reduce((s, p) => s + f(p), 0);
@@ -195,11 +194,11 @@ function render(s) {
   const byType = TYPES.map((t) => ({ t, mw: sum(rows.filter((p) => p.type === t)) })).filter((r) => r.mw > 0);
   const dc = selFips && DC[selFips];
   detail = `<h4 class="bb-mapgrid__title">${s.county ? `${esc(s.county)} County` : "Statewide"}</h4>
-    <dl class="bb-facts">
-      <div><dt>Capacity</dt><dd>${mwFmt(sum(rows))}</dd><dd class="bb-facts__note">${rows.length.toLocaleString()} project${rows.length === 1 ? "" : "s"}, ${stageWord(s)}</dd></div>
-      ${byType.map((r) => `<div><dt><i class="bb-dot bb-dot--square" style="--bb-swatch:${colorOf[r.t]}"></i>${r.t}</dt><dd>${mwFmt(r.mw)}</dd></div>`).join("")}
-      ${dc ? `<div><dt><i class="bb-dot bb-dot--diamond" style="--bb-swatch:var(--chart-focus)"></i>Large loads</dt><dd>${mwFmt(Math.max(dc.base || 0, dc.all || 0))}</dd><dd class="bb-facts__note">${dc.all ? "Base and studied" : "Base load"} in Batch Zero, Sep 2026</dd></div>` : ""}
-    </dl>
+    ${factsHTML([
+      { label: "Capacity", value: mwFmt(sum(rows)), note: `${rows.length.toLocaleString()} project${rows.length === 1 ? "" : "s"}, ${stageWord(s)}` },
+      ...byType.map((r) => ({ label: r.t, value: mwFmt(r.mw), swatch: colorOf[r.t] })),
+      dc && { label: "Large loads", value: mwFmt(Math.max(dc.base || 0, dc.all || 0)), swatch: "var(--chart-focus)", shape: "diamond", note: `${dc.all ? "Base and studied" : "Base load"} in Batch Zero, Sep 2026` },
+    ])}
     ${s.county ? `<button class="bb-btn bb-btn--quiet bb-btn--sm" type="button" id="clear">Show all counties</button>` : ""}`;
   cmap.update({ value: (f) => (countyMW[f] > 0 ? countyMW[f] : null), scale: BINS, selected: selFips || null });
   document.getElementById("clear")?.addEventListener("click", () => view.set({ county: "" }));

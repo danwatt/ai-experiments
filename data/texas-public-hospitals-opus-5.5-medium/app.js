@@ -1,7 +1,7 @@
 /* Texas public hospitals: renders tiles, big-six small multiples, a per-hospital detail view
    and a sortable table from window.HOSP (data.js). The county map is Bluebonnet's Texas base map. */
 import { bins, choropleth, continuous, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
-import { fmt, heatStrip, kvHTML, segmented, sourceCells, table, themeToggle, tipHTML } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, heatStrip, stats, kvHTML, segmented, sourceCells, table, themeToggle, tipHTML, esc } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
 import { barY, defineChart, dot, stack } from "@tanstack/charts";
 import { robustDomain, theme as chartTheme } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
@@ -18,18 +18,10 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
   const latest = h => h.years[h.years.length - 1];
 
   // ---------- formatting ----------
-  function money(v, digits) {
-    if (v == null) return "–";
-    const a = Math.abs(v), s = v < 0 ? "−" : "";
-    if (a >= 1e9) return s + "$" + (a / 1e9).toFixed(digits ?? (a >= 1e10 ? 1 : 2)) + "B";
-    if (a >= 1e6) return s + "$" + (a / 1e6).toFixed(digits ?? (a >= 1e8 ? 0 : 1)) + "M";
-    if (a >= 1e3) return s + "$" + (a / 1e3).toFixed(0) + "K";
-    return s + "$" + a.toFixed(0);
-  }
+  const money = (v, digits) => fmt.money(v, { digits: typeof digits === "number" ? digits : undefined });  // $3.76B, $116M (table passes the row second)
   const mil = v => v == null ? "–" : (v / 1e6).toLocaleString("en-US", { maximumFractionDigits: 1, minimumFractionDigits: 1 }).replace("-", "−");
-  const pct = v => v == null || !isFinite(v) ? "–" : (v * 100).toFixed(1).replace("-", "−") + "%";
+  const pct = v => fmt.pct(v);
   const margin = y => y && y.rev ? y.net / y.rev : null;
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const partial = y => y && y.months < 11;
   // Other income with the district's property tax levy taken out. Null when there is no levy to subtract.
   const otherEx = y => y.tax == null ? null : (y.oinc || 0) - y.tax;
@@ -51,8 +43,8 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
   const SRC = [];
   const srcOf = spec => spec ? ` data-src="${SRC.push(spec) - 1}"` : "";
   const td = (html, spec, extra) => `<td class="bb-num"${extra || ""}${srcOf(spec)}>${html}</td>`;
-  const fmtDate = s => new Date(s + "T12:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  const dollars = v => v == null ? "–" : (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-US");
+  const fmtDate = fmt.date;
+  const dollars = v => fmt.money(v, { compact: false });
   const CMS_PAGE = "https://data.cms.gov/provider-compliance/cost-reports/hospital-provider-cost-report";
   // cost report columns behind each figure (names as published on data.cms.gov)
   const CMS_COLS = {
@@ -167,12 +159,12 @@ import { barChart, chart, gapLine, lineChart, slots, tipRows, valueAxis, yearAxi
     const unc = sum(now, "uncomp");
     const tax = sum(now, "tax"), bigTax = sum(big, "tax");
     const ty = String(D.last - 1), allLevy = D.districts.reduce((t, d) => t + (d.levy[ty] || 0), 0);
-    document.getElementById("tiles").innerHTML = [
+    stats(document.getElementById("tiles"), [
       ["Public hospitals filing", now.length, "Owned by a county, city or hospital district in FY" + D.last],
       ["Combined revenue, FY" + D.last, money(rev, 1), "The big six took " + pct(bigRev / rev) + ", up from " + money(first, 1) + " in FY" + D.first + " to " + money(bigRev, 1)],
       ["Property tax, FY" + D.last, money(tax, 2), "Equal to " + pct(tax / rev) + " of their revenue. The big six levied " + money(bigTax, 2) + " of it"],
       ["Uncompensated care, FY" + D.last, money(unc, 1), "Charity care and bad debt, at cost. Net income was " + money(net, 2)],
-    ].map(([l, v, d]) => `<div class="bb-stat"><p class="bb-stat__label">${l}</p><p class="bb-stat__value">${v}</p><p class="bb-stat__note">${d}</p></div>`).join("");
+    ].map(([label, value, note]) => ({ label, value, note })));
   }
 
   // ---------- big six ----------

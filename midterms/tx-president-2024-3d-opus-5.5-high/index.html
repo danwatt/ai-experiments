@@ -136,7 +136,8 @@
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { fmt, segmented, floatingTip, clickableRows, combobox, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, segmented, floatingTip, tipHTML, clickableRows, combobox, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { legend as legendList } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 
 const data = await (await fetch("data/president.json")).json();
 const SEGS = ["dem", "rep", "oth", "none"];
@@ -717,14 +718,15 @@ resize();
 
 // ---------- hover, tooltip, selection
 const tip = floatingTip();
-const margin = (p) => { const m = (p.dem - p.rep) / (p.dem + p.rep + p.oth); return (m >= 0 ? "D +" : "R +") + fmt.num(Math.abs(m) * 100, { digits: 1 }); };
+const margin = (p) => fmt.margin((p.dem - p.rep) / (p.dem + p.rep + p.oth));
 const vtdName = (v) => `Precinct ${v.vtd.replace(/^0+(?=.)/, "")}, ${v.county.name} County`;
-function tipHTML(v) {
+function precinctTip(v) {
   const p = parts(v);
-  return `<span class="bb-tip__title">${vtdName(v)}</span>
-    <span class="bb-tip__value">${fmt.num(p.total)}</span> <span class="bb-tip__row">${measure()} · ${fmt.num(p.total / v.area * SQMI)} per sq. mile</span><br>
-    ${SEGS.filter((s) => !(s === "none" && hideNV())).map((s) => `<span class="bb-tip__row"><i class="bb-tip__swatch" style="--bb-swatch:${pal[s]}"></i>${LABEL[s]}: ${fmt.num(p[s])} (${p.total ? pct(p[s] / p.total) : "–"})</span>`).join("<br>")}
-    <div class="bb-tip__note">${p.voted ? margin(p) : "No votes"}${p.over ? " · more votes than estimated " + measure() : ""}</div>`;
+  return tipHTML({
+    title: vtdName(v), value: fmt.num(p.total), sub: `${measure()} · ${fmt.num(p.total / v.area * SQMI)} per sq. mile`,
+    rows: SEGS.filter((s) => !(s === "none" && hideNV())).map((s) => [LABEL[s], `${fmt.num(p[s])} (${p.total ? pct(p[s] / p.total) : "–"})`, pal[s]]),
+    note: `${p.voted ? margin(p) : "No votes"}${p.over ? " · more votes than estimated " + measure() : ""}`,
+  });
 }
 let downAt = null, hoverReq = null, hovered = null;
 renderer.domElement.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; tip.hide(); });
@@ -749,7 +751,7 @@ function doHover() {
   const [x, y] = hoverReq; hoverReq = null;
   const v = pickAt(x, y);
   setHover(v);
-  if (v) tip.show(tipHTML(v), x, y); else tip.hide();
+  if (v) tip.show(precinctTip(v), x, y); else tip.hide();
 }
 
 let selected = null;
@@ -806,9 +808,10 @@ function showDetail(v) {
 // ---------- legend, statewide bar, table
 function legend() {
   const items = SEGS.filter((s) => !(s === "none" && hideNV()));
-  document.getElementById("legend").innerHTML = `<ul class="bb-legend__items">${items.map((s) =>
-    `<li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square" style="--bb-swatch:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]}</li>`).join("")}
-    <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:${pal.road}"></span>Interstates</li></ul>`;
+  legendList("legend", [
+    ...items.map((s) => ({ label: LABEL[s], color: s === "none" ? `color-mix(in srgb, ${pal[s]} 55%, transparent)` : pal[s], shape: "square" })),
+    { label: "Interstates", color: pal.road, shape: "line" },
+  ]);
 }
 function statewide() {
   const b = sumParts(vtds), full = sumParts(vtds, false);
@@ -842,7 +845,7 @@ const COLS = [
   ["Trump", (c) => c.rep, true],
   ["Other", (c) => c.oth, true],
   ["No vote", (c) => c.full.none / c.full.total, true, pct],
-  ["Margin", (c) => (c.dem - c.rep) / (c.dem + c.rep + c.oth), true, (v) => (v >= 0 ? "D +" : "R +") + fmt.num(Math.abs(v) * 100, { digits: 1 })],
+  ["Margin", (c) => (c.dem - c.rep) / (c.dem + c.rep + c.oth), true, (v) => fmt.margin(v)],
 ];
 function table() {
   for (const c of counties) { c.parts = sumParts(c.vtds); c.full = sumParts(c.vtds, false); }

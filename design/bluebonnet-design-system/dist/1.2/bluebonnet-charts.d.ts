@@ -23,7 +23,7 @@ export declare function focus(domain: string[], keys: string | string[], opts?: 
 export declare const story: Readonly<{ focus: string; context: string; band: string; annotation: string; reference: string; ink: string }>;
 export declare const dash: Readonly<{ projected: string; reference: string }>;
 
-export type SwatchShape = "line" | "dash" | "dot" | "square" | "band" | "ref" | "hatch" | "diamond";
+export type SwatchShape = "line" | "dash" | "dots" | "dot" | "square" | "band" | "ref" | "hatch" | "diamond" | "ring" | "hollow";
 export interface LegendItem { label: string; color: string; faded?: boolean; line?: boolean; shape?: SwatchShape }
 /** A .bb-legend__items list in el from a chart's { domain, range } or from items. Labels are text. */
 export declare function legend(el: HTMLElement | string, colors: ColorMap | LegendItem[], opts?: { shape?: SwatchShape; line?: boolean }): HTMLElement;

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.2 formats, HTML stacked bars, facts · Dec 19, 2026
+
+Items 22, 23 and 26 of `TASKS.md`: less page JavaScript on the data and schools pages.
+
+- `stackedBars(el, rows, { series, head, focus, share, clip, window, columns, tip, onPick })` in `bluebonnet-report.js` draws the `.bb-bars--stacked` list with its axis, tips and picking; `variant: "dumbbell"` takes `from`/`to`. `windowRows(sorted, focus, { max, edge, around })` cuts a long list (tables too) and `niceTicks(top, count)` gives round axis steps. The three schools pages drop their own `hbars`, rank bars, dumbbells, `niceMax`, `ticks` and `windowRows`.
+- `esc` is exported. `fmt` gains `sy` (2024-25), `yy` (’24), `clock` (7:30 am, noon), `margin` (D +4.2) and `cap`; `fmt.change` takes any unit word ("pts", "°F") and `zero`; `fmt.tick` switches to K at 1,000 ($2.5K, not $2,500). Local formatters and `esc` copies on the schools, ERCOT, hospitals, temperature, patent and midterm pages now call these.
+- `factsHTML(items)` for `.bb-facts` (with a dot before the label via `swatch`); the queue, temperature and docs map panels use it.
+- `tipHTML({ sub })`: a line under the value. The governor and president 3D tips use `tipHTML`.
+- `legend()`: a `dots` swatch (`.bb-legend__swatch--dots`) for a dotted reference line, and no color needed. The schools, duck and midterm pages use it instead of their own legend builders; the Texas ISD "Texas" swatch was empty before.
+- Stat tiles and key–value panels on the schools pages, hospitals and renewables go through `stats()` and `kvHTML()`/`kvList()`; the Texas ISD county ranks use `kvList({ onPick })`.
+
+## 1.2 series charts on TanStack · Dec 19, 2026
+
+The hand-drawn SVG charts on the school pages move onto TanStack Charts; Bluebonnet now has one chart stack.
+
+- `stackedColumns(xs, series, { selected, xFormat, format, axisFormat, total })`, `seriesLines(xs, series, { focus, ref, clip, min, max, selected })` and `seriesRows()` in `bluebonnet-marks.js` take the `{ key, label, color, values }` series the school pages keep.
+- `scatterChart(rows, { focus, fill, focusFill, label, xAxis, yAxis })`, plus `scaleLog()` and `scaleSqrt()` (TanStack ships neither).
+- `chart(el, def, { onPick })` answers a click, Enter or Space on a mark with its datum. Without a label, charts default to `aria-label="Chart"` instead of failing.
+- Axis tick, end-label and tooltip formats may return numbers.
+- Fort Worth, Tarrant (all three views) and Texas ISD use them: stacked columns by year, panel lines, many-district lines with click-to-follow, the recapture trend and the wealth/recapture scatter. The Tarrant Sankey stays hand-drawn.
+
 ## 1.2 Leaflet maps, base-map points, stats, key–value lists · Dec 19, 2026
 
 Tier 3 of `TASKS.md`.

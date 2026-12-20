@@ -19,6 +19,8 @@ export declare function chart(el: HTMLElement | string, definition: Definition |
   label?: string;
   /** idPrefix; default el.id. */
   id?: string;
+  /** A click, Enter or Space on a mark, with that mark's datum. */
+  onPick?: (datum: any, point: unknown) => void;
   [option: string]: unknown;
 }): { destroy(): void } | null;
 
@@ -106,6 +108,68 @@ export declare function barChart<R>(rows: R[], opts?: RecipeOptions & {
   bandAxis?: AxisArg;
   zero?: boolean;
 }): Definition;
+// ---------- series-shaped data ----------
+
+export interface Series {
+  key?: string | number; id?: string | number; label?: string; color?: string;
+  /** By x, or an array in xs order. */
+  values: Record<string | number, number | null | undefined> | Array<number | null | undefined>;
+  /** seriesLines: dashed (true or a pattern). */
+  dash?: boolean | string;
+  /** seriesLines ref: the name at the line's end. */
+  short?: string;
+}
+export interface SeriesRow<X = any> { x: X; i: number; key: string | number; label: string; value: number | null; color?: string }
+/** Long rows and a color scale from series over shared x values. */
+export declare function seriesRows<X>(xs: X[], series: Series[]): { rows: SeriesRow<X>[]; color: { domain: string[]; range: string[] } };
+
+export interface SeriesChartOptions<X> {
+  /** An x drawn on a sunken band. */
+  selected?: X | null;
+  /** Tick labels. */
+  xFormat?: (x: X) => string | number;
+  /** Tooltip title; default xFormat. */
+  title?: (x: X) => string | number;
+  /** Tooltip values. */
+  format?: (v: number) => string | number;
+  /** Value-axis ticks; default format. */
+  axisFormat?: (v: number) => string | number;
+  /** About this many value ticks. Default 4. */
+  count?: number;
+  /** px per x tick label. */
+  every?: number;
+  tip?: unknown;
+  [option: string]: unknown;
+}
+/** Stacked columns over x with a group tooltip (top series first, then a total). Pick with chart(…, { onPick: (d) => d.x }). */
+export declare function stackedColumns<X>(xs: X[], series: Series[], opts?: SeriesChartOptions<X> & { total?: boolean; padding?: number; radius?: number }): Definition;
+/** Lines over x: a few named series, or one of many (focus key, context lines, dashed/dotted refs, end labels). */
+export declare function seriesLines<X>(xs: X[], series: Series[], opts?: SeriesChartOptions<X> & {
+  focus?: string | number;
+  /** One reference series or up to two (dashed, then dotted). */
+  ref?: Series | Series[];
+  domain?: [number, number]; min?: number; max?: number;
+  /** Scale to this quantile; outlying lines run along the edge. */
+  clip?: number;
+  points?: boolean;
+  labels?: boolean;
+  nameOf?: (s: Series) => string;
+}): Definition;
+
+/** Log and square-root scales for an axis's `scale:` (TanStack has neither). */
+export declare function scaleLog(): ScaleFn;
+export declare function scaleSqrt(): ScaleFn;
+export interface ScaleFn { (v: number): number | undefined; domain(d?: number[]): any; range(r?: number[]): any; clamp(c?: boolean): any; ticks(n?: number): number[]; copy(): ScaleFn }
+
+/** Scatter: context dots, the focus row on top and labeled. Pick with chart(…, { onPick }). */
+export declare function scatterChart<R>(rows: R[], opts?: {
+  x?: string; y?: string; id?: string | ((d: R) => unknown);
+  focus?: unknown; label?: (d: R) => string;
+  fill?: string | ((d: R) => string); focusFill?: string; fillOpacity?: number; r?: number;
+  xAxis?: Scale; yAxis?: Scale; tip?: unknown; before?: Mark[]; after?: Mark[]; margin?: Record<string, number>;
+  [option: string]: unknown;
+}): Definition;
+
 export declare function slopeChart<R>(rows: R[], opts?: { label?: string; before?: string; after?: string; names?: [string, string]; focus?: string | string[]; format?: (v: number) => string; margin?: number }): Definition;
 export declare function dumbbellChart<R>(rows: R[], opts?: { label?: string; a?: string; b?: string; names?: [string, string]; focus?: string | string[]; format?: (v: number) => string; axisLabel?: string }): Definition;
 

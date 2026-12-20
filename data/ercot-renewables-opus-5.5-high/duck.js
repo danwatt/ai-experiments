@@ -1,4 +1,5 @@
-import { player } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+import { player, fmt } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+import { legend as legendList } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
 
 (function () {
   'use strict';
@@ -12,13 +13,8 @@ import { player } from '../../design/bluebonnet-design-system/dist/1.2/bluebonne
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  const gw = (mw, d = 1) => (mw / 1000).toFixed(d) + ' GW';
-  const clock = h => {
-    const hh = Math.floor(h) % 24, mm = Math.round((h % 1) * 60);
-    if (hh === 12 && !mm) return 'noon';
-    return `${hh % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${hh < 12 ? 'am' : 'pm'}`;
-  };
-  const cap = s => s[0].toUpperCase() + s.slice(1);
+  const gw = (mw, d = 1) => fmt.unit(mw / 1000, 'GW', { digits: d });
+  const clock = fmt.clock, cap = fmt.cap;
 
   // ---------- data ----------
 
@@ -433,15 +429,14 @@ import { player } from '../../design/bluebonnet-design-system/dist/1.2/bluebonne
   document.querySelectorAll('input[name=season]').forEach(r => r.addEventListener('change', () => load(r.value)));
 
   function legend() {
-    const it = (cls, color, label) => `<li class="bb-legend__item"><span class="bb-legend__swatch${cls ? ' bb-legend__swatch--' + cls : ''}" style="${color ? `background:${color}; --bb-swatch:${color}` : '--bb-swatch: var(--ink-muted)'}"></span>${label}</li>`;
-    document.getElementById('legend').innerHTML = '<ul class="bb-legend__items">' + [
-      it('line', css('--ink-muted'), 'Demand'),
-      it('', css('--s-wind'), 'Wind'),
-      it('', css('--s-solar'), 'Solar'),
-      it('', css('--s-batt'), 'Batteries'),
-      it('line', css('--ink'), 'Net load'),
-      it('dash', '', 'Earlier')
-    ].join('') + '</ul>';
+    legendList('legend', [
+      { label: 'Demand', color: css('--ink-muted'), shape: 'line' },
+      { label: 'Wind', color: css('--s-wind') },
+      { label: 'Solar', color: css('--s-solar') },
+      { label: 'Batteries', color: css('--s-batt') },
+      { label: 'Net load', color: css('--ink'), shape: 'line' },
+      { label: 'Earlier', color: 'var(--ink-muted)', shape: 'dash' },
+    ]);
   }
 
   // redraw at the current state without replaying anything

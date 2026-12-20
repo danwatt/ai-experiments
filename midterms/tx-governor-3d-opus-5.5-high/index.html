@@ -119,7 +119,8 @@
 <script type="module">
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { fmt, segmented, floatingTip, clickableRows, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { fmt, segmented, floatingTip, tipHTML, clickableRows, onThemeChange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { legend as legendList } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js";
 
 const data = await (await fetch("data/governor.json")).json();
 const SEGS = ["dem", "rep", "oth", "none"];
@@ -530,13 +531,13 @@ function pick(ev) {
   return hit ? byFips[hit.object.userData.county.fips] : null;
 }
 const pct = (v) => fmt.pct(v, { digits: 1 });
-function tipHTML(c) {
+function countyTip(c) {
   const p = parts(c);
-  const voted = p.voted;
-  return `<span class="bb-tip__title">${c.name} County</span>
-    <span class="bb-tip__value">${fmt.num(p.total)}</span> <span class="bb-tip__row">${BASE_LABEL[state.base]}</span><br>
-    ${SEGS.map((s) => `<span class="bb-tip__row"><i class="bb-tip__swatch" style="--bb-swatch:${pal[s]}"></i>${LABEL[s]}: ${fmt.num(p[s])} (${pct(p[s] / p.total)})</span>`).join("<br>")}
-    <div class="bb-tip__note">${c.dem >= c.rep ? "Hinojosa" : "Abbott"} +${fmt.num(Math.abs(c.dem - c.rep) / voted * 100, { digits: 1 })} pts${p.over ? " · more votes than estimated " + BASE_LABEL[state.base] : ""}</div>`;
+  return tipHTML({
+    title: `${c.name} County`, value: fmt.num(p.total), sub: BASE_LABEL[state.base],
+    rows: SEGS.map((s) => [LABEL[s], `${fmt.num(p[s])} (${pct(p[s] / p.total)})`, pal[s]]),
+    note: `${c.dem >= c.rep ? "Hinojosa" : "Abbott"} +${fmt.num(Math.abs(c.dem - c.rep) / p.voted * 100, { digits: 1 })} pts${p.over ? " · more votes than estimated " + BASE_LABEL[state.base] : ""}`,
+  });
 }
 let downAt = null;
 renderer.domElement.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; tip.hide(); });
@@ -544,7 +545,7 @@ renderer.domElement.addEventListener("pointermove", (e) => {
   if (e.buttons || e.pointerType === "touch") return;
   const k = pick(e);
   hovered = k;
-  if (k) { tip.show(tipHTML(k.c), e.clientX, e.clientY); if (!state.sel) showDetail(k.c); } else tip.hide();
+  if (k) { tip.show(countyTip(k.c), e.clientX, e.clientY); if (!state.sel) showDetail(k.c); } else tip.hide();
 });
 renderer.domElement.addEventListener("pointerleave", () => { tip.hide(); hovered = null; if (!state.sel) showDetail(null); });
 renderer.domElement.addEventListener("pointerup", (e) => {
@@ -594,9 +595,10 @@ function showDetail(c) {
 // ---------- legend, statewide bar, table
 function legend() {
   const items = SEGS.filter((s) => !(s === "none" && state.view === "votes"));
-  document.getElementById("legend").innerHTML = `<ul class="bb-legend__items">${items.map((s) =>
-    `<li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square" style="--bb-swatch:${pal[s]}${s === "none" ? ";opacity:.55" : ""}"></span>${LABEL[s]}</li>`).join("")}
-    <li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:${pal.road}"></span>Interstates</li></ul>`;
+  legendList("legend", [
+    ...items.map((s) => ({ label: LABEL[s], color: s === "none" ? `color-mix(in srgb, ${pal[s]} 55%, transparent)` : pal[s], shape: "square" })),
+    { label: "Interstates", color: pal.road, shape: "line" },
+  ]);
 }
 function statewide() {
   const b = data.counties.reduce((a, c) => { const p = parts(c); for (const k of [...SEGS, "total"]) a[k] = (a[k] || 0) + p[k]; return a; }, {});
@@ -627,7 +629,7 @@ const COLS = [
   ["Abbott", (c) => c.rep, true],
   ["Other", (c) => c.oth, true],
   ["No vote", (c) => parts(c).none / parts(c).total, true, pct],
-  ["Margin", (c) => (c.dem - c.rep) / (c.dem + c.rep + c.oth), true, (v) => (v >= 0 ? "D +" : "R +") + fmt.num(Math.abs(v) * 100, { digits: 1 })],
+  ["Margin", (c) => (c.dem - c.rep) / (c.dem + c.rep + c.oth), true, (v) => fmt.margin(v)],
 ];
 function table() {
   document.getElementById("thead").innerHTML = COLS.map(([h, , num], i) =>

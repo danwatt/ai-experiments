@@ -81,7 +81,7 @@ const escHTML = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;"
  * A .bb-legend__items list in el (an element or its id) that matches the chart's colors:
  *   legend("legend-mix", categorical(TYPES))                       // the { domain, range } a chart's color takes
  *   legend(el, [{ label: "2025", color, line: true }, { label: "2015 (faded)", color, faded: true }])
- * shape: "line", "dash", "dot", "square", "band" or "ref" for every swatch (or per item); line: true is shape "line".
+ * shape: "line", "dash", "dots", "dot", "square", "diamond", "ring", "band" or "ref" for every swatch (or per item); line: true is shape "line".
  * Labels are text. Returns el.
  */
 export function legend(el, colors, { shape, line } = {}) {
@@ -90,7 +90,7 @@ export function legend(el, colors, { shape, line } = {}) {
   box.innerHTML = '<ul class="bb-legend__items">' + items.map((it) => {
     const kind = it.shape ?? (it.line ? "line" : null) ?? shape ?? (line ? "line" : null);
     const cls = `bb-legend__swatch${kind ? ` bb-legend__swatch--${kind}` : ""}${it.faded ? " is-faded" : ""}`;
-    return `<li class="bb-legend__item"><span class="${cls}" style="--bb-swatch:${escHTML(it.color)}"></span>${escHTML(it.label)}</li>`;
+    return `<li class="bb-legend__item"><span class="${cls}"${it.color ? ` style="--bb-swatch:${escHTML(it.color)}"` : ""}></span>${escHTML(it.label)}</li>`;
   }).join("") + "</ul>";
   return box;
 }

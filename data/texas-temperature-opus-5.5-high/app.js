@@ -5,7 +5,7 @@ import { quantile, robustDomain, theme } from "../../design/bluebonnet-design-sy
 import { barChart, chart, figureData, figureTools, lineChart, refLine, tipText, valueAxis, yearAxis } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js";
 import { basemap, choropleth, continuous, mapPanel, markerLegend, pointLayer, rampLegend } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
 import BM from "../../design/bluebonnet-design-system/dist/1.2/maps/texas.js";
-import { clickableRows, combobox, copyLink, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, stats, tipHTML, urlState, yearRange } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { clickableRows, combobox, copyLink, downloadCSV, floatingTip, fmt, footnotes, heatStrip, printReady, segmented, sparkline, stats, tipHTML, urlState, yearRange, esc, factsHTML } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const T = window.TEMPS;
 const FIRST = T.first, N = T.years, LAST = FIRST + N - 1;
@@ -24,7 +24,6 @@ MONTH_KEYS.forEach((k, i) => { SEASON[k] = MONTH_NAMES[i]; SEASON_ADJ[k] = MONTH
 const periodWord = (k) => (k === "year" ? "" : isMonth(k) ? SEASON[k] : k);
 const TREND_FROM = 1970;
 
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const deg = (v, d = 1) => `${fmt.num(v, { digits: d })}°F`;
 const ddeg = (v, d = 1) => `${fmt.change(v, { digits: d })}°F`;
 const blockLabel = (i) => {
@@ -415,11 +414,11 @@ async function drawDetail(S, s) {
   const roll = rolling(vals);
   const html = `<h3 class="bb-mapgrid__title">${esc(where)}</h3>
     <p class="t-detail__spark" style="color:var(--chart-focus)">${sparkline(roll, { label: `10-year average, ${where}` })}</p>
-    <dl class="bb-facts">
-      <div><dt>1901–2000 average</dt><dd>${deg(base)}</dd></div>
-      <div><dt>${ra}–${rb}</dt><dd>${deg(meanOver(vals, ra, rb))} <span class="bb-muted">(${ddeg(meanOver(vals, ra, rb) - base)})</span></dd></div>
-      <div><dt>Trend since ${TREND_FROM}</dt><dd>${fmt.change(tr.slope * 10, { digits: 2 })}°F a decade</dd></div>
-    </dl>
+    ${factsHTML([
+      ["1901–2000 average", deg(base)],
+      [`${ra}–${rb}`, `${deg(meanOver(vals, ra, rb))} <span class="bb-muted">(${ddeg(meanOver(vals, ra, rb) - base)})</span>`],
+      [`Trend since ${TREND_FROM}`, `${fmt.change(tr.slope * 10, { digits: 2 })}°F a decade`],
+    ])}
     ${s.place ? `<p><a href="#chart">See ${esc(where)} year by year ↑</a></p>` : `<p class="bb-muted">Click a county to chart it.</p>`}`;
   if (s.place) panel.open(html); else panel.show(html);
 }
@@ -531,12 +530,12 @@ function drawStations(s) {
   } else {
     stPanel.open(`<h3 class="bb-mapgrid__title">${esc(sel.name)}</h3>
       ${timeline(sel)}
-      <dl class="bb-facts">
-        <div><dt>Years with records</dt><dd>${fmt.num(sel.n)} <span class="bb-muted">(${sel.first}–${sel.last})</span></dd></div>
-        <div><dt>Years used</dt><dd>${esc(runText(sel, 6))}</dd></div>
-        ${a !== FIRST || b !== LAST ? `<div><dt>${a}–${b}</dt><dd>${fmt.num(yearsIn(sel, a, b))} of ${b - a + 1} years</dd></div>` : ""}
-        <div><dt>Location</dt><dd>${sel.lat.toFixed(3)}, ${sel.lon.toFixed(3)}${sel.elev != null ? ` · ${fmt.num(sel.elev)} ft` : ""}</dd></div>
-      </dl>
+      ${factsHTML([
+        ["Years with records", `${fmt.num(sel.n)} <span class="bb-muted">(${sel.first}–${sel.last})</span>`],
+        ["Years used", esc(runText(sel, 6))],
+        (a !== FIRST || b !== LAST) && [`${a}–${b}`, `${fmt.num(yearsIn(sel, a, b))} of ${b - a + 1} years`],
+        ["Location", `${sel.lat.toFixed(3)}, ${sel.lon.toFixed(3)}${sel.elev != null ? ` · ${fmt.num(sel.elev)} ft` : ""}`],
+      ])}
       <p><a href="${cdoLink(sel.id)}" target="_blank" rel="noopener">${sel.id} at NOAA Climate Data Online ↗</a></p>`);
   }
 

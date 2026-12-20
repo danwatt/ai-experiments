@@ -9,12 +9,12 @@ export declare const fmt: Readonly<{
   compact(v: Num, opts?: { digits?: number }): string;
   /** $18.0B, or $1,234 with { compact: false }. */
   money(v: Num, opts?: { compact?: boolean; digits?: number }): string;
-  /** Axis ticks: $1.2B, $500M, 40K, 0. */
+  /** Axis ticks: $1.2B, $500M, 40K, 2.5K, 0. */
   tick(v: Num, opts?: { unit?: "" | "$" }): string;
   /** A ratio as a percent: 0.208 → 20.8%. Pass { from: "percent" } when the value is already 20.8. */
   pct(v: Num, opts?: { digits?: number; from?: "ratio" | "percent" }): string;
-  /** A signed change: +8, −1.2%, +$4.1M. */
-  change(v: Num, opts?: { digits?: number; unit?: "" | "%" | "pp" | "$" }): string;
+  /** A signed change: +8, −1.2%, +$4.1M, +2.1 pts. unit "%" takes a ratio; any other word follows the number. zero: text for 0 (null prints the number). */
+  change(v: Num, opts?: { digits?: number; unit?: "" | "%" | "pp" | "$" | (string & {}); zero?: string | null }): string;
   /** Percentage points: +1.4 pp. */
   pp(v: Num, opts?: { digits?: number }): string;
   /** A value with its unit: 38.2 mi. */
@@ -27,6 +27,16 @@ export declare const fmt: Readonly<{
   month(d: Date | string | number): string;
   /** FY2024 */
   fy(year: number | string): string;
+  /** A school year from the year it ends: 2025 → 2024-25. */
+  sy(year: number): string;
+  /** A short year for tight axes: 2024 → ’24. */
+  yy(year: number | string): string;
+  /** A time of day from hours since midnight: 7.5 → 7:30 am, 12 → noon (12 pm with { noon: false }). */
+  clock(h: number, opts?: { noon?: boolean }): string;
+  /** A two-party margin from a ratio: 0.042 → D +4.2. */
+  margin(v: Num, opts?: { digits?: number; parties?: [string, string] }): string;
+  /** Capitalize the first letter. */
+  cap(text: string): string;
   /** 1st, 2nd, 23rd. */
   ordinal(n: number): string;
 }>;
@@ -121,10 +131,55 @@ export declare function table<R>(el: HTMLElement, opts: TableOptions<R>): {
 };
 
 /** One label–value line in a .bb-tip (label and value are HTML); color adds a swatch, total a rule above. */
+/** Escape text for HTML. */
+export declare function esc(text: unknown): string;
+
+/** Round ticks from min to past top: niceTicks(873, 4) → { min: 0, max: 1000, ticks: [0, 250, 500, 750, 1000] }. */
+export declare function niceTicks(top: number, count?: number, min?: number): { min: number; max: number; ticks: number[] };
+/** A ranked list cut to its ends and the rows around the focus, with { gap: n } markers; rows get rank. */
+export declare function windowRows<R extends Record<string, any>>(sorted: R[], focus: unknown, opts?: { max?: number; edge?: number; around?: number; key?: string }): Array<(R & { rank: number }) | { gap: number }>;
+
+export interface StackedBarRow {
+  id?: string | number;
+  /** HTML. */
+  label?: string;
+  values?: Record<string, number | null | undefined>;
+  /** For variant "dumbbell". */
+  from?: number | null; to?: number | null;
+  /** Tip title (HTML); default label. */
+  title?: string;
+  /** Value-column HTML in place of the formatted total. */
+  value?: string;
+  /** More tip HTML after the default rows. */
+  extra?: string;
+  /** Text in place of a bar. */
+  na?: string | null;
+  /** false: not a button even with onPick. */
+  pick?: boolean;
+  /** Tip HTML for this row, replacing the default. */
+  tip?: string;
+  gap?: number;
+  [k: string]: unknown;
+}
+/** Horizontal bars in HTML (.bb-bars--stacked) with an axis: stacked by series, as shares, or as a dumbbell. Returns el. */
+export declare function stackedBars<R extends StackedBarRow>(el: HTMLElement | string, rows: R[], opts?: {
+  series?: Array<{ key: string; label: string; color: string }>;
+  head?: R[]; focus?: unknown; share?: boolean; variant?: "stacked" | "dumbbell";
+  format?: (v: number, row: R) => string; axisFormat?: (v: number) => string; value?: (row: R, total: number) => string;
+  max?: number; clip?: number; scaleRows?: R[]; domain?: [number, number]; ticks?: number;
+  window?: boolean | { max?: number; edge?: number; around?: number }; rank?: boolean;
+  columns?: { label?: number | string; value?: number | string; labelSm?: number | string; valueSm?: number | string };
+  color?: string; label?: string;
+  tip?: boolean | ((row: R, total: number) => string); total?: string | false;
+  onPick?: (id: R["id"], row: R) => void;
+}): HTMLElement;
+
 export declare function tipRow(label: string, value: string | number | null | undefined, opts?: { color?: string; total?: boolean }): string;
 /** The inside of a .bb-tip: bold title, large value, label–value rows, muted lines, italic note. All HTML, all optional. */
 export declare function tipHTML(opts?: {
   title?: string; value?: string;
+  /** A line under the value: what it counts. */
+  sub?: string;
   rows?: Array<[string, string | number | null | undefined, string?] | { label: string; value: string | number | null | undefined; color?: string; total?: boolean } | null | false>;
   lines?: Array<string | null | undefined>; note?: string | false | null;
 }): string;
@@ -155,6 +210,13 @@ export type KvItem = [string, string | number | null | undefined] | {
   /** data-* attributes. */
   data?: Record<string, string | number>;
 };
+export type FactItem = [string, string | number | null | undefined] | {
+  label: string; value?: string | number | null; note?: string;
+  /** A .bb-dot before the label in this color. */
+  swatch?: string; shape?: "square" | "diamond" | "ring";
+};
+/** A .bb-facts grid of figures as HTML. Labels, values and notes are HTML. */
+export declare function factsHTML(items: Array<FactItem | null | false | undefined>, opts?: { className?: string }): string;
 /** A .bb-kv list as HTML. Labels and values are HTML. */
 export declare function kvHTML(items: Array<KvItem | null | false | undefined>, opts?: { title?: string; ruled?: boolean; interactive?: boolean; className?: string }): string;
 /** kvHTML() into el; with onPick, rows with a key answer click, Enter and Space. */

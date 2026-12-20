@@ -2,7 +2,9 @@
 //
 //   import { chart, valueAxis, yearAxis, yearTicks, monthPos, tipText, tipRows, refLine, span, callout, endLabels,
 //            zeroLine, gapLine, slots, capAbove, offScale, noteBadges, uncertainty, hatch, lineChart, barChart,
-//            slopeChart, dumbbellChart, figureTools, figureData } from "./bluebonnet-marks.js";
+//            slopeChart, dumbbellChart, seriesRows, stackedColumns, seriesLines, scatterChart, scaleLog, scaleSqrt,
+//            figureTools, figureData }
+//            from "./bluebonnet-marks.js";
 //
 // Annotations return arrays of marks: spread them into `marks: [...]` after the data marks.
 // They draw in the annotation tokens (line-strong rules, chart-band spans, ink-muted italic text),
@@ -19,7 +21,7 @@ import { scaleBand } from "@tanstack/charts/scales/band";
 import { scaleLinear } from "@tanstack/charts/scales/linear";
 import { scalePoint } from "@tanstack/charts/scales/point";
 import { tooltip } from "@tanstack/charts/tooltip";
-import { dash, focus as focusColors, story, theme } from "./bluebonnet-charts.js";
+import { dash, focus as focusColors, quantile, story, theme } from "./bluebonnet-charts.js";
 import { dataTable, downloadCSV } from "./bluebonnet-report.js";
 
 // ---------- mounting ----------
@@ -30,12 +32,13 @@ const live = new WeakMap();
  * definition on every redraw: the old chart is destroyed first, so its pointer listeners and tooltip don't
  * pile up, which clearing the element alone leaves behind. A null definition just clears el.
  *   chart("chart-trend", defineChart({ ... }));                     // height from CSS, label from data-label
- *   chart(el, definition, { height: 320, label: "GW by year", onSelect: (p) => … });
+ *   chart(el, definition, { height: 320, label: "GW by year", onPick: (d) => setYear(d.year) });
  * height defaults to el's own height (.bb-chart__plot sets it with --bb-plot-h), then 300. label (the
- * chart's aria-label) defaults to data-label, id (the idPrefix for the chart's ids) to el.id. Any other
+ * chart's aria-label) defaults to data-label, id (the idPrefix for the chart's ids) to el.id. onPick(datum)
+ * answers a click, Enter or Space on a mark (onSelect gets the raw point, or null off the marks). Any other
  * option goes to mountChart. Returns the chart handle, or null.
  */
-export function chart(el, definition, { height, label, id, ...host } = {}) {
+export function chart(el, definition, { height, label, id, onPick, ...host } = {}) {
   const box = typeof el === "string" ? document.getElementById(el) : el;
   if (!box) throw new Error(`Bluebonnet chart(): no element ${el}`);
   live.get(box)?.destroy();
@@ -45,8 +48,9 @@ export function chart(el, definition, { height, label, id, ...host } = {}) {
   const handle = mountChart(box, {
     definition,
     height: height ?? (box.clientHeight || 300),
-    ariaLabel: label ?? box.dataset.label,
+    ariaLabel: label ?? box.dataset.label ?? box.getAttribute("aria-label") ?? "Chart",
     idPrefix: id ?? (box.id || undefined),
+    ...(onPick ? { onSelect: (p) => p?.datum && onPick(p.datum, p) } : {}),
     ...host,
   });
   live.set(box, handle);
@@ -56,6 +60,8 @@ export function chart(el, definition, { height, label, id, ...host } = {}) {
 // ---------- Axes and tooltips ----------
 
 const tidy = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
+// TanStack escapes labels as strings; let formats return numbers.
+const asText = (f) => f && ((...a) => String(f(...a) ?? ""));
 
 /**
  * A linear value axis for scales.x or scales.y, with grid lines.
@@ -67,7 +73,7 @@ const tidy = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !==
 export function valueAxis({ label, format, count, values, domain, nice = true, grid = true } = {}) {
   let scale = scaleLinear;
   if (domain) { scale = scaleLinear().domain(domain); if (nice) scale = typeof nice === "number" ? scale.nice(nice) : scale.nice(); }
-  const ticks = tidy({ format, count, values });
+  const ticks = tidy({ format: asText(format), count, values });
   const axis = tidy({ label, ticks: Object.keys(ticks).length ? ticks : undefined });
   return tidy({ scale, nice: domain ? undefined : nice || undefined, grid: grid || undefined, axis: Object.keys(axis).length ? axis : undefined });
 }
@@ -112,13 +118,13 @@ export const tipText = (format, opts = {}) => ({ use: tooltip, ...opts, format: 
  * dropped. Return null for no tooltip. Extra options (sticky: false) go to the tooltip.
  */
 export function tipRows(content, opts = {}) {
-  const row = (r) => (Array.isArray(r) ? tidy({ label: r[0], value: r[1] ?? "–", color: r[2] || undefined }) : typeof r === "string" ? { label: r, value: "" } : r);
+  const row = (r) => (Array.isArray(r) ? tidy({ label: String(r[0]), value: String(r[1] ?? "–"), color: r[2] || undefined }) : typeof r === "string" ? { label: r, value: "" } : r);
   return {
     use: tooltip, ...opts,
     content: (points) => {
       const d = points[0]?.datum;
       const out = d == null ? null : content(d, points);
-      return out ? { title: out.title ?? "", rows: (out.rows ?? []).filter(Boolean).map(row) } : { title: "", rows: [] };
+      return out ? { title: String(out.title ?? ""), rows: (out.rows ?? []).filter(Boolean).map(row) } : { title: "", rows: [] };
     },
   };
 }
@@ -414,6 +420,208 @@ export function barChart(rows, {
     x: horizontal ? vAxis : band, y: horizontal ? band : vAxis, color, margin, th,
     focus: chartFocus ?? (z ? (horizontal ? "group-y" : "group-x") : horizontal ? "nearest-y" : "nearest-x"), tip, rest,
   });
+}
+
+// ---------- Series-shaped data ----------
+
+/**
+ * Many pages keep a chart's data as series over shared x values:
+ *   series = [{ key: "local", label: "Local", color: "var(--chart-1)", values: { 2016: 1.2e9, 2017: … } }]
+ * seriesRows() turns that into long rows { x, i, key, label, value, color } (i: the index in xs; value null
+ * when missing), and a
+ * color scale in series order. values may also be an array in xs order.
+ */
+export function seriesRows(xs, series) {
+  const val = (s, x, i) => (Array.isArray(s.values) ? s.values[i] : s.values[x]);
+  const rows = series.flatMap((s) => xs.map((x, i) => {
+    const v = val(s, x, i);
+    return { x, i, key: s.key ?? s.id ?? s.label, label: s.label ?? String(s.key ?? s.id), value: v == null || !Number.isFinite(+v) ? null : +v, color: s.color };
+  }));
+  return { rows, color: { domain: series.map((s) => s.label ?? String(s.key ?? s.id)), range: series.map((s) => s.color ?? story.context) } };
+}
+
+// About one tick label per `every` px of width, always keeping the last x.
+const thin = (xs, width, every) => {
+  const k = Math.max(1, Math.ceil((xs.length * every) / Math.max(1, width)));
+  return xs.filter((_, i) => (xs.length - 1 - i) % k === 0);
+};
+const niceTop = (v, count) => scaleLinear().domain([0, v || 1]).nice(count).domain()[1];
+
+/**
+ * Stacked columns over x (years, usually) from series-shaped data, with a group tooltip (every series,
+ * top first, and a total) and an optional selected column drawn on a sunken band.
+ *   chart("rev", stackedColumns(years, series, { selected: S.year, xFormat: (y) => "’" + String(y).slice(2),
+ *     title: fyLabel, format: money, axisFormat: shortMoney }), { onPick: (d) => setYear(d.x) })
+ * Negative and missing values are left out. total: false drops the total row. every: px per tick label.
+ * stack: false draws one series as plain columns. Other options go to barChart.
+ */
+export function stackedColumns(xs, series, {
+  selected, xFormat = String, title = xFormat, format = (v) => String(v), axisFormat = format, total = true,
+  count = 4, every = 34, padding = 0.25, radius = 3, tip, ...rest
+} = {}) {
+  const { rows, color } = seriesRows(xs, series);
+  const data = rows.filter((r) => r.value > 0);
+  const sums = new Map();
+  data.forEach((r) => sums.set(r.x, (sums.get(r.x) ?? 0) + r.value));
+  const top = niceTop(Math.max(0, ...sums.values()), count);
+  const band = selected != null && xs.includes(selected)
+    ? [decorative(rect([{ x: selected, y1: 0, y2: top }], { id: nid("sel"), x1: "x", x2: "x", y1: "y1", y2: "y2", fill: "var(--surface-sunken)", inset: 0, key: () => "sel" }))]
+    : [];
+  return barChart(data, {
+    x: "x", y: "value", z: "label", stack: color.domain, color, domain: xs, radius, padding,
+    bandAxis: ({ width }) => slots(xs, { padding, axis: { ticks: { values: thin(xs, width, every), format: asText(xFormat) } } }),
+    valueAxis: valueAxis({ domain: [0, top], nice: false, count, format: axisFormat }),
+    before: band,
+    tip: tip ?? tipRows((d) => {
+      const at = rows.filter((r) => r.x === d.x && r.value != null).reverse();
+      return { title: title(d.x), rows: [...at.map((r) => [r.label, format(r.value), r.color]), total && at.length > 1 ? ["Total", format(sums.get(d.x) ?? 0)] : null] };
+    }),
+    ...rest,
+  });
+}
+
+/**
+ * Lines from series-shaped data. Two forms:
+ *  - a few named series, each in its own color (dash: true or a pattern for an estimate), with a crosshair
+ *    tooltip listing every series at that x;
+ *  - one of many: with focus (a series key), every other series is a thin context line, the focus series is
+ *    drawn on top in chart-focus with points, and ref (one more series, e.g. the county, or an array of up to
+ *    two: dashed, then dotted; `short` names it at the line's end) is drawn in ink-muted. Labels at
+ *    the right end name the focus and ref lines; the tooltip names the nearest line, the focus, ref, and the
+ *    highest and lowest at that x. Pick a context line to follow it: chart(el, def, { onPick: (d) => follow(d.key) }).
+ *   chart("share", seriesLines(years, districts, { focus: S.focus, ref: county, xFormat, format: pct, axisFormat }))
+ * domain: [lo, hi] fixes the value axis; min or max fixes one end (the low end defaults to 0 or below).
+ * clip: a quantile (0.995) to scale to when a few tiny series swing wildly; lines past it run along the edge.
+ * selected: an x drawn on a sunken band.
+ */
+export function seriesLines(xs, series, {
+  focus: focusKey, ref, selected, xFormat = String, title = xFormat, format = (v) => String(v), axisFormat = format,
+  domain, min, max, clip, count = 4, every = 40, points, labels = focusKey != null, nameOf = (s) => s.label, tip, margin, ...rest
+} = {}) {
+  const refs = [].concat(ref ?? []).map((r, k) => ({ dash: k ? "2 3" : true, ...r }));
+  const keyOf = (s) => s.key ?? s.id ?? s.label;
+  const all = [...series, ...refs];
+  const { rows } = seriesRows(xs, all);
+  const vals = rows.map((r) => r.value).filter((v) => v != null);
+  // clip: scale to that quantile of the values (but keep the focus and ref lines in view) and clip the rest
+  const keep = clip ? rows.filter((r) => r.value != null && (r.key === focusKey || refs.some((q) => keyOf(q) === r.key))).map((r) => r.value) : [];
+  const lo = domain?.[0] ?? min ?? Math.min(0, ...vals);
+  const hi = domain?.[1] ?? max;
+  const top = clip ? Math.max(quantile(vals, clip), ...keep) : Math.max(...vals, lo + 1e-9);
+  const yDomain = hi != null ? [lo, hi] : scaleLinear().domain([lo, top]).nice(count).domain();
+  // lines draw `plot` (clamped to the axis with clip); tooltips keep the real value
+  rows.forEach((r) => { r.plot = clip && r.value != null ? Math.max(yDomain[0], Math.min(yDomain[1], r.value)) : r.value; });
+  const idx = new Map(xs.map((x, i) => [x, i]));
+  const refKeys = new Set(refs.map(keyOf));
+  const byKey = new Map(all.map((s) => [keyOf(s), s]));
+  const marks = [], under = [];
+  if (selected != null && idx.has(selected)) {
+    const i = idx.get(selected);
+    under.push(decorative(rect([{ x1: i - 0.5, x2: i + 0.5, y1: yDomain[0], y2: yDomain[1] }], { id: nid("sel"), x1: "x1", x2: "x2", y1: "y1", y2: "y2", fill: "var(--surface-sunken)", inset: 0, key: () => "sel" })));
+  }
+  const line = (data, opts) => lineY(data, { x: "i", y: "plot", z: "key", ...opts });
+  const group = (k) => rows.filter((r) => r.key === k);
+  let chartFocus = "group-x", hair = true;
+  if (focusKey != null) {
+    chartFocus = "nearest"; hair = false;
+    const others = rows.filter((r) => r.key !== focusKey && !refKeys.has(r.key));
+    if (others.length) marks.push(line(others, { id: nid("context"), stroke: story.context, strokeWidth: 1.25 }));
+    refs.forEach((r) => marks.push(line(group(keyOf(r)), { id: nid("ref"), stroke: "var(--ink-muted)", strokeWidth: 2, strokeDasharray: r.dash === true ? dash.projected : r.dash })));
+    if (byKey.has(focusKey)) marks.push(line(group(focusKey), { id: nid("focus"), stroke: story.focus, strokeWidth: 2.5, points: true }));
+  } else {
+    all.forEach((s) => marks.push(line(group(keyOf(s)), tidy({
+      id: nid("series"), stroke: s.color ?? story.focus, strokeWidth: 2, points: points ?? !s.dash,
+      strokeDasharray: s.dash ? (s.dash === true ? dash.projected : s.dash) : undefined,
+    }))));
+  }
+  const labelled = focusKey != null ? rows.filter((r) => r.key === focusKey || refKeys.has(r.key)) : rows;
+  const short = (k) => { const s = byKey.get(k); return String(refKeys.has(k) ? s.short ?? nameOf(s) : nameOf(s)); };
+  const lab = labels ? endLabels(labelled, { x: "i", y: "plot", z: "key", focus: focusKey, format: (r) => short(r.key) }) : [];
+  const fv = (v) => (v == null ? "–" : String(format(v)));
+  const defaultTip = tipRows((d, pts) => {
+    const here = rows.filter((r) => r.x === d.x);
+    const get = (k) => here.find((r) => r.key === k)?.value;
+    if (focusKey == null) return { title: title(d.x), rows: all.map((s) => [nameOf(s), fv(get(keyOf(s))), s.color]) };
+    const near = pts[0]?.datum, nearOther = near && near.key !== focusKey && !refKeys.has(near.key);
+    const ranked = here.filter((r) => r.value != null && !refKeys.has(r.key)).sort((a, b) => b.value - a.value);
+    return { title: title(d.x), rows: [
+      nearOther ? [nameOf(byKey.get(near.key)), fv(near.value), story.ink] : null,
+      byKey.has(focusKey) ? [nameOf(byKey.get(focusKey)), fv(get(focusKey)), story.focus] : null,
+      ...refs.map((r) => [nameOf(r), fv(get(keyOf(r))), "var(--ink-muted)"]),
+      ranked.length > 2 ? ["Highest: " + nameOf(byKey.get(ranked[0].key)), fv(ranked[0].value)] : null,
+      ranked.length > 2 ? ["Lowest: " + nameOf(byKey.get(ranked.at(-1).key)), fv(ranked.at(-1).value)] : null,
+      nearOther ? "Click to follow " + nameOf(byKey.get(near.key)) : null,
+    ] };
+  });
+  return define({
+    marks: [...under, ...(hair ? [crosshair({ x: true, y: false })] : []), ...marks, ...lab],
+    x: ({ width }) => ({ scale: scaleLinear().domain([-0.25, xs.length - 0.75]), axis: { ticks: { values: thin(xs, width - 60, every).map((x) => idx.get(x)), format: (i) => String(xFormat(xs[Math.round(i)])) } } }),
+    y: valueAxis({ domain: yDomain, nice: false, count, format: axisFormat }),
+    margin: labels ? { right: 96, ...margin } : margin, th: theme, focus: chartFocus, tip: tip ?? defaultTip,
+    rest,
+  });
+}
+
+// ---------- Log and square-root scales ----------
+// TanStack ships linear, band, point, time and ordinal scales. These two follow the same contract (a copyable
+// function with domain, range, clamp, invert and ticks), so they work as `scale:` in an axis.
+
+function transformScale(fwd, inv, ticks) {
+  return function make() {
+    let domain = [1, 10], range = [0, 1], clamped = false;
+    const f = () => [fwd(domain[0]), fwd(domain[1])];
+    const s = (v) => {
+      if (v == null || !Number.isFinite(+v)) return undefined;
+      const [a, b] = f();
+      let t = (fwd(+v) - a) / (b - a || 1);
+      if (clamped) t = Math.max(0, Math.min(1, t));
+      return range[0] + t * (range[1] - range[0]);
+    };
+    s.domain = (d) => (d === undefined ? [...domain] : ((domain = [+d[0], +d[d.length - 1]]), s));
+    s.range = (r) => (r === undefined ? [...range] : ((range = [+r[0], +r[r.length - 1]]), s));
+    s.clamp = (c) => (c === undefined ? clamped : ((clamped = !!c), s));
+    s.invert = (y) => { const [a, b] = f(); return inv(a + ((y - range[0]) / (range[1] - range[0] || 1)) * (b - a)); };
+    s.ticks = (n = 10) => ticks(domain, n);
+    s.tickFormat = () => (v) => String(v);
+    s.nice = () => s;
+    s.copy = () => make().domain(domain).range(range).clamp(clamped);
+    return s;
+  };
+}
+const logTicks = ([lo, hi]) => {
+  const out = [];
+  for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
+    for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (v >= lo && v <= hi) out.push(v); }
+  return out;
+};
+/** A log scale for wealth, population and other values spread over decades: scaleLog().domain([2e4, 5e7]). */
+export const scaleLog = transformScale(Math.log10, (v) => 10 ** v, logTicks);
+/** A square-root scale: keeps zero at the bottom but spreads out the many small values. */
+export const scaleSqrt = transformScale((v) => Math.sqrt(Math.max(0, v)), (v) => v * v, ([lo, hi], n) => scaleLinear().domain([lo, hi]).ticks(n));
+
+/**
+ * Scatter plot: one dot per row in context gray (or fill), the focus row on top in chart-focus, labeled.
+ *   chart("scatter", scatterChart(rows, { x: "wealth", y: "paid", id: "id", focus: S.focus, label: (r) => r.name,
+ *     xAxis: { scale: scaleLog().domain([2e4, 5e7]), axis: { label: "…", ticks: { values, format } } }, tip }),
+ *     { onPick: (r) => follow(r.id) })
+ * fill: a color or a function of the row; focusFill when chart-focus would clash with it. r: dot radius. before/after: extra marks (refLine for a median).
+ */
+export function scatterChart(rows, {
+  x = "x", y = "y", id = "id", focus: focusKey, fill = story.context, focusFill = story.focus, fillOpacity = 0.8, r = 3, label,
+  xAxis = { scale: scaleLinear, nice: true, grid: true }, yAxis = valueAxis(), tip = tooltip, before = [], after = [], margin, ...rest
+} = {}) {
+  const key = typeof id === "function" ? id : (d) => d[id];
+  const on = focusKey == null ? [] : rows.filter((d) => key(d) === focusKey);
+  const off = focusKey == null ? rows : rows.filter((d) => key(d) !== focusKey);
+  // TanStack takes one fill per dot mark, so a fill function makes one mark per color
+  const byFill = new Map();
+  off.forEach((d) => { const f = typeof fill === "function" ? fill(d) : fill; byFill.set(f, [...(byFill.get(f) ?? []), d]); });
+  const marks = [...byFill].map(([f, data]) => dot(data, tidy({ id: nid("dots"), x, y, r, fill: f, fillOpacity, key })));
+  if (on.length) {
+    marks.push(dot(on, { id: nid("focus"), x, y, r: r * 2, fill: focusFill, stroke: "var(--surface-raised)", strokeWidth: 2, key }));
+    if (label) marks.push(decorative(text(on.map((d) => ({ ...d, _label: String(label(d)) })), { id: nid("focus-label"), x, y, text: "_label", key: () => "focus", anchor: "start", dx: 9, dy: -6, fontSize: 12, fontWeight: 700, fill: story.ink })));
+  }
+  return define({ marks: [...before, ...marks, ...after], x: xAxis, y: yAxis, margin, th: theme, focus: "nearest", tip, rest });
 }
 
 /**

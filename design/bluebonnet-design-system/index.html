@@ -391,6 +391,7 @@
             <li class="is-gap"><span class="bb-bars__label">⋯ 12 more</span><span></span><span></span></li>
             <li class="is-over" style="--v:1"><button class="bb-bars__label"><span class="bb-bars__rank">18</span>Marble Falls ISD</button><span class="bb-bars__track"><i class="bb-bars__grid" style="--at:.25"></i><i class="bb-bars__grid" style="--at:.5"></i><i class="bb-bars__grid" style="--at:.75"></i><span class="bb-bars__bar"><i style="--v:.7; --bb-swatch:var(--chart-1)"></i><i style="--v:.2; --bb-swatch:var(--chart-4)"></i><i style="--v:.1; --bb-swatch:var(--chart-2)"></i></span></span><span class="bb-bars__value">$31,900</span></li>
           </ol>
+          <p style="margin-top: var(--space-3)"><code>stackedBars(el, rows, { series, head, focus, share, clip, window, columns, onPick })</code> in <code>report.js</code> draws this list from rows of <code>{ id, label, values }</code>: <code>head</code> rows pinned as totals, <code>clip: 0.95</code> scales to a quantile so outliers fade out past the edge, <code>window: true</code> cuts a long list around the focus with <code>windowRows()</code>, and the tip lists the series with a total. <code>variant: "dumbbell"</code> takes <code>from</code>/<code>to</code> instead. <code>niceTicks(top, count)</code> gives the round axis steps.</p>
         </div>
       </div>
 
@@ -474,6 +475,7 @@
               <div tabindex="0"><dt>Washington</dt><dd>122</dd></div>
             </dl>
           </div>
+          <p><code>factsHTML(items)</code> writes a <code>.bb-facts</code> grid from <code>[label, value]</code> pairs or <code>{ label, value, note, swatch, shape }</code>.</p>
           <p><code>kvHTML(items, { title, ruled, interactive })</code> in <code>report.js</code> writes these lists from <code>[label, value]</code> pairs or <code>{ label, value, sub, cls, key }</code>; <code>kvList(el, items, { onPick })</code> also makes the rows with a key answer click, Enter and Space. <code>stats(el, tiles)</code> does the same for a row of <code>.bb-stat</code> figures: <code>{ label, value, unit, compare, delta, meter, spark, focus }</code>.</p>
           <p><code>themeToggle(el, { key, onChange })</code> in <code>report.js</code> renders the Auto / Light / Dark <code>.bb-seg</code>, sets <code>data-theme</code> and remembers the choice.</p>
         </div>
@@ -758,7 +760,7 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
     <h2 id="h-charts">Data in the field</h2>
     <p>Eight series colors in a fixed order, four more you opt into, one ramp for magnitude and one for values around a center. Assign series in order. Stop at eight unless the chart is a stack or labeled lines; past twelve, fold the rest into Other or use small multiples. Slots 13–16 are for maps of up to 16 areas, assigned so touching areas stay apart. The order was checked for colorblind separation between neighbors in both themes.</p>
     <p>Mount every TanStack chart with <code>chart(el, definition, { height, label })</code> from <code>bluebonnet-marks.js</code>. It destroys the chart already in the box before drawing the new one, so a page that redraws on every filter change doesn't pile up pointer listeners and tooltips. Height comes from <code>--bb-plot-h</code> and the label from <code>data-label</code> unless you pass them.</p>
-    <p>For the common shapes, <code>lineChart(rows, { x, y, z, focus, labels, xAxis, yAxis, tip })</code> and <code>barChart(rows, { x, y, z, horizontal, stack, domain, valueAxis, tip })</code> return the whole definition: theme, focus mode, end labels, stack borders and band slots set the Bluebonnet way. Add marks with <code>before</code> and <code>after</code>; anything else goes to <code>defineChart</code>. The axes come from <code>valueAxis({ label, format, domain })</code> and <code>yearAxis(from, to)</code>, the tooltips from <code>tipText(d =&gt; …)</code> for one line and <code>tipRows(d =&gt; ({ title, rows }))</code> for a list. <code>figureData(fig, rows, cols)</code> puts the folded data table and the PNG and CSV buttons under a figure, and can run on every redraw. <code>legend(el, colors)</code> writes a swatch list from the same <code>{ domain, range }</code> the chart uses, and <code>robustDomain(values)</code> gives a color-scale domain that a few outliers can't stretch. The stacked sightings chart below is one <code>barChart</code> call.</p>
+    <p>For the common shapes, <code>lineChart(rows, { x, y, z, focus, labels, xAxis, yAxis, tip })</code> and <code>barChart(rows, { x, y, z, horizontal, stack, domain, valueAxis, tip })</code> return the whole definition: theme, focus mode, end labels, stack borders and band slots set the Bluebonnet way. Add marks with <code>before</code> and <code>after</code>; anything else goes to <code>defineChart</code>. The axes come from <code>valueAxis({ label, format, domain })</code> and <code>yearAxis(from, to)</code>, the tooltips from <code>tipText(d =&gt; …)</code> for one line and <code>tipRows(d =&gt; ({ title, rows }))</code> for a list. <code>figureData(fig, rows, cols)</code> puts the folded data table and the PNG and CSV buttons under a figure, and can run on every redraw. <code>legend(el, colors)</code> writes a swatch list from the same <code>{ domain, range }</code> the chart uses, and <code>robustDomain(values)</code> gives a color-scale domain that a few outliers can't stretch. The stacked sightings chart below is one <code>barChart</code> call. Pages that keep data as series over shared years (<code>{ key, label, color, values }</code>) can skip the reshaping: <code>stackedColumns(years, series, { selected, format })</code> draws stacked columns with a sunken band on the selected year and a group tooltip with a total; <code>seriesLines(years, series, { focus, ref })</code> draws a few named lines, or one district against the rest in context gray with the county dashed; <code>scatterChart()</code> draws a focus dot among the rest, and <code>scaleLog()</code>/<code>scaleSqrt()</code> fill in the scales TanStack lacks. <code>chart(el, def, { onPick })</code> answers a click or Enter on a mark.</p>
     <div class="series" id="series"></div>
     <div class="ramp-row"><span>chart-seq-1–7</span><div class="ramp" id="ramp-seq"></div></div>
     <div class="ramp-row"><span>chart-div-1–7</span><div class="ramp" id="ramp-div"></div></div>
@@ -1072,7 +1074,7 @@ followTheme(map, { onChange: (c) =&gt; Object.entries(dots(c)).forEach(([k, v]) 
 })();
 </script>
 <script type="module">
-import { sparkline, segmented, yearRange, footnotes, combobox, fmt, heatStrip, sourceCells, player, table, tipHTML } from "./dist/1.2/bluebonnet-report.js";
+import { sparkline, segmented, yearRange, footnotes, combobox, esc, factsHTML, fmt, heatStrip, sourceCells, player, table, tipHTML } from "./dist/1.2/bluebonnet-report.js";
 import { basemap, bins, choropleth, continuous, rampLegend, mapPanel, markerLegend } from "./dist/1.2/bluebonnet-map.js";
 import texas from "./dist/1.2/maps/texas.js";
 import { COUNTIES } from "./templates/sample-data.js";
@@ -1097,7 +1099,7 @@ yearRange(document.getElementById("spec-range"), { min: 2000, max: 2026, from: 2
   const draw = () => heatStrip(document.getElementById("spec-heat"), {
     rows: [all, ...regions], start: Y0, ticks: [1990, 2000, 2010, 2020],
     color: (v) => ramp.color(v), selected: picked, onSelect: (k) => { picked = k; draw(); },
-    tip: (r, i) => `<p class="bb-tip__title">${r.label}, ${Y0 + i}</p><p class="bb-tip__value">${days(r.values[i])}</p>`,
+    tip: (r, i) => tipHTML({ title: `${r.label}, ${Y0 + i}`, value: days(r.values[i]) }),
     label: "Peak bloom against the 1991–2020 average, by region, 1990 to 2026",
   });
   draw();
@@ -1177,10 +1179,11 @@ combobox(document.getElementById("spec-combo"), {
   const day = (doy) => new Date(2026, 0, doy).toLocaleDateString("en-US", { month: "short", day: "numeric" });
   const legendEl = document.getElementById("spec-map-legend");
   let measure = "bloom";
-  const facts = (c) => `<dl class="bb-facts">
-      <div><dt>In bloom at peak</dt><dd>${pct(c.bloom)}</dd><dd class="bb-facts__note">of ${fmt.num(c.miles, { digits: 1 })} route miles</dd></div>
-      <div><dt>Peak bloom</dt><dd>${day(c.peak2026)}</dd><dd class="bb-facts__note">${Math.abs(c.peak2026 - c.peak2025)} days ${c.peak2026 < c.peak2025 ? "earlier" : "later"} than 2025</dd></div>
-      <div><dt>Reports</dt><dd>${fmt.num(c.r2026)}</dd></div></dl>`;
+  const facts = (c) => factsHTML([
+    { label: "In bloom at peak", value: pct(c.bloom), note: `of ${fmt.num(c.miles, { digits: 1 })} route miles` },
+    { label: "Peak bloom", value: day(c.peak2026), note: `${Math.abs(c.peak2026 - c.peak2025)} days ${c.peak2026 < c.peak2025 ? "earlier" : "later"} than 2025` },
+    ["Reports", fmt.num(c.r2026)],
+  ]);
   const detail = (f) => {
     if (!f) return `<h4 class="bb-mapgrid__title">12 counties surveyed</h4><p class="bb-chart__note">Pick a county on the map for its figures.</p>`;
     const c = rows[f];
@@ -1216,7 +1219,7 @@ combobox(document.getElementById("spec-combo"), {
   const b = bins([], { breaks: [0.5, 0.9, 0.99] });
   const map = basemap(document.getElementById("spec-tarrant"), tarrant, {
     labelledby: "spec-tarrant-title",
-    tip: (id) => { const a = tarrant.areas[id]; return `<p class="bb-tip__title">${a.name}</p><p>${fmt.pct(a.share, { digits: 0 })} inside the county</p>`; },
+    tip: (id) => { const a = tarrant.areas[id]; return tipHTML({ title: a.name, lines: [`${fmt.pct(a.share, { digits: 0 })} inside the county`] }); },
     onPick: (id) => map.select(id),
   });
   map.fill((id) => b.color(tarrant.areas[id].share));
@@ -1251,7 +1254,7 @@ combobox(document.getElementById("spec-combo"), {
         map.on("click", "stops", (ev) => {
           const p = ev.features[0].properties;
           new maplibregl.Popup({ offset: 10 }).setLngLat(ev.features[0].geometry.coordinates)
-            .setHTML(`<p class="bb-tip__title">${p.name}</p><p>${p.share}</p>`).addTo(map);
+            .setHTML(tipHTML({ title: p.name, lines: [p.share] })).addTo(map);
         });
         map.on("mouseenter", "stops", () => { map.getCanvas().style.cursor = "pointer"; });
         map.on("mouseleave", "stops", () => { map.getCanvas().style.cursor = ""; });
@@ -1265,7 +1268,6 @@ combobox(document.getElementById("spec-combo"), {
   io.observe(el);
 }
 // Code under each part: the demo's own markup.
-const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 SOURCE.forEach((html, d) => {
   const clean = html.replace(/\n\s{10}/g, "\n").trim();
   d.insertAdjacentHTML("afterend", `<details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>${esc(clean)}</code></pre></div></details>`);

@@ -6,7 +6,7 @@ import { scaleLinear } from '@tanstack/charts/scales/linear';
 import { tooltip } from '@tanstack/charts/tooltip';
 import { legend, theme as chartTheme } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-charts.js';
 import { capAbove, chart, endLabels, lineChart, monthPos, noteBadges, offScale, span, tipRows, valueAxis, yearAxis, yearTicks, zeroLine } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-marks.js';
-import { chartNotes } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
+import { chartNotes, fmt, stats } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js';
 import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js';
 
 (function () {
@@ -56,8 +56,8 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
   const firstYear = year(0);
   const lastYear = year(N - 1);
 
-  const pct = (v, d = 1) => v.toFixed(d) + '%';
-  const twh = (gwh, d = 1) => (gwh / 1000).toFixed(d) + ' TWh';
+  const pct = (v, d = 1) => fmt.pct(v, { digits: d, from: 'percent' });
+  const twh = (gwh, d = 1) => fmt.unit(gwh / 1000, 'TWh', { digits: d });
   const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const isDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 
@@ -97,13 +97,7 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
       { k: 'Solar, last 12 months', v: twh(solar.gwh, 0), d: `up from ${twh(solar10.gwh)} ten years earlier`, t: `${Math.round(solar.gwh / solar10.gwh)}× growth` },
       { k: 'Best wind + solar month', v: pct(share(['wind', 'solar'], best)), d: label(best), t: `${twh(sumKeys(['wind', 'solar'], best))} of ${twh(TOTAL[best])}` }
     ];
-    document.getElementById('stats').innerHTML = tiles.map(t => `
-      <div class="bb-stat">
-        <p class="bb-stat__label">${t.k}</p>
-        <p class="bb-stat__value">${t.v}</p>
-        <p class="bb-stat__compare">${t.d}</p>
-        <p class="bb-stat__note">${t.t}</p>
-      </div>`).join('');
+    stats(document.getElementById('stats'), tiles.map(t => ({ label: t.k, value: t.v, compare: t.d, note: t.t })));
 
     const w07 = sumRange(['wind'], 0, 11).share;
     document.getElementById('lede').textContent =
@@ -297,11 +291,8 @@ import { rampLegend } from '../../design/bluebonnet-design-system/dist/1.2/blueb
   const yrColor = y => css('--yr-' + yrSlot(y));
   const yrVar = y => cv('--yr-' + yrSlot(y));
   const HOURS = Array.from({ length: 96 }, (_, j) => (j + 1) / 4);  // interval ending, in hours
-  const clock = h => {
-    const hh = Math.floor(h) % 24, mm = Math.round((h % 1) * 60);
-    return `${hh % 12 || 12}${mm ? ':' + String(mm).padStart(2, '0') : ''} ${hh < 12 ? 'am' : 'pm'}`;
-  };
-  const gw = (mw, d = 1) => (mw / 1000).toFixed(d) + ' GW';
+  const clock = h => fmt.clock(h, { noon: false });
+  const gw = (mw, d = 1) => fmt.unit(mw / 1000, 'GW', { digits: d });
 
   const duckPeriod = () => ({ type: state.duckType, season: state.duckSeason, month: state.duckMonth });
 

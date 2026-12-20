@@ -1,6 +1,6 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
-//   import { fmt, sparkline, bars, dataTable, table, downloadCSV, urlState, segmented, yearRange,
+//   import { fmt, esc, sparkline, bars, stackedBars, windowRows, niceTicks, dataTable, table, downloadCSV, urlState, segmented, yearRange,
 //            copyLink, footnotes, printReady, floatingTip, tipHTML, tipRow, cssVar, combobox, chartNotes,
 //            clickableRows, sourceCells, themeToggle, onThemeChange, player } from "./bluebonnet-report.js";
 //
@@ -48,22 +48,27 @@ export const fmt = Object.freeze({
     const body = c ? compact(v, { digits }) : fixed(v, digits ?? 0);
     return (v < 0 ? MINUS : "") + "$" + body;
   },
-  /** Axis ticks: the shortest compact form, trailing zeros dropped: $1.2B, $500M, 40K, 0. { unit: "$" } for money. */
+  /** Axis ticks: the shortest compact form, trailing zeros dropped: $1.2B, $500M, 40K, 2.5K, 0. { unit: "$" } for money. */
   tick(v, { unit = "" } = {}) {
     if (!isNum(v)) return dash;
-    const body = compact(v).replace(/(\.\d*?)0+([KMBT]?)$/, "$1$2").replace(/\.([KMBT]?)$/, "$1");
+    const a = Math.abs(v);
+    const [div, suffix] = a >= 1e12 ? [1e12, "T"] : a >= 1e9 ? [1e9, "B"] : a >= 1e6 ? [1e6, "M"] : a >= 1e3 ? [1e3, "K"] : [1, ""];
+    const n = a / div, body = String(+n.toFixed(n >= 100 ? 0 : n >= 10 ? 1 : 2)) + suffix;
     return (v < 0 ? MINUS : "") + (unit === "$" ? "$" : "") + body;
   },
   /** A ratio as a percent: 0.208 → 20.8%. Pass { from: "percent" } when the value is already 20.8. */
   pct(v, { digits = 1, from = "ratio" } = {}) { return isNum(v) ? signed(fixed(from === "ratio" ? v * 100 : v, digits), v, false) + "%" : dash; },
-  /** A signed change: +8, −1.2%, +$4.1M. unit is "", "%" (ratio in), "pp" (points in) or "$". */
-  change(v, { digits = 1, unit = "" } = {}) {
+  /**
+   * A signed change: +8, −1.2%, +$4.1M. unit is "", "%" (ratio in), "pp" (points in), "$", or any other
+   * word to follow the number ("pts", "°F"). zero: the text for exactly 0 ("No change"); null prints 0.0.
+   */
+  change(v, { digits = 1, unit = "", zero = "No change" } = {}) {
     if (!isNum(v)) return dash;
-    if (v === 0) return "No change";
+    if (v === 0 && zero != null) return zero;
     if (unit === "%") return signed(fixed(v * 100, digits), v) + "%";
-    if (unit === "pp") return signed(fixed(v, digits), v) + " pp";
     if (unit === "$") return (v < 0 ? MINUS : "+") + "$" + compact(v);
-    return signed(fixed(v, digits), v);
+    if (unit === "°F" || unit === "°C") return signed(fixed(v, digits), v) + unit;
+    return signed(fixed(v, digits), v) + (unit ? " " + unit : "");
   },
   /** Percentage points: +1.4 pp. */
   pp(v, { digits = 1 } = {}) { return fmt.change(v, { digits, unit: "pp" }); },
@@ -77,11 +82,26 @@ export const fmt = Object.freeze({
   month(d) { const x = toDate(d); return `${MONTHS[x.getMonth()]} ${x.getFullYear()}`; },
   /** FY2024 */
   fy(year) { return "FY" + year; },
+  /** A school year from the year it ends: 2025 → 2024-25. */
+  sy(year) { return year - 1 + "-" + String(year).slice(2); },
+  /** A short year for tight axes: 2024 → ’24. */
+  yy(year) { return "’" + String(year).slice(2); },
+  /** A time of day from hours since midnight: 7.5 → 7:30 am, 12 → noon (or 12 pm with { noon: false }). */
+  clock(h, { noon = true } = {}) {
+    const hh = Math.floor(h) % 24, mm = Math.round((h % 1) * 60);
+    if (noon && hh === 12 && !mm) return "noon";
+    return `${hh % 12 || 12}${mm ? ":" + String(mm).padStart(2, "0") : ""} ${hh < 12 ? "am" : "pm"}`;
+  },
+  /** A two-party margin as a ratio (Dem minus Rep share): 0.042 → D +4.2, −0.1 → R +10.0. */
+  margin(v, { digits = 1, parties = ["D", "R"] } = {}) { return isNum(v) ? (v >= 0 ? parties[0] : parties[1]) + " +" + fixed(v * 100, digits) : dash; },
+  /** Capitalize the first letter: "federal share" → "Federal share". */
+  cap(t) { t = String(t ?? ""); return t && t[0].toUpperCase() + t.slice(1); },
   /** Ordinals for ranks: 1st, 2nd, 23rd. */
   ordinal(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); },
 });
 
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+/** Escape text for HTML: esc(name) in a template string. */
+export const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /**
  * The numbered list under a chart that explains its noteBadges() (bluebonnet-marks.js): number,
@@ -136,6 +156,137 @@ export function bars(el, rows, { label = "label", value = "value", format = (v) 
     return `<li${cls ? ` class="${cls}"` : ""} style="--v:${isNum(v) && top ? Math.max(0, v / top) : 0}"><span class="bb-bars__label">${esc(L(r))}</span><span class="bb-bars__bar" aria-hidden="true"></span><span class="bb-bars__value">${esc(format(v, r))}</span></li>`;
   }).join("");
   return el;
+}
+
+/**
+ * Round ticks from min to past top: niceTicks(873, 4) → { min: 0, max: 1000, ticks: [0, 250, 500, 750, 1000] }.
+ * Steps are 1, 2, 2.5 or 5 times a power of ten.
+ */
+export function niceTicks(top, count = 4, min = 0) {
+  const nice = (v) => { if (!(v > 0)) return 1; const p = 10 ** Math.floor(Math.log10(v)), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10) * p; };
+  const step = nice((top - min) / count), lo = Math.floor(min / step + 1e-9) * step;
+  const hi = lo + step * Math.max(1, Math.ceil((top - lo) / step - 1e-9));
+  const ticks = [];
+  for (let v = lo; v <= hi + 1e-9; v += step) ticks.push(+v.toFixed(10));
+  return { min: lo, max: hi, ticks };
+}
+
+/**
+ * A long ranked list cut down to what a reader needs: the first and last `edge` rows and `around` rows either side
+ * of the focus, with { gap: n } markers where rows were left out. Rows get rank (1-based place in sorted).
+ * Lists of `max` rows or fewer come back whole. Works for table rows too (render a gap as "⋯ n more").
+ *   windowRows(sorted, "220905", { max: 36, edge: 8, around: 4 })
+ */
+export function windowRows(sorted, focus, { max = 36, edge = 8, around = 4, key = "id" } = {}) {
+  const ranked = sorted.map((r, i) => Object.assign(r, { rank: i + 1 }));
+  if (ranked.length <= max) return ranked;
+  const fi = ranked.findIndex((r) => r[key] === focus), keep = new Set();
+  for (let i = 0; i < edge; i++) { keep.add(i); keep.add(ranked.length - 1 - i); }
+  for (let i = fi - around; fi >= 0 && i <= fi + around; i++) if (i >= 0 && i < ranked.length) keep.add(i);
+  const out = []; let last = -1;
+  [...keep].sort((a, b) => a - b).forEach((i) => { if (i > last + 1) out.push({ gap: i - last - 1 }); out.push(ranked[i]); last = i; });
+  return out;
+}
+
+const barState = new WeakMap();
+let barTip;
+/**
+ * Horizontal bars in HTML (.bb-bars--stacked) with an axis, for a ranked list of places: stacked by series, as
+ * shares of 100%, or as a dumbbell (two values per row). Drawn into el (an element or its id); call again to redraw.
+ *   stackedBars("fedBars", rows, { series, head: [countyRow], focus: S.focus, format: money, axisFormat: shortMoney,
+ *     clip: 0.95, window: true, onPick: (id) => setFocus(id), label: "Federal money by district" })
+ * rows: { id, label (HTML), values: { [series.key]: number } } (or from/to for variant "dumbbell"), and optionally
+ *   title (tip title, default label), value (value-column HTML), extra (more tip HTML), na (text in place of a bar),
+ *   pick: false (not a link), tip (row tip HTML, replacing the default). { gap: n } rows draw "⋯ n more".
+ * head: total rows pinned above the list (.is-total, never picked). focus: the id drawn in the story color.
+ * share: every bar to 100%. Scale: max, or clip (a quantile of scaleRows or the rows, so a few outliers don't
+ *   flatten the rest; bars past it fade out), always taking in head and focus; domain [lo, hi] for dumbbells (0–1).
+ * window: true or windowRows() options, to cut a long list around the focus; rank numbers show by default then.
+ * columns: { label, value, labelSm, valueSm } in px; color: the dumbbell color. tip: false for none, or (row, total) => HTML.
+ * onPick(id, row) makes the labels buttons. Returns el.
+ */
+export function stackedBars(el, rows, {
+  series = [], head = [], focus, share = false, variant = "stacked", format = (v) => fmt.num(v), axisFormat,
+  value, max, clip, scaleRows, domain = [0, 1], ticks: tickCount, window: win, rank, columns, color, label = "",
+  tip = true, total = "Total", onPick,
+} = {}) {
+  const box = typeof el === "string" ? document.getElementById(el) : el;
+  const bell = variant === "dumbbell";
+  const pos = (v) => Math.max(0, v || 0);
+  const tot = (r) => series.reduce((a, s) => a + pos(r.values?.[s.key]), 0);
+  const quant = (vals, p) => { const v = vals.filter(isNum).sort((a, b) => a - b); return v.length ? v[Math.floor((v.length - 1) * p)] : 0; };
+  const list = win ? windowRows(rows, focus, win === true ? {} : win) : rows;
+  const body = list.filter((r) => !r.gap);
+  const showRank = rank ?? !!win;
+  const count = tickCount ?? (box.clientWidth && box.clientWidth < 520 ? 3 : 5);
+  let lo = 0, hi = 1, tk;
+  if (bell) { [lo, hi] = domain; tk = niceTicks(hi, 4, lo).ticks.filter((t) => t >= lo - 1e-9 && t <= hi + 1e-9); }
+  else if (share) tk = [0, 0.25, 0.5, 0.75, 1];
+  else {
+    const base = (scaleRows ?? rows).filter((r) => !r.gap).map(tot);
+    const fv = body.find((r) => r.id === focus);
+    const top = max ?? Math.max(clip ? quant(base, clip) : Math.max(0, ...base), ...head.map(tot), fv ? tot(fv) : 0);
+    ({ max: hi, ticks: tk } = niceTicks(top || 1, count));
+  }
+  const at = (v) => (v - lo) / (hi - lo || 1);
+  const axisF = axisFormat ?? (share || bell ? (v) => fmt.pct(v, { digits: 0 }) : format);
+  const grid = tk.map((t) => `<i class="bb-bars__grid" style="--at:${at(t)}"></i>`).join("");
+  const all = [...head.map((r) => ({ r, total: true })), ...list.map((r) => ({ r }))];
+  const real = [];
+  const rowHTML = ({ r, total: isTotal }) => {
+    if (r.gap) return `<li class="is-gap"><span class="bb-bars__label">⋯ ${r.gap} more</span></li>`;
+    const i = real.push(r) - 1, t = bell ? r.to : tot(r);
+    const over = !share && !bell && t > hi;
+    const cls = [isTotal && "is-total", r.id != null && r.id === focus && "is-focus", over && "is-over"].filter(Boolean).join(" ");
+    const name = `${showRank && r.rank && !isTotal ? `<span class="bb-bars__rank">${r.rank}</span>` : ""}${r.label ?? esc(r.id)}`;
+    const btn = onPick && !isTotal && r.pick !== false;
+    const lab = btn ? `<button type="button" class="bb-bars__label">${name}</button>` : `<span class="bb-bars__label">${name}</span>`;
+    let track;
+    if (r.na || (bell && (!isNum(r.from) || !isNum(r.to)))) track = `<span class="bb-bars__track"><span class="bb-bars__na">${r.na ?? "–"}</span></span>`;
+    else if (bell) track = `<span class="bb-bars__track" style="--from:${at(r.from)}; --to:${at(r.to)}">${grid}<i class="bb-bars__link"></i><i class="bb-bars__from"></i><i class="bb-bars__to"></i></span>`;
+    else {
+      const segs = series.map((s) => [s, pos(r.values?.[s.key])]).filter(([, v]) => v > 0)
+        .map(([s, v]) => `<i style="--v:${v / t}; --bb-swatch:${esc(s.color)}"></i>`).join("");
+      track = `<span class="bb-bars__track">${grid}<span class="bb-bars__bar">${segs}</span></span>`;
+    }
+    const v = share ? (t ? 1 : 0) : bell ? 0 : Math.min(1, t / hi);
+    const valueHTML = r.value ?? (value ? value(r, t) : isNum(t) ? format(t, r) : "–");
+    return `<li${cls ? ` class="${cls}"` : ""}${bell ? "" : ` style="--v:${v}"`} data-i="${i}">${lab}${track}<span class="bb-bars__value">${valueHTML}</span></li>`;
+  };
+  const axis = `<li class="bb-bars__axis" aria-hidden="true"><span></span><span class="bb-bars__ticks">${tk.map((t) => `<span style="--at:${at(t)}">${axisF(t)}</span>`).join("")}</span><span></span></li>`;
+  const c = columns ?? {};
+  const style = [["label", c.label], ["value", c.value], ["label-sm", c.labelSm], ["value-sm", c.valueSm]]
+    .filter(([, px]) => px != null).map(([k, px]) => `--bb-bars-${k}: ${typeof px === "number" ? px + "px" : px}`)
+    .concat(color ? [`--bb-swatch: ${esc(color)}`] : []).join("; ");
+  box.innerHTML = `<ol class="bb-bars bb-bars--stacked"${label ? ` aria-label="${esc(label)}"` : ""}${style ? ` style="${style}"` : ""}>${axis}${all.map(rowHTML).join("")}</ol>`;
+
+  const tipFor = (r) => {
+    if (typeof r.tip === "string") return r.tip;
+    const t = bell ? r.to : tot(r);
+    if (typeof tip === "function") return tip(r, t);
+    if (bell) return tipHTML({ title: r.title ?? r.label, rows: [["From", format(r.from, r)], ["To", format(r.to, r)]] }) + (r.extra ?? "");
+    const lines = series.slice().reverse().map((s) => [s.label, share ? fmt.pct(pos(r.values?.[s.key]) / (t || 1)) : format(r.values?.[s.key] || 0, r), s.color]);
+    return tipHTML({ title: r.title ?? r.label, rows: [...lines, !share && total && { label: total, value: format(t, r), total: true }] }) + (r.extra ?? "");
+  };
+  const first = !barState.has(box);
+  barState.set(box, { real, tipFor, onPick, tip });
+  if (first) {
+    const rowOf = (e) => { const li = e.target.closest?.("li[data-i]"); return li && box.contains(li) ? barState.get(box).real[+li.dataset.i] : null; };
+    box.addEventListener("mousemove", (e) => {
+      const st = barState.get(box), r = rowOf(e);
+      if (!st.tip || !r) return barTip?.hide();
+      barTip ??= floatingTip();
+      barTip.show(st.tipFor(r), e.clientX, e.clientY);
+    });
+    box.addEventListener("mouseleave", () => barTip?.hide());
+    box.addEventListener("click", (e) => {
+      const st = barState.get(box);
+      if (!st.onPick || !e.target.closest("button.bb-bars__label")) return;
+      const r = rowOf(e);
+      if (r) st.onPick(r.id, r);
+    });
+  }
+  return box;
 }
 
 /**
@@ -556,17 +707,19 @@ export function tipRow(label, value, { color, total = false } = {}) {
 }
 
 /**
- * The inside of a .bb-tip, for floatingTip().show(), basemap({ tip }) or heatStrip({ tip }):
+ * The inside of a .bb-tip, for floatingTip().show(), basemap({ tip }) or heatStrip({ tip }). sub is a line under
+ * the value (what it counts); rows are label–value pairs, lines plain lines, note a muted line at the end:
  *   tipHTML({ title: "Llano County", value: "+1.8°F",
  *             rows: [["2016–2025", "66.1°F"], { label: "Total", value: "12 GW", total: true }],
  *             lines: ["Peak Mar 27"], note: "Click to chart this county" })
  * title is bold, value large, rows go through tipRow() ([label, value, color] or { label, value, color, total }),
  * lines are muted sentences and note is the italic line at the end. Every part is optional; all are HTML.
  */
-export function tipHTML({ title, value, rows = [], lines = [], note } = {}) {
+export function tipHTML({ title, value, sub, rows = [], lines = [], note } = {}) {
   const row = (r) => (Array.isArray(r) ? tipRow(r[0], r[1], { color: r[2] }) : tipRow(r.label, r.value, r));
   return (title != null && title !== "" ? `<p class="bb-tip__title">${title}</p>` : "") +
     (value != null && value !== "" ? `<p class="bb-tip__value">${value}</p>` : "") +
+    (sub ? `<p class="bb-tip__row">${sub}</p>` : "") +
     rows.filter(Boolean).map(row).join("") +
     lines.filter((l) => l != null && l !== "").map((l) => `<p class="bb-tip__row">${l}</p>`).join("") +
     (note ? `<p class="bb-tip__note">${note}</p>` : "");
@@ -599,6 +752,20 @@ export function stats(el, tiles) {
   el.classList.add("bb-stats");
   el.innerHTML = tiles.filter(Boolean).map(statHTML).join("");
   return el;
+}
+
+/**
+ * A .bb-facts grid of figures (a map panel's summary), as HTML. Each item is [label, value] or
+ * { label, value, note, swatch, shape }: label, value and note are HTML; swatch puts a .bb-dot in that color
+ * before the label (shape "square", "diamond", "ring"; default square).
+ *   factsHTML([["Capacity", "4.2 GW"], { label: "Solar", value: "1.1 GW", swatch: "var(--chart-1)" }])
+ */
+export function factsHTML(items, { className = "" } = {}) {
+  const dotHTML = (it) => (it.swatch ? `<i class="bb-dot bb-dot--${it.shape ?? "square"}" style="--bb-swatch:${esc(it.swatch)}"></i>` : "");
+  return `<dl class="bb-facts${className ? " " + className : ""}">` + items.filter(Boolean).map((it) => {
+    const o = Array.isArray(it) ? { label: it[0], value: it[1] } : it;
+    return `<div><dt>${dotHTML(o)}${o.label}</dt><dd>${o.value ?? dash}</dd>${o.note ? `<dd class="bb-facts__note">${o.note}</dd>` : ""}</div>`;
+  }).join("") + "</dl>";
 }
 
 /**
