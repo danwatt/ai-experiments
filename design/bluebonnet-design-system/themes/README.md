@@ -17,13 +17,13 @@ Everything else (variables, parameters, operators, punctuation) is `ink`.
 
 ## Palettes
 
-Every [Bluebonnet palette](../palettes.html) builds into every format here, in light and dark: `highlightjs/bluebonnet-<palette>-{light,dark}.css`, `intellij/Bluebonnet <Palette> {Light,Dark}.icls`, `iterm/Bluebonnet <Palette> {Light,Dark}.itermcolors`, and themes named Bluebonnet <Palette> Light and Dark inside the IntelliJ plugin and the VS Code extension. The palettes are Crude, Grid, Docket, Newsprint, Blueprint, Chisos, Pecan, Marfa, Ballot, Capitol, Homecoming, Piney Woods, Marquee and Print.
+Every [Bluebonnet palette](../palettes.html) builds into every format here, in light and dark: `highlightjs/bluebonnet-<palette>-{light,dark}.css`, `intellij/Bluebonnet <Palette> {Light,Dark}.icls`, `iterm/Bluebonnet <Palette> {Light,Dark}.itermcolors`, and themes named Bluebonnet <Palette> Light and Dark inside the IntelliJ plugin and the VS Code extension. The palettes are Crude, Grid, Docket, Newsprint, Blueprint, Chisos, Pecan, Marfa, Ballot, Capitol, Homecoming, Piney Woods, Marquee, Harvest, Prairie and Print.
 
 - Code colors are the palette's `code-*` tokens, derived by `palettes.py`: keywords in the palette's brand, functions, numbers, strings and types from its accents or the six colors above, each fitted to 4.5:1 on `surface`, `surface-raised`, `surface-sunken`, `brand-soft` (the selection), `success-soft` and `danger-soft`. Print keeps everything ink except gray strings and comments.
 - Grounds, selection, focus and buttons use the palette's tokens in the same places as Bluebonnet's.
 - ANSI colors keep their hue (red stays red): the colored ones are the Bluebonnet ones below with their lightness moved until each has at least the contrast it has on Bluebonnet's background; black, white and bright black and white are the palette's neutrals.
 
-All 30 VS Code themes were checked with a script: every syntax color clears 4.5:1 on the editor, the current line and the selection.
+All 34 VS Code themes were checked with a script: every syntax color clears 4.5:1 on the editor, the current line and the selection.
 
 ## highlight.js
 

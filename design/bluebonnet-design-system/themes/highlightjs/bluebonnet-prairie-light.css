@@ -1,0 +1,111 @@
+/*!
+  Theme: Bluebonnet Prairie Light
+  Description: Light theme in the Prairie palette of the Bluebonnet design system. Every color is at least 4.5:1 on the background.
+  Author: Dan Watt (https://github.com/danwatt)
+  Maintainer: @danwatt
+  Website: https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/syntax.html
+*/
+
+.hljs {
+  color: #1a1e16;
+  background: #ebece0;
+}
+
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-section,
+.hljs-selector-pseudo {
+  color: #2f6b28;
+  font-weight: 600;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-meta .hljs-string,
+.hljs-selector-attr,
+.hljs-code {
+  color: #7f6306;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-variable.constant_,
+.hljs-bullet,
+.hljs-char.escape_,
+.hljs-formula {
+  color: #2d63a0;
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta.shebang_ {
+  color: #595e4e;
+  font-style: italic;
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.function_.invoke__,
+.hljs-attr,
+.hljs-attribute,
+.hljs-template-variable,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: #b0401a;
+}
+
+.hljs-type,
+.hljs-built_in,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-class .hljs-title,
+.hljs-name,
+.hljs-selector-tag,
+.hljs-meta {
+  color: #6a3fa8;
+}
+
+.hljs-subst,
+.hljs-variable,
+.hljs-variable.language_,
+.hljs-params,
+.hljs-property,
+.hljs-operator,
+.hljs-punctuation,
+.hljs-tag {
+  color: #1a1e16;
+}
+
+.hljs-meta.prompt_ {
+  color: #4b5142;
+  user-select: none;
+}
+
+.hljs-doctag {
+  font-weight: 600;
+}
+
+.hljs-addition {
+  color: #2f6b36;
+  background-color: #e2f0df;
+}
+
+.hljs-deletion {
+  color: #b3261e;
+  background-color: #fbe4e0;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+.hljs-link {
+  color: #2f6b28;
+  text-decoration: underline;
+}

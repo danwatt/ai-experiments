@@ -158,6 +158,8 @@ Bluebonnet in other colors: same tokens, same components. Link the palette after
 | Homecoming | `homecoming` | Purple and gold with a mum-ribbon rose. School districts and campus report cards. From the Texas schools pages. |
 | Piney Woods | `piney-woods` | Deep loblolly green (not sage), rust and creek blue on warm paper. Parks, trails, water, land use. |
 | Marquee | `marquee` | Dark-first neon: hot pink, electric cyan, bulb yellow on a black stage. Music, events, games. |
+| Harvest | `harvest` | Field-corn mustard on cream, sky blue accent, tassel gold. Olive-gold rather than Crude's orange or Pecan's brown. Agriculture, crops, rural counties. From Corn vs. solar. |
+| Prairie | `prairie` | New-grass green, Indian blanket red-orange, sunflower gold, bluebonnet blue. Land, parks, conservation, county pages. |
 | Print | `print` | Black, white and grays for handouts. Series 1–4 are grays; past that, use patterns. |
 | Bluebonnet | `bluebonnet` | The default. Only needed to bring a section of a themed page back to it. |
 

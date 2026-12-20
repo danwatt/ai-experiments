@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2 Harvest and Prairie · Dec 20, 2026
+
+- Two palettes for the yellow-green gap between Pecan and Piney Woods: Harvest (field-corn mustard, sky
+  blue, tassel gold) and Prairie (new-grass green, Indian blanket red-orange, sunflower, bluebonnet blue).
+  Both pass the `palettes.py` checks; Prairie's first eight series have the fewest confusable pairs of any
+  palette. Editor themes: 34 in all, IntelliJ plugin 1.2.5, VS Code extension 1.2.3.
+
 ## 1.2 four more palettes · Dec 20, 2026
 
 - New palettes: Capitol (granite red, statehouse navy, brass), Homecoming (purple and gold), Piney Woods

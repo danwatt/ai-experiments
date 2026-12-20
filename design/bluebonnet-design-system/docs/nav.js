@@ -41,6 +41,8 @@
     ["homecoming", "Homecoming"],
     ["piney-woods", "Piney Woods"],
     ["marquee", "Marquee"],
+    ["harvest", "Harvest"],
+    ["prairie", "Prairie"],
     ["print", "Print"]
   ];
   var pal = "";
