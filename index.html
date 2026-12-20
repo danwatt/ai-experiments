@@ -30,8 +30,12 @@
     /* two switches don't fit beside the kicker on a phone: give them their own line instead of an indented float */
     @media (max-width: 600px) { .mast .bb-head__tools { float: none; margin: 0 0 var(--space-6); } }
 
-    /* Filters: the model dot stays visible on the pressed (bluebonnet) chip */
-    .bb-chip[aria-pressed="true"] .bb-chip__dot { box-shadow: 0 0 0 1.5px var(--on-bluebonnet); }
+    /* Filters: one slim sticky row, labels beside their selects so the bar stays a single line while scrolling */
+    .filters { padding-block: var(--space-2); }
+    .filters .bb-control { grid-auto-flow: column; align-items: center; gap: var(--space-2); }
+    .filters .bb-control__group { flex-wrap: nowrap; }
+    .filters .bb-dot { margin-right: 0; }
+    .filter-count { font: var(--text-caption); font-family: var(--font-mono); color: var(--ink-muted); white-space: nowrap; }
 
     /* Sections */
     section.chapter { display: grid; grid-template-columns: 200px 1fr; gap: 32px; padding: 44px 0; border-bottom: 1px solid var(--line); }
@@ -42,20 +46,27 @@
     .num { font: 500 13px var(--font-mono); color: var(--paintbrush); }
     .chapter h2 { font: 700 26px/1.15 var(--font-display); margin: 6px 0 8px; }
     .chapter-head p { margin: 0; text-wrap: pretty; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
-    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
+    /* Cards: screenshot, title and model only; the rest opens in the details dialog */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+    @media (max-width: 600px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
     .card { position: relative; background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; display: flex; flex-direction: column; box-shadow: var(--shadow-1); transition: border-color .12s; }
-    .card:hover { border-color: var(--bluebonnet); }
+    .card:hover, .card:focus-within { border-color: var(--bluebonnet); }
     .card img, .card .noimg { width: 100%; aspect-ratio: 8/5; object-fit: cover; display: block; background: var(--surface-sunken); border-bottom: 1px solid var(--line); }
-    .noimg { display: grid; place-items: center; font: 700 28px var(--font-display); color: var(--ink-muted); }
-    .card .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-    .card h3 { font: 600 19px/1.25 var(--font-display); margin: 0; }
+    .noimg { display: grid; place-items: center; padding: 0 var(--space-3); text-align: center; font: 700 18px var(--font-display); color: var(--ink-muted); }
+    .card .body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .card h3 { font: 600 16px/1.25 var(--font-display); margin: 0; }
     .card h3 a, .card h3 a:visited { color: inherit; text-decoration: none; }
-    .card h3 a::after { content: ""; position: absolute; inset: 0; }
-    .card p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-muted); }
-    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; padding-top: 8px; }
-    .links { font: 12px var(--font-mono); display: flex; gap: 12px; flex-wrap: wrap; }
-    .links a { position: relative; z-index: 1; text-decoration: none; }
-    .links a:hover { text-decoration: underline; }
+    .card h3 a:focus-visible { outline: none; }
+    .card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+    .card h3 a:focus-visible::after { outline: var(--focus-ring); outline-offset: -2px; }
+    .model { display: flex; align-items: center; margin-top: auto; font: var(--text-caption); color: var(--ink-muted); }
+    /* Details dialog: wider than a plain bb-dialog so the screenshot reads */
+    .demo-dialog { width: min(44rem, calc(100vw - 2 * var(--space-4))); }
+    .demo-dialog .bb-dialog__head { display: flex; align-items: start; justify-content: space-between; gap: var(--space-3); }
+    .demo-dialog__shot { display: block; width: 100%; aspect-ratio: 8/5; object-fit: cover; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface-sunken); margin-bottom: var(--space-3); }
+    .demo-dialog .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: var(--space-3); }
+    .demo-dialog__desc { font-size: 15px; line-height: 1.6; margin: 0 0 var(--space-3); }
+    .demo-dialog .links { font: 13px var(--font-mono); display: flex; gap: 6px 16px; flex-wrap: wrap; margin: 0; }
     .card[hidden], .chapter[hidden] { display: none; }
 
     .backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
@@ -112,10 +123,11 @@
     </div>
   </header>
 
-  <nav class="filters bb-controls bb-controls--sticky" aria-label="Filters">
+  <nav class="filters bb-controls bb-controls--sticky" aria-label="Filters" data-density="compact">
     <div class="bb-container bb-controls__row">
-      <div class="bb-control"><span class="bb-control__label" id="model-label">Model</span><div class="bb-chips bb-chips--pill" id="filters" role="group" aria-labelledby="model-label"></div></div>
-      <div class="bb-control"><span class="bb-control__label" id="turns-label">Turns</span><div class="bb-chips bb-chips--pill" id="turn-filters" role="group" aria-labelledby="turns-label"></div></div>
+      <div class="bb-control"><label class="bb-control__label" for="model-pick">Model</label><div class="bb-control__group"><i class="bb-dot" id="model-dot" hidden></i><select class="bb-field__control bb-select" id="model-pick"></select></div></div>
+      <div class="bb-control"><label class="bb-control__label" for="turns-pick">Turns</label><select class="bb-field__control bb-select" id="turns-pick"></select></div>
+      <div class="bb-controls__end"><span class="filter-count" id="filter-count" aria-live="polite"></span><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm" id="filter-clear" hidden>Clear</button></div>
     </div>
   </nav>
 
@@ -132,6 +144,14 @@
         </div>
       </div>
       <div class="bb-dialog__foot"><button class="bb-btn bb-btn--secondary" value="cancel">Cancel</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="bb-dialog demo-dialog" id="demo" aria-labelledby="demo-title">
+    <form method="dialog">
+      <div class="bb-dialog__head"><h2 class="bb-dialog__title" id="demo-title"></h2><button class="bb-btn bb-btn--quiet bb-btn--icon bb-btn--sm" value="cancel" aria-label="Close"><svg class="bb-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="bb-dialog__body" id="demo-body"></div>
+      <div class="bb-dialog__foot"><button class="bb-btn bb-btn--secondary" value="cancel">Close</button><a class="bb-btn bb-btn--primary" id="demo-open">Open demo</a></div>
     </form>
   </dialog>
 
@@ -200,7 +220,7 @@
       for (const b of Object.values(BACKDROPS)) if (!b.canvas.hidden) b.start(); // re-read colors
     } });
 
-    // Chapter heads stick just under the filter bar, however many rows its chips wrap to.
+    // Chapter heads stick just under the filter bar, however many rows it wraps to.
     const filters = document.querySelector(".filters");
     new ResizeObserver(() => document.documentElement.style.setProperty("--filters-h", filters.offsetHeight + "px")).observe(filters);
 
@@ -222,23 +242,27 @@
       ["No prompt", t => t == null],
     ];
     const sel = { model: "All", bucket: 0 };
+    const modelPick = document.getElementById("model-pick"), turnsPick = document.getElementById("turns-pick");
+    const modelDot = document.getElementById("model-dot"), countEl = document.getElementById("filter-count"), clearBtn = document.getElementById("filter-clear");
+    modelPick.innerHTML = ["All", ...models].map(m => `<option>${esc(m)}</option>`).join("");
+    turnsPick.innerHTML = BUCKETS.map((b, i) => `<option value="${i}">${esc(b[0])}</option>`).join("");
     const applyFilters = () => {
+      let shown = 0;
       document.querySelectorAll(".card").forEach(card => {
         const t = card.dataset.turns === "" ? null : +card.dataset.turns;
         card.hidden = (sel.model !== "All" && card.dataset.model !== sel.model) || !BUCKETS[sel.bucket][1](t);
+        if (!card.hidden) shown++;
       });
       document.querySelectorAll(".chapter").forEach(ch => ch.hidden = !ch.querySelector(".card:not([hidden])"));
+      const filtered = sel.model !== "All" || sel.bucket !== 0;
+      modelDot.hidden = sel.model === "All";
+      modelDot.style.setProperty("--bb-swatch", c(sel.model));
+      countEl.textContent = filtered ? `${shown} of ${DEMOS.length}` : `${DEMOS.length} demos`;
+      clearBtn.hidden = !filtered;
     };
-    const addChips = (box, labels, onPick, html) => labels.forEach((l, i) => {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "bb-chip"; b.setAttribute("aria-pressed", i === 0);
-      b.innerHTML = html(l, i);
-      b.onclick = () => { box.querySelectorAll(".bb-chip").forEach(x => x.setAttribute("aria-pressed", x === b)); onPick(l, i); applyFilters(); };
-      box.appendChild(b);
-    });
-    addChips(document.getElementById("filters"), ["All", ...models], m => sel.model = m,
-      m => (m === "All" ? "" : `<i class="bb-chip__dot" style="--bb-swatch:${c(m)}"></i>`) + esc(m));
-    addChips(document.getElementById("turn-filters"), BUCKETS.map(b => b[0]), (_, i) => sel.bucket = i, esc);
+    modelPick.onchange = () => { sel.model = modelPick.value; applyFilters(); };
+    turnsPick.onchange = () => { sel.bucket = +turnsPick.value; applyFilters(); };
+    clearBtn.onclick = () => { modelPick.value = "All"; turnsPick.value = "0"; sel.model = "All"; sel.bucket = 0; applyFilters(); modelPick.focus(); };
 
     document.getElementById("chapters").innerHTML = Object.entries(SECTIONS).map(([key, sec], i) => `
       <section class="chapter">
@@ -247,18 +271,39 @@
           <h2>${esc(sec.name)}</h2>
           ${sec.blurb ? `<p>${esc(sec.blurb)}</p>` : ""}
         </div>
-        <div class="cards">${DEMOS.filter(d => d.s === key).map(d => `
-          <article class="card" data-model="${esc(d.model || "")}" data-turns="${d.turns ?? ""}">
+        <div class="cards">${DEMOS.map((d, i) => [d, i]).filter(([d]) => d.s === key).map(([d, i]) => `
+          <article class="card" data-i="${i}" data-model="${esc(d.model || "")}" data-turns="${d.turns ?? ""}">
             ${d.img ? `<img src="${d.img}" alt="" loading="lazy" width="640" height="400">` : `<div class="noimg">${esc(d.t)}</div>`}
             <div class="body">
               <h3><a href="${d.href}">${esc(d.t)}</a></h3>
-              <p>${esc(d.d)}</p>
-              ${d.links ? `<div class="links">${d.links.map(([l, h]) => `<a href="${h}">${esc(l)}</a>`).join("")}</div>` : ""}
-              <div class="tags">${d.model ? `<span class="bb-badge bb-badge--neutral"><i class="bb-badge__dot" style="background:${c(d.model)}"></i>${esc(d.model)}</span>` : ""}${d.effort ? `<span class="bb-badge bb-badge--neutral">${esc(d.effort)}</span>` : ""}${d.turns ? `<span class="bb-badge bb-badge--neutral">${d.turns} ${d.turns === 1 ? "turn" : "turns"}</span>` : ""}</div>
+              ${d.model ? `<div class="model"><i class="bb-dot bb-dot--sm" style="--bb-swatch:${c(d.model)}"></i>${esc(d.model)}</div>` : ""}
             </div>
           </article>`).join("")}
         </div>
       </section>`).join("");
+    applyFilters();
+
+    // Details dialog: a plain click on a card shows the rest (description, effort, turns, links); cmd/ctrl/middle-click still opens the demo.
+    const demoDlg = document.getElementById("demo"), demoBody = document.getElementById("demo-body"), demoOpen = document.getElementById("demo-open");
+    const badge = t => `<span class="bb-badge bb-badge--neutral">${t}</span>`;
+    const showDemo = d => {
+      document.getElementById("demo-title").textContent = d.t;
+      demoBody.innerHTML = `
+        ${d.img ? `<img class="demo-dialog__shot" src="${d.img}" alt="Screenshot of ${esc(d.t)}" width="640" height="400">` : ""}
+        <div class="tags">${d.model ? badge(`<i class="bb-badge__dot" style="background:${c(d.model)}"></i>${esc(d.model)}`) : ""}${d.effort ? badge(esc(d.effort)) : ""}${d.turns ? badge(`${d.turns} ${d.turns === 1 ? "turn" : "turns"}`) : ""}${d.platform ? badge(esc(d.platform)) : ""}</div>
+        <p class="demo-dialog__desc">${esc(d.d)}</p>
+        ${d.links ? `<p class="links">${d.links.map(([l, h]) => `<a href="${h}">${esc(l)}</a>`).join("")}</p>` : ""}`;
+      demoOpen.href = d.href;
+      demoDlg.showModal();
+      demoOpen.focus();
+    };
+    document.getElementById("chapters").addEventListener("click", e => {
+      const card = e.target.closest(".card");
+      if (!card || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault();
+      showDemo(DEMOS[+card.dataset.i]);
+    });
+    demoDlg.addEventListener("click", e => { if (e.target === demoDlg) demoDlg.close(); }); // click on the backdrop
   </script>
 </body>
 </html>
