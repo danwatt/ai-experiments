@@ -99,6 +99,7 @@ for (const f of LL.figures.filter((f) => f.group === "county-base" || f.group ==
 }
 const DC_LEFT = new Set(["Dallas", "Ellis", "Harris", "Haskell", "Jones"]); // labels that would sit on a city label
 let byCounty = {};
+const IN_ERCOT = new Set(Q.region.counties);
 
 function countyTip(fips) {
   const c = BM.counties[fips], rows = byCounty[fips] || {};
@@ -107,7 +108,8 @@ function countyTip(fips) {
   return tipHTML({
     title: `${esc(c.name)} County`, value: mwFmt(tot),
     rows: TYPES.filter((t) => rows[t]).map((t) => [t, mwFmt(rows[t]), colorOf[t]]),
-    note: d && `Large loads in Batch Zero (Sep 2026): ${d.all ? `${mwFmt(d.all)} base and studied` : ""}${d.all && d.base ? "; " : ""}${d.base ? `${mwFmt(d.base)} base` : ""}`,
+    note: d ? `Large loads in Batch Zero (Sep 2026): ${d.all ? `${mwFmt(d.all)} base and studied` : ""}${d.all && d.base ? "; " : ""}${d.base ? `${mwFmt(d.base)} base` : ""}`
+      : IN_ERCOT.has(fips) ? "" : "Outside the ERCOT region",
   });
 }
 let detail = "";
@@ -121,6 +123,9 @@ const cmap = choropleth(document.getElementById("map"), BM, {
   onSelect: (fips) => view.set({ county: fips ? BM.counties[fips].name : "" }),
 });
 const map = cmap.map;
+// The ERCOT region's edge, above the roads and below the city labels: a surface halo, then the line.
+const regionPath = Q.region.lines.map((l) => "M" + l.map(([lon, lat]) => map.project(lon, lat).join(",")).join("L")).join("");
+map.under.innerHTML = `<g class="q-region"><path class="q-region__halo" d="${regionPath}"/><path d="${regionPath}"/></g>`;
 pointLayer(map.over, Object.entries(DC).map(([fips, dc]) => ({ fips, dc, x: BM.counties[fips].x, y: BM.counties[fips].y })), {
   id: (p) => p.fips, mark: "diamond", r: 5, group: 'class="q-dc" id="dc"',
   label: (p) => `${p.dc.name} ${gw(Math.max(p.dc.base || 0, p.dc.all || 0))}`, labelLeft: (p) => DC_LEFT.has(p.dc.name),

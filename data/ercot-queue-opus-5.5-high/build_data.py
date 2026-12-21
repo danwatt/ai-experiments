@@ -3,6 +3,8 @@
 
 - projects: every Large Generator (Full Interconnection Study requested) and every public Small Generator
   in the latest GIS report, with county FIPS, type, stage, projected COD and capacity.
+- region: the ERCOT region, as the counties inside HARC's ERCOT outline (it follows county lines) and the
+  line around them in longitude and latitude, traced from the same county shapes as the base map.
 - trends: queue capacity by fuel at each month-end, Dec 2015 on, stitched from the "GIM Trends"
   ("GINR Trends" before 2022) sheet of one report per year. A newer report wins where they overlap.
 - summary: the latest report's headline totals (Summary sheet), which also count projects still in
@@ -117,6 +119,73 @@ read_sheet("Project Details - Small Gen", True)
 if unmatched:
     print("WARNING counties with no FIPS match:", sorted(unmatched), file=sys.stderr)
 
+# ---------- ERCOT region ----------
+def ercot_region():
+    topo = json.load(open(os.path.join(RAW, "geo", "counties-10m.json")))
+    (sx, sy), (tx, ty) = topo["transform"]["scale"], topo["transform"]["translate"]
+    arcs = []
+    for arc in topo["arcs"]:
+        x = y = 0
+        pts = []
+        for dx, dy in arc:
+            x += dx; y += dy
+            pts.append((x * sx + tx, y * sy + ty))
+        arcs.append(pts)
+
+    def ring_points(idx):
+        pts = []
+        for i in idx:
+            a = arcs[i] if i >= 0 else arcs[~i][::-1]
+            pts += a[1:] if pts else a
+        return pts
+
+    def centroid(r):
+        ox, oy = r[0]  # relative to the first point, for precision
+        a = cx = cy = 0
+        for (x0, y0), (x1, y1) in zip(r, r[1:]):
+            x0 -= ox; x1 -= ox; y0 -= oy; y1 -= oy
+            c = x0 * y1 - x1 * y0
+            a += c; cx += (x0 + x1) * c; cy += (y0 + y1) * c
+        return abs(a), (ox + cx / (3 * a), oy + cy / (3 * a))
+
+    def inside(p, rings):
+        hit = False
+        for r in rings:
+            for (x0, y0), (x1, y1) in zip(r, r[1:]):
+                if (y0 > p[1]) != (y1 > p[1]) and p[0] < (x1 - x0) * (p[1] - y0) / (y1 - y0) + x0:
+                    hit = not hit
+        return hit
+
+    def simplify(pts, eps):  # Douglas-Peucker, keeping the ends
+        if len(pts) < 3:
+            return pts
+        (x0, y0), (x1, y1) = pts[0], pts[-1]
+        dx, dy = x1 - x0, y1 - y0
+        length = (dx * dx + dy * dy) ** .5
+        dist = lambda p: (abs(dy * (p[0] - x0) - dx * (p[1] - y0)) / length if length
+                          else ((p[0] - x0) ** 2 + (p[1] - y0) ** 2) ** .5)
+        i = max(range(1, len(pts) - 1), key=lambda i: dist(pts[i]))
+        return simplify(pts[:i + 1], eps)[:-1] + simplify(pts[i:], eps) if dist(pts[i]) > eps else [pts[0], pts[-1]]
+
+    geom = json.load(open(os.path.join(RAW, "geo", "ercot-boundary.geojson")))["features"][0]["geometry"]
+    outline = [r for poly in (geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]) for r in poly]
+    members, uses = [], {}
+    for g in topo["objects"]["counties"]["geometries"]:
+        if not g["id"].startswith("48"):
+            continue
+        polys = g["arcs"] if g["type"] == "MultiPolygon" else [g["arcs"]]
+        if not inside(max(centroid(ring_points(p[0])) for p in polys)[1], outline):
+            continue
+        members.append(g["id"])
+        for i in (i for p in polys for r in p for i in r):
+            uses[i if i >= 0 else ~i] = uses.get(i if i >= 0 else ~i, 0) + 1
+    # An arc that only one member county uses is on the region's edge.
+    lines = [[[round(x, 3), round(y, 3)] for x, y in simplify(arcs[i], .001)] for i, n in sorted(uses.items()) if n == 1]
+    return {"counties": sorted(members), "lines": lines}
+
+
+region = ercot_region()
+
 # ---------- trends ----------
 trend = {}
 for g in manifest["gis"]:
@@ -204,6 +273,7 @@ out = {
                "listUrl": "https://www.ercot.com/mp/data-products/data-product-details?id=PG7-200-ER"},
     "summary": summary,
     "projects": projects,
+    "region": region,
     "trends": trends,
     "largeLoads": ll,
 }
@@ -220,3 +290,4 @@ print(f"data.js: {len(projects)} projects, {len(trends)} months ({trends[0]['mon
 for t, (cnt, mw) in sorted(by.items(), key=lambda x: -x[1][1]):
     print(f"  {t:8} {cnt:5} projects {mw/1000:8.1f} GW")
 print("  summary", summary)
+print(f"  ERCOT region: {len(region['counties'])} of 254 counties, {sum(map(len, region['lines']))} outline points")

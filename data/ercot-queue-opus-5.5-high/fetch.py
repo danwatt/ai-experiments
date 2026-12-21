@@ -5,7 +5,8 @@
   year back to 2019 for the queue-size history in their "GIM Trends" sheets.
 - ERCOT large load PDFs (Batch Zero board update, verification report, data center impact report),
   converted to text so build_data.py can check every hand-entered figure against them.
-- County names and FIPS codes (us-atlas, Census cartographic boundaries).
+- County names, shapes and FIPS codes (us-atlas, Census cartographic boundaries).
+- The ERCOT region outline (Houston Advanced Research Center, credited to ERCOT, 2021).
 """
 import json, os, re, subprocess, sys, urllib.request
 
@@ -23,6 +24,8 @@ PDFS = {
 }
 GEO = {
     "counties-10m.json": "https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-10m.json",
+    "ercot-boundary.geojson": "https://services2.arcgis.com/LYMgRMwHfrWWEg3s/arcgis/rest/services/ERCOT_Boundary/FeatureServer/0/query"
+                              "?where=1%3D1&outFields=Name&outSR=4326&geometryPrecision=5&f=geojson",
 }
 
 
