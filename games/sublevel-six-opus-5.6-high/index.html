@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Sublevel Six</title>
+<meta name="description" content="A six-degrees-of-freedom mine shooter in three.js, built from deformed cubes joined at their faces.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2l12 7v14l-12 7L4 23V9z' fill='%23d8892b'/><path d='M16 2v28M4 9l12 7 12-7' stroke='%23140d06' stroke-width='2' fill='none'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+
+<div id="hud" hidden>
+  <div id="vignette"></div>
+  <svg id="reticle" viewBox="-50 -50 100 100" aria-hidden="true">
+    <path d="M-20 8l-9 7v-9M20 8l9 7v-9M-4 0h-7M4 0h7M0 4v7"/><circle r="1.2"/>
+    <g id="hitmark"><path d="M-9-9l5 5M9-9l-5 5M-9 9l5-5M9 9l-5-5"/></g>
+  </svg>
+  <div id="lock"></div>
+  <div id="topleft"><div id="objective"></div><div id="room"></div></div>
+  <div id="topright"><div id="score">0</div><div id="lives"></div><div id="key">Red key</div></div>
+  <div id="timer" hidden></div>
+  <div id="log" aria-live="polite"></div>
+  <div id="panel">
+    <div class="bay" id="bay-energy"><span class="lbl">Energy</span><b id="energy">100</b><i class="bar"><i id="energybar"></i></i><span class="lbl sm">Burner</span><i class="bar thin"><i id="boostbar"></i></i></div>
+    <div id="shieldbox"><svg viewBox="-60 -60 120 120"><circle class="ring bg" r="50"/><circle class="ring" id="shieldring" r="50" pathLength="100"/><path class="ship" d="M0-26L9 2 30 16 8 15 0 24-8 15-30 16-9 2Z"/></svg><b id="shield">100</b></div>
+    <div class="bay right" id="bay-weapon"><span class="lbl" id="weapon">Laser</span><div id="slots"><span data-w="0">1</span><span data-w="1">2</span><span data-w="2">3</span></div><span class="lbl sm">Missiles</span><b id="missiles">4</b></div>
+  </div>
+</div>
+
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button data-hold="KeyQ" class="t-rl">Roll L</button><button data-hold="KeyE" class="t-rr">Roll R</button>
+  <button data-hold="Space" class="t-up">Up</button><button data-hold="KeyC" class="t-dn">Down</button>
+  <button data-hold="Fire" class="t-fire">Fire</button><button data-tap="missile" class="t-mis">Missile</button><button data-tap="weapon" class="t-wep">Gun</button>
+  <button data-tap="map" class="t-map">Map</button><button data-tap="pause" class="t-pause">Pause</button>
+</div>
+
+<div id="mapui" hidden>
+  <div id="mapsurface"></div>
+  <header><h2>Automap</h2><p id="mapstat"></p></header>
+  <ul id="legend"><li><i style="background:#e0a04c"></i>Visited</li><li><i style="background:#3c4a58"></i>Seen only</li><li><i style="background:#9fd0ff"></i>Door</li><li><i style="background:#ff3320"></i>Red door</li><li><i style="background:#46ff5c"></i>Exit</li></ul>
+  <footer><span class="desk">Drag to turn, right-drag or WASD to pan, wheel to zoom, R to recentre</span><button id="mapclose">Close map</button></footer>
+</div>
+
+<div id="menu">
+  <div class="sheet">
+    <h1>Sublevel Six</h1>
+    <p id="brief">The robots have taken the mine. Find the red key, get through the red door, destroy the reactor, then reach the exit before it blows.</p>
+    <div id="result" hidden></div>
+    <div id="load"><i></i></div>
+    <div id="actions" hidden>
+      <button id="go" class="primary">Launch</button>
+      <button id="restart" hidden>Restart level</button>
+    </div>
+    <fieldset id="skill" hidden><legend>Difficulty</legend>
+      <label><input type="radio" name="skill" value="0"> Trainee</label><label><input type="radio" name="skill" value="1" checked> Pilot</label><label><input type="radio" name="skill" value="2"> Ace</label></fieldset>
+    <div id="opts" hidden>
+      <label><input type="checkbox" id="o-invert"> Invert pitch</label><label><input type="checkbox" id="o-level"> Auto-level roll</label><label><input type="checkbox" id="o-music" checked> Music</label><label><input type="checkbox" id="o-sound" checked> Sound</label>
+      <label class="wide">Mouse speed <input type="range" id="o-sens" min="0.4" max="2.5" step="0.1" value="1"></label>
+    </div>
+    <table id="keys"><tbody>
+      <tr><th>Mouse / arrows</th><td>Pitch and turn</td><th>Left click</th><td>Fire</td></tr>
+      <tr><th>W A S D</th><td>Thrust and strafe</td><th>Right click / F</th><td>Homing missile</td></tr>
+      <tr><th>Space, C</th><td>Slide up, down</td><th>1 2 3 / wheel</th><td>Choose gun</td></tr>
+      <tr><th>Q, E</th><td>Roll</td><th>Tab</th><td>Automap</td></tr>
+      <tr><th>Shift</th><td>Afterburner</td><th>H</th><td>Headlight</td></tr>
+    </tbody></table>
+    <p id="touchkeys">Left stick thrusts and strafes. Drag anywhere else to turn.</p>
+  </div>
+</div>
+<div id="fade"></div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
