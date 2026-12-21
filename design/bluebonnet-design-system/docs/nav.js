@@ -43,6 +43,7 @@
     ["marquee", "Marquee"],
     ["harvest", "Harvest"],
     ["prairie", "Prairie"],
+    ["big-sky", "Big Sky"],
     ["print", "Print"]
   ];
   var pal = "";

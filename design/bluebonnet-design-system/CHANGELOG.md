@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2 Big Sky · Dec 20, 2026
+
+- New palette: Big Sky, azure blue on a cool white with lemon highlights, a deep gold accent for text and a
+  red second accent. Bright yellow stays in `highlight` (fills behind dark text) in light mode, since yellow
+  text can't reach 4.5:1 on white; dark mode uses it for the accent too. Passes the `palettes.py` checks.
+  Editor themes: 36 in all, IntelliJ plugin 1.2.6, VS Code extension 1.2.4.
+
 ## 1.2 Harvest and Prairie · Dec 20, 2026
 
 - Two palettes for the yellow-green gap between Pecan and Piney Woods: Harvest (field-corn mustard, sky

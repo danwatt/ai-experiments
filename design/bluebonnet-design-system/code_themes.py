@@ -487,7 +487,7 @@ def ui_theme(theme, title, hexof, scheme_path):
 
 # The plugin's version is the design-system version plus this number. Bump it when the themes change,
 # so IDEs that added updatePlugins.xml as a custom plugin repository offer the update.
-PLUGIN_PATCH = 5
+PLUGIN_PATCH = 6
 BASE = PAGE.rsplit("/", 1)[0]
 REPO_URL = f"{BASE}/themes/intellij/updatePlugins.xml"
 JAR_URL = f"{BASE}/themes/intellij/bluebonnet-intellij.jar"
@@ -732,7 +732,7 @@ def vscode_theme(theme, title, hexof):
     }
 
 
-VSCODE_PATCH = 3
+VSCODE_PATCH = 4
 VSIX_URL = f"{BASE}/themes/vscode/bluebonnet-theme.vsix"
 VSC_README = """# Bluebonnet Theme
 
