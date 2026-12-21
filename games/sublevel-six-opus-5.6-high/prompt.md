@@ -3,8 +3,8 @@
 - **Model:** claude-opus-5-6
 - **Effort:** high
 - **Session(s):** 5e77ee7f-f351-4e78-8368-8c01a9701ec1
-- **Tokens:** input 48, output 146090, cache read 5159303, cache write 242772
-- **Cost (tokscale estimate):** $5.9
+- **Tokens:** input 60, output 150493, cache read 6972925, cache write 254127
+- **Cost (tokscale estimate):** $6.44
 
 ## You
 
@@ -141,3 +141,57 @@ Shot shows all three robots plus key. But bolts wash out to cream, so guns look 
 ![screenshot 35](prompt-assets/035.webp)
 
 Bolts now read red, orange, purple, green. Second shot works for card: all three robots, key, plasma.
+
+![screenshot 36](prompt-assets/036.webp)
+
+Wrapped up, nothing committed yet.
+
+- **Landing page:** Sublevel Six card added first under Games & toys in [demos.js](../../demos.js), with new [screenshot](../../screenshots/games/sublevel-six-opus-5.6-high.webp). Checked in browser: card shows and links right.
+- **Prompt log:** [prompt.md](prompt.md) has both your prompts, my replies and 35 screenshots (1.8 MB). It records Opus 5.6, high effort, about $5.90. My closing messages from this turn came after it ran, so they aren't in it.
+- **One game fix:** taking the screenshot, I saw shots washed out to cream, so all guns looked alike. Each gun and robot now fires its own glowing color. Autopilot still wins the full level after that change.
+
+Still untested: mouse aim in real Chrome, sound by ear, gamepad, real phone.
+
+Commit would cover only the demo folder, `demos.js` and the screenshot. Your uncommitted Bluebonnet, `wildflower-bg.js` and `launch.json` changes stay out.
+
+Want me to commit Sublevel Six to master?
+
+## You
+
+Yes
+
+## Claude
+
+Committed to master as `b22cb73`: "Add Sublevel Six: a 6DOF shooter in a mine of deformed cubes". 50 files: demo folder, one line in `demos.js`, landing-page screenshot.
+
+Your Bluebonnet, `wildflower-bg.js` and `launch.json` changes untouched, still uncommitted. Not pushed; say "push" when you want it live on Pages.
+
+## You
+
+Alright, there appears to be a bug. When I made it to the exit, the ship started to exit automatically (good Descent behavior), but when it go to the end, all I saw was a white screen, no success or end of mission report or anything.
+
+## Claude
+
+Found likely cause: white fade overlay sits above menu and nothing clears it once game state ends. Report was there, hidden underneath. My autopilot only checked "won" state, not what screen showed. Fixing, then checking real end screens.
+
+![screenshot 37](prompt-assets/037.webp)
+
+![screenshot 38](prompt-assets/038.webp)
+
+![screenshot 39](prompt-assets/039.webp)
+
+Fixed. Your mission report was there all along, hidden: escape fades screen to white, and that white layer sat on top of the menu. Game stopped updating the moment you won, so white never cleared.
+
+White now fades out over about a second to show "You got out" with score, time, robots destroyed, mine explored and secret. Menu also sits above the white layer now, so it can't get covered again.
+
+Running out the escape countdown had the same bug. I ran all three endings in the browser and looked at each screen: escape, countdown timeout and losing last ship all show their report. "Fly again" starts clean afterward.
+
+My miss earlier: autopilot only checked that game registered a win, never looked at the final screen.
+
+Do a hard reload (Cmd+Shift+R) before playing, or browser may keep old files. Changes are in [game.js](js/game.js) and [index.html](index.html), not committed.
+
+Want me to commit this fix to master?
+
+## You
+
+yes

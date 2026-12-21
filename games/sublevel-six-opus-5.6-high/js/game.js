@@ -83,7 +83,7 @@ function reset() {
   for (const e of LEVEL.enemies) spawnFoe(e); for (const i of LEVEL.items) { const p = place(i.cell, i.off); addItem(i.type, p.seg, p.pos); }
   const rc = place(['reactor', 1, 1, 1]), m = model('reactor'); m.group.position.copy(rc.pos); scene.add(m.group);
   reactor = { pos: rc.pos, seg: rc.seg, hp: REACTOR_HP, r: REACTOR_R, m, cool: 2, flash: 0, dead: false, warned: false };
-  P.spawn = { room: 'bay', ...place(LEVEL.start.cell), q: new THREE.Quaternion() }; respawn(); U.uAlarm.value = 0; audio.siren(false); $('timer').hidden = true; $('fade').style.opacity = 0; $('log').replaceChildren();
+  P.spawn = { room: 'bay', ...place(LEVEL.start.cell), q: new THREE.Quaternion() }; respawn(); U.uAlarm.value = 0; audio.siren(false); $('timer').hidden = true; $('fade').style.transition = ''; $('fade').style.opacity = 0; $('log').replaceChildren();
 }
 function respawn() { P.pos.copy(P.spawn.pos); P.seg = P.spawn.seg; P.q.copy(P.spawn.q); P.vel.set(0, 0, 0); P.dead = 0; P.shield = Math.max(P.shield, 100); P.energy = Math.max(P.energy, 100); P.lastRoom = null; look.x = look.y = 0; cam.position.copy(P.pos); cam.quaternion.copy(P.q); }
 
@@ -373,7 +373,8 @@ function play() { G.state = 'play'; $('menu').hidden = true; $('mapui').hidden =
 function pause() { if (G.state !== 'play') return; G.state = 'pause'; audio.engine(0); showMenu('Paused', $('objective').textContent + '.', 'Resume', { restart: true }); setTimeout(() => G.state === 'pause' && audio.suspend(), 200); }
 function resume() { play(); }
 function finish(won, why) {
-  G.state = 'over'; G.won = won; audio.siren(false); audio.danger(0); audio.engine(0); $('timer').hidden = true; const t = document.createElement('table'), mm = Math.floor(G.time / 60), all = mine.segs.length, row = (a, b) => { const r = t.insertRow(); r.insertCell().textContent = a; r.insertCell().textContent = b; };
+  G.state = 'over'; G.won = won; $('fade').style.transition = 'opacity 1.2s'; $('fade').style.opacity = 0;   // the per-frame HUD update has stopped, so clear the white-out here
+  audio.siren(false); audio.danger(0); audio.engine(0); $('timer').hidden = true; const t = document.createElement('table'), mm = Math.floor(G.time / 60), all = mine.segs.length, row = (a, b) => { const r = t.insertRow(); r.insertCell().textContent = a; r.insertCell().textContent = b; };
   row('Score', G.score.toLocaleString('en-US')); row('Time', mm + ':' + String(Math.floor(G.time % 60)).padStart(2, '0')); row('Robots destroyed', G.kills + ' of ' + (LEVEL.enemies.length + (reactor.dead ? LEVEL.ambush.length : 0))); row('Mine explored', Math.round(mine.segs.filter(s => s.visited).length / all * 100) + '%'); row('Secret', G.secret ? 'Found' : 'Not found'); row('Difficulty', SKILL[G.skill].name);
   showMenu(won ? 'You got out' : 'Ship lost', won ? 'The reactor is gone and the mine went with it.' : why + '.', 'Fly again', { result: t });
 }
