@@ -1,0 +1,267 @@
+:root {
+  --bg: #f6f3ee;
+  --ink: #1d1b2a;
+  --muted: #625e70;
+  --surface: #e9e4db;
+  --surface-hover: #ded8cc;
+  --board: #c9c1b4;
+  --cell: #e4ded4;
+  --accent: #4b3f9e;
+  --accent-ink: #fff;
+  --scrim: rgb(246 243 238 / 0.78);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15131f;
+    --ink: #f1eef8;
+    --muted: #a29db5;
+    --surface: #25222f;
+    --surface-hover: #302c3d;
+    --board: #2b2838;
+    --cell: #3a364a;
+    --accent: #b3a6ff;
+    --accent-ink: #17132b;
+    --scrim: rgb(21 19 31 / 0.8);
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] { display: none !important; }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 520px);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 560px;
+  margin: 0 auto;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h1 { margin: 0; font-size: 1.75rem; letter-spacing: -0.02em; white-space: nowrap; }
+
+.scores { display: flex; gap: 8px; margin: 0; }
+
+.scores div {
+  position: relative;
+  min-width: 82px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: center;
+}
+
+.scores dt { color: var(--muted); font-size: 0.75rem; }
+.scores dd { margin: 0; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+#gain {
+  position: absolute;
+  inset: auto 0 6px;
+  color: var(--accent);
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+}
+#gain.rise { animation: rise 0.7s ease-out; }
+@keyframes rise {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-34px); }
+}
+
+.toolbar { display: flex; align-items: center; gap: 8px; }
+.toolbar p { flex: 1; margin: 0; color: var(--muted); font-size: 0.85rem; line-height: 1.35; }
+
+button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) { background: var(--surface-hover); }
+}
+button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: 0.4; cursor: default; }
+#new { min-width: 7.5em; }
+button.arm { background: var(--accent); color: var(--accent-ink); }
+button.arm:hover { background: var(--accent); }
+
+.board-area {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#board { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.board-edge { fill: var(--board); stroke: var(--board); stroke-width: 10; stroke-linejoin: round; }
+.cell { fill: var(--cell); }
+
+/* Outer group slides, inner group pops, so the two transforms don't fight. */
+.tile { transition: transform 110ms ease-in-out; }
+.tile path { fill: var(--fill); }
+.tile text {
+  fill: var(--text);
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-variant-numeric: tabular-nums;
+}
+.tile.appear > g { animation: appear 160ms ease-out 100ms backwards; }
+.tile.pop > g { animation: pop 180ms ease-out 100ms backwards; }
+@keyframes appear {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.8); }
+  1% { opacity: 1; }
+  55% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+.v2 { --fill: #fbf3e2; --text: #3a3142; }
+.v4 { --fill: #f6dda6; --text: #3a3142; }
+.v8 { --fill: #f7b96c; --text: #2e1c10; }
+.v16 { --fill: #f38f55; --text: #2e1208; }
+.v32 { --fill: #dd5142; --text: #fff; }
+.v64 { --fill: #c42f57; --text: #fff; }
+.v128 { --fill: #a02c78; --text: #fff; }
+.v256 { --fill: #7a3192; --text: #fff; }
+.v512 { --fill: #5538a3; --text: #fff; }
+.v1024 { --fill: #2f55ad; --text: #fff; }
+.v2048 { --fill: #f7c61b; --text: #2b2100; }
+.vmax { --fill: #0d0b14; --text: #ffd84a; }
+
+@media (prefers-color-scheme: light) {
+  .v2 { --fill: #fffaf0; }
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--scrim);
+  animation: fade 0.3s ease-out 0.25s backwards;
+}
+@keyframes fade { from { opacity: 0; } }
+
+.panel {
+  margin: 12px;
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--bg);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.28);
+  text-align: center;
+}
+.panel h2 { margin: 0 0 6px; font-size: 1.8rem; }
+.panel p { margin: 0 0 16px; color: var(--muted); }
+.panel-buttons { display: flex; justify-content: center; gap: 10px; }
+#overlay-primary { background: var(--accent); color: var(--accent-ink); }
+
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 320px;
+  margin: 0 auto;
+}
+.pad button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  font-size: 1.35rem;
+}
+.pad button.lit,
+.pad button.lit:hover { background: var(--accent); color: var(--accent-ink); }
+
+kbd {
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 4px;
+  font: 600 0.7rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.help { margin: 10px 0 0; color: var(--muted); font-size: 0.8rem; text-align: center; }
+.help.nudge { color: var(--accent); font-weight: 600; }
+
+/* No keyboard to speak of on touch devices. */
+@media (hover: none) and (pointer: coarse) {
+  .pad kbd, .help { display: none; }
+}
+
+/* Phones on their side: board on the left, everything else beside it. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    grid-template-rows: auto auto 1fr;
+    width: min(100%, 860px);
+    min-height: 320px;
+  }
+  .board-area { grid-column: 1; grid-row: 1 / -1; min-height: 0; }
+  header, .toolbar, .controls { grid-column: 2; }
+  .controls { align-self: end; }
+  h1 { font-size: 1.3rem; }
+  .scores div { min-width: 64px; padding: 4px 8px; }
+  .toolbar { flex-wrap: wrap; }
+  .toolbar p { flex-basis: 100%; }
+  .help { display: none; }
+}
+
+@media (max-width: 380px) {
+  h1 { font-size: 1.4rem; }
+  .scores div { min-width: 70px; padding: 6px 8px; }
+  .toolbar p { font-size: 0.75rem; }
+  button { padding: 8px 10px; }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+  .tile.appear > g, .tile.pop > g, .overlay, #gain.rise { animation: none; }
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hex 2048</title>
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1 29 8.500v15L16 31 3 23.500v-15z' fill='%23f2935a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <h1>Hex 2048</h1>
+      <dl class="scores">
+        <div><dt>Score</dt><dd id="score">0</dd><span id="gain" aria-hidden="true"></span></div>
+        <div><dt>Best</dt><dd id="best">0</dd></div>
+      </dl>
+    </header>
+
+    <div class="toolbar">
+      <p>Slide in six directions. Merge matching tiles to make 2048.</p>
+      <button type="button" id="undo">Undo</button>
+      <button type="button" id="new">New game</button>
+    </div>
+
+    <div class="board-area" id="board-area">
+      <svg id="board" role="img" aria-label="Hexagonal game board"></svg>
+      <div class="overlay" id="overlay" hidden>
+        <div class="panel" role="alertdialog" aria-labelledby="overlay-title" aria-describedby="overlay-text">
+          <h2 id="overlay-title"></h2>
+          <p id="overlay-text"></p>
+          <div class="panel-buttons">
+            <button type="button" id="overlay-primary"></button>
+            <button type="button" id="overlay-secondary"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="pad" role="group" aria-label="Move tiles">
+        <button type="button" data-dir="nw" aria-label="Move up-left"><span>↖</span><kbd>Q</kbd></button>
+        <button type="button" data-dir="n" aria-label="Move up"><span>↑</span><kbd>W</kbd></button>
+        <button type="button" data-dir="ne" aria-label="Move up-right"><span>↗</span><kbd>E</kbd></button>
+        <button type="button" data-dir="sw" aria-label="Move down-left"><span>↙</span><kbd>A</kbd></button>
+        <button type="button" data-dir="s" aria-label="Move down"><span>↓</span><kbd>S</kbd></button>
+        <button type="button" data-dir="se" aria-label="Move down-right"><span>↘</span><kbd>D</kbd></button>
+      </div>
+      <p class="help" id="help">Swipe the board, tap an arrow, or use <kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. <kbd>U</kbd> undoes.</p>
+    </div>
+
+    <p class="visually-hidden" aria-live="polite" id="announce"></p>
+  </main>
+
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

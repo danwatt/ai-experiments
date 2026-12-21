@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hex 2048</title>
+<meta name="description" content="2048 on a hexagonal board: 19 cells and six directions.">
+<meta name="theme-color" content="#93bccb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12213d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath fill='%23a62a22' d='M47 0 23.5 40.7h-47L-47 0l23.5-40.7h47z'/%3E%3Cpath fill='%23e3a92f' d='M0-40.7 35.2 20.3h-70.4zM0 40.7l35.2-61h-70.4z'/%3E%3Cpath fill='%23f6f2e7' d='M25 0 12.5 21.7h-25L-25 0l12.5-21.7h25z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="game">
+  <header class="head">
+    <h1 class="wordmark" id="wordmark"><span class="sr">Hex 2048</span></h1>
+    <dl class="scores">
+      <div class="score">
+        <dt>Score</dt>
+        <dd><span id="score"></span><span class="gain" id="gain" aria-hidden="true"></span></dd>
+      </div>
+      <div class="best">
+        <dt>Best</dt>
+        <dd id="best"></dd>
+      </div>
+    </dl>
+  </header>
+
+  <p class="status" id="status"></p>
+
+  <section class="stage" id="stage" aria-label="Board">
+    <div class="board" id="board">
+      <div class="bed" id="bed" aria-hidden="true"></div>
+      <div class="tiles" id="tiles" role="img"></div>
+      <div id="arrows"></div>
+      <div class="notice" id="notice" role="dialog" aria-labelledby="notice-title" aria-describedby="notice-text" hidden>
+        <div class="plaque">
+          <h2 id="notice-title"></h2>
+          <p id="notice-text"></p>
+          <div class="notice-actions">
+            <button type="button" class="button light" id="notice-main"></button>
+            <button type="button" class="button" id="notice-other"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <ol class="samples" id="samples" aria-label="Tiles made so far"></ol>
+
+  <div class="actions">
+    <button type="button" class="button" id="undo">Undo<kbd>U</kbd></button>
+    <button type="button" class="button" id="new">New game<kbd>N</kbd></button>
+    <div class="per-move" role="group" aria-labelledby="per-move-label">
+      <span id="per-move-label">New tiles each move</span>
+      <button type="button" class="chip" data-per-move="1" aria-label="1, classic">1</button>
+      <button type="button" class="chip" data-per-move="2" aria-label="2, harder">2</button>
+    </div>
+  </div>
+
+  <p class="sr" id="spoken" aria-live="polite"></p>
+</main>
+
+<script src="engine.js"></script>
+<script src="tiles.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

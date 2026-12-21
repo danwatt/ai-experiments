@@ -1,0 +1,281 @@
+:root {
+  color-scheme: light dark;
+  --wall: #93bccb;
+  --wall-mark: #7ba9ba;   /* arrows and buttons at rest */
+  --ink: #17294f;
+  --on-ink: #f6f2e7;
+  --mortar: #a8a39a;
+  --recess: #97928a;
+  --comb: #89847c;
+  --curb: #f6f2e7;
+
+  font-family: "Avenir Next", Avenir, "Century Gothic", "URW Gothic", "Segoe UI", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wall: #12213d;
+    --wall-mark: #27406a;
+    --ink: #d5e6ec;
+    --on-ink: #12213d;
+    --mortar: #8b877f;
+    --recess: #7b776f;
+    --comb: #6d6962;
+    --curb: #c9c3b4;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--wall);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+.sr {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---- Layout: stacked on tall screens, three columns on wide ones ---- */
+
+.game {
+  display: grid;
+  height: 100dvh;
+  min-height: 460px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+           max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  gap: 8px;
+  grid-template: "head" auto "status" auto "stage" minmax(0, 1fr) "samples" auto "actions" auto / minmax(0, 1fr);
+}
+.head { grid-area: head; }
+.status { grid-area: status; }
+.stage { grid-area: stage; }
+.samples { grid-area: samples; }
+.actions { grid-area: actions; }
+
+/* ---- Name and scores ---- */
+
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.wordmark { --h: clamp(34px, 6vw, 56px); display: flex; align-items: center; gap: calc(var(--h) * 0.1); height: var(--h); }
+.wordmark svg { height: var(--h); width: auto; display: block; }
+.wordmark .face { height: calc(var(--h) * 1.12); margin: 0 calc(var(--h) * -0.02); }
+
+.scores { display: flex; gap: 20px; text-align: right; }
+.scores dt { font-size: 13px; font-weight: 500; line-height: 1; margin-bottom: 5px; }
+.scores dd { position: relative; }
+.scores svg { height: clamp(18px, 3vw, 28px); width: auto; display: block; margin-left: auto; }
+.gain {
+  position: absolute; right: 0; top: calc(100% + 7px);
+  font-weight: 700; font-size: 15px; line-height: 1; opacity: 0;
+}
+
+.status { font-size: 15px; font-weight: 500; min-height: 1.35em; text-align: center; text-wrap: balance; }
+
+/* ---- Board ----
+   --u is the corner radius of one cell. Everything on the board is a
+   multiple of it, and it is as large as the stage allows. */
+
+.stage {
+  container-type: size;
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.board {
+  --u: min(100cqw / 9.8, 100cqh / 11.12);
+  position: absolute;
+  left: calc(50% - 4 * var(--u));
+  top: calc(50% - 4.33 * var(--u));
+  width: calc(8 * var(--u));
+  height: calc(8.66 * var(--u));
+}
+.bed, .bed svg, .tiles { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+.tile {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: calc(2 * var(--u));
+  height: calc(1.732 * var(--u));
+  will-change: transform;
+}
+.tile svg, .samples svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* While a swipe is held, the tiles it would move lean that way. */
+.tile { transition: translate 130ms ease-out; }
+.tile.leaning { translate: var(--lean-x) var(--lean-y); transition-duration: 60ms; }
+
+/* ---- Arrows ---- */
+
+.arrow {
+  position: absolute;
+  left: calc(50% + var(--x) * var(--u));
+  top: calc(50% + var(--y) * var(--u));
+  width: calc(1.12 * var(--u));
+  height: calc(0.97 * var(--u));
+  transform: translate(-50%, -50%);
+  padding: 0; border: 0; background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.arrow::before { content: ""; position: absolute; inset: -6px; } /* larger touch area */
+.arrow svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.arrow .plate { fill: var(--wall-mark); transition: fill 120ms; }
+.arrow .mark { fill: none; stroke: currentColor; stroke-width: 5.5; }
+.arrow .large { display: none; stroke-width: 9; }
+.arrow text { fill: currentColor; font-size: 29px; font-weight: 700; text-anchor: middle; }
+.arrow[aria-disabled="true"] .plate { fill: none; stroke: var(--wall-mark); stroke-width: 4; }
+.arrow[aria-disabled="true"] { color: color-mix(in srgb, var(--ink) 45%, var(--wall)); cursor: default; }
+.arrow:focus-visible { outline: none; }
+.arrow:focus-visible .plate { stroke: var(--ink); stroke-width: 6; }
+@media (hover: hover) {
+  .arrow:not([aria-disabled="true"]):hover { color: var(--on-ink); }
+  .arrow:not([aria-disabled="true"]):hover .plate { fill: var(--ink); }
+}
+.arrow.lit:not([aria-disabled="true"]) { color: var(--on-ink); }
+.arrow.lit:not([aria-disabled="true"]) .plate { fill: var(--ink); }
+.arrow.lit[aria-disabled="true"] .plate { stroke: var(--ink); }
+
+/* Tall stages: the diagonal arrows move into the free corners beside the
+   board, so the board can use the full width. */
+@container (max-aspect-ratio: 88 / 100) {
+  .board { --u: min(100cqw / 8.35, 100cqh / 11.12); }
+  .arrow { left: calc(50% + var(--px) * var(--u)); top: calc(50% + var(--py) * var(--u)); }
+}
+
+/* ---- Buttons ---- */
+
+.button {
+  --cut: 10px;
+  min-height: 44px;
+  padding: 0 clamp(14px, 4vw, 20px);
+  border: 0;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: inherit; font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
+}
+.button kbd { font: inherit; font-weight: 500; opacity: 0.65; margin-left: 10px; }
+.button:disabled { background: var(--wall-mark); color: var(--ink); opacity: 0.6; cursor: default; }
+.button:active:not(:disabled) { transform: translateY(1px); }
+.button:focus-visible, .chip:focus-visible { outline: none; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 4px; }
+.per-move { display: flex; align-items: center; margin-left: auto; font-size: 13px; font-weight: 500; line-height: 1.15; }
+.per-move span { width: 5.3em; margin-right: 5px; text-align: right; }
+.chip {
+  width: 42px; height: 40px;
+  border: 0; padding: 0;
+  background: var(--wall-mark); color: var(--ink);
+  font: inherit; font-size: 16px; font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+.chip + .chip { margin-left: -2px; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+
+/* ---- Tiles made so far ---- */
+
+.samples {
+  --s: min(30px, 3.1vh, (100vw - 24px) / 17.2);
+  position: relative;
+  list-style: none; padding: 0;
+  justify-self: center;
+  width: calc(17 * var(--s));
+  height: calc(2.6 * var(--s));
+}
+.samples li {
+  position: absolute;
+  width: calc(2 * var(--s)); height: calc(1.732 * var(--s));
+  left: calc(var(--i) * 1.5 * var(--s));
+  top: calc(var(--odd) * 0.866 * var(--s));
+}
+.samples .blank path { fill: none; stroke: var(--wall-mark); stroke-width: 4; }
+.samples .blank .label { color: var(--ink) !important; opacity: 0.5; }
+
+/* ---- Win and lose ---- */
+
+.notice {
+  position: absolute; inset: 0; display: grid; place-items: center; z-index: 5;
+  /* A chalk outline that follows the clipped shape of the plaque. */
+  filter: drop-shadow(3px 0 0 #f6f2e7) drop-shadow(-3px 0 0 #f6f2e7) drop-shadow(0 3px 0 #f6f2e7) drop-shadow(0 -3px 0 #f6f2e7);
+}
+.notice[hidden] { display: none; }
+.plaque {
+  --cut: 34px;
+  width: max-content;
+  max-width: 100vw;
+  padding: 18px 48px 20px;
+  background: #17294f; color: #f6f2e7;
+  text-align: center;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
+}
+.plaque h2 { font-size: 22px; line-height: 1.2; font-weight: 700; }
+.plaque p { font-size: 15px; margin: 2px 0 12px; }
+.notice-actions { display: flex; gap: 6px; justify-content: center; }
+.plaque .button { background: #34507f; color: #f6f2e7; }
+.plaque .button.light { background: #e3a92f; color: #18181d; }
+
+/* ---- Wide screens ---- */
+
+@media (min-aspect-ratio: 1 / 1) {
+  .game {
+    --side: clamp(190px, 22vw, 290px);
+    min-height: 330px;
+    padding: clamp(12px, 3.5vh, 36px) clamp(16px, 3vw, 48px);
+    gap: 0 clamp(8px, 2vw, 32px);
+    grid-template:
+      "head    stage samples" auto
+      "status  stage samples" auto
+      "actions stage samples" minmax(0, 1fr)
+      / var(--side) minmax(0, 1fr) var(--side);
+  }
+  .head { flex-direction: column; align-items: flex-start; gap: clamp(12px, 5vh, 44px); }
+  .wordmark { --h: clamp(38px, 9vh, 76px); }
+  .scores { flex-direction: column; gap: clamp(8px, 2.6vh, 22px); text-align: left; }
+  .scores dt { font-size: 15px; margin-bottom: 7px; }
+  .scores svg { margin-left: 0; }
+  .score svg { height: clamp(24px, 6vh, 46px); }
+  .best svg { height: clamp(16px, 3.2vh, 24px); }
+  .gain { right: auto; left: 60px; top: auto; bottom: calc(100% + 7px); }
+  .status { text-align: left; margin-top: clamp(8px, 3.6vh, 32px); min-height: 4.05em; max-width: 23em; text-wrap: pretty; }
+  .actions { align-self: end; gap: 8px; }
+  .actions > .button { padding: 0 clamp(12px, 1.4vw, 20px); }
+  .per-move { flex-basis: 100%; margin: 6px 0 0; font-size: 15px; }
+  .per-move span { width: auto; margin-right: 10px; }
+
+  .samples {
+    --s: clamp(20px, 4.4vh, 40px);
+    justify-self: end; align-self: center;
+    width: calc(3.5 * var(--s)); height: calc(10.4 * var(--s));
+  }
+  .samples li { left: calc(var(--odd) * 1.5 * var(--s)); top: calc(var(--i) * 0.866 * var(--s)); }
+}
+@media (min-aspect-ratio: 1 / 1) and (max-width: 1000px) {
+  .game { grid-template-columns: var(--side) minmax(0, 1fr) auto; }
+}
+@media (min-aspect-ratio: 1 / 1) and (max-height: 480px) {
+  .status { min-height: 0; font-size: 13px; }
+  .scores { flex-direction: row; gap: 20px; }
+  .actions { gap: 6px; }
+  .button { min-height: 40px; }
+}
+
+/* Short phones: drop the sample strip before shrinking the board. */
+@media (max-aspect-ratio: 1 / 1) and (max-height: 600px) {
+  .samples { display: none; }
+}
+/* Touch screens: no key names, just arrows. */
+@media (hover: none) {
+  kbd, .arrow text, .arrow .small { display: none; }
+  .arrow .large { display: inline; }
+}

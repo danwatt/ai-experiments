@@ -1,0 +1,384 @@
+:root {
+  color-scheme: light dark;
+  --bg: #f5f2ee;
+  --ink: #241f2e;
+  --muted: #6a6376;
+  --surface: #ffffff;
+  --edge: #d9d2c9;
+  --plate: #3d3649;
+  --cell: #544c64;
+  --accent: #b23c24;
+  --slide: 110ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #15131a;
+    --ink: #f1edf5;
+    --muted: #a69fb4;
+    --surface: #25212d;
+    --edge: #3c3647;
+    --plate: #2a2534;
+    --cell: #403a4d;
+    --accent: #ee7a3b;
+  }
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+.game {
+  width: min(100% - 24px, 520px);
+  margin: 0 auto;
+  padding: 10px 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap; /* very long scores drop to their own line */
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.back {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.back:hover { text-decoration: underline; }
+
+h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.scores {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 0 auto;
+}
+.scores div {
+  position: relative;
+  min-width: 76px;
+  padding: 4px 10px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  text-align: center;
+}
+.scores dt {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.scores dd {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.gain {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  color: var(--accent);
+  font-weight: 800;
+  pointer-events: none;
+  animation: rise 650ms ease-out forwards;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.button {
+  min-height: 40px;
+  padding: 6px 16px;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  font-weight: 600;
+}
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.button.primary {
+  background: #dc4a35;
+  border-color: #dc4a35;
+  color: #fff;
+}
+
+/* ---------- Board ---------- */
+
+#stage {
+  position: relative;
+  /* Shrink on short screens so the pad stays in view. The board is 1 : 0.866. */
+  width: min(100%, max(260px, (100vh - 344px) * 1.155));
+  width: min(100%, max(260px, (100dvh - 344px) * 1.155));
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+
+#board {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+#plate { fill: var(--plate); }
+.cell { fill: var(--cell); }
+
+.tile { transition: transform var(--slide) ease-in-out; }
+
+.tile text {
+  font-size: 37px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.tile.d3 text { font-size: 31px; }
+.tile.d4 text { font-size: 26px; }
+.tile.d5 text { font-size: 22px; }
+
+.tile path { fill: var(--face); }
+.tile text { fill: var(--label); }
+
+.v2    { --face: #f7f0e2; --label: #3a2e1f; }
+.v4    { --face: #f4dfad; --label: #3a2e1f; }
+.v8    { --face: #f6c15c; --label: #3a2508; }
+.v16   { --face: #f39c3d; --label: #321a04; }
+.v32   { --face: #ee7a3b; --label: #2b1000; }
+.v64   { --face: #d8432f; --label: #fff; }
+.v128  { --face: #c0325a; --label: #fff; }
+.v256  { --face: #9f2a78; --label: #fff; }
+.v512  { --face: #79339f; --label: #fff; }
+.v1024 { --face: #4a46b6; --label: #fff; }
+.v2048 { --face: #1a6cc4; --label: #fff; }
+.vmax  { --face: #0d7f78; --label: #fff; }
+
+.v2048 path,
+.vmax path {
+  stroke: #ffd166;
+  stroke-width: 4;
+}
+
+.tile-body.spawn { animation: spawn 150ms ease-out var(--slide) backwards; }
+.tile-body.merge { animation: merge 190ms ease-out var(--slide) backwards; }
+
+@keyframes spawn {
+  from { transform: scale(0.2); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+@keyframes merge {
+  0%   { transform: scale(0.9); opacity: 0; }
+  1%   { opacity: 1; }
+  50%  { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+@keyframes rise {
+  from { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(-28px); opacity: 0; }
+}
+
+/* ---------- Overlay ---------- */
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  cursor: default;
+  animation: fade 220ms ease-out;
+}
+#overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  opacity: 0.86;
+  /* Same outline as the board: a hexagon with points left and right. */
+  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+}
+#overlay { isolation: isolate; }
+#overlay h2 {
+  margin: 0;
+  font-size: 2rem;
+}
+#overlay p { margin: 4px 0 14px; }
+.overlay-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+@keyframes fade { from { opacity: 0; } }
+
+/* ---------- Direction pad ---------- */
+
+#pad {
+  display: grid;
+  grid-template-columns: repeat(6, 34px);
+  grid-auto-rows: 44px;
+  gap: 5px;
+  justify-content: center;
+}
+#pad button {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+#pad button:active,
+#pad button.lit {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--bg);
+}
+
+/* Lay the six buttons out the way the directions point. */
+#pad [data-dir="NW"] { grid-area: 1 / 2 / 2 / 4; }
+#pad [data-dir="NE"] { grid-area: 1 / 4 / 2 / 6; }
+#pad [data-dir="W"]  { grid-area: 2 / 1 / 3 / 3; }
+#pad [data-dir="E"]  { grid-area: 2 / 5 / 3 / 7; }
+#pad [data-dir="SW"] { grid-area: 3 / 2 / 4 / 4; }
+#pad [data-dir="SE"] { grid-area: 3 / 4 / 4 / 6; }
+
+.arrow {
+  display: inline-block;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(var(--turn, 0deg));
+}
+[data-dir="NE"] { --turn: -60deg; }
+[data-dir="NW"] { --turn: -120deg; }
+[data-dir="W"]  { --turn: 180deg; }
+[data-dir="SW"] { --turn: 120deg; }
+[data-dir="SE"] { --turn: 60deg; }
+
+kbd {
+  font: 600 0.7rem/1 ui-monospace, Menlo, Consolas, monospace;
+  opacity: 0.6;
+}
+
+#hint {
+  margin: 0;
+  min-height: 2.6em;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  kbd { display: none; }
+}
+
+@media (max-width: 360px) {
+  h1 { font-size: 1.4rem; }
+  .scores div { min-width: 56px; padding-inline: 6px; }
+  .scores dd { font-size: 1rem; }
+}
+
+/* Short portrait screens, such as a small phone with browser toolbars showing. */
+@media (orientation: portrait) and (max-height: 600px) {
+  .game { gap: 8px; padding-block: 8px; }
+  #pad { grid-auto-rows: 40px; gap: 4px; }
+}
+
+/* Short and wide (a phone on its side): board on the left, controls beside it. */
+@media (orientation: landscape) and (max-height: 560px) and (min-width: 560px) {
+  .game {
+    width: max-content;
+    max-width: calc(100% - 24px);
+    display: grid;
+    grid-template-columns: auto 290px;
+    grid-template-areas:
+      "stage header"
+      "stage toolbar"
+      "stage pad"
+      "stage hint";
+    align-content: center;
+    column-gap: 16px;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 8px 0;
+  }
+  h1 { font-size: 1.4rem; }
+  .scores div { min-width: 60px; padding-inline: 6px; }
+  .scores dd { font-size: 1rem; }
+  header { grid-area: header; }
+  .toolbar { grid-area: toolbar; }
+  #pad { grid-area: pad; }
+  #hint { grid-area: hint; }
+  #stage {
+    grid-area: stage;
+    align-self: center;
+    width: min((100vh - 20px) * 1.155, 100vw - 330px);
+    width: min((100dvh - 20px) * 1.155, 100vw - 330px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none; }
+  .tile-body.spawn,
+  .tile-body.merge,
+  .gain,
+  #overlay { animation: none; }
+  .gain { display: none; }
+}

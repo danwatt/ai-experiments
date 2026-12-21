@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2048 on hexagons</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'%3E%3Cpath d='M46 0 23 40-23 40-46 0-23-40 23-40Z' fill='%23f3704a'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>2048</h1>
+    <dl>
+      <div><dt>Score</dt><dd id="score">0</dd></div>
+      <div><dt>Best</dt><dd id="best">0</dd></div>
+    </dl>
+  </header>
+
+  <div id="stage">
+    <svg id="board" role="group" aria-label="Hexagonal 2048 board">
+      <g id="rim"></g><g id="wells"></g><g id="tiles"></g><g id="arrows"></g>
+    </svg>
+    <div id="card" role="dialog" aria-labelledby="card-title" hidden>
+      <h2 id="card-title"></h2>
+      <p id="card-text"></p>
+      <div><button id="card-main" class="solid"></button><button id="card-alt"></button></div>
+    </div>
+  </div>
+
+  <p id="hint"></p>
+
+  <div id="controls">
+    <button id="undo">Undo</button>
+    <button id="new">New game</button>
+    <label>Board
+      <select id="mode"></select>
+    </label>
+  </div>
+  <p id="live" class="sr" aria-live="polite"></p>
+</main>
+<script src="hex.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

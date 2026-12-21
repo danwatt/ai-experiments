@@ -10,7 +10,9 @@
 # Usage: scripts/prompt-md.sh [--no-screenshots] [--append] <demo-dir> [session-id ...]
 # Each id is looked up in ~/.claude/projects, ~/.cursor/projects and
 # ~/.codex/sessions. With no id, uses the newest transcript of any tool whose
-# cwd is this repo.
+# cwd is this repo. A Claude Code subagent's id also works (the <id> in
+# <session>/subagents/agent-<id>.jsonl): its brief becomes the user prompt and
+# its hand-back report the last reply, with only that agent's tokens and cost.
 #
 # --append keeps an existing prompt.md and its screenshots as they are and adds
 # each session to the end, inside <!-- prompt-md:session --> markers, with its
@@ -59,12 +61,26 @@ to_webp() {
     rm -f "$dst"; basename "$src"
   fi
 }
+# Rewrite a subagent transcript as a plain session of its own: the brief is the
+# human prompt and the hand-back report is assistant text.
+agent_session() { # path id
+  jq -c --arg id "$2" '
+    select(.type == "user" or .type == "assistant")
+    | .sessionId = $id | del(.isSidechain, .agentId)
+    | if .type == "user" and (.isMeta | not) and (.message.content | type) == "string"
+        then .origin = {kind: "human"}
+      elif .type == "assistant" then
+        .message.content |= map(if .type == "tool_use" and .name == "SubagentHandback"
+                                  then {type: "text", text: .input.message} else . end)
+      else . end' "$1"
+}
 codex_id() { basename "$1" | sed -E 's/\.jsonl(\.zst)?$//; s/^rollout-[0-9T-]{19}-//'; }
 
 # Echo "<claude|cursor|codex> <path> <session-id>" for an id (uuid, or filename for codex).
 locate() {
   local f
   if [ -f "$claude_dir/$1.jsonl" ]; then echo "claude $claude_dir/$1.jsonl $1"
+  elif f=$(find "$claude_dir" -path "*/subagents/agent-$1.jsonl" 2>/dev/null | head -1) && [ -n "$f" ]; then echo "agent $f $1"
   elif [ -f "$cursor_dir/$1/$1.jsonl" ]; then echo "cursor $cursor_dir/$1/$1.jsonl $1"
   elif f=$(find "$codex_dir" -name "*$1*.jsonl*" 2>/dev/null | head -1) && [ -n "$f" ]; then echo "codex $f $(codex_id "$f")"
   else echo "no transcript for session $1" >&2; return 1; fi
@@ -92,6 +108,12 @@ for s in "${sessions[@]}"; do
   read -r src path id <<<"$(locate "$s")"
   if [ "$src" = codex ]; then
     out="$tmp/$id.jsonl"; codex_cat "$path" > "$out"; path=$out
+  elif [ "$src" = agent ]; then
+    # tokscale folds subagents into the parent session, so give it a home
+    # directory holding just this transcript (see tokscale_usage).
+    mkdir -p "$tmp/home/.claude/projects/agents"
+    out="$tmp/home/.claude/projects/agents/$id.jsonl"
+    agent_session "$path" "$id" > "$out"; path=$out; src=claude
   fi
   sources+=("$src"); transcripts+=("$path"); ids+=("$id")
 done
@@ -110,7 +132,10 @@ ids_for() {
 tokscale_usage() {
   local client=$1; shift
   [ $# -gt 0 ] || { echo '{}'; return; }
-  npx -y tokscale models -c "$client" --json --group-by session,model --no-spinner 2>/dev/null \
+  local home=$HOME cache
+  cache=${npm_config_cache:-$HOME/.npm}
+  [ "$client" = claude ] && [ -f "$tmp/home/.claude/projects/agents/$1.jsonl" ] && home="$tmp/home"
+  HOME=$home npm_config_cache=$cache npx -y tokscale models -c "$client" --json --group-by session,model --no-spinner 2>/dev/null \
     | jq --argjson ids "$(printf '%s\n' "$@" | jq -R . | jq -s .)" '
         [.entries[] | .sessionId as $s | select($ids | any(. as $i | $s == $i or ($s | endswith($i))))]
         | {models: (map(.model) | unique),

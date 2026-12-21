@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hex 2048</title>
+  <meta name="description" content="2048 on a board of 19 hexagons, with six directions to move.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1 29 8.5v15L16 31 3 23.5v-15z' fill='%23dc4a35'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game">
+    <header>
+      <div>
+        <a class="back" href="../../../">&larr; All demos</a>
+        <h1>Hex 2048</h1>
+      </div>
+      <dl class="scores">
+        <div>
+          <dt>Score</dt>
+          <dd id="score">0</dd>
+        </div>
+        <div>
+          <dt>Best</dt>
+          <dd id="best">0</dd>
+        </div>
+      </dl>
+    </header>
+
+    <div class="toolbar">
+      <button type="button" class="button" id="undo" title="Undo one move (U)">Undo</button>
+      <button type="button" class="button" id="new-game">New game</button>
+    </div>
+
+    <div id="stage">
+      <svg id="board" role="img" aria-label="Hexagonal game board">
+        <path id="plate"></path>
+        <g id="cells"></g>
+        <g id="tiles"></g>
+      </svg>
+      <div id="overlay" role="dialog" aria-labelledby="overlay-title" hidden>
+        <h2 id="overlay-title"></h2>
+        <p id="overlay-text"></p>
+        <div class="overlay-buttons">
+          <button type="button" class="button primary" id="overlay-primary"></button>
+          <button type="button" class="button" id="overlay-secondary"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="pad" role="group" aria-label="Move tiles">
+      <button type="button" data-dir="NW" aria-label="Move up and left"><span class="arrow" aria-hidden="true">&#x2192;</span><kbd>W</kbd></button>
+      <button type="button" data-dir="NE" aria-label="Move up and right"><span class="arrow" aria-hidden="true">&#x2192;</span><kbd>E</kbd></button>
+      <button type="button" data-dir="W" aria-label="Move left"><span class="arrow" aria-hidden="true">&#x2192;</span><kbd>A</kbd></button>
+      <button type="button" data-dir="E" aria-label="Move right"><span class="arrow" aria-hidden="true">&#x2192;</span><kbd>D</kbd></button>
+      <button type="button" data-dir="SW" aria-label="Move down and left"><span class="arrow" aria-hidden="true">&#x2192;</span><kbd>Z</kbd></button>
+      <button type="button" data-dir="SE" aria-label="Move down and right"><span class="arrow" aria-hidden="true">&#x2192;</span><kbd>X</kbd></button>
+    </div>
+
+    <p id="hint"></p>
+    <p id="status" class="visually-hidden" aria-live="polite"></p>
+    <noscript><p>This game needs JavaScript.</p></noscript>
+  </main>
+
+  <script src="game.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

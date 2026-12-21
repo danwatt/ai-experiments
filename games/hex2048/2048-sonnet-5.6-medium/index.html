@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hex 2048</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Hex 2048</h1>
+      <div class="scores">
+        <div class="score"><span>Score</span><strong id="score">0</strong><em id="gain" aria-hidden="true"></em></div>
+        <div class="score"><span>Best</span><strong id="best">0</strong></div>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="sizes" role="group" aria-label="Board size">
+        <button type="button" data-radius="2" title="19 cells">Small</button>
+        <button type="button" data-radius="3" title="37 cells">Large</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="undo">Undo</button>
+        <button type="button" id="new">New game</button>
+      </div>
+    </div>
+
+    <div class="stage">
+      <svg id="board" role="img" aria-label="Game board"></svg>
+      <div id="overlay" hidden>
+        <p id="message"></p>
+        <div>
+          <button type="button" id="keep">Keep going</button>
+          <button type="button" id="over-undo">Undo</button>
+          <button type="button" id="again">New game</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="pad" aria-label="Move">
+      <button type="button" data-dir="NW" aria-label="Move up left"><b>↖</b><kbd>Q</kbd></button>
+      <button type="button" data-dir="NE" aria-label="Move up right"><b>↗</b><kbd>E</kbd></button>
+      <button type="button" data-dir="W" aria-label="Move left"><b>←</b><kbd>A</kbd></button>
+      <button type="button" data-dir="E" aria-label="Move right"><b>→</b><kbd>D</kbd></button>
+      <button type="button" data-dir="SW" aria-label="Move down left"><b>↙</b><kbd>Z</kbd></button>
+      <button type="button" data-dir="SE" aria-label="Move down right"><b>↘</b><kbd>C</kbd></button>
+    </div>
+
+    <p class="help">Swipe in any of six directions, or use <kbd>Q</kbd> <kbd>E</kbd> <kbd>A</kbd> <kbd>D</kbd> <kbd>Z</kbd> <kbd>C</kbd>. Matching tiles merge. Make 2048.</p>
+    <p id="status" class="sr-only" aria-live="polite"></p>
+  </main>
+  <script src="logic.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
