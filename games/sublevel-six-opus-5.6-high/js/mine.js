@@ -7,8 +7,10 @@ export const SIDE_V = [[0, 2, 6, 4], [1, 5, 7, 3], [0, 4, 5, 1], [2, 3, 7, 6], [
 
 export const LAMP = {
   white: [1.0, 0.95, 0.86], amber: [1.0, 0.68, 0.32], yellow: [1.0, 0.86, 0.3], teal: [0.35, 0.9, 0.95],
-  red: [1.0, 0.27, 0.16], green: [0.4, 1.0, 0.45], violet: [0.62, 0.5, 1.0], lava: [1.0, 0.38, 0.08], crystal: [0.45, 0.55, 1.0],
+  red: [1.0, 0.27, 0.16], green: [0.4, 1.0, 0.45], violet: [0.62, 0.5, 1.0], lava: [1.0, 0.38, 0.08], crystal: [0.45, 0.55, 1.0], blue: [0.3, 0.5, 1.0], acid: [0.45, 1.0, 0.16],
 };
+
+export const HAZARD = new Set(['lava', 'acid']);
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -150,7 +152,7 @@ export class Mine {
     for (let s = 0; s < n; s++) {
       const p = rings[s], q = rings[s + 1];
       const isFrame = doorAt > 0 && (s === doorAt || s === doorAt - 1), wall = isFrame ? 'frame' : t.tex;
-      const seg = this.newSeg([p[0], p[1], p[3], p[2], q[0], q[1], q[3], q[2]], id, [wall, wall, isFrame ? 'frame' : (t.tex === 'rock' || t.tex === 'basalt' ? t.tex : 'plate'), wall, wall, wall]);
+      const seg = this.newSeg([p[0], p[1], p[3], p[2], q[0], q[1], q[3], q[2]], id, [wall, wall, isFrame ? 'frame' : (['rock', 'basalt', 'ice'].includes(t.tex) ? t.tex : 'plate'), wall, wall, wall]);
       room.segs.push(seg.id);
       if (prev) { prev.n[5] = seg.id; seg.n[4] = prev.id; } else { seg.n[4] = A.seg.id; A.seg.n[A.side] = seg.id; }
       if (s === n - 1) { seg.n[5] = B.seg.id; B.seg.n[B.side] = seg.id; }
@@ -180,7 +182,7 @@ export class Mine {
           const q = ids.map(i => this.verts[i]), fc = avg(q), fn = norm(cross(sub(q[2], q[0]), sub(q[3], q[1])));
           const tunnel = this.rooms[s.room].tunnel;
           if (s.lamp[side]) this.lights.push({ seg: s.id, p: add(fc, mul(fn, 1.6)), color: LAMP[s.lamp[side]], i: tunnel ? 0.62 : 1.05, r: tunnel ? 34 : 66 });
-          else if (s.tex[side] === 'lava') this.lights.push({ seg: s.id, p: add(fc, mul(fn, 2)), color: LAMP.lava, i: 0.85, r: 58 });
+          else if (HAZARD.has(s.tex[side])) this.lights.push({ seg: s.id, p: add(fc, mul(fn, 2)), color: LAMP[s.tex[side]], i: s.tex[side] === 'lava' ? 0.85 : 0.6, r: 58 });
           else if (s.tex[side] === 'energy') this.lights.push({ seg: s.id, p: add(fc, mul(fn, 2)), color: LAMP.yellow, i: 0.28, r: 34 });
         }
       }

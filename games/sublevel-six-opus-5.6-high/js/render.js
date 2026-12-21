@@ -1,6 +1,6 @@
 // Shaders, baked lighting, mine meshes, doors, particles and bolts.
 import * as THREE from 'three';
-import { SIDE_V } from './mine.js';
+import { SIDE_V, HAZARD } from './mine.js';
 
 export const MAXL = 12;
 export const U = {
@@ -60,12 +60,17 @@ export function wallMaterial(tex, emit = 1.6) {
   });
 }
 
-export function lavaMaterial() {
+const POOL = {
+  lava: { hot0: [1.05, 0.13, 0.008], hot1: [1.9, 0.62, 0.06], cold0: [0.05, 0.016, 0.012], cold1: [0.34, 0.03, 0.004] },
+  acid: { hot0: [0.1, 0.42, 0.012], hot1: [0.62, 1.35, 0.1], cold0: [0.012, 0.035, 0.012], cold1: [0.03, 0.16, 0.01] },
+};
+export function poolMaterial(kind) {
+  const c = Object.fromEntries(Object.entries(POOL[kind]).map(([k, v]) => [k, { value: new THREE.Vector3(...v) }]));
   return new THREE.ShaderMaterial({
-    uniforms: { ...U },
+    uniforms: { ...U, ...c },
     vertexShader: `varying vec3 vP, vN; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = normal; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: LIGHT + /* glsl */`
-      varying vec3 vP, vN;
+      varying vec3 vP, vN; uniform vec3 hot0, hot1, cold0, cold1;
       float h(vec2 p) { p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
       float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
       float fbm(vec2 p) { float a = .5, s = 0.; for (int i = 0; i < 5; i++) { s += a * n(p); p = p * 2.03 + 17.; a *= .5; } return s; }
@@ -74,7 +79,7 @@ export function lavaMaterial() {
         p *= .085; float t = uTime * .06;
         vec2 q = vec2(fbm(p + t), fbm(p + vec2(5.2, 1.3) - t)), r = vec2(fbm(p + 3. * q + vec2(1.7, 9.2) + t * 1.5), fbm(p + 3. * q + vec2(8.3, 2.8) - t));
         float f = fbm(p + 2.6 * r), crust = smoothstep(.36, .56, f + .1 * sin(uTime * .7 + p.x * 3.));
-        vec3 hot = mix(vec3(1.05, .13, .008), vec3(1.9, .62, .06), smoothstep(.34, .18, f)), cold = mix(vec3(.05, .016, .012), vec3(.34, .03, .004), smoothstep(.7, .45, f));
+        vec3 hot = mix(hot0, hot1, smoothstep(.34, .18, f)), cold = mix(cold0, cold1, smoothstep(.7, .45, f));
         gl_FragColor = vec4(fog(mix(hot, cold, crust), length(cameraPosition - vP) * .5), 1.); ${TAIL}
       }`,
   });
@@ -84,13 +89,18 @@ export function lavaMaterial() {
 export function objectMaterial(o = {}) {
   return new THREE.ShaderMaterial({
     side: o.side ?? THREE.FrontSide,
-    uniforms: { ...U, uAmb: { value: new THREE.Color(0.4, 0.4, 0.4) }, uFlash: { value: 0 }, uGlow: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) } },
+    uniforms: { ...U, uAmb: { value: new THREE.Color(0.4, 0.4, 0.4) }, uFlash: { value: 0 }, uGlow: { value: 1 }, uCloak: { value: 0 }, uTint: { value: new THREE.Color(1, 1, 1) } },
     vertexShader: `attribute vec3 color; attribute float glow; varying vec3 vP, vN, vC; varying float vG;
       void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = mat3(modelMatrix) * normal; vC = color; vG = glow; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: LIGHT + /* glsl */`
-      uniform vec3 uAmb, uTint; uniform float uFlash, uGlow; varying vec3 vP, vN, vC; varying float vG;
+      uniform vec3 uAmb, uTint; uniform float uFlash, uGlow, uCloak; varying vec3 vP, vN, vC; varying float vG;
       void main() {
         vec3 N = normalize(vN), E = cameraPosition - vP; float d = length(E); vec3 V = E / d;
+        if (uCloak > 0.) {                                                // cloaked robots dissolve into a shimmer
+          float r = pow(clamp(1. - dot(N, V), 0., 1.), 2.), band = .5 + .5 * sin(vP.y * 5. + uTime * 9.);
+          float n = fract(sin(dot(floor(gl_FragCoord.xy * .5) + floor(uTime * 24.), vec2(12.9898, 78.233))) * 43758.5453);
+          if (n < uCloak * (1. - r * (.16 + .2 * band)) * (vG > .5 ? .8 : 1.)) discard;
+        }
         vec3 amb = uAmb; amb = mix(amb, dot(amb, vec3(.4)) * vec3(1.9, .32, .2) * pulse(), uAlarm * .75);
         vec3 spec = amb * pow(max(dot(N, normalize(vec3(.2, 1., .1) + V)), 0.), 30.) * .6;
         vec3 l = amb * (.72 + .5 * N.y) + dyn(vP, N, V, .6, spec);
@@ -101,8 +111,33 @@ export function objectMaterial(o = {}) {
   });
 }
 
+// Additive projection used in the holo-tank
+export function hologramMaterial() {
+  return new THREE.ShaderMaterial({
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: true,
+    uniforms: { ...U, uReveal: { value: 0 }, uY0: { value: 0 }, uH: { value: 1 }, uGlitch: { value: 1 }, uTint: { value: new THREE.Color(0.25, 0.75, 1) } },
+    vertexShader: `attribute vec3 color; attribute float glow; varying vec3 vP, vN, vC; varying float vG; uniform float uTime, uGlitch;
+      void main() { vec4 w = modelMatrix * vec4(position, 1.); float b = floor(w.y * 1.6), t = floor(uTime * 9.); float r = fract(sin(b * 91.7 + t * 47.3) * 4375.85);
+        w.x += uGlitch * step(.985, r) * (fract(r * 713.) - .5) * 1.6; vP = w.xyz; vN = mat3(modelMatrix) * normal; vC = color; vG = glow; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uTime, uReveal, uY0, uH; uniform vec3 uTint; varying vec3 vP, vN, vC; varying float vG;
+      void main() { float y = (vP.y - uY0) / uH; if (y > uReveal) discard;
+        vec3 N = normalize(vN), V = normalize(cameraPosition - vP); float rim = pow(clamp(1. - dot(N, V), 0., 1.), 1.8), lam = .3 + .7 * max(dot(N, normalize(vec3(-.4, .7, .6))), 0.);
+        float scan = .72 + .28 * sin(vP.y * 34. - uTime * 5.), roll = 1. + .35 * smoothstep(.92, 1., sin(vP.y * .55 - uTime * 1.7));
+        vec3 body = mix(uTint, vC * 1.7 + uTint * .12, .62);
+        vec3 c = (body * lam * .62 + uTint * rim * .8 + (vC + uTint * .2) * vG * .9) * scan * roll; c += uTint * 1.1 * (1. - smoothstep(0., .03, uReveal - y)) * step(uReveal, 1.05); c = max(mix(vec3(dot(c, vec3(.333))), c, 1.75), 0.) * .8;
+        gl_FragColor = vec4(c, 1.); ${TAIL} }`,
+  });
+}
+export function glassMaterial(tint = [0.35, 0.75, 0.95]) {
+  return new THREE.ShaderMaterial({
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTint: { value: new THREE.Vector3(...tint) } },
+    vertexShader: `varying vec3 vP, vN; varying vec2 vUv; void main() { vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vN = mat3(modelMatrix) * normal; vUv = uv; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform vec3 uTint; varying vec3 vP, vN; varying vec2 vUv; void main() { vec3 V = normalize(cameraPosition - vP); float f = clamp(1. - abs(dot(normalize(vN), V)), 0., 1.); float s = smoothstep(.80, .84, fract(vUv.x * 4. + .12)) * (1. - smoothstep(.89, .93, fract(vUv.x * 4. + .12))); gl_FragColor = vec4(uTint * (.018 + pow(f, 5.) * .55 + s * .03), 1.); ${TAIL} }`,
+  });
+}
+
 const ONE_PER_SIDE = t => t.startsWith('lamp_') || t.startsWith('door_');
-const TILE = { rock: 16, basalt: 18, crystal: 16, panel: 12, panelDark: 14, rust: 12, plate: 10, tech: 13, reactor: 15, hazard: 14, frame: 11, energy: 14 };
+const TILE = { rock: 16, ice: 17, basalt: 18, crystal: 16, panel: 12, panelDark: 14, rust: 12, plate: 10, tech: 13, reactor: 15, hazard: 14, frame: 11, energy: 14 };
 
 const V3 = (a = 0, b = 0, c = 0) => ({ x: a, y: b, z: c });
 export function lightAt(mine, seg, p, n, out, dir) {
@@ -120,9 +155,10 @@ export function lightAt(mine, seg, p, n, out, dir) {
   return out;
 }
 
+let MATS = null;          // shared by every level
 export async function buildMineMeshes(mine, textures, scene, progress) {
-  const mats = {}; for (const k in textures) mats[k] = wallMaterial(textures[k], k.startsWith('lamp_') ? 1.7 : 1.5);
-  mats.lava = lavaMaterial();
+  if (!MATS) { MATS = {}; for (const k in textures) MATS[k] = wallMaterial(textures[k], k.startsWith('lamp_') ? 1.7 : 1.5); for (const k in POOL) MATS[k] = poolMaterial(k); }
+  const mats = MATS;
   const G = 4, col = [0, 0, 0], dir = [0, 0, 0];
   let last = performance.now();
   for (const s of mine.segs) {
@@ -138,7 +174,7 @@ export async function buildMineMeshes(mine, textures, scene, progress) {
       const e0 = (L(0, 1) + L(2, 3)) / 2, e1 = (L(1, 2) + L(3, 0)) / 2, uFirst = cuv[0][0] !== cuv[1][0], lu = uFirst ? e0 : e1, lv = uFirst ? e1 : e0;
       const ru = ONE_PER_SIDE(tex) ? 1 : Math.max(1, Math.round(lu / (TILE[tex] || 12))), rv = ONE_PER_SIDE(tex) ? 1 : Math.max(1, Math.round(lv / (TILE[tex] || 12)));
       const solidEdge = [0, 1, 2, 3].map(e => { const a = sv[e], b = sv[(e + 1) & 3]; for (let o = 0; o < 6; o++) if (o !== side && SIDE_V[o].includes(a) && SIDE_V[o].includes(b)) return s.n[o] < 0; return false; });
-      const lit = tex === 'lava' || tex.startsWith('lamp_');
+      const lit = HAZARD.has(tex) || tex.startsWith('lamp_');
       // each half of the folded quad gets its own vertices so the crease stays sharp
       for (let half = 0; half < 2; half++) {
         const T = tris[half], N = [T.nx, T.ny, T.nz], base = g.p.length / 3, index = {};

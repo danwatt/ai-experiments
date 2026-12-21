@@ -20,7 +20,8 @@
   </svg>
   <div id="lock"></div>
   <div id="topleft"><div id="objective"></div><div id="room"></div></div>
-  <div id="topright"><div id="score">0</div><div id="lives"></div><div id="key">Red key</div></div>
+  <div id="topright"><div id="score">0</div><div id="lives"></div><div id="keychips"></div></div>
+  <div id="boss" hidden><span>Overseer</span><i class="bar"><i id="bossbar"></i></i></div>
   <div id="timer" hidden></div>
   <div id="log" aria-live="polite"></div>
   <div id="panel">
@@ -41,23 +42,38 @@
 <div id="mapui" hidden>
   <div id="mapsurface"></div>
   <header><h2>Automap</h2><p id="mapstat"></p></header>
-  <ul id="legend"><li><i style="background:#e0a04c"></i>Visited</li><li><i style="background:#3c4a58"></i>Seen only</li><li><i style="background:#9fd0ff"></i>Door</li><li><i style="background:#ff3320"></i>Red door</li><li><i style="background:#46ff5c"></i>Exit</li></ul>
+  <ul id="legend"><li><i style="background:#e0a04c"></i>Visited</li><li><i style="background:#3c4a58"></i>Seen only</li><li><i style="background:#c4ccd2"></i>Door</li><li><i style="background:linear-gradient(90deg,#2f6bff 33%,#ffcf24 33% 66%,#ff3320 66%)"></i>Key doors</li><li><i style="background:#46ff5c"></i>Exit</li></ul>
   <footer><span class="desk">Drag to turn, right-drag or WASD to pan, wheel to zoom, R to recentre</span><button id="mapclose">Close map</button></footer>
 </div>
 
 <div id="fade"></div>
-<div id="menu">
-  <div class="sheet">
+<div id="menu" class="main">
+  <div class="sheet top">
     <h1>Sublevel Six</h1>
-    <p id="brief">The robots have taken the mine. Find the red key, get through the red door, destroy the reactor, then reach the exit before it blows.</p>
+    <fieldset id="levels" hidden><legend>Level</legend>
+      <label><input type="radio" name="level" value="0"><span>1. Ore Works</span></label><label><input type="radio" name="level" value="1"><span>2. Cold Storage</span></label><label><input type="radio" name="level" value="2"><span>3. The Overseer</span></label></fieldset>
+    <p id="brief">Loading the mine.</p>
     <div id="result" hidden></div>
     <div id="load"><i></i></div>
     <div id="actions" hidden>
       <button id="go" class="primary">Launch</button>
       <button id="restart" hidden>Restart level</button>
+      <button id="home" hidden>Main menu</button>
     </div>
     <fieldset id="skill" hidden><legend>Difficulty</legend>
       <label><input type="radio" name="skill" value="0"> Trainee</label><label><input type="radio" name="skill" value="1" checked> Pilot</label><label><input type="radio" name="skill" value="2"> Ace</label></fieldset>
+  </div>
+  <section id="holo" aria-label="Robots on this level" hidden>
+    <div id="tank" title="Drag to turn"></div>
+    <div id="card">
+      <div id="tabs" role="group" aria-label="Robots on this level"></div>
+      <h2><span id="foe-name"></span> <small id="foe-role"></small></h2>
+      <p id="foe-text"></p>
+      <dl><div><dt>Hull</dt><dd id="foe-hull"></dd></div><div><dt>Speed</dt><dd id="foe-speed"></dd></div><div><dt>Damage</dt><dd id="foe-dmg"></dd></div></dl>
+    </div>
+  </section>
+  <div class="sheet rest">
+    <p id="kit"></p>
     <div id="opts" hidden>
       <label><input type="checkbox" id="o-invert"> Invert pitch</label><label><input type="checkbox" id="o-level"> Auto-level roll</label><label><input type="checkbox" id="o-music" checked> Music</label><label><input type="checkbox" id="o-sound" checked> Sound</label>
       <label class="wide">Mouse speed <input type="range" id="o-sens" min="0.4" max="2.5" step="0.1" value="1"></label>

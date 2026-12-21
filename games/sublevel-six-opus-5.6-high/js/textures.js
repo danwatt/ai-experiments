@@ -119,6 +119,7 @@ export function buildTextures() {
   T.rock = make(rock(hex(0x3a2f26), hex(0x9a7f62), hex(0x120d0a), 1), 2.6);
   T.basalt = make((u, v) => { const o = rock(hex(0x1d1a1c), hex(0x5c504c), hex(0x0a0504), 60)(u, v); const w = worley(mod(u + (fbm(u, v, 4, 3, 100) - 0.5) * 0.16, 1), mod(v + (fbm(u, v, 4, 3, 110) - 0.5) * 0.16, 1), 4, 60), k = (1 - step(0, 0.05, w[1] - w[0])) * step(0.5, 0.66, fbm(u, v, 3, 3, 140)); if (k > 0) { o.c = mix(o.c, [1, 0.32, 0.05], k); o.e = k * 0.8; } return o; }, 2.6);
   T.crystal = make((u, v) => { const o = rock(hex(0x23263f), hex(0x6f7fae), hex(0x080a18), 30)(u, v); const w = worley(u, v, 9, 33), k = (1 - step(0, 0.05, w[1] - w[0])) * step(0.6, 0.72, fbm(u, v, 3, 3, 37)) * 0.8; o.c = mix(o.c, [0.55, 0.7, 1], k); o.e = k * 0.55; o.g = 0.6; return o; }, 2.4);
+  T.ice = make((u, v) => { const o = rock(hex(0x4a6f86), hex(0xc9e2ec), hex(0x1c3a4c), 210)(u, v), sn = step(0.48, 0.66, fbm(u, v, 4, 5, 230)); o.c = mix(o.c, [0.86, 0.93, 0.96], sn * 0.75); o.h += sn * 0.25; o.g = 0.75 - sn * 0.5; return o; }, 1.9);
   T.panel = make(metal(steel, 2, { rust: 0.16, trim: hex(0x8a6a34) }));
   T.panelDark = make(metal(dark, 5, { c: 2, r: 4, brick: true, rust: 0.12 }));
   T.rust = make(metal(hex(0x7a5238), 8, { c: 2, r: 3, rust: 0.6 }));
@@ -128,9 +129,11 @@ export function buildTextures() {
   T.tech = make(tech(hex(0x59636b), [1, 0.62, 0.2], 21));
   T.reactor = make(tech(hex(0x4b5c66), [0.3, 0.95, 1], 77));
   T.energy = make((u, v) => { const n = 4, y = v * n, r = Math.floor(y), x = u * n + (r % 2) * 0.5, a = Math.abs(mod(x, 1) - 0.5), b = Math.abs(mod(y, 1) - 0.5), d = Math.max(a * 1.05, b * 0.6 + a * 0.55), k = step(0.36, 0.42, d); return { c: k > 0.5 ? mul([0.35, 0.34, 0.3], 0.7 + 0.5 * noise(u, v, 64, 4)) : mix([0.85, 0.42, 0.04], [1, 0.74, 0.18], 1 - d * 2), h: k * 0.6, e: (1 - k) * 0.55 * (1.1 - d * 1.6), g: 0.4 }; });
-  T.door_normal = make(door(hex(0x66727e), hex(0xc7cdd2), [0.45, 0.8, 1], 41));
+  T.door_normal = make(door(hex(0x66727e), hex(0xc7cdd2), [0.8, 0.84, 0.86], 41));
+  T.door_blue = make(door(hex(0x2c4378), hex(0x5a9bff), [0.12, 0.32, 1], 44));
+  T.door_yellow = make(door(hex(0x75622a), hex(0xffd22e), [1, 0.72, 0.05], 45));
   T.door_red = make(door(hex(0x7a2f2a), hex(0xff4a32), [1, 0.16, 0.08], 42));
   T.door_exit = make(door(hex(0x3f5a45), hex(0xe8d24a), [0.35, 1, 0.4], 43));
-  for (const [k, c] of Object.entries({ white: [1, 0.95, 0.86], amber: [1, 0.62, 0.2], yellow: [1, 0.82, 0.2], teal: [0.25, 0.85, 0.95], red: [1, 0.2, 0.1], green: [0.3, 1, 0.38], violet: [0.6, 0.45, 1] })) T['lamp_' + k] = make(lamp(c));
+  for (const [k, c] of Object.entries({ white: [1, 0.95, 0.86], amber: [1, 0.62, 0.2], yellow: [1, 0.82, 0.2], teal: [0.25, 0.85, 0.95], red: [1, 0.2, 0.1], green: [0.3, 1, 0.38], violet: [0.6, 0.45, 1], blue: [0.22, 0.42, 1] })) T['lamp_' + k] = make(lamp(c));
   return T;
 }

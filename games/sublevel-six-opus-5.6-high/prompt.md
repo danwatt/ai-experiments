@@ -3,8 +3,8 @@
 - **Model:** claude-opus-5-6
 - **Effort:** high
 - **Session(s):** 5e77ee7f-f351-4e78-8368-8c01a9701ec1
-- **Tokens:** input 60, output 150493, cache read 6972925, cache write 254127
-- **Cost (tokscale estimate):** $6.44
+- **Tokens:** input 128, output 241762, cache read 13705523, cache write 472949
+- **Cost (tokscale estimate):** $11.36
 
 ## You
 
@@ -195,3 +195,163 @@ Want me to commit this fix to master?
 ## You
 
 yes
+
+## Claude
+
+Committed to master as `0aacc06`: "Sublevel Six: show the mission report after the escape instead of a white screen".
+
+Also refreshed `prompt.md` in same commit, so it now covers your bug report and fix, plus four new screenshots of the end screens.
+
+Your other uncommitted changes untouched. Not pushed: both Sublevel Six commits are local until you say "push".
+
+## You
+
+Lets fill this out a bit more.
+
+Lets have a total of 3 levels, each one adding another enemy type and adding an extra key (l2 has blue,red, l3 has blue, yellow, red). Level 3 will need a boss robot instead of a reactor, and the exit should be located closer to the boss robot.
+
+Also add to the main menu a holo-tank that lets the player see what enemies they will be facing.
+
+## Claude
+
+Code for levels, robots, boss and holo-tank written. Loading it in the browser now to check it runs.
+
+![screenshot 40](prompt-assets/040.webp)
+
+![screenshot 41](prompt-assets/041.webp)
+
+Sharp black rectangle = NaN pixel spreading through bloom. `pow()` of slightly negative values in the new glass/hologram shaders.
+
+![screenshot 42](prompt-assets/042.webp)
+
+Tank works. Hologram blown out to white though. Checking inputs.
+
+![screenshot 43](prompt-assets/043.webp)
+
+![screenshot 44](prompt-assets/044.webp)
+
+Overseer hologram fine; white ball is separate scene object. Identify it.
+
+Uninitialised bolt instances sitting at the origin. Hide unused instances; also adapt autopilot to all levels.
+
+![screenshot 45](prompt-assets/045.webp)
+
+![screenshot 46](prompt-assets/046.webp)
+
+![screenshot 47](prompt-assets/047.webp)
+
+![screenshot 48](prompt-assets/048.webp)
+
+![screenshot 49](prompt-assets/049.webp)
+
+Pane is hidden so animation crawls; I'll skip the reveal for captures. Real issue: additive hologram washes out against lit wall. Adding dark interior to tank.
+
+![screenshot 50](prompt-assets/050.webp)
+
+![screenshot 51](prompt-assets/051.webp)
+
+![screenshot 52](prompt-assets/052.webp)
+
+Tank reads well. Boost saturation, tilt a bit so flat robots show shape. Then autopilot all levels.
+
+Local `L` in the HUD shadows the level variable. Rename; check for other shadowing.
+
+![screenshot 53](prompt-assets/053.webp)
+
+![screenshot 54](prompt-assets/054.webp)
+
+![screenshot 55](prompt-assets/055.webp)
+
+Flow, report and carry-over work. L2 rough for the bot, which ignores flanking and missiles. Teach it both, log damage by robot type, then judge balance.
+
+All three levels winnable on Pilot: L2 3 of 4 runs, L3 4 of 4. L2 slightly harsher than L3, so trim it: weaker Bulwark rockets, one fewer Ripper in Deep Freeze. Then look at rooms.
+
+![screenshot 56](prompt-assets/056.webp)
+
+![screenshot 57](prompt-assets/057.webp)
+
+![screenshot 58](prompt-assets/058.webp)
+
+![screenshot 59](prompt-assets/059.webp)
+
+![screenshot 60](prompt-assets/060.webp)
+
+Level 2 looks good: ice, blue door, coolant, Bulwark with its orange rear core. Now level 3, boss fight, automap.
+
+![screenshot 61](prompt-assets/061.webp)
+
+![screenshot 62](prompt-assets/062.webp)
+
+![screenshot 63](prompt-assets/063.webp)
+
+![screenshot 64](prompt-assets/064.webp)
+
+![screenshot 65](prompt-assets/065.webp)
+
+![screenshot 66](prompt-assets/066.webp)
+
+![screenshot 67](prompt-assets/067.webp)
+
+![screenshot 68](prompt-assets/068.webp)
+
+Holo-tank done well. Fixes: Bulwark's plate looks detached (lengthen arms), and menu shifts between levels as text wraps (reserve space). Then test the live click path.
+
+![screenshot 69](prompt-assets/069.webp)
+
+Layout identical across levels. Real click on Launch for level 3, then pause, automap, main menu, death and retry.
+
+![screenshot 70](prompt-assets/070.webp)
+
+![screenshot 71](prompt-assets/071.webp)
+
+![screenshot 72](prompt-assets/072.webp)
+
+![screenshot 73](prompt-assets/073.webp)
+
+Everything in the live path works. Phone layout, then final autopilot round on final code.
+
+![screenshot 74](prompt-assets/074.webp)
+
+![screenshot 75](prompt-assets/075.webp)
+
+![screenshot 76](prompt-assets/076.webp)
+
+Phone fine. Small tidy: level buttons on one row, darker strip behind difficulty. Final regression on finished code, including level-switch leak check and the automap door rule on new levels.
+
+![screenshot 77](prompt-assets/077.webp)
+
+Sublevel Six now has three levels, a boss fight and a holo-tank on the main menu. A test autopilot finished all three on Pilot difficulty: 4 of 4 runs on level 1, 4 of 4 on level 2 and 3 of 4 on level 3.
+
+| Level | Keys | Robots | Goal |
+| --- | --- | --- | --- |
+| 1. Ore Works | red | Drone, Lancer, Ripper | reactor |
+| 2. Cold Storage | blue, red | adds Bulwark | reactor |
+| 3. The Overseer | blue, yellow, red | adds Phantom | Overseer boss |
+
+- **Bulwark:** front plate stops nearly all fire. Turns slowly, so get behind it and hit the orange core.
+- **Phantom:** cloaks, slips behind you, attacks at close range. Missiles can't lock on while it's cloaked.
+- **Overseer:** teleports, fires several attack patterns and calls in help as its health drops. The exit is in the chamber wall behind it, 9 cubes away versus 39 from the reactor on level 1. You get 30 seconds to escape instead of 50.
+- **Holo-tank:** stands in the launch bay beside the menu. Pick a level, then a robot, to see it with stats and a tip. Drag to turn it. New robots are marked "new".
+- **Level flow:** guns, missiles and score carry to the next level; shields and ships reset. All levels are open from the menu, and later ones start with better guns. The carry-over and open levels were my choice, easy to change.
+
+Level 2 and 3 also have new looks: ice, and green acid that burns like lava. The automap still shows only what you've seen.
+
+I checked menu, pause, automap and end screens in the browser, plus the menu and boss fight at phone size. Not checked: sound by ear, mouse aim in real Chrome, frame rate on the new levels, or a real phone. The autopilot isn't a person, so your feel for difficulty counts more, especially the boss.
+
+Nothing committed yet. The landing-page card still describes the one-level version; wrapping up would update that, the screenshot and `prompt.md`.
+
+Want me to wrap up and commit Sublevel Six to master?
+
+## You
+
+Wrap up
+
+## Claude
+
+![screenshot 78](prompt-assets/078.webp)
+
+Good, but boss small for a card thumbnail. Retake closer; also lit key chips have smudgy text shadow, fixing that.
+
+![screenshot 79](prompt-assets/079.webp)
+
+Good thumbnail. Screenshot, card, then prompt log.

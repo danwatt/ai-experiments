@@ -1,9 +1,8 @@
 // Automap: rebuilt from the cubes flagged seen/visited every time it opens.
 import * as THREE from 'three';
-import { SIDE_V } from './mine.js';
+import { SIDE_V, HAZARD } from './mine.js';
 
-const THEME = { bay: 0xb9c4cc, hub: 0xe0a04c, stores: 0xc07a48, energy: 0xffd84a, exit: 0x59e06a, shaft: 0x4fc3cc, lava: 0xff5a26, cavern: 0x8793ff, cache: 0xd9d9d9, armory: 0xa9b27a, gallery: 0xd98d5a, hangar: 0xa4b4c4, control: 0xe06a5a, reactor: 0x5fe8ff };
-const DOOR = { normal: 0x9fd0ff, red: 0xff3320, exit: 0x46ff5c, secret: 0xffffff };
+const DOOR = { normal: 0xc4ccd2, blue: 0x2f6bff, yellow: 0xffcf24, red: 0xff3320, exit: 0x46ff5c, secret: 0xffffff };
 
 export class Automap {
   constructor(mine, el) {
@@ -31,8 +30,8 @@ export class Automap {
     this.root.traverse(o => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } }); this.root.clear();
     const { mine } = this, segs = this.shown(), P = [], C = [], LP = [], LC = [], edges = new Map(), c = new THREE.Color(), dim = new THREE.Color(0x3c4a58), L = new THREE.Vector3(0.35, 0.85, 0.4).normalize();
     for (const s of segs) {
-      const room = mine.rooms[s.room]; c.set(THEME[room.tunnel ? room.theme : s.room] || 0x999999); if (room.tunnel) c.multiplyScalar(0.75); if (!s.visited) c.lerp(dim, 0.72);
-      for (const t of s.tris) { if (s.n[t.side] >= 0) continue; const k = 0.35 + 0.65 * Math.abs(t.nx * L.x + t.ny * L.y + t.nz * L.z), lava = s.tex[t.side] === 'lava' ? 1.6 : 1; for (const v of [t.a, t.b, t.c]) { P.push(...v); C.push(c.r * k * lava, c.g * k * lava, c.b * k * lava); } }
+      const room = mine.rooms[s.room]; c.set((room.tunnel ? mine.rooms[room.theme] : room).def.map); if (room.tunnel) c.multiplyScalar(0.75); if (!s.visited) c.lerp(dim, 0.72);
+      for (const t of s.tris) { if (s.n[t.side] >= 0) continue; const k = 0.35 + 0.65 * Math.abs(t.nx * L.x + t.ny * L.y + t.nz * L.z), lava = HAZARD.has(s.tex[t.side]) ? 1.6 : 1; for (const v of [t.a, t.b, t.c]) { P.push(...v); C.push(c.r * k * lava, c.g * k * lava, c.b * k * lava); } }
       for (let side = 0; side < 6; side++) {
         if (s.n[side] >= 0) continue; const t = s.tris.find(t => t.side === side), ids = SIDE_V[side].map(n => s.v[n]);
         for (let e = 0; e < 4; e++) { const a = ids[e], b = ids[(e + 1) & 3], key = a < b ? a * 1e5 + b : b * 1e5 + a; let E = edges.get(key); if (!E) edges.set(key, E = { a, b, n: [], c: c.clone(), v: false }); E.n.push([t.nx, t.ny, t.nz]); if (s.visited) { E.v = true; E.c.copy(c); } }
@@ -49,7 +48,7 @@ export class Automap {
       this.root.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: DOOR[d.kind], side: THREE.DoubleSide, transparent: true, opacity: d.used ? 0.3 : 0.85, depthWrite: false })));
       this.root.add(new THREE.LineLoop(buf(q.flat()), new THREE.LineBasicMaterial({ color: DOOR[d.kind] })));
     }
-    for (const r of Object.values(mine.rooms)) if (!r.tunnel && r.segs.some(i => mine.segs[i].visited)) { const b = new THREE.Box3(); for (const i of r.segs) if (known.has(i)) for (const v of mine.segs[i].v) b.expandByPoint(new THREE.Vector3(...mine.verts[v])); const p = b.getCenter(new THREE.Vector3()); p.y = b.max.y + 7; this.root.add(this.label(r.name, p, THEME[r.id])); }
+    for (const r of Object.values(mine.rooms)) if (!r.tunnel && r.segs.some(i => mine.segs[i].visited)) { const b = new THREE.Box3(); for (const i of r.segs) if (known.has(i)) for (const v of mine.segs[i].v) b.expandByPoint(new THREE.Vector3(...mine.verts[v])); const p = b.getCenter(new THREE.Vector3()); p.y = b.max.y + 7; this.root.add(this.label(r.name, p, r.def.map)); }
     for (const m of markers) if (known.has(m.seg)) { const s = new THREE.Mesh(new THREE.OctahedronGeometry(m.size || 3), new THREE.MeshBasicMaterial({ color: m.color, depthTest: false, transparent: true })); s.position.copy(m.pos); s.renderOrder = 9; this.root.add(s); if (m.label) this.root.add(this.label(m.label, new THREE.Vector3(m.pos.x, m.pos.y + 7, m.pos.z), m.color)); }
     this.ship.position.copy(player.pos); this.ship.quaternion.copy(player.q); this.home(player);
     const all = mine.segs.filter(s => !mine.rooms[s.room].secret).length; return Math.min(100, Math.round(segs.filter(s => !mine.rooms[s.room].secret).length / all * 100));
