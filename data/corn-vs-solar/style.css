@@ -70,15 +70,15 @@ h2 > .bb-dot { --bb-dot-size: 14px; margin-right: var(--space-3); }
 .art .back { opacity: .5; }
 
 /* corn path: a stat strip whose steps are numbered and lead into each other */
-.flow { --bb-stat-min: 9rem; --text-figure: 600 24px/28px var(--font-ui); padding: 0; list-style: none; max-width: none; counter-reset: step; }
-.flow .bb-stat { position: relative; margin-top: 0; counter-increment: step; }
+.flow { --bb-stat-min: 9rem; --text-figure: 600 24px/28px var(--font-ui); counter-reset: step; }
+.flow .bb-stat { position: relative; counter-increment: step; }
 .flow .bb-stat__label::before { content: counter(step) "\2002"; }
 .flow li:not(:last-child)::after { content: "→"; position: absolute; top: var(--space-3); right: var(--space-3); color: var(--corn); font-weight: 600; }
 .flow .ic { color: var(--corn); height: 32px; }
 .flow .ic svg { width: 26px; height: 26px; }
 
-.sk-hint { display: none; }
 .bb-sankey { --bb-sankey-min: 640px; }
+#sunSankey { --bb-sankey-min: 860px; } /* six columns: room for each label before the next box */
 .col-h { text-transform: uppercase; letter-spacing: var(--text-label-tracking); }
 /* color keys with a value per row; a long name wraps beside its swatch */
 .key { margin-top: var(--space-3); }
@@ -195,7 +195,6 @@ h2 > .bb-dot { --bb-dot-size: 14px; margin-right: var(--space-3); }
   .vs .unit { max-width: none; }
   .ratio { font-size: 32px; }
   .cars-row { grid-template-columns: 1fr; }
-  .sk-hint { display: block; }
   .ev-bar .bb-select { width: 100%; }
   .ev-bar .bb-btn { margin-left: 0; }
 }

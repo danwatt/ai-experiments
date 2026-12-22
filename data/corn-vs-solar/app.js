@@ -505,7 +505,7 @@
       ["wall", "ev", ch.after, C.sun], ["wall", "chl", ch.before - ch.after, C.loss],
       ["ev", "wheels", dr.after, C.sw], ["ev", "drl", dr.before - dr.after, C.loss],
     ];
-    if (share > 0) links.splice(2, 0, ["grid", "batt", toBatt, C.stor]);
+    if (share > 0) links.splice(3, 0, ["grid", "batt", toBatt, C.stor]);
     if (bd) {
       // building energy repaid out of what reaches the wall
       nodes.push({ id: "build", name: "Repays energy to build plant", col: 4, c: C.loss });
@@ -516,7 +516,8 @@
 
   function drawSankey(el, g) {
     if (!window.d3 || !d3.sankey) { el.innerHTML = '<p class="bb-empty">Sankey library did not load.</p>'; return; }
-    const W = Math.max(640, el.clientWidth || 900), labelW = W < 760 ? 150 : 190;
+    const min = parseFloat(getComputedStyle(el).getPropertyValue("--bb-sankey-min")) || 640;
+    const W = Math.max(min, el.clientWidth || 900), labelW = W < 760 ? 150 : 190;
     const ncol = g.cols.length;
     const H = 360, top = 22;
     const used = new Set(g.links.flatMap((l) => [l[0], l[1]]));
@@ -542,6 +543,7 @@
       h += `<text class="bb-sankey__label" x="${n.x1 + 6}" y="${ty}">${n.name}<tspan class="bb-sankey__value" x="${n.x1 + 6}" dy="14">${fmt(v)} · ${pct(v / g.ref)}</tspan></text></g>`;
     }
     el.innerHTML = h + "</svg>";
+    el.previousElementSibling.hidden = el.scrollWidth <= el.clientWidth; // the swipe hint
   }
 
   function renderSankeys(s, m) {
