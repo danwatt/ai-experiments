@@ -12,6 +12,12 @@ MARKERS = {"{+", "+}", "[-", "-]"}
 _ids = count()
 
 
+def reset_ids() -> None:
+    """Start fold ids over for a new page, so a page's HTML doesn't depend on what was rendered before it."""
+    global _ids
+    _ids = count()
+
+
 def _tokens(s: str) -> list[str]:
     return TOKEN.findall(s)
 
@@ -127,7 +133,7 @@ def render_diff(old_text: str, new_text: str, old_name: str, new_name: str, open
         f"<details class=diff{' open' if open_ else ''}><summary class=diffhead>"
         f"<span class=stat><span class=plus>+{added}</span> <span class=minus>−{removed}</span> {_blocks(added, removed)}</span>"
         f"<b>{escape(old_name)}</b> → <b>{escape(new_name)}</b>"
-        f"<span class='muted small'> · paragraphs changed</span></summary><table class=difft>"
+        f"<span class='small bb-muted'> · paragraphs changed</span></summary><table class=difft>"
     ]
     if not rows or all(r[0] in ("ctx", "skip") for r in rows):
         out.append("<tr><td class=ctxnote colspan=4>No text changes.</td></tr>")
@@ -163,32 +169,34 @@ def render_law_text(text: str) -> str:
     return "<div class=lawtext>" + "".join(out) + "</div>"
 
 
+# Added is Bluebonnet's success color, removed its danger color: the -soft token for the line, a stronger mix for the
+# changed words and line numbers. The + and − signs say the same thing without color.
 DIFF_CSS = """
-:root{--dadd:#e6ffec;--daddw:#abf2bc;--ddel:#ffebe9;--ddelw:#ffcecb;--dhunk:#ddf4ff;--dln:#f6f8fa;--dfg:#1f2328;--dmk:#8c959f}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--dadd:rgba(46,160,67,.15);--daddw:rgba(46,160,67,.4);
---ddel:rgba(248,81,73,.15);--ddelw:rgba(248,81,73,.4);--dhunk:rgba(56,139,253,.15);--dln:#161b22;--dfg:#e6edf3;--dmk:#6e7681}}
-:root[data-theme=dark]{--dadd:rgba(46,160,67,.15);--daddw:rgba(46,160,67,.4);--ddel:rgba(248,81,73,.15);--ddelw:rgba(248,81,73,.4);
---dhunk:rgba(56,139,253,.15);--dln:#161b22;--dfg:#e6edf3;--dmk:#6e7681}
-details.diff{border:1px solid var(--line);border-radius:8px;margin:10px 0;background:var(--card);overflow:hidden}
-summary.diffhead{padding:8px 12px;background:var(--dln);cursor:pointer;color:var(--dfg);font-size:14px;list-style-position:inside}
-details.diff[open] summary.diffhead{border-bottom:1px solid var(--line)}
-.stat{float:right;font:600 12px ui-monospace,Menlo,monospace}.plus{color:#1a7f37}.minus{color:#cf222e}
-.stat i{display:inline-block;width:8px;height:8px;margin-left:1px;border-radius:1px}.stat .ba{background:#2da44e}.stat .bd{background:#cf222e}
-table.difft{width:100%;border-collapse:collapse;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;table-layout:fixed}
-.difft td{border:0;padding:1px 8px;vertical-align:top}
-.difft td.ln{width:46px;text-align:right;color:var(--muted);background:var(--dln);user-select:none;font-size:11.5px}
-.difft td.sg{width:18px;text-align:center;user-select:none;color:var(--muted)}
-.difft td.tx{white-space:pre-wrap;word-wrap:break-word;color:var(--dfg)}
-.difft tr.add td{background:var(--dadd)}.difft tr.add td.ln{background:var(--daddw)}
-.difft tr.del td{background:var(--ddel)}.difft tr.del td.ln{background:var(--ddelw)}
-.difft .wadd{background:var(--daddw);border-radius:2px}.difft .wdel{background:var(--ddelw);border-radius:2px}
-.difft .mk{color:var(--dmk)}
-.difft tr.skip td{background:var(--dhunk);padding:0}
-.difft tr.skip button{all:unset;cursor:pointer;display:block;width:100%;padding:3px 12px;color:var(--muted);font-size:12px}
-.difft tr.skip button:hover{color:var(--accent)}.difft tr.hid{display:none}.difft td.ctxnote{padding:10px 12px;color:var(--muted)}
-.lawtext{font:13.5px/1.55 Georgia,serif;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 14px;max-height:620px;overflow:auto}
-.lawtext p{margin:6px 0}.mk{color:var(--dmk);font-family:ui-monospace,Menlo,monospace}ins{text-decoration:underline;text-decoration-color:#2da44e;text-decoration-thickness:2px;background:var(--dadd)}
-del{color:var(--muted);text-decoration-color:#cf222e;background:var(--ddel)}
+:root{--add:var(--success-soft);--add-strong:color-mix(in oklab,var(--success) 32%,var(--success-soft));
+--del:var(--danger-soft);--del-strong:color-mix(in oklab,var(--danger) 32%,var(--danger-soft))}
+details.diff{border:var(--rule-hair);border-radius:var(--radius-md);margin:var(--space-3) 0;background:var(--surface-raised);overflow:hidden}
+summary.diffhead{padding:var(--space-2) var(--space-3);background:var(--surface-sunken);font:var(--text-data)}
+details.diff[open] summary.diffhead{border-bottom:var(--rule-hair)}
+.stat{float:right;margin-left:var(--space-3);font:var(--text-caption);font-weight:600}.plus{color:var(--success)}.minus{color:var(--danger)}
+.stat i{display:inline-block;width:8px;height:8px;margin-left:1px;border-radius:1px}.stat .ba{background:var(--success)}.stat .bd{background:var(--danger)}
+table.difft{width:100%;font:13px/20px var(--font-mono);table-layout:fixed}
+.difft td{padding:1px var(--space-2);vertical-align:top}
+.difft td.ln{width:46px;text-align:right;color:var(--ink-muted);background:var(--surface-sunken);user-select:none;font-size:12px}
+.difft td.sg{width:26px;text-align:center;user-select:none;font-weight:600}
+.difft td.tx{white-space:pre-wrap;overflow-wrap:anywhere}
+.difft tr.add td{background:var(--add)}.difft tr.add td.sg{color:var(--success)}.difft tr.add td.ln,.difft .wadd{background:var(--add-strong)}
+.difft tr.del td{background:var(--del)}.difft tr.del td.sg{color:var(--danger)}.difft tr.del td.ln,.difft .wdel{background:var(--del-strong)}
+.difft :is(.add,.del) td.ln{color:var(--ink)}
+.difft :is(.wadd,.wdel){border-radius:var(--radius-sm)}
+.difft tr.skip td{background:var(--accent-soft);padding:0}
+.difft tr.skip button{appearance:none;border:0;background:none;cursor:pointer;display:block;width:100%;text-align:left;padding:var(--space-1) var(--space-3);color:var(--ink-muted);font:var(--text-caption)}
+.difft tr.skip button:hover{color:var(--brand)}.difft tr.skip button:focus-visible{outline-offset:-2px}
+.difft tr.hid{display:none}.difft td.ctxnote{padding:var(--space-3);color:var(--ink-muted)}
+@media (max-width:640px){.difft td{padding-inline:var(--space-1)}.difft td.ln{width:32px}.difft td.sg{width:18px}}
+.lawtext{font:var(--text-small);background:var(--surface-raised);border:var(--rule-hair);border-radius:var(--radius-md);padding:var(--space-1) var(--space-4);max-height:620px;overflow:auto}
+.lawtext p{margin:var(--space-2) 0;max-width:none}.mk{color:var(--ink-muted);font-family:var(--font-mono)}
+ins{text-decoration:underline 2px var(--success);background:var(--add)}
+del{color:var(--ink-muted);text-decoration-color:var(--danger);background:var(--del)}
 """
 
 DIFF_JS = """

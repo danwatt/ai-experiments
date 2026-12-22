@@ -5,9 +5,12 @@ from __future__ import annotations
 from collections import defaultdict
 from html import escape
 
-from .diff import DIFF_CSS, DIFF_JS, render_diff, render_law_text
+from .diff import DIFF_CSS, DIFF_JS, render_diff, render_law_text, reset_ids
+from .theme import page_close, page_open, theme_switch
 
 CHAMBER = {"H": "House", "S": "Senate", "E": "Executive"}
+# Not blue or red: the House and Senate aren't parties.
+CHAMBER_BADGE = {"H": "highlight", "S": "accent-2"}
 CODE_LABEL = {"Y": "Yea", "N": "Nay", "PNV": "Present, not voting", "EXC": "Absent, excused", "ABS": "Absent"}
 MINOR = ("statement(s) of vote", "reason for vote", "co-author authorized", "coauthor authorized",
          "additional sponsor", "cosponsor authorized", "placed on", "considered in calendars",
@@ -114,62 +117,58 @@ def render_timeline_md(rec: dict) -> str:
 
 # ---------------------------------------------------------------- html
 
+# Only what Bluebonnet lacks; colors, type and spacing come from its tokens.
 CSS = """
-:root{--bg:#fbfaf7;--fg:#1d1d1b;--muted:#6b6a65;--line:#e4e1d8;--card:#fff;--accent:#7a4b13;
---yea:#2f7d4f;--nay:#b23a3a;--na:#c9c5ba;--with:#cfe8d6;--against:#f3cccc;--other:#eeebe3;
---R:#b23a3a;--D:#2c5fa8;--I:#7a6a1f;--U:#777}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171715;--fg:#ecebe6;--muted:#a19f97;--line:#34332f;
---card:#1f1f1c;--accent:#e0a35c;--yea:#6cc08f;--nay:#ee7b7b;--na:#55534c;--with:#24452f;--against:#562a2a;--other:#2a2926}}
-:root[data-theme=dark]{--bg:#171715;--fg:#ecebe6;--muted:#a19f97;--line:#34332f;--card:#1f1f1c;--accent:#e0a35c;
---yea:#6cc08f;--nay:#ee7b7b;--na:#55534c;--with:#24452f;--against:#562a2a;--other:#2a2926}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
-main{max-width:1180px;margin:0 auto;padding:24px 16px 80px}
-h1{font:600 28px/1.2 Georgia,serif;margin:0 0 6px}h2{font:600 21px/1.3 Georgia,serif;margin:44px 0 12px;
-padding-top:12px;border-top:1px solid var(--line)}h3{font-size:16px;margin:24px 0 8px}
-a{color:var(--accent)}.muted{color:var(--muted)}.small{font-size:13px}
-nav{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:5;padding:8px 16px;
-display:flex;gap:16px;flex-wrap:wrap;font-size:14px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-.tile b{display:block;font-size:22px}.meta{display:grid;grid-template-columns:120px 1fr;gap:4px 12px;font-size:14px}
-.meta dt{color:var(--muted)}.meta dd{margin:0}
-.badge{display:inline-block;min-width:22px;text-align:center;border-radius:4px;padding:0 5px;font-size:12px;
-font-weight:600;color:#fff;background:var(--U)}.b-H{background:#5b6b3a}.b-S{background:#6a4c8c}.b-E{background:#555}
-.p-R{color:var(--R)}.p-D{color:var(--D)}.p-I{color:var(--I)}
-table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:13px;color:var(--muted);font-weight:600}
-.timeline td{font-size:14px}.timeline tr.minor td{color:var(--muted);font-size:13px}
-.timeline tr.day td{border-bottom:none;padding-top:16px;font-weight:600}
-.vote{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:5px;background:var(--other);font-size:13px}
-.pass{color:var(--yea);font-weight:600}.fail{color:var(--nay);font-weight:600}
-.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0}
-.card h3{margin:0 0 4px}.names{font-size:13px;margin:4px 0}.names b{display:inline-block;min-width:150px}
-details summary{cursor:pointer;color:var(--accent)}pre{white-space:pre-wrap;font:12.5px/1.45 ui-monospace,Menlo,monospace;
-background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px;max-height:560px;overflow:auto}
-.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--card)}
-.matrix{width:auto;font-size:12px}.matrix th,.matrix td{padding:2px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
-.matrix td.v{text-align:center;width:26px;font-weight:600}
-.matrix th.rc{writing-mode:vertical-rl;transform:rotate(180deg);height:150px;vertical-align:bottom;font-weight:500}
-.matrix th.rc a{text-decoration:none;color:var(--fg)}
-.matrix .name{position:sticky;left:0;background:var(--card);z-index:1}
-.matrix .num{text-align:right}
-[data-color=sponsor] .s-with,[data-color=party] .p-with{background:var(--with)}
-[data-color=sponsor] .s-against,[data-color=party] .p-against{background:var(--against)}
-[data-color=vote] .v-Y{color:var(--yea)}[data-color=vote] .v-N{color:var(--nay)}
-.v-PNV,.v-EXC,.v-ABS,.v-{color:var(--muted);font-weight:400}
-.controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 10px;font-size:13px}
-.controls button{font:inherit;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--fg);cursor:pointer}
-.controls button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
-.journal p{margin:4px 0;font-size:13.5px}.journal p.h{font-weight:600;text-align:center;margin-top:12px}
+html{scroll-padding-top:var(--space-16)}
+p{max-width:75ch}ul{max-width:none}summary{font:var(--text-data)}
+.bb-table-wrap + p{margin-top:var(--space-6)}
+.bb-nav{position:sticky;top:0;z-index:30}
+.bb-nav__brand{white-space:nowrap}
+@media (max-width:640px){.bb-nav{flex-wrap:nowrap;padding-block:var(--space-1)}.bb-nav__brand{font:var(--text-ui);font-weight:600}
+.bb-nav__links{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none}.bb-nav__link{white-space:nowrap}}
+.small{font:var(--text-caption);font-family:var(--font-ui)}
+.meta{display:grid;grid-template-columns:minmax(6rem,10rem) 1fr;gap:var(--space-1) var(--space-3);max-width:none;font:var(--text-data)}
+.meta dt{color:var(--ink-muted)}.meta dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:640px){.meta{grid-template-columns:7rem 1fr}.bb-head__dek{clear:right}}
+.bb-stats{--text-figure:600 28px/32px var(--font-ui)}
+.bb-table td{vertical-align:top}
+.bb-table-wrap .bb-table{min-width:var(--min,0)}
+.pass{color:var(--success);font-weight:600}.fail{color:var(--danger);font-weight:600}
+
+/* party: a filled badge for the letter, colored text for a member's name */
+.p-R{--party:var(--party-rep)}.p-D{--party:var(--party-dem)}
+.party{--bb-swatch:var(--party,var(--ink-muted));background:var(--bb-swatch);min-width:18px;justify-content:center;font-weight:700}
+.bb-table .party{margin-left:0}.split{white-space:nowrap}
+.names .p-R,.names .p-D{color:var(--party)}
+
+.timeline td{font:var(--text-data)}.timeline td:first-child{width:1%}.timeline td:last-child{white-space:nowrap}
+.timeline tr.is-muted td{font:var(--text-caption)}
+.vote{display:inline-block;margin-top:var(--space-1);font:var(--text-control)}
+.rollcall p{margin-bottom:var(--space-2);max-width:none;font:var(--text-small)}.rollcall p.names,.rollcall ul{font:var(--text-control);font-weight:400}
+.names b{display:inline-block;min-width:150px}
+
+/* vote matrix: every cell keeps its letter; the tint says with/against, and "against" also gets a rule */
+.matrix{width:auto;--with:color-mix(in oklab,var(--success) 14%,var(--success-soft));--against:color-mix(in oklab,var(--danger) 14%,var(--danger-soft))}
+.bb-table-wrap--scroll{--bb-table-max-h:82vh;width:fit-content;max-width:100%}[data-matrix] + p{margin-top:var(--space-2)}
+.bb-table.matrix :is(th,td){padding:2px var(--space-1);white-space:nowrap}
+.bb-table.matrix :is(th,td):first-child{padding-right:var(--space-3)}
+.bb-table.matrix td.v{text-align:center;min-width:28px;font-weight:600}
+.matrix th.rc{height:150px}
+.matrix th.rc a{writing-mode:vertical-rl;transform:rotate(180deg);font:var(--text-caption);letter-spacing:0;text-transform:none;text-decoration:none;color:var(--ink)}
+.matrix th.rc a:is(:hover,:focus-visible){color:var(--brand);text-decoration:underline}
+[data-color=sponsor] .matrix td.v.s-with,[data-color=party] .matrix td.v.p-with,[data-color=vote] .matrix td.v-Y{background:var(--with)}
+[data-color=sponsor] .matrix td.v.s-against,[data-color=party] .matrix td.v.p-against,[data-color=vote] .matrix td.v-N{background:var(--against);box-shadow:inset 0 -2px color-mix(in oklab,var(--danger) 55%,var(--against))}
+.matrix td:is(.v-PNV,.v-EXC,.v-ABS,.v-){color:var(--ink-muted);font-weight:400}
+
+.journal p{margin:var(--space-1) 0;font:var(--text-small)}
 """
 
 JS = """
 document.querySelectorAll('[data-matrix]').forEach(function(box){
-  box.querySelectorAll('.controls button').forEach(function(b){
+  box.querySelectorAll('[data-mode]').forEach(function(b){
     b.addEventListener('click',function(){
       box.dataset.color=b.dataset.mode;
-      box.querySelectorAll('.controls button').forEach(function(x){x.classList.toggle('on',x===b)});
+      box.querySelectorAll('[data-mode]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
     });
   });
 });
@@ -181,7 +180,11 @@ def _e(s) -> str:
 
 
 def _party(m: dict) -> str:
-    return f'<span class="p-{_e(m["party"])}">{_e(m["party"])}</span>'
+    return _party_badge(m["party"])
+
+
+def _party_badge(p: str) -> str:
+    return f'<span class="bb-badge bb-badge--sm bb-on-swatch party p-{_e(p)}">{_e(p)}</span>'
 
 
 def _member_link(m: dict) -> str:
@@ -189,7 +192,13 @@ def _member_link(m: dict) -> str:
     return f'<span title="{_e(title)}">{_e(m["short"])}</span>'
 
 
-def render_html(rec: dict) -> str:
+def _result(rc: dict) -> str:
+    return f"<span class='bb-badge bb-badge--{'success' if rc['result'] == 'passed' else 'danger'}'>{_e(rc['result'])}</span>"
+
+
+def render_html(rec: dict, bluebonnet: str | None = None) -> str:
+    """The report page. `bluebonnet` is a URL to link the design system from; by default its CSS is copied in."""
+    reset_ids()
     b = rec["bill"]
     f = b["fields"]
     members = rec["members"]
@@ -199,14 +208,16 @@ def render_html(rec: dict) -> str:
     out: list[str] = []
     w = out.append
 
-    w(f"<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-      f"<title>{_e(title)} history</title><style>{CSS}{DIFF_CSS}</style></head><body>")
-    w("<nav><b>" + _e(title) + "</b><a href=#timeline>Timeline</a><a href=#amendments>Amendments</a>"
-      "<a href=#votes>Record votes</a><a href=#matrix>Vote matrix</a><a href=#members>Members</a>"
-      "<a href=#text>Bill text</a><a href=#changes>Changes</a><a href=#journal>Journal</a></nav><main>")
+    w(page_open(f"{title} history", CSS + DIFF_CSS, bluebonnet))
+    w("<nav class=bb-nav aria-label=Sections><b class=bb-nav__brand>" + _e(title) + "</b><ul class=bb-nav__links>"
+      + "".join(f"<li><a class=bb-nav__link href=#{i}>{label}</a></li>" for i, label in (
+          ("timeline", "Timeline"), ("amendments", "Amendments"), ("votes", "Record votes"), ("matrix", "Vote matrix"),
+          ("members", "Members"), ("text", "Bill text"), ("changes", "Changes"), ("journal", "Journal")))
+      + "</ul></nav><main class=bb-container>")
 
     # ---- header
-    w(f"<h1>{_e(title)}</h1><p>{_e(f.get('Caption Text', ''))}</p>")
+    w(f"<header class='bb-head bb-head--compact'>{theme_switch(bluebonnet)}<h1 class=bb-head__title>{_e(title)}</h1>"
+      f"<p class=bb-head__dek>{_e(f.get('Caption Text', ''))}</p></header>")
     w("<dl class=meta>")
     for key in ("Author", "Coauthor", "Sponsor", "Cosponsor", "Last Action", "Companion", "Senate Committee",
                 "Senate Committee Vote", "House Committee", "House Committee Vote", "Subjects"):
@@ -219,47 +230,49 @@ def render_html(rec: dict) -> str:
     for a in rec["amendments"]:
         by_action[a["action"]] += 1
     finals = [rc for rc in rec["rollcalls"] if rc["kind"] in ("passage", "conference")]
-    w("<div class=tiles>")
-    w(f"<div class=tile><b>{len(rec['actions'])}</b><span class=muted>actions</span></div>")
-    w(f"<div class=tile><b>{len(rec['amendments'])}</b><span class=muted>floor amendments: "
-      + _e(", ".join(f"{v} {k.lower()}" for k, v in sorted(by_action.items(), key=lambda kv: -kv[1]))) + "</span></div>")
-    w(f"<div class=tile><b>{len(rec['rollcalls'])}</b><span class=muted>record votes</span></div>")
+    def stat(value, note: str) -> None:
+        w(f"<div class=bb-stat><p class=bb-stat__value>{value}</p><p class=bb-stat__note>{_e(note)}</p></div>")
+
+    w("<div class=bb-stats>")
+    stat(len(rec["actions"]), "actions")
+    stat(len(rec["amendments"]), "floor amendments: "
+         + ", ".join(f"{v} {k.lower()}" for k, v in sorted(by_action.items(), key=lambda kv: -kv[1])))
+    stat(len(rec["rollcalls"]), "record votes")
     for rc in finals[-2:]:
-        w(f"<div class=tile><b>{tally(rc)}</b><span class=muted>{_e(CHAMBER[rc['chamber']])} {_e(short_label(rc))} · {_e(party_line(rc))}</span></div>")
+        stat(tally(rc), f"{CHAMBER[rc['chamber']]} {short_label(rc)} · {party_line(rc)}")
     w("</div>")
     if rec.get("missing_journals"):
-        w(f"<p class='small muted'>{len(rec['missing_journals'])} journal(s) had no HTML version, so votes recorded only there are missing.</p>")
+        w(f"<p class=bb-notice>{len(rec['missing_journals'])} journal(s) had no HTML version, so votes recorded only there are missing.</p>")
 
     # ---- timeline
-    w("<h2 id=timeline>Timeline</h2><p class='small muted'>Every action from the bill history, oldest first. "
-      "Record votes and amendments link to their details below.</p><table class=timeline>")
+    w("<h2 id=timeline>Timeline</h2><p class=bb-panel__dek>Every action from the bill history, oldest first. "
+      "Record votes and amendments link to their details below.</p><div class=bb-table-wrap><table class='bb-table timeline'>")
     day = None
     for a in rec["actions"]:
         if a["date"] != day:
             day = a["date"]
-            w(f"<tr class=day><td colspan=3>{_e(day)}</td></tr>")
+            w(f"<tr class=bb-group><th scope=rowgroup colspan=3>{_e(day)}</th></tr>")
         minor = any(k in a["description"].lower() for k in MINOR)
         desc = _e(a["description"])
         if a["url"]:
             desc = f"<a href='{_e(a['url'])}' title='Journal page {_e(a['journal_page'])}'>{desc}</a>"
         extra = ""
         if a["comment"]:
-            extra += f" <span class=muted>— {_e(a['comment'])}</span>"
+            extra += f" <span class=bb-muted>— {_e(a['comment'])}</span>"
         if a.get("amendment") and a["amendment"] in amds:
             am = amds[a["amendment"]]
             extra += f" · <a href='#amd-{_e(am['key'])}'>{_e(am['label'])} by {_e(am['author'])}</a>"
         for rc_id in [a.get("rollcall"), *a.get("extra_rollcalls", [])]:
             if rc_id and rc_id in rcs:
                 rc = rcs[rc_id]
-                cls = "pass" if rc["result"] == "passed" else "fail"
-                extra += (f"<br><a class=vote href='#rc-{_e(rc_id)}'><span class={cls}>{_e(rc['result'])}</span> "
+                extra += (f"<br><a class=vote href='#rc-{_e(rc_id)}'>{_result(rc)} "
                           f"{_e(short_label(rc))} {_e(tally(rc))} · {_e(party_line(rc))}</a>")
-        w(f"<tr class='{'minor' if minor else ''}'><td><span class='badge b-{_e(a['chamber'])}'>{_e(a['chamber'])}</span></td>"
-          f"<td>{desc}{extra}</td><td class='small muted'>{_e(a['time'])}</td></tr>")
-    w("</table>")
+        w(f"<tr{' class=is-muted' if minor else ''}><td><span class='bb-badge bb-badge--{CHAMBER_BADGE.get(a['chamber'], 'neutral')}'>{_e(a['chamber'])}</span></td>"
+          f"<td>{desc}{extra}</td><td class='small bb-muted'>{_e(a['time'])}</td></tr>")
+    w("</table></div>")
 
     # ---- amendments
-    w("<h2 id=amendments>Amendments</h2><p class='small muted'>Support counts are for the amendment itself: "
+    w("<h2 id=amendments>Amendments</h2><p class=bb-panel__dek>Support counts are for the amendment itself: "
       "on a motion to table, a Nay is a vote to keep the amendment alive.</p>")
     if not rec["amendments"]:
         w("<p>No floor amendments recorded.</p>")
@@ -267,50 +280,51 @@ def render_html(rec: dict) -> str:
         group = [a for a in rec["amendments"] if a["reading"] == reading]
         ch, rd = (reading.split() + [""])[:2]
         w(f"<h3>{_e(CHAMBER.get(ch, ch))} — {_e({'2': 'second', '3': 'third'}.get(rd, rd))} reading</h3>")
-        w("<table><tr><th>No.</th><th>Author</th><th>Outcome</th><th>Vote</th><th>For / against the amendment</th><th>Crossed party lines</th></tr>")
+        w("<div class=bb-table-wrap><table class=bb-table style='--min:52rem'><thead><tr><th>No.</th><th>Author</th><th>Outcome</th><th>Vote</th>"
+          "<th>For / against the amendment</th><th>Crossed party lines</th></tr></thead><tbody>")
         for am in group:
             rc = rcs.get(am["rollcalls"][-1]) if am["rollcalls"] else None
             applied = not rc and am.get("applied_rollcall") in rcs
             if applied:
                 rc = rcs[am["applied_rollcall"]]
-            vote = f"<a href='#rc-{_e(rc['id'])}'>{_e(short_label(rc))} {_e(tally(rc))}</a>" if rc else "<span class=muted>voice / no record vote</span>"
+            vote = f"<a href='#rc-{_e(rc['id'])}'>{_e(short_label(rc))} {_e(tally(rc))}</a>" if rc else "<span class=bb-muted>voice / no record vote</span>"
             if applied:
                 vote = (f"<a href='#rc-{_e(rc['id'])}'>Record {rc['record']} applied</a>"
-                        f"<br><span class='small muted'>by rule suspension; same votes as {_e(short_label(rc))}</span>")
+                        f"<span class=bb-subline>by rule suspension; same votes as {_e(short_label(rc))}</span>")
             split, cross = "", ""
             if rc:
                 sp = support_split(rc, members)
-                split = " · ".join(f"<span class=p-{p}>{p}</span> {a}–{b_}" for p, (a, b_) in sorted(sp.items()))
+                split = " · ".join(f"{_party_badge(p)} {a}–{b_}" for p, (a, b_) in sorted(sp.items()))
                 cross = _crossovers(rc, members, rec)
-            typ = "" if am["type"] == "Amendment" else f"<br><span class='small muted'>{_e(am['type'])}</span>"
+            typ = "" if am["type"] == "Amendment" else f"<span class=bb-subline>{_e(am['type'])}</span>"
             body = ""
             if am["text"]:
                 body = f"<details><summary class=small>text</summary>{render_law_text(am['text'])}</details>"
             w(f"<tr id='amd-{_e(am['key'])}'><td>{am['number']}</td><td>{_e(am['author'])}{typ}{body}</td>"
-              f"<td>{_e(am['action'])}</td><td>{vote}</td><td>{split}</td><td class=small>{cross}</td></tr>")
-        w("</table>")
+              f"<td>{_e(am['action'])}</td><td>{vote}</td><td class=split>{split}</td><td class=small>{cross}</td></tr>")
+        w("</tbody></table></div>")
 
     # ---- record votes
     w("<h2 id=votes>Record votes</h2>")
     for rc in rec["rollcalls"]:
         cls = "pass" if rc["result"] == "passed" else "fail"
-        w(f"<div class=card id='rc-{_e(rc['id'])}'><h3>{_e(rc['id'])} · {_e(CHAMBER[rc['chamber']])} · {_e(rc['date'])} · "
+        w(f"<div class='bb-panel bb-panel--compact rollcall' id='rc-{_e(rc['id'])}'><h3>{_e(rc['id'])} · {_e(CHAMBER[rc['chamber']])} · {_e(rc['date'])} · "
           f"{_e(short_label(rc))} — <span class={cls}>{_e(rc['result'])}</span> {_e(tally(rc))}</h3>")
         if rc["amendment_key"] in amds:
             am = amds[rc["amendment_key"]]
-            w(f"<p class=small>On <a href='#amd-{_e(am['key'])}'>{_e(am['label'])}</a> by {_e(am['author'])} ({_e(am['action'].lower())}).</p>")
+            w(f"<p>On <a href='#amd-{_e(am['key'])}'>{_e(am['label'])}</a> by {_e(am['author'])} ({_e(am['action'].lower())}).</p>")
         if rc.get("applied_to"):
-            w(f"<p class=small>By rule suspension this record vote was also applied to {len(rc['applied_to'])} other amendments: "
+            w(f"<p>By rule suspension this record vote was also applied to {len(rc['applied_to'])} other amendments: "
               + ", ".join(f"<a href='#amd-{_e(k)}'>{_e(amds[k]['label'] if k in amds else k)}</a>" for k in rc["applied_to"]) + ".</p>")
         if rc["motion"]:
-            w(f"<p class='small muted'>{_e(rc['motion'])}</p>")
-        w(f"<p class=small>{_e(rc['text'])}<br><b>{_e(rc['yea_means'])}</b> · {_e(party_line(rc))}"
+            w(f"<p class=bb-muted>{_e(rc['motion'])}</p>")
+        w(f"<p>{_e(rc['text'])}<br><b>{_e(rc['yea_means'])}</b> · {_e(party_line(rc))}"
           f" · <a href='{_e(rc['journal_url'])}'>journal</a></p>")
         if rc.get("deemed"):
-            w("<p class='small muted'>Voice vote. Under Senate practice every member present is deemed to have voted "
+            w("<p class=bb-muted>Voice vote. Under Senate practice every member present is deemed to have voted "
               "the stated way except those the journal lists; the names below follow that rule.</p>")
         elif rc["inferred"]:
-            w("<p class='small muted'>The journal listed only the dissenters; Yeas were filled in from the day's roll call.</p>")
+            w("<p class=bb-muted>The journal listed only the dissenters; Yeas were filled in from the day's roll call.</p>")
         by_code = defaultdict(list)
         for mid, code in rc["members"].items():
             by_code[code].append(members[mid])
@@ -320,14 +334,14 @@ def render_html(rec: dict) -> str:
                 names = ", ".join(f"<span class=p-{_e(m['party'])}>{_member_link(m)}</span>" for m in ms)
                 w(f"<p class=names><b>{_e(CODE_LABEL[code])} ({len(ms)})</b> {names}</p>")
         if rc["statements"]:
-            w("<p class=small><b>Statements of vote:</b></p><ul class=small>")
+            w("<p><b>Statements of vote:</b></p><ul>")
             for s in rc["statements"]:
                 w(f"<li>{_e(s['member'])}: {_e(s['text'])}</li>")
             w("</ul>")
         w("</div>")
 
     # ---- matrix + members
-    w("<h2 id=matrix>Vote matrix</h2><p class='small muted'>One row per member, one column per record vote "
+    w("<h2 id=matrix>Vote matrix</h2><p class=bb-panel__dek>One row per member, one column per record vote "
       "(click a column header for the vote). Color by the member's own vote, by whether they voted with the bill's "
       "sponsor in that chamber, or by whether they voted with their party's majority.</p>")
     for chamber, data in rec["analysis"]["chambers"].items():
@@ -338,8 +352,9 @@ def render_html(rec: dict) -> str:
         _member_section(w, rec, chamber, data)
 
     # ---- text
-    w("<h2 id=text>Bill text</h2><p class='small muted'>In the full text, <ins>underlined</ins> is language the bill adds "
-      "to current law and <del>struck</del> is language it removes (in the .txt copies: {+added+}, [-struck-]).</p><table><tr><th>Version</th><th>Official</th><th>Local copy</th><th>Other documents</th></tr>")
+    w("<h2 id=text>Bill text</h2><p class=bb-panel__dek>In the full text, <ins>underlined</ins> is language the bill adds "
+      "to current law and <del>struck</del> is language it removes (in the .txt copies: {+added+}, [-struck-]).</p><div class=bb-table-wrap><table class=bb-table><thead><tr><th>Version</th><th>Official</th><th>Local copy</th>"
+      "<th>Other documents</th></tr></thead><tbody>")
     for t in rec["texts"]:
         links = []
         if t["html_url"]:
@@ -353,16 +368,16 @@ def render_html(rec: dict) -> str:
             local.append(f"<a href='{_e(t['diff_file'])}'>diff vs previous</a>")
         docs = " · ".join(f"<a href='{_e(u)}'>{_e(k)}</a>" for k, u in t["docs"].items())
         w(f"<tr><td>{_e(t['version'])}</td><td>{' · '.join(links)}</td><td>{' · '.join(local)}</td><td class=small>{docs}</td></tr>")
-    w("</table>")
+    w("</tbody></table></div>")
     with_text = [t for t in rec["texts"] if t["text"]]
     no_text = [t["version"] for t in rec["texts"] if not t["text"]]
     if len(with_text) > 1:
-        w("<h3 id=changes>How the text changed</h3><p class='small muted'>Each version compared with the one before it, "
+        w("<h3 id=changes>How the text changed</h3><p class=bb-panel__dek>Each version compared with the one before it, "
           "paragraph by paragraph, like a code review. Changed words are highlighted; unchanged stretches are folded "
           "(click to expand). <span class=mk>{+ +}</span> and <span class=mk>[- -]</span> are the bill's own marks for "
           "language it adds to or strikes from current law.</p>")
         if no_text:
-            w(f"<p class='small muted'>No HTML text for: {_e(', '.join(no_text))} (scanned PDF only), so it's skipped below.</p>")
+            w(f"<p class=bb-notice>No HTML text for: {_e(', '.join(no_text))} (scanned PDF only), so it's skipped below.</p>")
         first, last = with_text[0], with_text[-1]
         if len(with_text) > 2:
             w(render_diff(first["text"], last["text"], f"{first['version']} (as filed)", f"{last['version']} (final)", open_=True))
@@ -373,19 +388,19 @@ def render_html(rec: dict) -> str:
         w(f"<details><summary>{_e(t['version'])}{label} — full text</summary>{render_law_text(t['text'])}</details>")
 
     # ---- journal
-    w("<h2 id=journal>Journal excerpts</h2><p class='small muted'>The floor proceedings on this bill as printed in each "
+    w("<h2 id=journal>Journal excerpts</h2><p class=bb-panel__dek>The floor proceedings on this bill as printed in each "
       "chamber's journal, including debate motions and voice votes that have no record vote.</p>")
     for s in rec["sections"]:
         paras = s["paragraphs"]
         w(f"<details class=journal><summary>{_e(s['date'])} · {_e(CHAMBER[s['chamber']])} · {_e(s['header'])} "
-          f"<span class=muted>({len(paras)} paragraphs)</span></summary>")
+          f"<span class=bb-muted>({len(paras)} paragraphs)</span></summary>")
         for p in paras[:600]:
             w(f"<p>{_e(p[:1500])}{'…' if len(p) > 1500 else ''}</p>")
         if len(paras) > 600:
-            w(f"<p class=muted>… {len(paras) - 600} more paragraphs in the <a href='{_e(s['journal_url'])}'>journal</a>.</p>")
+            w(f"<p class=bb-muted>… {len(paras) - 600} more paragraphs in the <a href='{_e(s['journal_url'])}'>journal</a>.</p>")
         w(f"<p class=small><a href='{_e(s['journal_url'])}'>Full journal</a></p></details>")
 
-    w(f"</main><script>{JS}{DIFF_JS}</script></body></html>")
+    w("</main>" + page_close(JS + DIFF_JS, bluebonnet))
     return "\n".join(out)
 
 
@@ -400,7 +415,7 @@ def _crossovers(rc: dict, members: dict, rec: dict) -> str:
     parts = []
     for p, ms in sorted(names.items()):
         listed = ", ".join(_member_link(m) for m in sorted(ms, key=lambda m: m["short"]))
-        parts.append(f"<span class=p-{p}>{p}</span> ({len(ms)}): {listed}")
+        parts.append(f"{_party_badge(p)} ({len(ms)}): {listed}")
     return "<br>".join(parts)
 
 
@@ -419,22 +434,25 @@ def _matrix(w, rec: dict, chamber: str, data: dict) -> None:
     sponsor = members.get(data["sponsor"]) if data["sponsor"] else None
     w(f"<h3>{_e(CHAMBER[chamber])}</h3>")
     if sponsor:
-        w(f"<p class='small muted'>Sponsor here: {_e(sponsor['name'])}.</p>")
-    w(f"<div data-matrix data-color=sponsor><div class=controls>Color by: "
-      "<button data-mode=sponsor class=on>with sponsor</button><button data-mode=party>with party</button>"
-      "<button data-mode=vote>vote</button></div><div class=scroll><table class=matrix><tr>"
-      "<th class=name>Member</th><th>Pty</th><th>Dist</th><th class=num title='Share of Yea/Nay votes cast with the sponsor'>% spon</th>"
-      "<th class=num title='Share of Yea/Nay votes cast with own party majority'>% pty</th>")
+        w(f"<p class=bb-panel__dek>Sponsor here: {_e(sponsor['name'])}.</p>")
+    w("<div data-matrix data-color=sponsor><div class='bb-tablebar bb-control__group'><span>Color by: </span>"
+      "<div class=bb-seg role=group aria-label='Color by'><button type=button data-mode=sponsor aria-pressed=true>with sponsor</button>"
+      "<button type=button data-mode=party aria-pressed=false>with party</button>"
+      "<button type=button data-mode=vote aria-pressed=false>vote</button></div></div>"
+      "<div class='bb-table-wrap bb-table-wrap--scroll' tabindex=0 role=region aria-label='" + _e(CHAMBER[chamber]) + " vote matrix'>"
+      "<table class='bb-table bb-table--compact bb-table--sticky matrix'><thead><tr>"
+      "<th>Member</th><th>Pty</th><th class=bb-num>Dist</th><th class=bb-num title='Share of Yea/Nay votes cast with the sponsor'>% spon</th>"
+      "<th class=bb-num title='Share of Yea/Nay votes cast with own party majority'>% pty</th>")
     for rc_id in data["rollcalls"]:
         rc = rcs[rc_id]
         w(f"<th class=rc title='{_e(rc['yea_means'])}: {_e(tally(rc))}'><a href='#rc-{_e(rc_id)}'>"
           f"{_e(rc['date'][5:])} {_e(short_label(rc))}</a></th>")
-    w("</tr>")
+    w("</tr></thead><tbody>")
     for s in _sorted_members(rec, data):
         m = members[s["id"]]
-        w(f"<tr><td class=name>{_member_link(m)}</td><td>{_party(m)}</td><td class=num>{_e(m['district'])}</td>"
-          f"<td class=num>{_e(s['sponsor_pct'] if s['sponsor_pct'] is not None else '')}</td>"
-          f"<td class=num>{_e(s['party_pct'] if s['party_pct'] is not None else '')}</td>")
+        w(f"<tr><td>{_member_link(m)}</td><td>{_party(m)}</td><td class=bb-num>{_e(m['district'])}</td>"
+          f"<td class=bb-num>{_e(s['sponsor_pct'] if s['sponsor_pct'] is not None else '')}</td>"
+          f"<td class=bb-num>{_e(s['party_pct'] if s['party_pct'] is not None else '')}</td>")
         for rc_id in data["rollcalls"]:
             rc = rcs[rc_id]
             code = rc["members"].get(s["id"], "")
@@ -453,7 +471,7 @@ def _matrix(w, rec: dict, chamber: str, data: dict) -> None:
                 tip += f". Statement of vote: {said['text']}"
             w(f"<td class='{' '.join(classes)}' title='{_e(tip)}'>{shown}</td>")
         w("</tr>")
-    w("</table></div></div><p class='small muted'>Y yea · N nay · p present, not voting · e excused · a absent · · not listed · "
+    w("</tbody></table></div></div><p class='small bb-muted'>Y yea · N nay · p present, not voting · e excused · a absent · · not listed · "
       "* member filed a statement of vote (e.g. \"I intended to vote no\"); hover for the text. The journal tally is the official vote.</p>")
 
 
@@ -464,15 +482,15 @@ def _member_section(w, rec: dict, chamber: str, data: dict) -> None:
     rows = [s for s in data["members"] if s["against_party"]]
     rows.sort(key=lambda s: (-s["against_party"], members[s["id"]]["short"]))
     if rows:
-        w("<p class=small><b>Broke with their party's majority</b> (Yea/Nay votes only):</p><table><tr><th>Member</th><th>Pty</th>"
-          "<th>Times</th><th>On</th></tr>")
+        w("<p class=bb-panel__dek><b>Broke with their party's majority</b> (Yea/Nay votes only):</p><div class=bb-table-wrap>"
+          "<table class=bb-table><thead><tr><th>Member</th><th>Pty</th><th>Times</th><th>On</th></tr></thead><tbody>")
         for s in rows:
             m = members[s["id"]]
             on = ", ".join(f"<a href='#rc-{_e(i)}'>{_e(short_label(rcs[i]))}</a>" for i in s["defections"])
             w(f"<tr><td>{_member_link(m)}</td><td>{_party(m)}</td><td>{s['against_party']} of {s['with_party'] + s['against_party']}</td><td class=small>{on}</td></tr>")
-        w("</table>")
+        w("</tbody></table></div>")
     else:
-        w("<p class=small>Every member voted with their party's majority on every record vote.</p>")
+        w("<p class=bb-panel__dek>Every member voted with their party's majority on every record vote.</p>")
 
     # Distribution of agreement with the sponsor.
     buckets = defaultdict(lambda: defaultdict(list))
@@ -483,18 +501,19 @@ def _member_section(w, rec: dict, chamber: str, data: dict) -> None:
         b = "100%" if pct == 100 else "0%" if pct == 0 else "75–99%" if pct >= 75 else "25–74%" if pct >= 25 else "1–24%"
         buckets[b][members[s["id"]]["party"]].append(members[s["id"]])
     if buckets:
-        w("<p class=small><b>How often each member voted with the sponsor</b>:</p><table><tr><th>With sponsor</th><th>Members</th></tr>")
+        w("<p class=bb-panel__dek><b>How often each member voted with the sponsor</b>:</p><div class=bb-table-wrap>"
+          "<table class=bb-table><thead><tr><th>With sponsor</th><th>Members</th></tr></thead><tbody>")
         for b in ("100%", "75–99%", "25–74%", "1–24%", "0%"):
             if b not in buckets:
                 continue
             cells = []
             for p, ms in sorted(buckets[b].items()):
-                cells.append(f"<span class=p-{p}>{p} ({len(ms)})</span>: " + ", ".join(_member_link(m) for m in sorted(ms, key=lambda m: m["short"])))
+                cells.append(f"{_party_badge(p)} ({len(ms)}): " + ", ".join(_member_link(m) for m in sorted(ms, key=lambda m: m["short"])))
             w(f"<tr><td>{b}</td><td class=small>{'<br>'.join(cells)}</td></tr>")
-        w("</table>")
+        w("</tbody></table></div>")
 
     if data["blocs"]:
-        w("<p class=small><b>Identical voting records</b> (same vote, or same absence, on every record vote):</p><ul class=small>")
+        w("<p class=bb-panel__dek><b>Identical voting records</b> (same vote, or same absence, on every record vote):</p><ul class=small>")
         for bloc in data["blocs"][:8]:
             ms = [members[i] for i in bloc["members"]]
             parties = defaultdict(int)

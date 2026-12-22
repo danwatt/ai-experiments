@@ -17,7 +17,7 @@ Open `output/89R-SB17/report.html` in a browser.
 
 `demo/` holds copies of the reports for a few bills, with an index page, so they can be browsed
 on GitHub Pages without running anything. They are snapshots; rebuild from whatever is in
-`output/` (the old `demo/` is replaced):
+`output/` (the old `demo/` is replaced). Nothing is downloaded, and any Python 3.11+ will do:
 
 ```bash
 python3 tools/build_demo.py
@@ -42,9 +42,12 @@ Everything downloaded is cached in `.cache/`; use `--refresh` to re-download.
 
 `output/<session>-<bill>/`:
 
-- `report.html`: a self-contained report with the timeline, amendments, each
+- `report.html`: a single-file report with the timeline, amendments, each
   record vote, a member-by-vote matrix, party defections, voting blocs, bill
   text and journal excerpts.
+  It can be opened or sent from anywhere: the [Bluebonnet](../../design/bluebonnet-design-system/)
+  styles (Capitol palette) are copied in from this repo. Only the fonts come from the web (Google
+  Fonts), and the page falls back to system fonts offline. Demo pages link the repo's copy instead.
 - `timeline.md`: the same sequence of events as plain Markdown.
 - `rollcalls.csv`: one row per record vote, with the party split.
 - `votes.csv`: one row per member per vote (long format, good for pandas or a spreadsheet).
