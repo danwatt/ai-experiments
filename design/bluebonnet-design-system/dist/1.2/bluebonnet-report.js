@@ -985,6 +985,7 @@ export function prefToggle(el, { key, attr, options, label, fallback = options[0
  *   themeToggle(document.getElementById("theme"), { key: "tx-isd-theme", onChange: renderAll });
  */
 export function themeToggle(el, { key = "bb-theme", onChange, fallback = el.dataset.bbThemeDefault || "auto" } = {}) {
+  el.setAttribute("data-bb-theme-wired", ""); // bluebonnet-theme.js stops handling the buttons itself
   const seg = prefToggle(el, { key, attr: "data-theme", label: "Color theme", fallback, onChange,
     options: [["auto", "Auto"], ["light", "Light"], ["dark", "Dark"]] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (seg.value === "auto") onChange?.("auto"); });

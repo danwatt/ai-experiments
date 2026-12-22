@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2 party colors, a switch that works alone, and fixes · Dec 21, 2026
+
+- Party colors: `party-dem` and `party-rep` for bars and maps, `party-dem-text` and `party-rep-text` for numbers and
+  names, `on-party` for text on a fill. They are the same in every palette, and `palettes.py` checks them against all
+  of them. `.bb-badge--dem` and `.bb-badge--rep` are the badges; `--solid` fills them. From the Tarrant 2026 and Texas
+  Lege pages.
+- `bluebonnet-theme.js` handles clicks and arrow keys itself, so the theme switch works with no other script, including
+  on a page opened from disk. `themeToggle()` still takes over when a page calls it. The file can now be pasted into a
+  page as it is (its comment used to hold a closing script tag).
+- `.bb-bars`: rows share the list's columns, so a long value no longer shortens its own row's bar.
+- `.bb-neg` and `.bb-pos` now color a `.bb-stat__value`.
+- Tables with a highlighted row, and `.bb-table--rows`, pad their outer columns so text stays off the edge of the tint.
+- `.bb-stats` can be a list (`<ol class="bb-stats">`) without the stats after the first sitting 4px low.
+- `chart-context` reads as a gray in the dark themes of Blueprint, Marfa and Homecoming; it was blue or purple.
+
 ## 1.2 text on data colors · Dec 21, 2026
 
 - `.bb-on-swatch` sets text black or white, whichever reads better on `--bb-swatch`, and follows the theme and

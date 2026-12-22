@@ -220,7 +220,7 @@ if pal_list:
     (OUT / "palettes").mkdir(exist_ok=True)
     # The default as a palette too, so a section of a themed page can go back to Bluebonnet.
     default = {"id": "bluebonnet", "name": "Bluebonnet", "values": {t["name"]: t["value"] for t in tokens["color"]["tokens"]
-               if isinstance(t["value"], dict) and not t["name"].startswith("code-")}}
+               if isinstance(t["value"], dict) and not t["name"].startswith(("code-", "party-", "on-party"))}}
     every = []
     for pal in [default] + pal_list:
         css = palette_css(pal)

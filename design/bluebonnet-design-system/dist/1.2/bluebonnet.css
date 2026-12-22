@@ -38,6 +38,11 @@
   --danger: #b3261e;
   --danger-soft: #fbe4e0;
   --on-danger: #ffffff;
+  --party-dem: #3149a3;
+  --party-rep: #bb3a20;
+  --party-dem-text: #3149a3;
+  --party-rep-text: #b43319;
+  --on-party: #ffffff;
   --chart-1: #3149a3;
   --chart-2: #bb3a20;
   --chart-3: #0a938e;
@@ -127,6 +132,11 @@
     --danger: #ff94a8;
     --danger-soft: #3a1814;
     --on-danger: #14171f;
+    --party-dem: #5f80e0;
+    --party-rep: #e36045;
+    --party-dem-text: #83a4fd;
+    --party-rep-text: #ff866c;
+    --on-party: #14171f;
     --chart-1: #5f80e0;
     --chart-2: #e36045;
     --chart-3: #079a94;
@@ -215,6 +225,11 @@
   --danger: #ff94a8;
   --danger-soft: #3a1814;
   --on-danger: #14171f;
+  --party-dem: #5f80e0;
+  --party-rep: #e36045;
+  --party-dem-text: #83a4fd;
+  --party-rep-text: #ff866c;
+  --on-party: #14171f;
   --chart-1: #5f80e0;
   --chart-2: #e36045;
   --chart-3: #079a94;
@@ -304,6 +319,11 @@
     --danger: #b3261e;
     --danger-soft: #fbe4e0;
     --on-danger: #ffffff;
+    --party-dem: #3149a3;
+    --party-rep: #bb3a20;
+    --party-dem-text: #3149a3;
+    --party-rep-text: #b43319;
+    --on-party: #ffffff;
     --chart-1: #3149a3;
     --chart-2: #bb3a20;
     --chart-3: #0a938e;
@@ -585,6 +605,12 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 /* A small tag inside a table cell or bar label ("CEP", "est."): <span class="bb-badge bb-badge--sm bb-badge--neutral">CEP</span> */
 .bb-badge--sm { padding: 2px var(--space-1); font-size: 10.5px; line-height: 1; font-weight: 400; letter-spacing: .02em; vertical-align: 1px; }
 :is(td, th, .bb-bars__label) > .bb-badge--sm { margin-left: var(--space-1); }
+/* Party: <span class="bb-badge bb-badge--rep">REP</span>, soft like the others; add --solid for a filled letter in a dense
+   table. The color never follows the palette, and the letter or word is always there. */
+.bb-badge.bb-badge--dem { --bb-party: var(--party-dem); color: var(--party-dem-text); }
+.bb-badge.bb-badge--rep { --bb-party: var(--party-rep); color: var(--party-rep-text); }
+.bb-badge:is(.bb-badge--dem, .bb-badge--rep) { margin-left: 0; font-weight: 600; background: color-mix(in oklab, var(--bb-party) 13%, var(--surface-raised)); }
+.bb-badge--solid:is(.bb-badge--dem, .bb-badge--rep) { background: var(--bb-party); color: var(--on-party); font-weight: 700; }
 .bb-badge__dot { width: 6px; height: 6px; border-radius: var(--radius-pill); background: currentColor; }
 
 /* ---------- Alert ---------- */
@@ -638,6 +664,9 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-table tbody tr:last-child :is(td, th) { border-bottom: 0; }
 .bb-table :is(th, td):first-child { padding-left: 0; }
 .bb-table :is(th, td):last-child { padding-right: 0; }
+/* Tables whose rows are tinted (a picked row, clickable rows) keep the text off the edge of the tint, in every row so columns stay in line. */
+.bb-table:is(.bb-table--rows, :has(> tbody > tr.is-highlight)):not(.bb-table--cards) > * > tr > :first-child { padding-left: var(--space-2); }
+.bb-table:is(.bb-table--rows, :has(> tbody > tr.is-highlight)):not(.bb-table--cards) > * > tr > :last-child { padding-right: var(--space-2); }
 .bb-table tbody tr:is(:hover, .is-hover) td { background: var(--brand-soft); }
 .bb-table tbody tr.is-highlight td { background: var(--brand-soft); font-weight: 600; }
 /* Rows you can click, to open a detail or fly a map there: <table class="bb-table bb-table--rows">. Give rows
@@ -772,7 +801,7 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
   .bb-table--cards tfoot :is(td, th) { padding: 2px 0; }
   .bb-table--cards tfoot td:empty { display: none; }
   .bb-table--cards :is(td, th)[data-heat] { background: transparent !important; color: var(--ink) !important; box-shadow: none !important; }
-  .bb-table--cards tr.is-highlight { background: var(--brand-soft); }
+  .bb-table--cards tr.is-highlight { padding-inline: var(--space-2); background: var(--brand-soft); }
   .bb-table--cards td[data-heat] { justify-content: flex-end; }
   .bb-table--cards td[data-heat]::before { margin-right: auto; }
   .bb-table--cards td[data-heat]::after { content: ""; order: 2; width: 12px; height: 12px; margin-left: var(--space-2); align-self: center; background: var(--bb-heat); border: var(--rule-hair); }
@@ -875,6 +904,9 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
    <ol class="bb-bars"><li style="--v:.8"><span class="bb-bars__label">…</span><span class="bb-bars__bar"></span><span class="bb-bars__value">…</span></li></ol> */
 .bb-bars { list-style: none; margin: var(--space-4) 0 0; padding: 0; max-width: none; display: grid; gap: var(--space-1); font: var(--text-control); font-weight: 400; font-variant-numeric: tabular-nums; }
 .bb-bars li { display: grid; grid-template-columns: minmax(6rem, var(--bb-bars-label, 11rem)) minmax(0, 1fr) minmax(3.5rem, var(--bb-bars-value, auto)); align-items: center; gap: var(--space-3); margin: 0; }
+/* The rows share the list's columns, so the widest value sets the column for all of them and equal values draw equal bars. */
+.bb-bars:not(.bb-bars--stacked) { grid-template-columns: minmax(6rem, var(--bb-bars-label, 11rem)) minmax(0, 1fr) minmax(3.5rem, var(--bb-bars-value, auto)); column-gap: var(--space-3); }
+.bb-bars:not(.bb-bars--stacked) > li { grid-column: 1 / -1; grid-template-columns: subgrid; }
 .bb-bars__label { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bb-bars__bar { height: 14px; width: calc(clamp(0, var(--v, 0), 1) * 100%); min-width: 1px; background: var(--chart-1); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 .bb-bars__value { text-align: right; color: var(--ink); }
@@ -888,7 +920,8 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-bars__ref > :is(.bb-dot, .bb-bars__mark) { position: absolute; top: 50%; left: calc(var(--at, 0) * 100%); margin: 0; translate: -50% -50%; box-shadow: 0 0 0 1.5px var(--bb-halo, var(--surface)); }
 .bb-bars__mark { display: block; width: 2px; height: 20px; background: var(--ink); }
 @media (max-width: 520px) {
-  .bb-bars:not(.bb-bars--stacked) li { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+  .bb-bars:not(.bb-bars--stacked) { grid-template-columns: minmax(0, 1fr) auto; }
+  .bb-bars:not(.bb-bars--stacked) li { row-gap: 2px; }
   .bb-bars:not(.bb-bars--stacked) .bb-bars__label { grid-column: 1 / -1; }
 }
 
@@ -1065,9 +1098,9 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 /* A second, muted line under a name in a table cell or list row: <td><b>Parkland</b><span class="bb-subline">Dallas County</span></td>. */
 .bb-subline { display: block; font: var(--text-caption); font-weight: 400; color: var(--ink-muted); }
 /* A negative amount in a table, key/value list or stat: <span class="bb-neg">−$783M</span>. Keep the minus sign; color is a second cue. */
-.bb-neg, .bb-kv .bb-neg, .bb-table .bb-neg { color: var(--danger); }
+.bb-neg, .bb-kv .bb-neg, .bb-table .bb-neg, .bb-stat .bb-neg { color: var(--danger); }
 /* Its pair, for a rise where a fall is .bb-neg (▲ / ▼, change columns). */
-.bb-pos, .bb-kv .bb-pos, .bb-table .bb-pos { color: var(--brand); }
+.bb-pos, .bb-kv .bb-pos, .bb-table .bb-pos, .bb-stat .bb-pos { color: var(--brand); }
 
 /* Sankey: a scrolling box around the SVG the page draws. Bands are filled paths (.bb-sankey__flow) or stroked
    links (.bb-sankey__link); .is-dim fades anything not in focus. Labels get a halo in the surface color (--bb-sankey-bg).
@@ -1446,8 +1479,8 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 .bb-stat__meter::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(clamp(0, var(--v, 0), 1) * 100%); background: var(--chart-1); }
 .bb-stat__meter::after { content: ""; position: absolute; top: -3px; bottom: -3px; width: 2px; left: calc(clamp(0, var(--ref, 0), 1) * 100% - 1px); background: var(--ink); }
 .bb-stat.is-focus .bb-stat__meter::before { background: var(--chart-focus); }
-.bb-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bb-stat-min, 11rem)), 1fr)); overflow: hidden; border-top: var(--rule-heavy); border-bottom: var(--rule-hair); margin: var(--space-6) 0; }
-.bb-stats > .bb-stat { border-top: 0; border-left: var(--rule-hair); margin-left: -1px; padding: var(--space-3) var(--space-4) var(--space-4); }
+.bb-stats { list-style: none; max-width: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--bb-stat-min, 11rem)), 1fr)); overflow: hidden; border-top: var(--rule-heavy); border-bottom: var(--rule-hair); margin: var(--space-6) 0; }
+.bb-stats > .bb-stat { border-top: 0; border-left: var(--rule-hair); margin: 0 0 0 -1px; padding: var(--space-3) var(--space-4) var(--space-4); }
 @media (max-width: 480px) { .bb-stats > .bb-stat { border-left: 0; border-top: var(--rule-hair); margin: -1px 0 0; padding-inline: 0; } }
 
 /* ---------- Legend ---------- */

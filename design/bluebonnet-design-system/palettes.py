@@ -229,6 +229,13 @@ def code_colors(pal, base):
     return out
 
 
+def quieten(h, most=0.04, to=0.03):
+    """h at the same lightness with its chroma cut to `to` when it is over `most`, so a gray reads as a gray."""
+    L, A, B = to_lab(h)
+    c = (A * A + B * B) ** 0.5
+    return from_lab(L, A * to / c, B * to / c) if c > most else h
+
+
 def derive(pal, base):
     """{token: {light, dark}} for every derived token of a palette."""
     v = pal["values"]
@@ -240,7 +247,7 @@ def derive(pal, base):
         g = lambda n: v[n][m]
         dark = m == "dark"
         out.setdefault("chart-other", {})[m] = mix(g("line-strong"), g("line"), 0.15 if dark else 0.35)
-        out.setdefault("chart-context", {})[m] = mix(g("line-strong"), g("line"), 0.4 if dark else 0.45)
+        out.setdefault("chart-context", {})[m] = quieten(mix(g("line-strong"), g("line"), 0.4 if dark else 0.45))
         band = mix(g("surface"), g("line"), 0.5 if dark else 0.4)
         out.setdefault("chart-band", {})[m] = band
         if contrast(g("brand"), g("brand-deep")) < 1.6:  # ink-as-brand: deep adds nothing, ramp to brand
@@ -277,6 +284,8 @@ TEXT_CHECKS = [  # fg, bg, minimum
     ("success", "success-soft", 4.5), ("warning", "warning-soft", 4.5), ("danger", "danger-soft", 4.5),
     ("danger", "surface-raised", 4.5), ("brand-deep", "surface", 4.5), ("ink-muted", "surface-raised", 4.5),
     ("ink-muted", "brand-soft", 4.5), ("ink", "brand-soft", 7), ("map-label", "map-land", 4.5), ("map-label", "map-water", 4.5), ("line-strong", "surface-raised", 3),
+    *((p, s, 4.5) for p in ("party-dem-text", "party-rep-text") for s in ("surface", "surface-raised", "surface-sunken")),
+    *((p, s, 3) for p in ("party-dem", "party-rep") for s in ("surface", "surface-raised")), ("on-party", "party-dem", 4.5), ("on-party", "party-rep", 4.5),
 ]
 
 

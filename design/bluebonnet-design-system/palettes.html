@@ -82,7 +82,7 @@
     <ul>
       <li><strong>Anywhere, not just the root.</strong> <code>data-palette</code> on a section recolors that section; <code>data-palette="bluebonnet"</code> brings a section back to the default. <code>palettes/all.css</code> holds every palette for pages that switch between them.</li>
       <li><strong>Charts follow.</strong> <code>chart-1</code> is the palette's brand and <code>chart-2</code> its accent; the sequential ramp runs from <code>brand-soft</code> to <code>brand</code>, the diverging ramp from accent to brand. Canvas, 3D and tile maps that read colors once repaint through <code>onThemeChange()</code>, which now also watches <code>data-palette</code>.</li>
-      <li><strong>What stays.</strong> <code>success</code>, <code>warning</code> and <code>danger</code> come from the base, so a red accent never reads as an error and a diff looks the same everywhere. Every palette is checked against them.</li>
+      <li><strong>What stays.</strong> <code>success</code>, <code>warning</code> and <code>danger</code> come from the base, so a red accent never reads as an error and a diff looks the same everywhere. Party colors (<code>party-dem</code>, <code>party-rep</code>) stay put too. Every palette is checked against them.</li>
       <li><strong>Code too.</strong> Each palette has its own <code>code-*</code> colors (keywords in its brand), and its own <a href="syntax.html#h-use">highlight.js, IntelliJ, VS Code and iTerm2 themes</a>.</li>
     </ul>
   </section>
@@ -103,6 +103,7 @@
       </table>
     </div>
     <p>Badges take the role names too: <span class="bb-badge bb-badge--brand">brand</span> <span class="bb-badge bb-badge--accent">accent</span> <span class="bb-badge bb-badge--highlight">highlight</span> <span class="bb-badge bb-badge--accent-2">accent-2</span>. The flower modifiers still work.</p>
+    <p>Party badges keep their colors in every palette: <span class="bb-badge bb-badge--dem">DEM</span> <span class="bb-badge bb-badge--rep">REP</span> <span class="bb-badge bb-badge--sm bb-badge--dem bb-badge--solid">D</span> <span class="bb-badge bb-badge--sm bb-badge--rep bb-badge--solid">R</span>.</p>
   </section>
 
   <section aria-labelledby="h-all">

@@ -38,14 +38,15 @@
 <script type="module" src="docs/site.js"></script>
 <script type="module">
 import { esc } from "./dist/1.2/bluebonnet-report.js";
-// CHANGELOG.md to HTML: "## " version heads, "- " list items, other lines as paragraphs; `code` and **bold**.
+// CHANGELOG.md to HTML: "## " version heads, "- " list items, other lines as paragraphs, wrapped lines joined; `code` and **bold**.
 const box = document.getElementById("changelog");
 const inline = (s) => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 try {
   const r = await fetch("CHANGELOG.md");
   if (!r.ok) throw new Error(r.status);
   let html = "", inList = false;
-  for (const line of (await r.text()).split("\n")) {
+  const text = (await r.text()).replace(/^(?!#)(.*\S)\n(?=[^\s#-]|\s+\S)/gm, "$1 ");
+  for (const line of text.split("\n")) {
     let m;
     const close = () => { if (inList) { html += "</ul>"; inList = false; } };
     if ((m = /^## (.+)/.exec(line))) { close(); html += `<h3>${inline(m[1])}</h3>`; }
