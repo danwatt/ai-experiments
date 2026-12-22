@@ -3,19 +3,28 @@
 One HTML page of election analysis with 707 real precinct boundaries already embedded.
 It uses the Bluebonnet 1.2 design system (`../../design/bluebonnet-design-system/`) with the
 `ballot` palette, linked by relative path; everything else is in `index.html`.
-Precinct data and analysis work offline; the optional basemap uses online tiles.
+Precinct data, analysis and the Highways basemap work offline; the OpenStreetMap basemap uses online tiles.
 
 ## Basemap
 
 The precinct explorer defaults to **OpenStreetMap** beneath translucent precinct
 shading, with matching Web Mercator projection for boundaries and tiles. The basemap
 follows pan, zoom, precinct search, and resizing. Choose **Precinct boundaries** under
-Map color for an unfilled overlay, or **None (offline)** under Basemap to disable tiles.
+Map color for an unfilled overlay.
 
-Stamen tiles are disabled. If OpenStreetMap tiles fail, a notice appears and
-precinct data and selection remain usable.
+**Highways** under Basemap draws vector lines instead of tiles: Interstates and freeways,
+other U.S. and state highways, lakes, the Trinity and city names, from Bluebonnet's Tarrant
+County map (US Census TIGER/Line 2023). The lines sit above the shading and need no connection.
+If OpenStreetMap tiles fail, the map switches to Highways and says so.
+
+The highways are embedded in `index.html`. After the Bluebonnet map changes, embed them again:
+
+```bash
+uv run python scripts/embed_highways.py
+```
+
 Attribution stays visible on the map. Offline HTML exports embed precinct data,
-but do not download or embed basemap tiles. They also embed the page's styles, so a saved
+including the highways, but do not download or embed basemap tiles. They also embed the page's styles, so a saved
 copy stands alone. If you open `index.html` from disk (no web server), the browser can't read
 the linked styles; the export then takes them from the published site, which needs a connection.
 Without either, the saved copy says so and links to the published styles.
@@ -23,6 +32,19 @@ Without either, the saved copy says so and links to the published styles.
 The served `index.html` embeds precinct vote counts. To update those counts,
 convert Clarity's detailed results with the script below. **Check the generated
 manifest** against the report and its timestamp before publishing new data.
+
+## Comparing two races
+
+**Compare with** shades each precinct by the difference between two races' D-minus-R margins,
+in percentage points: blue where the first race ran more Democratic than the second, red where
+it ran more Republican, strongest at 10 points or more. The side panel totals both races over
+the same precincts.
+
+Only precincts with both races on the ballot are shown. Clarity reports a contest only in the
+precincts that voted on it, so a precinct with no rows for a race is outside its district: State
+Senate District 9 has 345 of the 707 precincts, the U.S. Senate race all 707. Races whose
+districts share no precinct with the first race can't be picked. **Fit** frames the precincts shown.
+If you load your own vote file, a precinct missing from it counts as not on the ballot.
 
 ## Data pipeline
 
