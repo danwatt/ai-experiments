@@ -2,7 +2,7 @@
 """Embed compact gzip precinct votes into the dashboard HTML.
 
 Written to another folder (--output dist/index.html), the page also gets its linked Bluebonnet
-stylesheets and theme script inlined, so the copy stands alone. In place, the links stay.
+stylesheets, theme script and modules inlined, so the copy stands alone. In place, the links stay.
 """
 import argparse
 import base64
@@ -14,14 +14,25 @@ import re
 ROOT=Path(__file__).resolve().parent.parent
 
 def inline_files(html,folder):
-    """Replace relative <link rel="stylesheet"> and <script src> tags with the files' contents."""
-    def read(tag,ref):
+    """Put the contents of relative <link rel="stylesheet">, <script src> and import map files in the page."""
+    def source(ref):
         path=folder/ref
         if not path.is_file():
             raise SystemExit(f'Cannot inline {ref}: {path} not found')
+        return path.read_text(encoding='utf-8')
+    def read(tag,ref):
         # A closing tag inside a comment or string would end the inlined element early.
-        text=re.sub(r'</(?=script|style)',r'<\\/',path.read_text(encoding='utf-8'),flags=re.I)
+        text=re.sub(r'</(?=script|style)',r'<\\/',source(ref),flags=re.I)
         return f'<{tag}>{text}</{tag}>'
+    def modules(match):
+        # As in inlineFiles() in index.html: a data: address has no folder, so one module finds another by its name in the map.
+        imports=json.loads(match[2])['imports']
+        for name,ref in imports.items():
+            if ref.startswith('.'):
+                text=re.sub(r'(from\s*)"\./(bluebonnet-[\w-]+)\.js"',r'\1"\2"',source(ref))
+                imports[name]='data:text/javascript;base64,'+base64.b64encode(text.encode('utf-8')).decode('ascii')
+        return match[1]+json.dumps({'imports':imports},separators=(',',':'))+match[3]
+    html=re.sub(r'(<script type="importmap">)(.*?)(</script>)',modules,html,flags=re.S)
     relative=r'((?!https?:|//|/|data:)[^"]+)'
     html=re.sub(r'<link rel="stylesheet" href="'+relative+r'">',lambda m:read('style',m.group(1)),html)
     return re.sub(r'<script src="'+relative+r'"></script>',lambda m:read('script',m.group(1)),html)

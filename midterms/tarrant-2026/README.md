@@ -12,6 +12,9 @@ shading, with matching Web Mercator projection for boundaries and tiles. The bas
 follows pan, zoom, precinct search, and resizing. Choose **Precinct boundaries** under
 Map color for an unfilled overlay.
 
+Zoom with the buttons, ⌘ or Ctrl and the wheel, a pinch, or `+` `-` `0` and the arrow keys when the
+map has focus; drag to move. The controls are Bluebonnet's `mapZoom()`.
+
 **Highways** under Basemap draws vector lines instead of tiles: Interstates and freeways,
 other U.S. and state highways, lakes, the Trinity and city names, from Bluebonnet's Tarrant
 County map (US Census TIGER/Line 2023). The lines sit above the shading and need no connection.
@@ -24,10 +27,12 @@ uv run python scripts/embed_highways.py
 ```
 
 Attribution stays visible on the map. Offline HTML exports embed precinct data,
-including the highways, but do not download or embed basemap tiles. They also embed the page's styles, so a saved
-copy stands alone. If you open `index.html` from disk (no web server), the browser can't read
-the linked styles; the export then takes them from the published site, which needs a connection.
-Without either, the saved copy says so and links to the published styles.
+including the highways, but do not download or embed basemap tiles. They also embed the page's styles and
+the two Bluebonnet modules it uses (`bluebonnet-report.js` and `bluebonnet-map.js`, named in the page's
+import map), so a saved copy stands alone. If you open `index.html` from disk (no web server), the browser
+can't read the linked styles or load the modules; the page and the export then take them from the published
+site, which needs a connection. Without either, the page still shows every result but its map can't zoom, and
+the saved copy says so and links to the published files.
 
 The served `index.html` embeds precinct vote counts. To update those counts,
 convert Clarity's detailed results with the script below. **Check the generated
@@ -43,7 +48,8 @@ the same precincts.
 Only precincts with both races on the ballot are shown. Clarity reports a contest only in the
 precincts that voted on it, so a precinct with no rows for a race is outside its district: State
 Senate District 9 has 345 of the 707 precincts, the U.S. Senate race all 707. Races whose
-districts share no precinct with the first race can't be picked. **Fit** frames the precincts shown.
+districts share no precinct with the first race can't be picked. **Fit**, under the
+map while some precincts are left out, frames the ones shown; the reset button shows the whole county.
 If you load your own vote file, a precinct missing from it counts as not on the ballot.
 
 ## Data pipeline
@@ -95,7 +101,7 @@ open index.html
 The embed step updates the input HTML in place by default, so the `tarrant-2026/`
 link serves the vote data too. To create an additional packaged copy, run
 `uv run python scripts/embed_results.py --output dist/index.html`. A copy written to another
-folder has the Bluebonnet styles inlined, so it works on its own.
+folder has the Bluebonnet styles and modules inlined, so it works on its own.
 
 If it is a very large archive, leave the ZIP under `data/source/` and pass its path;
 we never copy the full XML into the HTML. For repeat builds, the original ZIP is cached.
@@ -155,7 +161,7 @@ that export also gzip-compresses rows inside the HTML.
 - No votes are estimated or assigned from geography or voter history.
 - Source archives are retained under `data/source/` and excluded from Git by default.
 - The served `index.html` needs **no server, third-party JS, libraries, or API keys** for precinct analysis.
-  Its styles and the light/dark switch come from the Bluebonnet files elsewhere in this repo.
+  Its styles, the light/dark switch and the map's zoom come from the Bluebonnet files elsewhere in this repo.
   The browser uses native `DecompressionStream` for the embedded gzipped vote rows.
 
 ## Source references

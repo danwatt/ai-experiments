@@ -482,20 +482,22 @@ document.getElementById("st-csv").addEventListener("click", () => {
   downloadCSV(shownStations.map((st) => ({ ghcn_id: st.id, name: st.name, latitude: st.lat, longitude: st.lon, elevation_ft: st.elev, first_year: st.first, last_year: st.last, years_with_records: st.n, years_used: runText(st, 99) })), "texas-nclimdiv-stations.csv");
 });
 
-function miniTimeline(st) {
-  const W = 120, x = (y) => ((y - FIRST) / (LAST + 1 - FIRST)) * W;
-  let bars = "";
-  for (let i = 0; i < st.runs.length; i += 2) bars += `<rect x="${x(st.runs[i]).toFixed(1)}" y="1" width="${Math.max(1, x(st.runs[i + 1] + 1) - x(st.runs[i])).toFixed(1)}" height="8"/>`;
-  return `<svg class="t-mini" viewBox="0 0 ${W} 10" role="img" aria-label="${esc(runText(st, 99))}"><title>${esc(runText(st, 99))}</title><rect class="t-timeline__track" x="0" y="1" width="${W}" height="8"/>${bars}</svg>`;
+// Both timelines run from the first year of data to the end of the last. A run of years covers all of its last year.
+const stFig = document.getElementById("fig-stmap");
+stFig.style.setProperty("--bb-start", FIRST);
+stFig.style.setProperty("--bb-end", LAST + 1);
+function runBars(st) {
+  const bars = [];
+  for (let i = 0; i < st.runs.length; i += 2) {
+    const [a, b] = [st.runs[i], st.runs[i + 1]];
+    bars.push(`<span class="bb-timerows__bar" style="--bb-from:${a};--bb-to:${b + 1}">${a === b ? a : `${a}–${b}`}${i + 2 < st.runs.length ? "," : ""}</span>`);
+  }
+  return bars.join(" ");
 }
-
-function timeline(st) {
-  const W = 260, H = 30, x = (y) => ((y - FIRST) / (LAST + 1 - FIRST)) * W;
-  let bars = "";
-  for (let i = 0; i < st.runs.length; i += 2) bars += `<rect x="${x(st.runs[i]).toFixed(1)}" y="4" width="${Math.max(1.5, x(st.runs[i + 1] + 1) - x(st.runs[i])).toFixed(1)}" height="12"/>`;
-  const ticks = [1900, 1950, 2000].map((y) => `<line x1="${x(y)}" x2="${x(y)}" y1="2" y2="18"/><text x="${x(y)}" y="29" text-anchor="middle">${y}</text>`).join("");
-  return `<svg class="t-timeline" viewBox="0 0 ${W} ${H}" role="img" aria-label="Years ${esc(st.name)} was used: ${esc(runText(st, 99))}"><rect class="t-timeline__track" x="0" y="4" width="${W}" height="12"/>${ticks}${bars}</svg>`;
-}
+const miniTimeline = (st) => `<span class="bb-timerows__track bb-timerows__track--mini" style="--bb-swatch:var(--chart-seq-6)" title="${esc(runText(st, 99))}">${runBars(st)}</span>`;
+const timeline = (st) => `<ul class="bb-timerows" role="list" aria-label="Years ${esc(st.name)} was used">
+  <li class="bb-timerows__axis" aria-hidden="true">${[1900, 1950, 2000].map((y) => `<span style="--bb-at:${y}">${y}</span>`).join("")}</li>
+  <li class="bb-timerows__row"><span class="bb-timerows__track" style="--bb-swatch:var(--chart-seq-6)">${runBars(st)}</span></li></ul>`;
 
 function drawStations(s) {
   const a = Math.min(s.sfrom, s.sto), b = Math.max(s.sfrom, s.sto);

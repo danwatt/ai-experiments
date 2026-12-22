@@ -43,5 +43,14 @@ def theme_switch(link: str | None = None) -> str:
     return "<div class='bb-seg bb-head__tools' data-bb-theme-key=tx-lege-theme></div>" + script
 
 
+def toc_script(link: str | None = None) -> str:
+    """Marks the section being read in the .bb-toc. Only for pages that link Bluebonnet: a module can't be copied in and
+    imported from disk, and without it the links still work, unmarked."""
+    if not link:
+        return ""
+    return (f'<script type=module>import {{ toc }} from "{escape(link)}/bluebonnet-report.js";'
+            'toc(document.querySelector(".bb-toc"));</script>')
+
+
 def page_close(js: str = "") -> str:
     return (f"<script>{js}</script>" if js else "") + "</body></html>"

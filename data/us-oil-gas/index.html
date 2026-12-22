@@ -30,9 +30,6 @@ body {
 }
 .bb-head__kicker { color: var(--brand); }
 .bb-head__kicker::before { background: var(--brand); }
-.bb-chart__head { margin-bottom: var(--space-2); }
-.bb-chart__head h2 { margin: 0 0 var(--space-1); }
-.bb-chart__tools { gap: var(--space-2); }
 
 /* the month: one row that stays at the top, on phones too */
 .timebar { position: sticky; border-top: 0; flex-wrap: nowrap; align-items: center; gap: var(--space-3); font: var(--text-control); color: var(--ink-muted); }
@@ -48,8 +45,6 @@ body {
 /* the two rankings */
 .bb-bars { --bb-bars-label: 7.5rem; margin-top: 0; }
 #explist .bb-bars { --bb-bars-label: 10rem; margin-top: var(--space-3); }
-.bb-bars [data-k] { cursor: pointer; }
-.bb-bars [data-k]:hover { background: var(--brand-soft); }
 #detail { margin-top: var(--space-5); }
 #spark { width: 100%; height: 70px; display: block; margin-top: var(--space-2); }
 
@@ -74,9 +69,6 @@ body {
 .bb-legend { margin-top: var(--space-3); }
 .bb-legend input { accent-color: var(--brand); margin: 0; }
 label.bb-legend__item { cursor: pointer; }
-
-footer { margin-top: var(--space-8); padding-top: var(--space-4); border-top: var(--rule-thin); font: var(--text-small); color: var(--ink-muted); }
-footer ul { padding-left: var(--space-5); }
 
 @media (max-width: 600px) {
   .bb-head__tools { float: none; margin: 0 0 var(--space-4); }
@@ -119,9 +111,8 @@ footer ul { padding-left: var(--space-5); }
   <div class="bb-stats" id="kpis"></div>
 
   <section class="bb-panel bb-panel--compact">
-    <div class="bb-chart__head">
-      <div><h2>By state</h2><p class="bb-panel__dek" id="map-sub"></p></div>
-    </div>
+    <h2>By state</h2>
+    <p class="bb-panel__dek" id="map-sub"></p>
     <div class="map-grid bb-split bb-split--main">
       <div>
         <svg class="bb-chart__svg" id="tilemap" viewBox="0 0 600 400" role="img" aria-label="Tile map of US states shaded by production"></svg>
@@ -136,9 +127,9 @@ footer ul { padding-left: var(--space-5); }
   </section>
 
   <section class="bb-panel bb-panel--compact">
-    <div class="bb-chart__head">
+    <div class="bb-panel__head">
       <div><h2>The long view</h2><p class="bb-panel__dek" id="hist-sub"></p></div>
-      <div class="bb-chart__tools">
+      <div class="bb-panel__tools">
         <div class="bb-seg" role="group" aria-label="Range" id="range">
           <button data-range="all" aria-pressed="true">All</button><button data-range="1981" aria-pressed="false">1981+</button><button data-range="2005" aria-pressed="false">2005+</button>
         </div>
@@ -153,19 +144,21 @@ footer ul { padding-left: var(--space-5); }
 
   <div class="two bb-split">
     <section class="bb-panel bb-panel--compact">
-      <div class="bb-chart__head">
+      <div class="bb-panel__head">
         <div><h2>Shale basins</h2><p class="bb-panel__dek" id="basin-sub"></p></div>
-        <div class="bb-seg" role="group" aria-label="Basin measure" id="basin-mode">
-          <button data-bm="prod" aria-pressed="true">Output</button><button data-bm="rigs" aria-pressed="false">Rigs</button>
+        <div class="bb-panel__tools">
+          <div class="bb-seg" role="group" aria-label="Basin measure" id="basin-mode">
+            <button data-bm="prod" aria-pressed="true">Output</button><button data-bm="rigs" aria-pressed="false">Rigs</button>
+          </div>
         </div>
       </div>
       <svg class="bb-chart__svg" id="basins" viewBox="0 0 560 300"></svg>
     </section>
 
     <section class="bb-panel bb-panel--compact">
-      <div class="bb-chart__head">
+      <div class="bb-panel__head">
         <div><h2>Trade flows</h2><p class="bb-panel__dek" id="exp-sub"></p></div>
-        <div class="bb-chart__tools">
+        <div class="bb-panel__tools">
           <div class="bb-seg" role="group" aria-label="Direction" id="exp-dir">
             <button data-dir="exp" aria-pressed="true">Exports</button><button data-dir="imp" aria-pressed="false">Imports</button>
           </div>
@@ -177,7 +170,7 @@ footer ul { padding-left: var(--space-5); }
     </section>
   </div>
 
-  <footer>
+  <footer class="bb-foot">
     <p><b>Sources.</b> US Energy Information Administration, <a href="https://www.eia.gov/opendata/">API v2</a>: crude field production, natural gas marketed production, petroleum and gas exports and imports, Short-Term Energy Outlook shale regions, WTI and Henry Hub spot prices. <span id="retrieved"></span></p>
     <ul>
       <li>Federal offshore Gulf of America and Pacific are separate tiles; state values cover state lands and waters only.</li>

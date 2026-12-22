@@ -67,8 +67,8 @@ section > .bb-legend { margin-bottom: var(--space-3); }
 .swatch { height: 10px; border-radius: var(--radius-sm); background: var(--bb-swatch); }
 .bb-facts { --bb-facts-min: 100%; }
 .care-grid, .tl-months { --bb-split-min: 19rem; gap: var(--space-4); margin-top: var(--space-3); }
-.care-card h4 { font: var(--text-h3); margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
-.care-card .dot { cursor: pointer; }
+.care-card h4 { font: var(--text-h3); }
+button.dot { border: 0; padding: 0; cursor: pointer; }
 
 /* 3D */
 .bb-stage { --bb-stage-h: min(72vh, 640px); }
@@ -78,43 +78,18 @@ section > .bb-legend { margin-bottom: var(--space-3); }
 .lbl3d { background: var(--bb-swatch); font: 700 11px/18px var(--font-ui); min-width: 18px; height: 18px; padding: 0 var(--space-1); border-radius: var(--radius-pill); text-align: center; border: 1px solid rgba(255,255,255,.8); box-shadow: 0 1px 3px rgba(0,0,0,.35); cursor: pointer; }
 
 /* timeline */
-.tl { position: relative; min-width: 680px; --name: 240px; font: var(--text-data); }
-.tl-row { display: grid; grid-template-columns: var(--name) 1fr; align-items: center; border-bottom: var(--rule-hair); }
-.tl-row.pick { cursor: pointer; }
-.tl-row.pick:hover, .tl-row.pick:hover .tl-name { background: var(--brand-soft); }
-.tl-name { display: flex; align-items: center; gap: var(--space-2); padding: 5px 10px 5px 2px; line-height: 1.25; }
-.tl-name .bb-dot { --bb-dot-size: 12px; margin: 0; }
-/* on phones the names stay pinned while the months scroll under them */
-@media (max-width: 640px) {
-  .tl { --name: 140px; }
-  .tl-name { position: sticky; left: 0; z-index: 2; background: var(--surface-raised); align-self: stretch; font-size: 13px; }
-}
-.tl-track { position: relative; height: 40px; background: linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / calc(100% / 12) 100%; }
-.tl-bar { position: absolute; top: 12px; height: 16px; border-radius: var(--radius-sm); }
-.tl-bar.light { opacity: .35; }
-.tl-head { border-bottom: 0; }
-.tl-head .tl-track { height: 24px; background: none; display: flex; }
-.tl-head .tl-track span { flex: 1; padding-left: var(--space-1); }
-.tl-head .tl-track span, .tl-group { font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
-.tl-group { padding: 14px 0 var(--space-1); border-bottom: var(--rule-thin); }
-.tl-frost { position: absolute; top: 24px; bottom: 0; width: 0; border-left: 1.5px dashed var(--accent-2); pointer-events: none; }
-.tl-frost span { position: absolute; top: 2px; left: 4px; font: var(--text-caption); font-size: 11px; color: var(--accent-2); white-space: nowrap; background: var(--surface-raised); padding: 0 3px; }
-.tl-row:not(.tl-head):not(.tl-count) .tl-track { height: 46px; }
-.tl-row:not(.tl-head):not(.tl-count) .tl-bar { top: 15px; }
-.tl-plant, .tl-plant-key { border: 1px solid var(--brand); border-radius: var(--radius-sm); background: repeating-linear-gradient(135deg, var(--brand) 0 2px, transparent 2px 5px); }
-.tl-plant { position: absolute; top: 35px; height: 7px; }
-.tl-plant-key { flex: none; display: inline-block; width: 22px; height: 8px; }
-.tl-task { position: absolute; top: 2px; width: 11px; height: 11px; margin-left: -5.5px; color: var(--ink); }
-.tl-task svg, .tl-icon svg { display: block; width: 100%; height: 100%; fill: currentColor; stroke: currentColor; }
+button.bb-timerows__label { display: flex; align-items: center; gap: var(--space-2); }
+.bb-timerows__label > .bb-dot { --bb-dot-size: 12px; margin: 0; }
+.tl-icon svg { display: block; width: 100%; height: 100%; fill: currentColor; stroke: currentColor; }
 .tl-icon { flex: none; display: inline-block; width: 11px; height: 11px; color: var(--ink); }
 .tl-month h4 { font: var(--text-h3); margin: 0 0 6px; }
 .tl-month.now { border-color: var(--brand); }
 .tl-month ul { list-style: none; margin: 0; padding: 0; font: var(--text-caption); }
 .tl-month li { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: 5px; }
-.tl-month li .tl-icon, .tl-month li .tl-plant-key { transform: translateY(1px); }
-.tl-month li .tl-plant-key { width: 11px; }
-.tl-count .tl-track { height: 64px; background: none; display: flex; align-items: flex-end; gap: 2px; }
-.tl-count .tl-track b { flex: 1; background: var(--brand); border-radius: var(--radius-sm) var(--radius-sm) 0 0; font: 600 10px/14px var(--font-ui); color: var(--on-brand); text-align: center; }
+.tl-month li .tl-icon, .tl-month li .bb-legend__swatch { transform: translateY(1px); }
+.tl-month li .bb-legend__swatch { width: 11px; height: 11px; }
+.tl-count .bb-timerows__track { height: 64px; display: flex; align-items: flex-end; gap: 2px; }
+.tl-count b { flex: 1; background: var(--brand); border-radius: var(--radius-sm) var(--radius-sm) 0 0; font: 600 10px/14px var(--font-ui); color: var(--on-brand); text-align: center; }
 </style>
 </head>
 <body>
@@ -243,7 +218,7 @@ section > .bb-legend { margin-bottom: var(--space-3); }
   <section id="tab-timeline" hidden>
     <p class="bb-panel__dek">When each plant in next year's bed should be in flower, timed for North Texas. Solid bars are full bloom; faded bars are lighter or repeat bloom (often only after deadheading or a cutback). The hatched strip under a bar is the best time to put in the new plants, and the small marks above it are the yearly upkeep; hover over one for details, or see the month-by-month list below. The dashed lines mark the average last freeze in mid-March and first freeze in late November. Click a row to find the plant on the plan.</p>
     <div class="bb-legend bb-legend--inline" id="tllegend"></div>
-    <div class="scroller bb-panel bb-panel--compact"><div class="tl" id="timeline"></div></div>
+    <div class="bb-panel bb-panel--compact"><ul class="bb-timerows" role="list" id="timeline" aria-label="Bloom, planting and upkeep by month" style="--bb-start:1;--bb-end:13;--bb-timerows-label:240px;--bb-timerows-h:12px"></ul></div>
     <h3>Month by month</h3>
     <p class="meta">Fall is the best planting season here: roots grow through the mild winter, so new plants handle their first summer better. Spring planting works too, but plan on watering more.</p>
     <div class="tl-months bb-split" id="tlmonths"></div>
@@ -296,7 +271,7 @@ section > .bb-legend { margin-bottom: var(--space-3); }
   <section id="tab-f-timeline" hidden>
     <p class="bb-panel__dek">When each plant in next year's front yard should be in flower, with the best planting times for the new plants and the yearly upkeep, timed for North Texas. Solid bars are full bloom and faded bars lighter bloom; hatched strips are planting windows and the small marks are tasks. Hover over one for details or see the month-by-month list. Click a row to find the plant on the plan.</p>
     <div class="bb-legend bb-legend--inline" id="f-tllegend"></div>
-    <div class="scroller bb-panel bb-panel--compact"><div class="tl" id="f-timeline"></div></div>
+    <div class="bb-panel bb-panel--compact"><ul class="bb-timerows" role="list" id="f-timeline" aria-label="Bloom, planting and upkeep by month" style="--bb-start:1;--bb-end:13;--bb-timerows-label:240px;--bb-timerows-h:12px"></ul></div>
     <h3>Month by month</h3>
     <p class="meta">The front yard's evergreens need little; most of the work is the late-February cutback and replanting the annuals in April.</p>
     <div class="tl-months bb-split" id="f-tlmonths"></div>
@@ -586,10 +561,10 @@ function drawSpeciesCare(plants, target, pick) {
     const c = SPECIES_CARE[key];
     const nums = plants.map((p, i) => [p, i]).filter(([p]) => speciesKey(p.sci) === key);
     const [first] = nums[0];
-    const dots = nums.map(([p, i]) => `<span class="dot bb-on-swatch" style="--bb-swatch:var(${COLORS[p.kind]})" data-i="${i}" title="Show plant ${i + 1}">${i + 1}</span>`).join("");
+    const dots = nums.map(([p, i]) => `<button type="button" class="dot bb-on-swatch" style="--bb-swatch:var(${COLORS[p.kind]})" data-i="${i}" title="Show plant ${i + 1}">${i + 1}</button>`).join("");
     return `<div class="bb-panel bb-panel--compact care-card">
-      <h4>${first.name.replace(/\s*\(.*?\)/, "")} ${dots}</h4>
-      <p class="sci">${first.sci.replace(/\s*\(.*?\)/g, "")}</p>
+      <div class="bb-panel__head"><div><h4>${first.name.replace(/\s*\(.*?\)/, "")}</h4>
+        <p class="sci">${first.sci.replace(/\s*\(.*?\)/g, "")}</p></div><div class="bb-panel__tools">${dots}</div></div>
       <dl class="bb-facts"><div><dt>Ongoing</dt><dd>${c.care}</dd></div><div><dt>Before winter</dt><dd>${c.winter}</dd></div><div><dt>Spring</dt><dd>${c.spring}</dd></div></dl>
     </div>`;
   }).join("");
@@ -1039,7 +1014,6 @@ const MAINT = {
 const taskIcon = type => `<svg viewBox="0 0 10 10" aria-hidden="true">${TASK_TYPES[type].svg}</svg>`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const monthRange = (from, to) => `${MONTHS[Math.floor(from) - 1]}–${MONTHS[Math.ceil(to) - 2]}`;
-const pct = m => `${(m - 1) / 12 * 100}%`;
 
 function drawTimeline(Y) {
   // one row per kind of plant already in the bed; a new species that matches one joins its row
@@ -1061,15 +1035,18 @@ function drawTimeline(Y) {
   const plantWindows = r => r.add || MAINT[r.key]?.replant ? MAINT[r.key]?.plant ?? [] : [];
   const row = r => {
     const which = [r.nums && `Plant${r.nums.length > 1 ? "s" : ""} ${r.nums.join(", ")}`, r.add && `${r.add.at.length} new (${r.add.id})`].filter(Boolean).join(" + ");
-    const bars = bloom(r).map(([from, to, level]) =>
-      `<div class="tl-bar${level < 1 ? " light" : ""}" style="left:${pct(from)};width:${(to - from) / 12 * 100}%;background:${r.color}" title="${monthRange(from, to)}${level < 1 ? ", lighter bloom" : ""}"></div>`).join("");
+    // lanes: upkeep marks over the bloom, planting windows under it
+    const bars = bloom(r).map(([from, to, level]) => {
+      const when = `${monthRange(from, to)}${level < 1 ? ", lighter bloom" : ""}`;
+      return `<span class="bb-timerows__bar${level < 1 ? " is-faded" : ""}" style="--bb-from:${from};--bb-to:${to};--bb-lane:1;--bb-swatch:${r.color}" title="${when}">${level < 1 ? when : `${when}, full bloom`}. </span>`;
+    }).join("");
     const plant = plantWindows(r).map(([from, to]) =>
-      `<div class="tl-plant" style="left:${pct(from)};width:${(to - from) / 12 * 100}%" title="Plant: ${monthRange(from, to)}"></div>`).join("");
+      `<span class="bb-timerows__bar is-est" style="--bb-from:${from};--bb-to:${to};--bb-lane:2;--bb-swatch:var(--brand)" title="Plant: ${monthRange(from, to)}">Plant: ${monthRange(from, to)}. </span>`).join("");
     const tasks = (MAINT[r.key]?.tasks ?? []).map(([m, type, what]) =>
-      `<span class="tl-task" style="left:${pct(m)}" title="${TASK_TYPES[type].label}: ${what}">${taskIcon(type)}</span>`).join("");
-    return `<div class="tl-row pick" data-pick="${r.pick}" title="${r.name}">
-      <div class="tl-name"><i class="bb-dot" style="--bb-swatch:${r.color}"></i><div>${r.name}<div class="meta">${which}</div></div></div>
-      <div class="tl-track">${bars}${plant}${tasks}</div></div>`;
+      `<span class="bb-timerows__mark" style="--bb-at:${m}" role="img" aria-label="${MONTHS[Math.floor(m) - 1]}: ${TASK_TYPES[type].label}: ${what}" title="${TASK_TYPES[type].label}: ${what}"><span class="tl-icon">${taskIcon(type)}</span></span>`).join("");
+    return `<li class="bb-timerows__row" style="--bb-lanes:${plant ? 3 : 2}" data-pick="${r.pick}" title="${r.name}">
+      <button type="button" class="bb-timerows__label"><i class="bb-dot" style="--bb-swatch:${r.color}"></i><span>${r.name}<span class="bb-subline">${which}</span></span></button>
+      <span class="bb-timerows__track">${tasks}${bars}${plant}</span></li>`;
   };
   const ordered = [...rows.filter(r => !r.isNew).sort(byStart), ...rows.filter(r => r.isNew).sort(byStart)];
   // species in full bloom in each half month
@@ -1078,15 +1055,15 @@ function drawTimeline(Y) {
     return rows.filter(r => bloom(r).some(([from, to, level]) => level === 1 && from <= m && m < to)).length;
   });
   const most = Math.max(...counts);
-  const frost = (m, label) => `<div class="tl-frost" style="left:calc(var(--name) + (100% - var(--name)) * ${(m - 1) / 12})"><span>${label}</span></div>`;
+  const frost = (m, label) => `<li class="bb-timerows__line is-est" style="--bb-at:${m};--bb-swatch:var(--accent-2)">${label}</li>`;
   Y.$("timeline").innerHTML = `
-    <div class="tl-row tl-head"><div></div><div class="tl-track">${MONTHS.map(m => `<span>${m}</span>`).join("")}</div></div>
-    <div class="tl-group">Already planted</div>${rows.filter(r => !r.isNew).sort(byStart).map(row).join("")}
-    <div class="tl-group">New for next year</div>${rows.filter(r => r.isNew).sort(byStart).map(row).join("")}
-    <div class="tl-row tl-count"><div class="tl-name"><div>Species in full bloom<div class="meta">Each half month, of ${rows.length}</div></div></div>
-      <div class="tl-track">${counts.map((c, h) => `<b style="height:${c / most * 100}%" title="${c} in full bloom, ${h % 2 ? "late" : "early"} ${MONTHS[h >> 1]}">${c || ""}</b>`).join("")}</div></div>
-    ${frost(3.5, "last freeze")}${frost(11.65, "first freeze")}`;
-  Y.$("tllegend").innerHTML = `<div class="bb-legend__items"><span class="bb-legend__item"><i class="tl-plant-key"></i>Best time to plant</span>` +
+    <li class="bb-timerows__axis bb-timerows__axis--periods" aria-hidden="true">${MONTHS.map((m, i) => `<span style="--bb-at:${i + 1}">${m}</span>`).join("")}</li>
+    ${frost(3.5, "last freeze")}${frost(11.65, "first freeze")}
+    <li class="bb-timerows__group">Already planted</li>${rows.filter(r => !r.isNew).sort(byStart).map(row).join("")}
+    <li class="bb-timerows__group">New for next year</li>${rows.filter(r => r.isNew).sort(byStart).map(row).join("")}
+    <li class="bb-timerows__row tl-count"><div class="bb-timerows__label">Species in full bloom<span class="bb-subline">Each half month, of ${rows.length}</span></div>
+      <div class="bb-timerows__track">${counts.map((c, h) => `<b style="height:${c / most * 100}%" title="${c} in full bloom, ${h % 2 ? "late" : "early"} ${MONTHS[h >> 1]}">${c || ""}</b>`).join("")}</div></li>`;
+  Y.$("tllegend").innerHTML = `<div class="bb-legend__items"><span class="bb-legend__item"><i class="bb-legend__swatch bb-legend__swatch--hatch" style="--bb-swatch:var(--brand)"></i>Best time to plant</span>` +
     Object.entries(TASK_TYPES).map(([type, t]) => `<span class="bb-legend__item"><span class="tl-icon">${taskIcon(type)}</span>${t.label}</span>`).join("") + "</div>";
 
   // the same tasks as a list, month by month, starting with this month
@@ -1098,15 +1075,16 @@ function drawTimeline(Y) {
       .sort((a, b) => a[0] - b[0]);
     if (!toPlant.length && !tasks.length) return "";
     return `<div class="bb-panel bb-panel--compact tl-month${m === thisMonth ? " now" : ""}"><h4>${label}${m === thisMonth ? ` <span class="bb-badge bb-badge--brand">this month</span>` : ""}</h4><ul>
-      ${toPlant.length ? `<li><i class="tl-plant-key"></i><span><strong>Plant:</strong> ${toPlant.join(", ")}</span></li>` : ""}
+      ${toPlant.length ? `<li><i class="bb-legend__swatch bb-legend__swatch--hatch" style="--bb-swatch:var(--brand)"></i><span><strong>Plant:</strong> ${toPlant.join(", ")}</span></li>` : ""}
       ${tasks.map(([, type, name, what]) => `<li><span class="tl-icon" title="${TASK_TYPES[type].label}">${taskIcon(type)}</span><span><strong>${name}:</strong> ${what}</span></li>`).join("")}
     </ul></div>`;
   }).join("");
 
-  Y.$("timeline").querySelectorAll(".tl-row.pick").forEach(r => r.addEventListener("click", () => {
+  Y.$("timeline").querySelectorAll("[data-pick]").forEach(r => r.addEventListener("click", () => {
     showTab(Y.id, "plan");
     planSelect(Y, r.dataset.pick);
     Y.$("planmap").closest(".scroller").scrollIntoView({ behavior: "smooth" });
+    Y.$("planmap").querySelector(".plant.sel")?.focus({ preventScroll: true });
   }));
 }
 

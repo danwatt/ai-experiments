@@ -7,8 +7,7 @@
   <meta name="description" content="A narrated motion graphic on how a ZIP code radius search works: centroids, bounding boxes, haversine distance, and Voronoi cells.">
   <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
   <style>
-    .notes p { margin: 0 0 var(--space-2); }
-    .frame-only :is(.bb-nav, .bb-head, .bb-player__controls, .bb-player__caption, .bb-player__chapters, .notes) { display: none; }
+    .frame-only :is(.bb-nav, .bb-head, .bb-player__controls, .bb-player__caption, .bb-player__chapters, .bb-foot) { display: none; }
     .frame-only main.bb-container { max-width: none; padding: 0; }
     .frame-only .bb-player { border: 0; border-radius: 0; }
   </style>
@@ -64,10 +63,10 @@
 
     <ol class="bb-player__chapters"></ol>
 
-    <section class="notes text-small bb-muted">
+    <footer class="bb-foot">
       <p>The map is illustrative: about 60 made-up ZIP codes and 150 stores on a 64 × 36 mile field, laid out to look like a metro area. Distances on it are flat-plane miles; a real search uses haversine on latitude and longitude.</p>
       <p>Narration: <span id="voice">Voicebox</span>, rendered from <a href="script.json">script.json</a> by <a href="build_narration.py">build_narration.py</a>. Voronoi and Delaunay geometry: d3-delaunay. Keyboard: space plays or pauses, arrow keys skip 5 seconds.</p>
-    </section>
+    </footer>
   </main>
 
   <audio id="audio" src="audio/narration.mp3" preload="auto"></audio>

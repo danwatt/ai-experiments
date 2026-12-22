@@ -152,11 +152,13 @@
       .sort((a, b) => b[1] - a[1]).slice(0, 8);
     const max = rows.length ? rows[0][1] : 1;
     $("#top-cap").textContent = `Top producers · ${label(m)}`;
+    const held = document.activeElement.closest("#toplist [data-k]")?.dataset.k; // the redraw drops keyboard focus: put it back
     $("#toplist").innerHTML = rows.length ? `<ol class="bb-bars">${rows.map(([k, v]) => `<li class="${k === S.sel ? "is-focus" : ""}" data-k="${k}">
-      <span class="bb-bars__label">${NAMES[k].replace("Federal offshore ", "Offshore ")}</span>
-      <span class="bb-bars__bar" style="--v:${v / max}"></span>
+      <button type="button" class="bb-bars__label" aria-pressed="${k === S.sel}">${NAMES[k].replace("Federal offshore ", "Offshore ")}</button>
+      <span class="bb-bars__bar" style="--v:${v / max}" aria-hidden="true"></span>
       <span class="bb-bars__value">${us ? (v / us * 100).toFixed(0) + "%" : ""}</span></li>`).join("")}</ol>` : `<p class="bb-empty">No state data this month.</p>`;
     document.querySelectorAll("#toplist [data-k]").forEach((el) => el.onclick = () => { S.sel = S.sel === el.dataset.k ? null : el.dataset.k; mapView(); });
+    if (held) $(`#toplist [data-k="${held}"] button`)?.focus({ preventScroll: true });
     $("#map-sub").textContent = S.fuel === "oil"
       ? "Crude field production, thousand barrels a day. Click a tile for its history."
       : "Marketed natural gas production, million cubic feet a day. Click a tile for its history.";

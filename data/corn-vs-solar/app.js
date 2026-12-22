@@ -623,9 +623,13 @@
   async function evInit() {
     const host = $("#evMap");
     if (!window.d3 || !window.topojson || !EV.length) { host.innerHTML = '<p class="bb-empty">Map libraries did not load.</p>'; return; }
-    let us;
-    try { us = await (await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json")).json(); }
-    catch (e) { host.innerHTML = '<p class="bb-empty">Could not load state outlines.</p>'; return; }
+    let us, map;
+    try {
+      [us, map] = await Promise.all([
+        fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json").then((r) => r.json()),
+        import("../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js"),
+      ]);
+    } catch (e) { host.innerHTML = '<p class="bb-empty">Could not load state outlines.</p>'; return; }
     const fc = topojson.feature(us, us.objects.states);
     const want = new Set(EV.map((e) => e.fips));
     fc.features = fc.features.filter((f) => want.has(f.id));
@@ -670,30 +674,12 @@
       e._el.addEventListener("click", () => { if (!G.dragged) evSelect(e.ab); });
     }
     const cities = BASEMAP.cities.map(([name, lon, lat, pop, cap]) => { const p = proj([lon, lat]); return p && { name, x: p[0], y: p[1], pop, cap, isl: lon < -129 }; }).filter(Boolean);
-    // zoom and pan: pinch, Ctrl/⌘ + scroll, drag the background, or the buttons
-    const ctl = document.createElement("div");
-    ctl.className = "ev-zoom";
-    ctl.innerHTML = '<button type="button" class="bb-btn bb-btn--secondary bb-btn--icon bb-btn--sm" aria-label="Zoom in">+</button><button type="button" class="bb-btn bb-btn--secondary bb-btn--icon bb-btn--sm" aria-label="Zoom out">−</button>';
-    host.appendChild(ctl);
-    const hint = document.createElement("div");
-    hint.className = "ev-wheelhint";
-    hint.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? "Use ⌘ + scroll or pinch to zoom the map" : "Use Ctrl + scroll to zoom the map";
-    host.appendChild(hint);
-    const zb = d3.zoom().scaleExtent([1, 1000]).translateExtent([[-MW * 0.25, -MH * 0.25], [MW * 1.25, MH * 1.25]])
-      .filter((ev) => {
-        if (ev.type === "wheel") { if (ev.ctrlKey || ev.metaKey) return true; evWheelHint(); return false; }
-        if (ev.type === "touchstart") return ev.touches.length > 1;
-        return !ev.button;
-      })
-      .on("zoom", evOnZoom).on("end", evOnZoomEnd);
-    d3.select(svg).call(zb).on("dblclick.zoom", null);
-    svg.style.touchAction = "pan-x pan-y"; // one finger scrolls the page, two pinch the map
-    G = { svg, zg, zb, hint, gStates, gRoads, gRoadsX, gCities, gSq, halo, hit, rect, lab, gScale, selOutline, cities, path };
+    G = { svg, zg, gStates, gRoads, gRoadsX, gCities, gSq, halo, hit, rect, lab, gScale, selOutline, cities, path, pin: map.pin };
     G.proj = proj; G.gSun = gSun; evSunInit(host);
-    ctl.children[0].addEventListener("click", () => evZoomBy(2));
-    ctl.children[1].addEventListener("click", () => evZoomBy(0.5));
+    // the scale bar sits outside the layer, so it stays put. The map opens zoomed in on a state, so one finger scrolls the page.
+    G.zoom = map.mapZoom(svg, { layer: zg, max: 1000, margin: 0.25, oneFinger: false, onZoom: evOnZoom });
     // the square is dragged, not the map under it
-    ["mousedown", "touchstart"].forEach((t) => gSq.addEventListener(t, (ev) => ev.stopPropagation()));
+    gSq.addEventListener("touchstart", (ev) => ev.stopPropagation());
 
     // dragging
     const pt = svg.createSVGPoint();
@@ -778,44 +764,21 @@
   }
   function evFollow(ab) { if (evById[ab] && ab !== evS.ab) evSelect(ab); }
 
-  function evTarget() {
-    if (evS.us) return { k: 1, t: [0, 0] };
-    const [[x0, y0], [x1, y1]] = evById[evS.ab]._b;
-    const k = Math.min(0.86 * MW / (x1 - x0), 0.86 * MH / (y1 - y0), 150);
-    return { k, t: [MW / 2 - k * (x0 + x1) / 2, MH / 2 - k * (y0 + y1) / 2] };
-  }
   function evZoom(animate) {
-    const to = evTarget();
-    const tr = d3.zoomIdentity.translate(to.t[0], to.t[1]).scale(to.k);
-    const sv = d3.select(G.svg).interrupt();
-    if (!animate || matchMedia("(prefers-reduced-motion: reduce)").matches) sv.call(G.zb.transform, tr);
-    else sv.transition().duration(1000).ease(d3.easeCubicInOut).call(G.zb.transform, tr);
+    if (evS.us) G.zoom.reset({ animate });
+    else G.zoom.zoomTo(evById[evS.ab]._b.flat(), { pad: 0.07, max: 150, animate });
   }
-  function evZoomBy(f) {
-    d3.select(G.svg).interrupt().transition().duration(300).call(G.zb.scaleBy, f);
-  }
-  function evOnZoom(ev) {
-    const { k, x, y } = ev.transform;
-    evS.k = k; evS.t = [x, y];
-    G.zg.setAttribute("transform", `translate(${x},${y}) scale(${k})`);
-    evScaleDraw(); evDrawSquare(); evCitySize();
-  }
-  function evOnZoomEnd() {
-    evS.us = evS.k < 1.05;
+  function evOnZoom({ level, view, moving }) {
+    evS.k = level; evS.t = [-view[0] * level, -view[1] * level];
+    if (!moving) evS.us = level < 1.05;
+    evScaleDraw(); evDrawSquare();
+    if (moving) return;
     evInsets(); evButtons(); evCities(); evSunRender();
-  }
-  let hintT;
-  function evWheelHint() {
-    const h = G.hint;
-    h.classList.add("show");
-    clearTimeout(hintT); hintT = setTimeout(() => h.classList.remove("show"), 1400);
   }
 
   // city dots and labels: largest first in view, the selected state's cities favored, no overlaps
   function evCities() {
     const g = G.gCities, k = evS.k, [tx, ty] = evS.t, sc = scrOf(), u = 1 / (k * sc), e = evById[evS.ab];
-    g.textContent = "";
-    G.cityNodes = [];
     const vx0 = -tx / k, vy0 = -ty / k, vx1 = (MW - tx) / k, vy1 = (MH - ty) / k;
     const zoomed = k > 1.6, selIsl = evS.ab === "AK" || evS.ab === "HI";
     const cand = G.cities
@@ -829,7 +792,7 @@
       const sh = Math.max(G.side / 2, 11 * u) + 4 * u;
       boxes.push([sqp[0] - 60 * u, sqp[1] - sh - 22 * u, sqp[0] + 60 * u, sqp[1] - sh], [sqp[0] - sh, sqp[1] - sh, sqp[0] + sh, sqp[1] + sh]);
     }
-    let n = 0;
+    let n = 0, out = "";
     for (const { c } of cand) {
       if (n >= (zoomed ? 16 : 14)) break;
       const w = c.name.length * fs * 0.5;
@@ -838,22 +801,10 @@
       const bb = [bx0, c.y - fs * 0.7, bx1, c.y + fs * 0.5];
       if (boxes.some((b) => bb[0] < b[2] && bb[2] > b[0] && bb[1] < b[3] && bb[3] > b[1])) continue;
       boxes.push(bb); n++;
-      const dot = mk("circle", { cx: c.x, cy: c.y, r: c.cap ? r * 1.25 : r, class: c.cap ? "cap" : "" }, g);
-      const t = mk("text", { x: left ? c.x - r * 2 : c.x + r * 2, y: c.y + fs * 0.35, "font-size": fs, "text-anchor": left ? "end" : "start" }, g);
-      t.textContent = c.name;
-      G.cityNodes.push({ c, dot, t, left });
+      const x = left ? -5.6 : 5.6;
+      out += G.pin(c.x, c.y, `<circle r="${c.cap ? 3.5 : 2.8}"${c.cap ? ' class="cap"' : ""}/><text x="${x}" y="4.4" text-anchor="${left ? "end" : "start"}">${c.name}</text>`);
     }
-  }
-  // keep labels the same size on screen while zooming; positions are re-laid out when the zoom ends
-  function evCitySize() {
-    if (!G.cityNodes) return;
-    const u = 1 / (evS.k * scrOf()), fs = 12.5 * u, r = 2.8 * u;
-    for (const { c, dot, t, left } of G.cityNodes) {
-      dot.setAttribute("r", c.cap ? r * 1.25 : r);
-      t.setAttribute("font-size", fs);
-      t.setAttribute("x", left ? c.x - r * 2 : c.x + r * 2);
-      t.setAttribute("y", c.y + fs * 0.35);
-    }
+    g.innerHTML = out;
   }
 
   function evScaleDraw() {

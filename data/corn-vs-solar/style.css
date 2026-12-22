@@ -109,11 +109,9 @@ h2 > .bb-dot { --bb-dot-size: 14px; margin-right: var(--space-3); }
 .ev-bar { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-bottom: var(--space-3); }
 .ev-bar .bb-select { width: 11rem; min-height: var(--control-h-md); padding-block: var(--space-1); }
 .ev-bar .bb-btn { margin-left: auto; }
-.ev-map { position: relative; overflow: hidden; aspect-ratio: 960 / 600; border-radius: var(--radius-md); background: color-mix(in oklab, var(--map-water) 45%, var(--surface)); }
-.ev-svg { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; cursor: grab; }
-.ev-svg:active { cursor: grabbing; }
-.ev-svg :is(path, circle, rect, text) { vector-effect: non-scaling-stroke; }
-.ev-svg text { font-family: var(--font-ui); fill: var(--ink); paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; stroke-linejoin: round; }
+.ev-map { overflow: hidden; aspect-ratio: 960 / 600; border-radius: var(--radius-md); background: color-mix(in oklab, var(--map-water) 45%, var(--surface)); }
+.ev-svg { display: block; width: 100%; height: 100%; }
+.ev-svg text { font-family: var(--font-ui); fill: var(--ink); paint-order: stroke; stroke: var(--surface-raised); stroke-width: 3px; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .ev-states path { stroke-linejoin: round; }
 .ev-states path:hover { fill: color-mix(in oklab, var(--sun) 8%, var(--map-land)); }
 .ev-states path.on { fill: color-mix(in oklab, var(--brand-soft) 45%, var(--map-land)); }
@@ -123,7 +121,7 @@ h2 > .bb-dot { --bb-dot-size: 14px; margin-right: var(--space-3); }
 .ev-cities { pointer-events: none; }
 .ev-cities circle { fill: var(--surface-raised); stroke: var(--ink); stroke-width: 1; }
 .ev-cities circle.cap { fill: var(--ink); }
-.ev-cities text { font-weight: 500; }
+.ev-cities text { font-size: 12.5px; font-weight: 500; }
 .ev-sq { cursor: grab; touch-action: none; outline: none; }
 .ev-sq.dragging { cursor: grabbing; }
 .ev-sq .sq { fill: color-mix(in srgb, var(--sun) 80%, transparent); stroke: var(--sun); stroke-width: 1.5; }
@@ -134,10 +132,7 @@ h2 > .bb-dot { --bb-dot-size: 14px; margin-right: var(--space-3); }
 .ev-sq .sqlab { fill: var(--sun); text-anchor: middle; font-weight: 600; pointer-events: none; }
 .ev-scale path { fill: none; stroke: var(--ink); stroke-width: 1.5; }
 .ev-scale text { font-weight: 500; }
-.ev-zoom { position: absolute; top: var(--space-2); right: var(--space-2); display: grid; gap: var(--space-1); }
-.ev-zoom .bb-btn { font-size: 18px; }
-.ev-wheelhint { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--surface-raised) 80%, transparent); font: var(--text-ui); font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s; }
-.ev-wheelhint.show { opacity: 1; }
+.ev-map .bb-mapzoom__buttons { display: flex; } /* a row at every width: a column covers Boston */
 .ev-side .big { color: var(--sun); }
 .ev-side .bb-sharebar { margin-top: var(--space-4); }
 .ev-side .bb-sharebar__labels { font: var(--text-control); font-weight: 400; margin-bottom: var(--space-3); }
@@ -186,7 +181,6 @@ h2 > .bb-dot { --bb-dot-size: 14px; margin-right: var(--space-3); }
 .notes p { font: var(--text-small); }
 .notes > .bb-split + p { margin-top: var(--space-4); }
 .sources ul { max-width: var(--measure-wide); }
-.foot { margin-top: var(--space-10); }
 
 @media (min-width: 521px) and (max-width: 960px) { .flow { grid-template-columns: repeat(3, 1fr); } } /* two even rows */
 @media (max-width: 720px) {

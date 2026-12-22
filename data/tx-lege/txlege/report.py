@@ -6,11 +6,12 @@ from collections import defaultdict
 from html import escape
 
 from .diff import DIFF_CSS, DIFF_JS, render_diff, render_law_text, reset_ids
-from .theme import page_close, page_open, theme_switch
+from .theme import page_close, page_open, theme_switch, toc_script
 
 CHAMBER = {"H": "House", "S": "Senate", "E": "Executive"}
 # Not blue or red: the House and Senate aren't parties.
 CHAMBER_BADGE = {"H": "highlight", "S": "accent-2"}
+CHAMBER_COLOR = {"H": "var(--highlight)", "S": "var(--accent-2)"}
 CODE_LABEL = {"Y": "Yea", "N": "Nay", "PNV": "Present, not voting", "EXC": "Absent, excused", "ABS": "Absent"}
 MINOR = ("statement(s) of vote", "reason for vote", "co-author authorized", "coauthor authorized",
          "additional sponsor", "cosponsor authorized", "placed on", "considered in calendars",
@@ -119,15 +120,10 @@ def render_timeline_md(rec: dict) -> str:
 
 # Only what Bluebonnet lacks; colors, type and spacing come from its tokens.
 CSS = """
-html{scroll-padding-top:var(--space-16)}
 p{max-width:75ch}ul{max-width:none}summary{font:var(--text-data)}
 .bb-table-wrap + p{margin-top:var(--space-6)}
-.bb-nav{position:sticky;top:0;z-index:30}
-.bb-nav__brand{white-space:nowrap}
-@media (max-width:640px){.bb-nav{flex-wrap:nowrap;padding-block:var(--space-1)}.bb-nav__brand{font:var(--text-ui);font-weight:600}
-.bb-nav__links{flex-wrap:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none}.bb-nav__link{white-space:nowrap}}
 .small{font:var(--text-caption);font-family:var(--font-ui)}
-.meta{display:grid;grid-template-columns:minmax(6rem,10rem) 1fr;gap:var(--space-1) var(--space-3);max-width:none;font:var(--text-data)}
+.meta{display:grid;grid-template-columns:minmax(6rem,10rem) 1fr;gap:var(--space-1) var(--space-3);margin-top:var(--space-4);max-width:none;font:var(--text-data)}
 .meta dt{color:var(--ink-muted)}.meta dd{margin:0;overflow-wrap:anywhere}
 @media (max-width:640px){.meta{grid-template-columns:7rem 1fr}.bb-head__dek{clear:right}}
 .bb-stats{--text-figure:600 28px/32px var(--font-ui)}
@@ -139,9 +135,6 @@ p{max-width:75ch}ul{max-width:none}summary{font:var(--text-data)}
 .party{min-width:18px;justify-content:center;margin-left:0}.split{white-space:nowrap}
 .names .p-R{color:var(--party-rep-text)}.names .p-D{color:var(--party-dem-text)}
 
-.timeline td{font:var(--text-data)}.timeline td:first-child{width:1%}.timeline td:last-child{white-space:nowrap}
-.timeline tr.is-muted td{font:var(--text-caption)}
-.vote{display:inline-block;margin-top:var(--space-1);font:var(--text-control)}
 .rollcall p{margin-bottom:var(--space-2);max-width:none;font:var(--text-small)}.rollcall p.names,.rollcall ul{font:var(--text-control);font-weight:400}
 .names b{display:inline-block;min-width:150px}
 
@@ -177,6 +170,10 @@ def _e(s) -> str:
     return escape(str(s) if s is not None else "")
 
 
+def _cls(names: list[str]) -> str:
+    return f" class='{' '.join(names)}'" if names else ""
+
+
 def _party(m: dict) -> str:
     return _party_badge(m["party"])
 
@@ -192,7 +189,7 @@ def _member_link(m: dict) -> str:
 
 
 def _result(rc: dict) -> str:
-    return f"<span class='bb-badge bb-badge--{'success' if rc['result'] == 'passed' else 'danger'}'>{_e(rc['result'])}</span>"
+    return f"<span class='bb-badge bb-badge--sm bb-badge--{'success' if rc['result'] == 'passed' else 'danger'}'>{_e(rc['result'])}</span>"
 
 
 def render_html(rec: dict, bluebonnet: str | None = None) -> str:
@@ -208,15 +205,15 @@ def render_html(rec: dict, bluebonnet: str | None = None) -> str:
     w = out.append
 
     w(page_open(f"{title} history", CSS + DIFF_CSS, bluebonnet))
-    w("<nav class=bb-nav aria-label=Sections><b class=bb-nav__brand>" + _e(title) + "</b><ul class=bb-nav__links>"
-      + "".join(f"<li><a class=bb-nav__link href=#{i}>{label}</a></li>" for i, label in (
+
+    # ---- header and section links
+    w(f"<main class=bb-container><header class='bb-head bb-head--compact'>{theme_switch(bluebonnet)}<h1 class=bb-head__title>{_e(title)}</h1>"
+      f"<p class=bb-head__dek>{_e(f.get('Caption Text', ''))}</p></header>")
+    w("<nav class='bb-toc bb-toc--row bb-toc--sticky' aria-label=Sections><p class=bb-toc__title>" + _e(title) + "</p><ul>"
+      + "".join(f"<li><a href=#{i}>{label}</a></li>" for i, label in (
           ("timeline", "Timeline"), ("amendments", "Amendments"), ("votes", "Record votes"), ("matrix", "Vote matrix"),
           ("members", "Members"), ("text", "Bill text"), ("changes", "Changes"), ("journal", "Journal")))
-      + "</ul></nav><main class=bb-container>")
-
-    # ---- header
-    w(f"<header class='bb-head bb-head--compact'>{theme_switch(bluebonnet)}<h1 class=bb-head__title>{_e(title)}</h1>"
-      f"<p class=bb-head__dek>{_e(f.get('Caption Text', ''))}</p></header>")
+      + "</ul></nav>")
     w("<dl class=meta>")
     for key in ("Author", "Coauthor", "Sponsor", "Cosponsor", "Last Action", "Companion", "Senate Committee",
                 "Senate Committee Vote", "House Committee", "House Committee Vote", "Subjects"):
@@ -245,30 +242,30 @@ def render_html(rec: dict, bluebonnet: str | None = None) -> str:
 
     # ---- timeline
     w("<h2 id=timeline>Timeline</h2><p class=bb-panel__dek>Every action from the bill history, oldest first. "
-      "Record votes and amendments link to their details below.</p><div class=bb-table-wrap><table class='bb-table timeline'>")
+      "Record votes and amendments link to their details below.</p><ol class=bb-timeline role=list aria-labelledby=timeline>")
     day = None
     for a in rec["actions"]:
-        if a["date"] != day:
-            day = a["date"]
-            w(f"<tr class=bb-group><th scope=rowgroup colspan=3>{_e(day)}</th></tr>")
-        minor = any(k in a["description"].lower() for k in MINOR)
+        cls = [c for c, on in (("is-minor", any(k in a["description"].lower() for k in MINOR)), ("is-same-day", a["date"] == day)) if on]
+        day = a["date"]
         desc = _e(a["description"])
         if a["url"]:
             desc = f"<a href='{_e(a['url'])}' title='Journal page {_e(a['journal_page'])}'>{desc}</a>"
-        extra = ""
         if a["comment"]:
-            extra += f" <span class=bb-muted>— {_e(a['comment'])}</span>"
+            desc += f" <span class=bb-muted>— {_e(a['comment'])}</span>"
         if a.get("amendment") and a["amendment"] in amds:
             am = amds[a["amendment"]]
-            extra += f" · <a href='#amd-{_e(am['key'])}'>{_e(am['label'])} by {_e(am['author'])}</a>"
+            desc += f" · <a href='#amd-{_e(am['key'])}'>{_e(am['label'])} by {_e(am['author'])}</a>"
+        meta = [_e(a["time"])] if a["time"] else []
         for rc_id in [a.get("rollcall"), *a.get("extra_rollcalls", [])]:
             if rc_id and rc_id in rcs:
                 rc = rcs[rc_id]
-                extra += (f"<br><a class=vote href='#rc-{_e(rc_id)}'>{_result(rc)} "
-                          f"{_e(short_label(rc))} {_e(tally(rc))} · {_e(party_line(rc))}</a>")
-        w(f"<tr{' class=is-muted' if minor else ''}><td><span class='bb-badge bb-badge--{CHAMBER_BADGE.get(a['chamber'], 'neutral')}'>{_e(a['chamber'])}</span></td>"
-          f"<td>{desc}{extra}</td><td class='small bb-muted'>{_e(a['time'])}</td></tr>")
-    w("</table></div>")
+                meta.append(f"<a href='#rc-{_e(rc_id)}'>{_result(rc)} "
+                            f"{_e(short_label(rc))} {_e(tally(rc))} · {_e(party_line(rc))}</a>")
+        w(f"<li{_cls(cls)} style='--bb-swatch:{CHAMBER_COLOR.get(a['chamber'], 'var(--ink-muted)')}'>"
+          f"<time class=bb-timeline__date datetime={_e(day)}>{_e(day)}</time><div class=bb-timeline__body>"
+          f"<p class=bb-timeline__title><span class='bb-badge bb-badge--{CHAMBER_BADGE.get(a['chamber'], 'neutral')}'>{_e(a['chamber'])}</span> {desc}</p>"
+          + "".join(f"<p class=bb-timeline__meta>{m}</p>" for m in meta) + "</div></li>")
+    w("</ol>")
 
     # ---- amendments
     w("<h2 id=amendments>Amendments</h2><p class=bb-panel__dek>Support counts are for the amendment itself: "
@@ -399,7 +396,7 @@ def render_html(rec: dict, bluebonnet: str | None = None) -> str:
             w(f"<p class=bb-muted>… {len(paras) - 600} more paragraphs in the <a href='{_e(s['journal_url'])}'>journal</a>.</p>")
         w(f"<p class=small><a href='{_e(s['journal_url'])}'>Full journal</a></p></details>")
 
-    w("</main>" + page_close(JS + DIFF_JS))
+    w("</main>" + toc_script(bluebonnet) + page_close(JS + DIFF_JS))
     return "\n".join(out)
 
 
