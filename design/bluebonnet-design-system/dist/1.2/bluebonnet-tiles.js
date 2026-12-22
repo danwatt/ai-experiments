@@ -60,6 +60,7 @@ function paintFor(layer, c) {
   if (t === "background") return { "background-color": c.land };
   if (t === "raster" || t === "hillshade") return null;
   if (t === "symbol") {
+    if (/shield/.test(id)) return null; // black text on the style's own white shield, in both themes
     const text = /^water|waterway/.test(id) ? c.waterLabel : /^label_(city|town|village|country)/.test(id) ? c.place : c.label;
     return { "text-color": text, "text-halo-color": c.halo };
   }

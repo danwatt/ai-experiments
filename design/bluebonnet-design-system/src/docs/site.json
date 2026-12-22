@@ -1,0 +1,48 @@
+{
+  "home": "get-started/overview",
+  "sections": [
+    { "id": "get-started", "title": "Get started", "kind": "guide",
+      "list": ["overview", "install", "react", "versions", "other-tools", "editor-themes", "contributing"] },
+    { "id": "foundations", "title": "Foundations", "kind": "guide",
+      "list": ["color", "palettes", "typography", "space", "layout", "writing", "icons", "states", "accessibility", "plain-html"] },
+    { "id": "components", "title": "Components", "kind": "component",
+      "groups": [
+        { "title": "Actions", "pages": ["button", "chips", "copy-and-download"] },
+        { "title": "Forms", "pages": ["field", "select", "choice", "segmented", "search", "slider", "year-picker", "controls-bar"] },
+        { "title": "Navigation", "pages": ["navbar", "side-nav", "breadcrumbs", "tabs", "pagination", "on-this-page", "theme-switch", "page-footer"] },
+        { "title": "Feedback", "pages": ["alert", "notice", "badge", "dialog", "toast", "tooltip", "loading", "empty-state"] },
+        { "title": "Tables and lists", "pages": ["table", "table-from-rows", "cell-marks", "source-cells", "row-list", "key-value-list", "facts", "bars", "stacked-bars", "diverging-bars", "share-bar", "timeline"] },
+        { "title": "Report parts", "pages": ["report-header", "report-layout", "takeaway", "caveat", "stat", "notes-and-citations", "sources", "pull-quote", "panel", "card", "code-block", "print-and-share"] }
+      ] },
+    { "id": "charts", "title": "Charts", "kind": "component",
+      "groups": [
+        { "title": "Basics", "pages": ["choosing-colors", "figure", "axes", "tips-and-legends", "annotations"] },
+        { "title": "Chart types", "pages": ["line", "area", "columns-and-bars", "scatter", "slope-and-dumbbell", "small-multiples", "sankey", "heat-strip", "sparkline", "hand-drawn"] }
+      ] },
+    { "id": "maps", "title": "Maps", "kind": "component",
+      "list": ["base-map", "choropleth", "points", "legends-and-panel", "area-colors", "maplibre", "leaflet"] },
+    { "id": "explainers", "title": "Explainers and 3D", "kind": "component",
+      "list": ["player", "canvas", "stage"] },
+    { "id": "patterns", "title": "Patterns", "kind": "guide",
+      "list": ["write-a-report", "build-an-explorer", "filter-a-chart", "map-with-detail", "cite-sources", "estimates-and-gaps", "empty-and-loading", "party-results"] },
+    { "id": "helpers", "title": "Helpers", "kind": "guide",
+      "list": ["format-numbers", "url-state", "load-data", "theme-and-size", "geometry"] },
+    { "id": "templates", "title": "Templates", "kind": "guide", "list": ["index"] },
+    { "id": "changelog", "title": "Changelog", "kind": "guide", "list": ["index"] }
+  ],
+  "redirects": {
+    "components.html": { "to": "components/index.html", "hash": { "h-states": "foundations/states.html", "h-comp": "components/index.html" } },
+    "report.html": { "to": "components/index.html#report-parts" },
+    "tables.html": { "to": "components/index.html#tables-and-lists" },
+    "controls.html": { "to": "components/index.html#forms" },
+    "charts.html": { "to": "charts/index.html", "hash": { "h-annot": "charts/annotations.html" } },
+    "maps.html": { "to": "maps/index.html" },
+    "explainers.html": { "to": "explainers/index.html" },
+    "foundations.html": { "to": "foundations/index.html", "hash": { "h-color": "foundations/color.html", "h-type": "foundations/typography.html", "h-space": "foundations/space.html", "h-a11y": "foundations/accessibility.html", "h-guidance": "foundations/accessibility.html", "h-classless": "foundations/plain-html.html" } },
+    "palettes.html": { "to": "foundations/palettes.html" },
+    "syntax.html": { "to": "get-started/editor-themes.html" },
+    "templates.html": { "to": "templates/index.html" },
+    "changelog.html": { "to": "changelog/index.html" },
+    "components/README.html": { "to": "components/index.html" }
+  }
+}

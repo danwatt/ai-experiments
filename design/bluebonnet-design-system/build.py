@@ -10,6 +10,8 @@ Writes into dist/<version>/ (the version comes from tokens.json):
   tokens.figma.json      Tokens Studio (Figma) format: global, light and dark sets, plus one per palette and theme
   palettes/<id>.css      one file per palette in tokens.json (data-palette="<id>"), and palettes/all.css
 
+It also builds the documentation pages (docs.py). To rebuild only those: python3 docs.py
+
 Each version keeps its own folder so pages pinned to an older version never change under them.
 dist/*.css and dist/*.js at the top level are 1.1, frozen for pages that link them; don't rebuild them.
 The JavaScript files in dist/<version>/ (bluebonnet.js, bluebonnet-charts.js, bluebonnet-marks.js,
@@ -22,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 tokens = json.loads((ROOT / "tokens.json").read_text())
 OUT = ROOT / "dist" / tokens["version"]
+RELEASE = tokens.get("release", tokens["version"])
 
 ALIAS = re.compile(r"^\{([A-Za-z0-9_.-]+)\}$")
 
@@ -58,7 +61,7 @@ def decls(pairs, indent="  "):
 
 
 lines = [
-    f"/* {tokens['name']} tokens — generated from tokens.json by build.py. Do not edit by hand. */",
+    f"/* {tokens['name']} {RELEASE} tokens — generated from tokens.json by build.py. Do not edit by hand. */",
     "",
     f':root, [data-theme="{light_id}"] {{',
     decls(colors[light_id] + shadows[light_id]),
@@ -151,7 +154,8 @@ tokens_css = "\n".join(lines) + "\n"
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / "bluebonnet-tokens.css").write_text(tokens_css)
 
-components = (ROOT / "src" / "components.css").read_text()
+# @doc blocks describe each class for docs.py; the stylesheet pages load leaves them out.
+components = re.sub(r"/\* @doc [\w-]+\n.*?\*/\n?", "", (ROOT / "src" / "components.css").read_text(), flags=re.S)
 # @import must stay first in the combined file
 imports = [l for l in components.splitlines() if l.startswith("@import")]
 rest = "\n".join(l for l in components.splitlines() if not l.startswith("@import")).lstrip()
@@ -316,3 +320,9 @@ print(f"wrote {OUT.relative_to(ROOT)}/tailwind.preset.js and tokens.figma.json")
 import code_themes  # noqa: E402
 
 code_themes.build(tokens, resolve, OUT, ROOT)
+
+
+# ---------- documentation pages ----------
+import docs as docs_pages  # noqa: E402
+
+docs_pages.build()

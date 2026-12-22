@@ -5,8 +5,9 @@ libraries we use (TanStack Charts, Leaflet, MapLibre, the SVG base map). A compo
 shapes it for the library and applies Bluebonnet styling, so a page passes rows and options instead of
 wiring the library by hand.
 
-Each task is done when the component is in `dist/1.2/`, typed in the matching `.d.ts`, shown on
-demoed live on the matching docs page (`charts.html`, `maps.html`, `tables.html`, …), listed in `CHANGELOG.md`, and the pages named under it use it.
+Each task is done when the component is in `dist/1.2/`, typed in the matching `.d.ts`, its classes described in a
+`@doc` block, shown on its own docs page (`src/docs/`), listed in `CHANGELOG.md`, and the pages named under it use it.
+(Tiers 1 to 6 name the old docs pages and scripts, such as `charts.html` and `charts.js`; release 1.2.38 replaced them.)
 
 Survey: Dec 19, 2026. Line numbers drift; search for the named function.
 
@@ -229,6 +230,32 @@ line counts are estimates from a read-through. Retirement pages left out (moved 
 - [x] **34. Canvas basics.** Paths, dots, lines, cards, text panels, status pills and fitted views in
   `bluebonnet-canvas.js`; ring area and centroid in `bluebonnet-report.js`. The topology and ZIP explainers use
   them (about 40 lines each).
+
+## Tier 7: seven parts and a page per component (Dec 22, 2026)
+
+- [x] **35. Row list.** `.bb-list`: name, note and value per row, as links, buttons or plain text.
+  Done: tarrant-2026 (early-to-day swings, closest races, map contests, race rows).
+- [x] **36. Diverging bars.** `bars(…, { diverging: true, ends, colors, mark: "dot", na })` and
+  `.bb-bars--diverging`. Done: tarrant-2026 (margin butterfly, benchmark), as markup, since that page has to open
+  from disk where modules don't load.
+- [x] **37. Map zoom.** `mapZoom()` and `basemap(…, { zoom: true })`. Done: tarrant-2026, corn-vs-solar (with
+  `oneFinger: false`). d3 stays in corn-vs-solar for its Sankey, projection and color scale.
+- [x] **38. Timeline.** `.bb-timeline` for dated events, `.bb-timerows` and `timeAxis()` for spans. Done: tx-lege
+  bill history, garden-map's year, texas-temperature's station records.
+- [x] **39. Card.** `.bb-cards`, `.bb-card`. Done: tarrant-2026 highlights, tx-lege's report list.
+  Left: the site's landing page, whose scripts select `.card` and whose cards have a shadow and a frosted footer.
+- [x] **40. Panel head and page footer.** `.bb-panel__head`, `.bb-panel__tools`, `.bb-foot`. Done: tarrant-2026,
+  us-oil-gas, corn-vs-solar, garden-map, zip-radius-voronoi. Left: hospitals and tx-justice, whose footer also
+  holds the source list; it would have to move out first.
+- [x] **41. On this page.** `.bb-toc` and `toc()`. Done: tarrant-2026, tx-lege, and these docs.
+- [x] **42. Documentation.** One page per component from `src/docs/`, built by `docs.py`; options tables from the
+  `.d.ts` files and `@doc` comments; "Used in" links from the demos; `tests/docs.html` opens every page at two
+  widths and lists script errors and overflow.
+
+Small things found and not done: a CSV reader in `bluebonnet-report.js`; bars that show in forced colors (the
+numbers do); `labelLayer()` hiding labels behind towers; an option for `lineChart()` end labels to keep apart;
+two city names that overlap at 3× on the DFW map; party text on a hovered row in Newsprint light and Blueprint
+dark, at 4.3 to 4.5:1.
 
 ## Out of scope
 

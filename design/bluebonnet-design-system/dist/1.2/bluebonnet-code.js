@@ -84,6 +84,17 @@ export function parseRanges(spec) {
   return out;
 }
 
+/* The code in a figure as plain text: what highlight() was given, or a hand-tagged block without its callout numbers, prompts and diff signs. */
+function sourceText(figure) {
+  const code = figure.querySelector("pre code") || figure.querySelector("pre");
+  if (code.dataset.source != null) return code.dataset.source;
+  const copy = code.cloneNode(true);
+  copy.querySelectorAll(".bb-code__mark, .bb-code__prompt, .bb-code__sign").forEach((el) => el.remove());
+  const lines = [...copy.querySelectorAll(".bb-code__line")];
+  const text = lines.length ? lines.map((l) => l.textContent.replace(/\n$/, "")).join("\n") : copy.textContent;
+  return text.replace(/\u200b/g, "").replace(/\n$/, "");
+}
+
 /** Copy buttons: any [data-bb-copy] button inside a .bb-code copies its source. */
 export function copyButtons(root = document) {
   root.querySelectorAll(".bb-code [data-bb-copy]").forEach((button) => {
@@ -94,8 +105,7 @@ export function copyButtons(root = document) {
     let timer;
     button.hidden = false;
     button.addEventListener("click", async () => {
-      const code = button.closest(".bb-code").querySelector("pre code, pre");
-      const text = code.dataset.source ?? code.innerText.replace(/\u200b/g, "").replace(/\n$/, "");
+      const text = sourceText(button.closest(".bb-code"));
       try {
         await navigator.clipboard.writeText(text);
         label.textContent = "Copied";

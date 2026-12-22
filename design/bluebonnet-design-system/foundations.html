@@ -1,130 +1,14 @@
 <!doctype html>
 <html lang="en">
-<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Foundations · Bluebonnet Design System</title>
-<meta name="description" content="Bluebonnet's colors, type scale, spacing, radii, contrast checks, classless base layer and do and don't pairs.">
-<link rel="stylesheet" href="dist/1.2/bluebonnet.css">
-<link rel="stylesheet" href="dist/1.2/palettes/all.css">
-<link rel="stylesheet" href="docs/site.css">
-<style>
-  /* This page only. Every color, size and font comes from Bluebonnet tokens. */
-  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-4); }
-  .sw { border-top: 1px solid var(--ink); overflow: hidden; min-width: 0; }
-  .sw__chip { height: 56px; margin-top: var(--space-2); border: 1px solid var(--line); }
-  .sw__body { padding: var(--space-3) 0; display: grid; gap: var(--space-1); }
-  .sw__name { font: 600 14px/20px var(--font-mono); color: var(--ink); }
-  .sw__val { font: 400 12px/16px var(--font-mono); color: var(--ink-muted); }
-  .sw__use { font-size: 13px; line-height: 19px; color: var(--ink-muted); }
-  .flowers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
-  .flower { padding: var(--space-4); border-radius: var(--radius-sm); min-height: 152px; display: flex; flex-direction: column; justify-content: flex-end; }
-  .flower b { font-family: var(--font-display); font-size: 19px; line-height: 24px; }
-  .flower span { font-size: 13px; line-height: 18px; opacity: .9; }
-
-  .type-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--space-4); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-  .type-row code { background: none; padding: 0; color: var(--ink-muted); font-size: 12px; }
-  .type-row div { min-width: 0; overflow-wrap: anywhere; }
-  @media (max-width: 560px) { .type-row { grid-template-columns: 1fr; gap: var(--space-1); } }
-  .scale { display: grid; gap: var(--space-2); }
-  .scale__row { display: grid; grid-template-columns: 90px 48px minmax(0, 1fr); gap: var(--space-3); align-items: center; font: var(--text-control); font-weight: 400; font-variant-numeric: tabular-nums; }
-  .scale__bar { height: 12px; background: var(--bluebonnet); border-radius: 2px; }
-  .radii { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-6); }
-  .radii div { width: 88px; height: 64px; border: 2px solid var(--bluebonnet); background: var(--bluebonnet-soft); display: grid; place-items: center; font: 500 12px/16px var(--font-mono); color: var(--bluebonnet); }
-  .classless { max-width: 65ch; }
-  .sw__actions { display: flex; gap: var(--space-1); margin-top: var(--space-1); }
-  .sw__copy { appearance: none; border: var(--rule-hair); background: none; color: var(--ink-muted); border-radius: var(--radius-sm); font: 500 12px/16px var(--font-mono); padding: 2px var(--space-2); cursor: pointer; }
-  .sw__copy:hover { border-color: var(--bluebonnet); color: var(--bluebonnet); }
-  .sw__copy:focus-visible { outline: 2px solid var(--bluebonnet); outline-offset: 2px; }
-  .contrast-sample { display: inline-grid; place-items: center; width: 44px; height: 28px; border: 1px solid var(--line); border-radius: var(--radius-sm); font: var(--text-kicker); font-weight: 700; }
-  .contrast-cell { display: inline-flex; align-items: center; gap: var(--space-2); justify-content: flex-end; }
-  #contrast .bb-alert { margin-bottom: var(--space-4); max-width: none; }
-
-  .dd-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: var(--space-4); margin-top: var(--space-6); }
-  .dd { margin: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-raised); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-  .dd--do { border-top: 3px solid var(--success); }
-  .dd--dont { border-top: 3px solid var(--danger); }
-  .dd__demo { padding: var(--space-6) var(--space-4); flex: 1; display: flex; align-items: center; background: var(--surface); }
-  .dd__demo > * { max-width: 100%; }
-  .dd figcaption { display: flex; gap: var(--space-3); align-items: flex-start; padding: var(--space-3) var(--space-4); border-top: 1px solid var(--line); font-size: 14px; line-height: 22px; }
-  .dd figcaption .bb-badge { flex: none; margin-top: 3px; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <script src="docs/nav.js"></script>
-  <script src="dist/1.2/bluebonnet-theme.js"></script>
-
-  <header class="page-head">
-    <p class="bb-head__kicker">Bluebonnet design system · version 1.2</p>
-    <h1>Foundations</h1>
-    <p class="bb-head__dek">Colors, type, space and shape from <code>tokens.json</code>, the contrast checks behind them, the classless base layer, and the content rules shown with real components.</p>
-  </header>
-
-  <nav class="toc" aria-label="On this page" data-auto></nav>
-
-  <section aria-labelledby="h-color">
-    <p class="text-label eyebrow">Color</p>
-    <h2 id="h-color">The field</h2>
-    <p>Blue does the work. The other flowers are accents: on any one screen, bluebonnet should outweigh every other hue combined.</p>
-    <div class="flowers">
-      <div class="flower" style="background:var(--bluebonnet);color:var(--on-bluebonnet)"><b>Bluebonnet</b><span>Lupinus texensis · brand, links, focus</span></div>
-      <div class="flower" style="background:var(--paintbrush);color:var(--on-paintbrush)"><b>Paintbrush</b><span>Castilleja indivisa · one accent per screen</span></div>
-      <div class="flower" style="background:var(--firewheel);color:var(--on-firewheel)"><b>Firewheel</b><span>Gaillardia pulchella · fills and selection</span></div>
-      <div class="flower" style="background:var(--winecup);color:var(--surface-raised)"><b>Winecup</b><span>Callirhoe involucrata · visited links</span></div>
-    </div>
-    <div class="swatches" id="swatches"><p>Loading tokens…</p></div>
-  </section>
-
-  <section aria-labelledby="h-type">
-    <p class="text-label eyebrow">Typography</p>
-    <h2 id="h-type">Type scale</h2>
-    <p>Two voices. Source Serif 4 for anything you read: headlines, body, notes. IBM Plex Sans Condensed for anything you operate or compare: controls, tables, chart labels, figures. IBM Plex Mono for code and coordinates.</p>
-    <div id="type"></div>
-  </section>
-
-  <section aria-labelledby="h-space">
-    <p class="text-label eyebrow">Space and shape</p>
-    <h2 id="h-space">Spacing and radii</h2>
-    <div class="scale" id="spacing"></div>
-    <div class="radii" id="radii"></div>
-  </section>
-
-  <section aria-labelledby="h-a11y">
-    <p class="text-label eyebrow">Accessibility</p>
-    <h2 id="h-a11y">Contrast, checked</h2>
-    <div id="contrast"><p>Loading tokens…</p></div>
-  </section>
-
-  <section aria-labelledby="h-guidance">
-    <p class="text-label eyebrow">Content and layout</p>
-    <h2 id="h-guidance">Do and don't</h2>
-    <p>Each pair is rendered with the real components. The rules are in the guide's content fundamentals.</p>
-    <div id="guidance"></div>
-  </section>
-
-  <section aria-labelledby="h-classless">
-    <p class="text-label eyebrow">Base layer</p>
-    <h2 id="h-classless">Plain HTML, no classes</h2>
-    <div class="panel classless">
-      <h3>Ennis Bluebonnet Trails</h3>
-      <p>The Ennis Garden Club maps more than 40 miles of roadside trails each April. Peak bloom usually lands in the second or third week; <a href="#h-classless">check the field report</a> before you drive, and <a href="#">visited links</a> turn winecup once you have read them.</p>
-      <p>Coordinates for the downtown trailhead: <code>32.3293° N, 96.6253° W</code>.</p>
-      <pre><code>&lt;link rel="stylesheet" href="dist/1.2/bluebonnet.css"&gt;</code></pre>
-      <hr>
-      <small>Select any text on this page to see firewheel gold.</small>
-    </div>
-  </section>
-
-  <footer>
-    Bluebonnet is free to use in any project. Source: <code>tokens.json</code>, <code>src/components.css</code>, <code>dist/1.2/</code>. Rebuild with <code>python3 build.py</code>.
-  </footer>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
-<script src="dist/1.2/bluebonnet.js"></script>
-<script src="showcase.js"></script>
-<script type="module" src="docs/tokens.js"></script>
-<script type="module" src="docs/site.js"></script>
-</body>
+<title>Moved · Bluebonnet</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="docs/foundations/index.html">
+<script>
+  // Generated by docs.py from src/docs/site.json. This page moved when each component got its own page.
+  var moved = {"h-color": "docs/foundations/color.html", "h-type": "docs/foundations/typography.html", "h-space": "docs/foundations/space.html", "h-a11y": "docs/foundations/accessibility.html", "h-guidance": "docs/foundations/accessibility.html", "h-classless": "docs/foundations/plain-html.html"}, h = location.hash.slice(1);
+  location.replace(moved[h] || "docs/foundations/index.html" + (h ? "#" + h : ""));
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=docs/foundations/index.html"></noscript>
+<p>This page moved to <a href="docs/foundations/index.html">docs/foundations/index.html</a>.</p>
 </html>

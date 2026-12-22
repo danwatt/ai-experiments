@@ -12,17 +12,13 @@
  *   3. Outside Bluebonnet: themes/highlightjs/ and themes/intellij/ carry the same colors as hex.
  *
  * <figure class="bb-code">
- *   <figcaption class="bb-code__title">Decoding one token</figcaption>   (optional, numbered "Listing N" in .bb-report)
+ *   <figcaption class="bb-code__title">Decoding one token</figcaption>
  *   <div class="bb-code__frame">
  *     <div class="bb-code__bar"> lang · file · tools </div>
  *     <pre class="bb-code__body"><code><span class="bb-code__line">…</span>…</code></pre>
  *   </div>
- *   <ol class="bb-code__notes">…</ol>                                     (optional, matches .bb-code__mark numbers)
+ *   <ol class="bb-code__notes">…</ol>
  * </figure>
- *
- * Modifiers: .bb-code--numbered (line numbers, start with style="--bb-start: 9"), .bb-code--wrap (wrap long lines).
- * Lines: .is-hl highlighted, .is-add / .is-del with a .bb-code__sign, .bb-code__mark callouts,
- * .bb-code__prompt and .bb-code__out for shell sessions.
  */
 
 /* ---------- Code block ---------- */

@@ -410,14 +410,20 @@
   }
 
   function Bars(p) {
-    var rows = p.rows || [], fmt = p.format || function (v) { return String(v); };
-    var top = p.max != null ? p.max : Math.max.apply(null, rows.map(function (r) { return r.value; }));
+    var rows = p.rows || [], div = !!p.diverging, num = function (v) { return typeof v === "number" && isFinite(v); };
+    var fmt = p.format || function (v) { return !num(v) ? "\u2013" : div ? (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v) : String(v); };
+    var top = p.max != null ? p.max : Math.max.apply(null, rows.map(function (r) { return r.value; }).filter(num).map(function (v) { return div ? Math.abs(v) : v; }));
     var hasFocus = p.focus != null, focus = [].concat(p.focus == null ? [] : p.focus);
-    return h("ol", { className: cx("bb-bars", hasFocus && "bb-bars--focus", p.className), "aria-label": p.label },
+    var style = p.colors ? { "--bb-bars-neg": p.colors[0], "--bb-bars-pos": p.colors[1] } : undefined;
+    return h("ol", { className: cx("bb-bars", hasFocus && "bb-bars--focus", div && "bb-bars--diverging", div && p.mark === "dot" && "bb-bars--dots", p.className), style: style, "aria-label": p.label },
+      div && p.ends ? h("li", { key: "ends", className: "bb-bars__ends" }, p.ends.map(function (t, i) { return h("span", { key: i }, t); })) : null,
       rows.map(function (r) {
-        return h("li", { key: r.label, className: cx(focus.indexOf(r.label) >= 0 && "is-focus", r.estimate && "is-est") || undefined, style: { "--v": top ? Math.max(0, r.value / top) : 0 } },
-          h("span", { className: "bb-bars__label" }, r.label),
-          h("span", { className: "bb-bars__bar", "aria-hidden": "true" }),
+        var on = focus.indexOf(r.label) >= 0, share = num(r.value) && top ? r.value / top : 0;
+        var name = [r.label, r.sub != null ? h("span", { key: "sub", className: "bb-subline" }, r.sub) : null];
+        return h("li", { key: r.label, className: cx(on && "is-focus", r.estimate && "is-est", div && Math.abs(share) > 1 && "is-over") || undefined, style: { "--v": div ? Math.max(-1, Math.min(1, share)) : Math.max(0, share) } },
+          p.onPick ? h("button", { type: "button", className: "bb-bars__label", "aria-current": on ? "true" : undefined, onClick: function () { p.onPick(r); } }, name)
+            : h("span", { className: "bb-bars__label" }, name),
+          div && !num(r.value) ? h("span", { className: "bb-bars__na" }, p.na || "No data") : h("span", { className: "bb-bars__bar", "aria-hidden": "true" }),
           h("span", { className: "bb-bars__value" }, fmt(r.value, r)));
       }));
   }

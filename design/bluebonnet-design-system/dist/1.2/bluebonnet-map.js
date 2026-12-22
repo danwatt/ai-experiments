@@ -1,7 +1,7 @@
 // Bluebonnet maps: a base map in SVG, color bins, a ramp legend and the side panel. Plain ES module.
 //
 //   import texas from "./maps/texas.js";
-//   import { basemap, choropleth, bins, continuous, rampLegend, mapPanel, project } from "./bluebonnet-map.js";
+//   import { basemap, choropleth, bins, continuous, rampLegend, mapPanel, mapZoom, project } from "./bluebonnet-map.js";
 //
 // The base map draws areas (Texas counties), the state outline, Interstates and U.S. highways with a
 // casing, and city labels, all from the map-* tokens, with layers for your own marks above and below
@@ -72,7 +72,7 @@ export function pointLayer(layer, points, { x = (d) => d.x, y = (d) => d.y, id, 
 }
 
 /**
- * Draw a base map into `el`. Returns { svg, paths, under, over, fill, select, project, pin, scale }.
+ * Draw a base map into `el`. Returns { svg, paths, under, over, fill, select, zoom, project, pin, scale }.
  *
  *   const map = basemap(document.getElementById("map"), texas, {
  *     labelledby: "map-title",                       // or label: "Texas counties by …"
@@ -90,6 +90,8 @@ export function pointLayer(layer, points, { x = (d) => d.x, y = (d) => d.y, id, 
  * largest, kept on phones; 2 = regional cities) and draws dots up to that tier; false hides them.
  * citiesOver (false) draws city labels above `over` marks too. water: { gulf, lakes, rivers } (all true) draws
  * the Gulf under the areas and lakes and rivers over them in map-water; false leaves all three out.
+ * zoom (false) lets the reader zoom and pan: true, or mapZoom()'s options. map.zoom is then what mapZoom()
+ * returns, as in map.zoom.zoomTo("48453"), and zooming in brings up the names of more cities.
  */
 let mapCount = 0;
 // The Gulf is clipped to the map's frame; fade it out over the last stretch toward the right and bottom
@@ -108,7 +110,8 @@ function gulfLayer(d, viewBox) {
 }
 
 export function basemap(el, data, opts = {}) {
-  const { label, labelledby, tip, onPick, roads = true, cities = {}, citiesOver = false } = opts;
+  const { label, labelledby, tip, onPick, roads = true, cities = {}, citiesOver = false, zoom: zoomOpt = false } = opts;
+  zooms.get(el)?.stop();
   const w = data.water || {};
   const waterOpt = opts.water === false ? {} : { gulf: true, lakes: true, rivers: true, ...(typeof opts.water === "object" ? opts.water : {}) };
   const layer = (on, cls, d) => (on && d ? `<path class="${cls}" d="${d}"/>` : "");
@@ -121,7 +124,8 @@ export function basemap(el, data, opts = {}) {
     .map(([name, x, y, pop, tier, side]) => {
       const dot = tier <= cityOpts.dots ? `<circle r="${pop > 1e6 ? 3.5 : 2.5}"/>` : "";
       const w = side === "w";
-      const text = tier <= cityOpts.label ? `<text x="${dot ? (w ? -5 : 5) : 0}" y="${dot ? -4 : 4}"${w ? ' text-anchor="end"' : ""}>${esc(name)}</text>` : "";
+      const more = tier > cityOpts.label && zoomOpt; // a dot whose name shows once zoomed well in
+      const text = tier <= cityOpts.label || more ? `<text${more ? ' class="bb-map__more"' : ""} x="${dot ? (w ? -5 : 5) : 0}" y="${dot ? -4 : 4}"${w ? ' text-anchor="end"' : ""}>${esc(name)}</text>` : "";
       return pin(x, y, dot + text, `class="bb-map__city bb-map__city--t${tier}"`);
     }).join("");
   const aria = labelledby ? `aria-labelledby="${esc(labelledby)}"` : `aria-label="${esc(label || data.name || "Map")}"`;
@@ -145,14 +149,15 @@ export function basemap(el, data, opts = {}) {
   const hover = svg.querySelector(".bb-map__hover"), selected = svg.querySelector(".bb-map__selected");
   const shapeOf = (id) => paths.get(id)?.getAttribute("d") || "";
 
-  // Screen pixels per map unit: lines use non-scaling strokes; marks and labels scale by --bb-map-k.
-  let k = 1;
+  // Map units per screen pixel: lines use non-scaling strokes; marks and labels scale by --bb-map-k.
+  let k = 1, zoom = null;
   const resize = () => {
     const w = svg.getBoundingClientRect().width;
     if (!w) return;
-    k = vw / w;
-    svg.style.setProperty("--bb-map-k", k.toFixed(3));
-    el.dataset.size = w < 480 ? "sm" : "lg";
+    const level = zoom?.level ?? 1, full = w * level; // how wide the whole map would be at this zoom
+    k = vw / full;
+    svg.style.setProperty("--bb-map-k", +k.toPrecision(4));
+    el.dataset.size = full < 480 ? "sm" : zoom && full >= 1800 ? "xl" : "lg";
   };
   resize();
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(svg);
@@ -166,7 +171,7 @@ export function basemap(el, data, opts = {}) {
   };
   if (tip || onPick) {
     svg.addEventListener("pointermove", (e) => {
-      const t = target(e);
+      const t = el.classList.contains("is-dragging") ? null : target(e);
       hover.setAttribute("d", t && paths.has(t.dataset.id) ? shapeOf(t.dataset.id) : "");
       if (!ft) return;
       const html = t ? tip(t.dataset.id, t) : "";
@@ -175,9 +180,15 @@ export function basemap(el, data, opts = {}) {
     svg.addEventListener("pointerleave", () => { hover.setAttribute("d", ""); ft?.hide(); });
     if (onPick) svg.addEventListener("click", (e) => { const t = target(e); if (t) onPick(t.dataset.id, t, e); });
   }
+  if (zoomOpt) {
+    const own = typeof zoomOpt === "object" ? zoomOpt : {};
+    zoom = mapZoom(svg, { ...own, frame: el, onZoom: (z) => { resize(); hover.setAttribute("d", ""); ft?.hide(); own.onZoom?.(z); } });
+  }
 
   return {
     el, svg, data, paths,
+    /** Zoom and pan, from mapZoom(); null unless the zoom option is on. */
+    zoom,
     /** Marks below the city labels (stations, dots). */
     under: svg.querySelector(".bb-map__under"),
     /** Marks above the city labels (callouts, diamonds you can click). */
@@ -202,6 +213,300 @@ export function basemap(el, data, opts = {}) {
     /** Map units per screen pixel at the current size. */
     scale: () => k,
   };
+}
+
+// ---------- Zoom and pan ----------
+
+const zooms = new WeakMap(); // frame → its mapZoom(), so drawing a map again in the same box replaces it
+let zoomCount = 0;
+const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || "");
+// A page scroll that carries the map under the pointer isn't a try at zooming, so only a scroll that starts on
+// the map brings up the hint: wheelFresh is true for the first wheel event after a pause.
+let wheelAt = -Infinity, wheelFresh = true, wheelWatched = false;
+const watchWheel = () => {
+  if (wheelWatched) return;
+  wheelWatched = true;
+  addEventListener("wheel", (e) => { wheelFresh = e.timeStamp - wheelAt > 400; wheelAt = e.timeStamp; }, { capture: true, passive: true });
+};
+const zoomIcon = (d) => `<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const ZOOM_BUTTONS = [
+  ["in", "Zoom in", "M10 4.5v11M4.5 10h11"],
+  ["out", "Zoom out", "M4.5 10h11"],
+  ["reset", "Reset zoom", "M4.2 8.2a6 6 0 1 1-.1 3.4M4 4.4v3.9h3.9"],
+];
+
+/**
+ * Zoom and pan for an SVG map. basemap(el, data, { zoom: true }) calls it; call it yourself on your own SVG, once
+ * the SVG has its viewBox:
+ *
+ *   const zoom = mapZoom(document.querySelector("#map svg"), { max: 20, onZoom: ({ level, view, moving }) => … });
+ *   zoom.zoomTo("1001");             // an element's data-id; also an element, a list of them, or [x0, y0, x1, y1]
+ *
+ * Buttons, a pinch, ⌘ or Ctrl with the scroll wheel, a drag once zoomed in, and + − 0 and the arrow keys when the
+ * map has focus. A plain scroll moves the page, with a hint. One finger scrolls the page until the map is zoomed
+ * in, then moves the map, and scrolls the page again from the map's edge. A drag never counts as a click.
+ * With oneFinger: false one finger always scrolls the page and two move the map, for a map that starts zoomed in.
+ *
+ * It changes the viewBox. With `layer` it puts a transform on that <g> instead, so what sits outside it (a scale
+ * bar) stays put. Strokes keep their width; marks and labels in a pin() keep their size, through --bb-map-k on
+ * the SVG. The view never leaves the map (`margin` lets it, by a share of the map). max is how far in it goes.
+ * onZoom gets { level, view, moving }: level 1 is the whole map, view is [x, y, width, height] in map units, and
+ * moving is false once a move has finished, which is when to lay labels out again.
+ * Returns { level, view, zoomTo(target, { pad, max, animate }), zoomBy(factor), reset(), stop() }.
+ */
+export function mapZoom(svg, { frame = svg.parentElement, layer = null, max = 8, margin = 0, controls = true, oneFinger = true, onZoom } = {}) {
+  zooms.get(frame)?.stop();
+  watchWheel();
+  const root = layer || svg;
+  const [X, Y, W, H] = svg.getAttribute("viewBox").trim().split(/[\s,]+/).map(Number);
+  const home = [X, Y, W, H];
+  let view = home, goal = home; // what shows, and where an animation is taking it
+  let raf = 0, idle = 0, hintTimer = 0;
+
+  // ---- the frame, its buttons and the hint
+  const id = `bb-mapzoom-${++zoomCount}`;
+  const added = [];
+  const setAttr = (n, v) => { if (!frame.hasAttribute(n)) { frame.setAttribute(n, v); added.push(n); } };
+  frame.classList.add("bb-mapzoom");
+  svg.classList.add("bb-mapzoom__map");
+  setAttr("tabindex", "0");
+  setAttr("role", "group");
+  if (!frame.hasAttribute("aria-label") && !frame.hasAttribute("aria-labelledby")) {
+    const by = svg.getAttribute("aria-labelledby");
+    by ? setAttr("aria-labelledby", by) : setAttr("aria-label", svg.getAttribute("aria-label") || "Map");
+  }
+  setAttr("aria-describedby", id);
+  const extras = document.createElement("div");
+  extras.className = "bb-mapzoom__extras";
+  extras.innerHTML = `<p class="bb-sr-only" id="${id}">Plus and minus zoom the map, the arrow keys move it, 0 shows all of it.</p>` +
+    `<p class="bb-mapzoom__hint" aria-hidden="true">Hold ${IS_MAC ? "⌘" : "Ctrl"} and scroll to zoom</p>` +
+    (controls ? `<div class="bb-mapzoom__buttons" role="group" aria-label="Zoom">${ZOOM_BUTTONS.map(([k, label, d]) =>
+      `<button type="button" class="bb-btn bb-btn--secondary bb-btn--icon bb-btn--sm" data-zoom="${k}" aria-label="${label}" title="${label}">${zoomIcon(d)}</button>`).join("")}</div>` : "");
+  frame.append(extras);
+  const hint = extras.querySelector(".bb-mapzoom__hint");
+  const btn = Object.fromEntries([...extras.querySelectorAll("[data-zoom]")].map((b) => [b.dataset.zoom, b]));
+
+  // ---- the view
+  const width = (w) => Math.min(W, Math.max(W / max, w));
+  /** The view of width w with its corner at x, y, moved back inside the map. */
+  const fit = (x, y, w) => {
+    const h = (w * H) / W, mx = margin * (W - w), my = margin * (H - h);
+    return [Math.min(X + W - w + mx, Math.max(X - mx, x)), Math.min(Y + H - h + my, Math.max(Y - my, y)), w, h];
+  };
+  const zoomed = () => view[2] < W * 0.999;
+  const near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < b[2] * 1e-4);
+  const unit = () => { // map units per screen pixel, for .bb-map__mark
+    const a = root.getScreenCTM()?.a;
+    if (a) svg.style.setProperty("--bb-map-k", +(1 / a).toPrecision(4));
+  };
+  let busy = false; // the last onZoom said moving
+  const tell = (moving) => { busy = moving; onZoom?.({ level: W / view[2], view: [...view], moving }); };
+  const draw = (v, moving) => {
+    view = v;
+    const z = W / v[2], n = (x) => +x.toFixed(4);
+    if (layer) layer.setAttribute("transform", `translate(${n(X - v[0] * z)} ${n(Y - v[1] * z)}) scale(${n(z)})`);
+    else svg.setAttribute("viewBox", v.map(n).join(" "));
+    frame.classList.toggle("is-zoomed", zoomed());
+    unit();
+    tell(moving);
+  };
+  const buttons = () => {
+    if (!controls) return;
+    const off = { in: goal[2] <= (W / max) * 1.001, out: goal[2] >= W * 0.999, reset: goal[2] >= W * 0.999 };
+    for (const [k, b] of Object.entries(btn)) {
+      if (off[k] && document.activeElement === b) frame.focus({ preventScroll: true }); // a disabled button drops focus
+      b.disabled = off[k];
+    }
+  };
+  const halt = () => { cancelAnimationFrame(raf); clearTimeout(idle); goal = view; };
+  /** Straight to a view, for a hand on the map. */
+  const move = (v) => { halt(); goal = v; buttons(); draw(v, true); };
+  /** To a view over ms, unless the reader asked for less motion. */
+  const go = (to, ms) => {
+    halt();
+    goal = to;
+    buttons();
+    if (near(view, to)) { if (busy) tell(false); return; }
+    if (!ms || document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) { draw(to, false); return; }
+    const from = view, t0 = performance.now(), dw = from[2] - to[2];
+    const step = (now) => {
+      const t = Math.min(1, Math.max(0, (now - t0) / ms)), e = 1 - (1 - t) ** 3;
+      if (t >= 1) { draw(to, false); return; }
+      const w = from[2] * (to[2] / from[2]) ** e;
+      const p = Math.abs(dw) < W * 1e-6 ? e : (from[2] - w) / dw; // zooms about one fixed point
+      draw([from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p, w, (w * H) / W], true);
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+  const about = (cx, cy, w) => fit(cx - w / 2, cy - (w * H) / W / 2, w);
+  const zoomBy = (f, { animate = true } = {}) => go(about(goal[0] + goal[2] / 2, goal[1] + goal[3] / 2, width(goal[2] / f)), animate ? 250 : 0);
+  const reset = ({ animate = true } = {}) => go(home, animate ? 400 : 0);
+
+  /** The map-unit box around an element, whatever transforms sit between it and the map. */
+  const boxOf = (el) => {
+    const b = el.getBBox(), to = root.getScreenCTM(), from = el.getScreenCTM();
+    if (!to?.a || !from) return null; // not drawn yet, or hidden
+    const m = to.inverse().multiply(from);
+    const pts = [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]].map(([x, y]) => new DOMPoint(x, y).matrixTransform(m));
+    const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  };
+  const boxesOf = (t) => {
+    if (t == null) return [];
+    if (typeof t === "string") { const el = svg.querySelector(`[data-id="${CSS.escape(t)}"]`); return el ? boxesOf(el) : []; }
+    if (t instanceof Element) return [boxOf(t)].filter(Boolean);
+    const list = [...t];
+    if (list.length && list.every((v) => typeof v === "number")) return [list.length === 2 ? [...list, ...list] : list];
+    return list.flatMap(boxesOf);
+  };
+  const zoomTo = (target, { pad = 0.1, max: most = max, animate = true } = {}) => {
+    const all = boxesOf(target);
+    if (!all.length) return false;
+    const x0 = Math.min(...all.map((b) => b[0])), y0 = Math.min(...all.map((b) => b[1]));
+    const x1 = Math.max(...all.map((b) => b[2])), y1 = Math.max(...all.map((b) => b[3]));
+    const w = Math.max(x1 - x0, ((y1 - y0) * W) / H) / (1 - 2 * pad);
+    go(about((x0 + x1) / 2, (y0 + y1) / 2, width(Math.max(w, W / most))), animate ? 600 : 0);
+    return true;
+  };
+
+  // ---- a hand on the map
+  const ac = new AbortController();
+  const on = (target, types, fn, opts) => { for (const t of types.split(" ")) target.addEventListener(t, fn, { ...opts, signal: ac.signal }); };
+  /** The map point under a screen point, and how far across and down the view it is (0 to 1). */
+  const at = (x, y) => {
+    const p = new DOMPoint(x, y).matrixTransform(root.getScreenCTM().inverse());
+    return { x: p.x, y: p.y, fx: (p.x - view[0]) / view[2], fy: (p.y - view[1]) / view[3] };
+  };
+  /** The view of width w that keeps map point p at the place q is now. */
+  const hold = (p, q, w) => fit(p.x - q.fx * w, p.y - q.fy * ((w * H) / W), w);
+  let dragged = false; // a drag just happened, so the click that follows isn't one
+  const dragging = (y) => {
+    frame.classList.toggle("is-dragging", y);
+    if (y) dragged = true;
+    else {
+      if (dragged) setTimeout(() => { dragged = false; });
+      if (busy) tell(false); // a press can also stop an animation short
+    }
+  };
+  on(svg, "click", (e) => { if (dragged) { e.stopImmediatePropagation(); e.preventDefault(); } }, { capture: true });
+
+  on(svg, "wheel", (e) => {
+    if (!e.ctrlKey && !e.metaKey) {
+      if (!wheelFresh) return;
+      hint.classList.add("is-on");
+      clearTimeout(hintTimer);
+      hintTimer = setTimeout(() => hint.classList.remove("is-on"), 1600);
+      return;
+    }
+    e.preventDefault();
+    hint.classList.remove("is-on");
+    // A trackpad pinch arrives as Ctrl and a small scroll, so it counts for more than ⌘ and a real one.
+    const dy = e.deltaY * (e.deltaMode ? 16 : 1);
+    const p = at(e.clientX, e.clientY);
+    move(hold(p, p, width(view[2] * 2 ** (e.ctrlKey ? Math.max(-50, Math.min(50, dy)) * 0.01 : dy * 0.002))));
+    idle = setTimeout(() => tell(false), 160);
+  }, { passive: false });
+
+  // Mouse and pen. The pointer is captured only once it has moved, so a plain click still lands on the area.
+  let press = null;
+  on(svg, "pointerdown", (e) => {
+    dragged = false;
+    press = null;
+    if (e.pointerType === "touch" || e.button || e.defaultPrevented || !zoomed()) return;
+    halt();
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, p: at(e.clientX, e.clientY) };
+  });
+  on(svg, "pointermove", (e) => {
+    if (!press || e.pointerId !== press.id) return;
+    if (!(e.buttons & 1)) { press = null; dragging(false); return; }
+    if (!dragged) {
+      if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 5) return;
+      dragging(true);
+      try { svg.setPointerCapture(e.pointerId); } catch { /* the pointer has already gone */ }
+    }
+    move(hold(press.p, at(e.clientX, e.clientY), view[2]));
+  });
+  on(svg, "pointerup pointercancel", (e) => { if (press && e.pointerId === press.id) { press = null; dragging(false); } });
+
+  // Fingers. Two always take the map; one does once it's zoomed in, unless the map can't go further that way.
+  let grip = null;
+  const fingers = (e) => {
+    const ts = [...e.touches].filter((t) => svg.contains(t.target)), n = ts.length || 1;
+    return { n: ts.length, x: ts.reduce((s, t) => s + t.clientX, 0) / n, y: ts.reduce((s, t) => s + t.clientY, 0) / n,
+      d: ts.length > 1 ? Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY) : 0 };
+  };
+  on(svg, "touchstart touchend touchcancel", (e) => { // each time a finger lands or lifts, start again from those left
+    const f = fingers(e), was = grip;
+    if (e.type === "touchstart" && f.n > 1) e.preventDefault();
+    grip = f.n > 1 || (f.n && oneFinger && zoomed()) ? { ...f, p: at(f.x, f.y), w: view[2], own: f.n > 1 } : null;
+    if (grip) halt();
+    if (grip?.own) dragging(true);
+    else if (was) dragging(false);
+  }, { passive: false });
+  on(svg, "touchmove", (e) => {
+    if (!grip) return;
+    const f = fingers(e), dx = f.x - grip.x, dy = f.y - grip.y;
+    if (!grip.own) {
+      if (!dx && !dy) return;
+      const far = fit(view[0] - dx * W, view[1] - dy * W, view[2]), axis = Math.abs(dx) > Math.abs(dy) ? 0 : 1;
+      if (Math.abs(far[axis] - view[axis]) < view[2 + axis] * 0.02) { grip = null; return; } // at that edge: the page scrolls
+      grip.own = true;
+      dragging(true);
+    }
+    e.preventDefault();
+    move(hold(grip.p, at(f.x, f.y), f.d && grip.d ? width((grip.w * grip.d) / f.d) : grip.w));
+  }, { passive: false });
+
+  // Safari reports a trackpad pinch as gesture events, not as Ctrl and a scroll.
+  let pinch = null;
+  on(svg, "gesturestart gesturechange gestureend", (e) => {
+    if (grip) return; // fingers on a screen send these too
+    e.preventDefault();
+    if (e.type === "gesturestart") pinch = { p: at(e.clientX, e.clientY), w: view[2] };
+    else if (pinch) move(hold(pinch.p, pinch.p, width(pinch.w / e.scale)));
+    if (e.type === "gestureend" && pinch) { pinch = null; tell(false); }
+  });
+
+  // ---- keys and buttons
+  const act = { in: () => zoomBy(2), out: () => zoomBy(0.5), reset };
+  on(extras, "click", (e) => { const b = e.target.closest("[data-zoom]"); if (b) act[b.dataset.zoom](); });
+  on(frame, "keydown", (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, select, textarea")) return;
+    const key = { "+": "in", "=": "in", "-": "out", _: "out", 0: "reset" }[e.key];
+    if (key) { e.preventDefault(); act[key](); return; }
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!d) return;
+    const to = fit(goal[0] + d[0] * goal[2] * 0.15, goal[1] + d[1] * goal[3] * 0.15, goal[2]);
+    if (near(goal, to)) return; // at that edge, or not zoomed in: the arrow scrolls the page
+    e.preventDefault();
+    go(to, 200);
+  });
+
+  const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(unit);
+  ro?.observe(svg);
+  unit();
+  buttons();
+
+  const api = {
+    get level() { return W / view[2]; },
+    get view() { return [...view]; },
+    zoomTo, zoomBy, reset,
+    stop() {
+      halt();
+      if (zoomed()) draw(home, false);
+      clearTimeout(hintTimer);
+      ac.abort();
+      ro?.disconnect();
+      extras.remove();
+      frame.classList.remove("bb-mapzoom", "is-zoomed", "is-dragging");
+      svg.classList.remove("bb-mapzoom__map");
+      added.forEach((n) => frame.removeAttribute(n));
+      if (zooms.get(frame) === api) zooms.delete(frame);
+    },
+  };
+  zooms.set(frame, api);
+  return api;
 }
 
 // ---------- Choropleth ----------

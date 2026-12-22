@@ -11,6 +11,7 @@ Roles are token names, so every color here is a Bluebonnet token, resolved per t
 import io
 import json
 import plistlib
+import re
 import zipfile
 
 PAGE = "https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/syntax.html"
@@ -849,7 +850,8 @@ def build(tokens, resolve, out_dir, root):
             for slug, title, pname, hx in every for t in themes]
 
     # 1. Bluebonnet add-on stylesheet
-    src = (root / "src" / "code.css").read_text()
+    # @doc blocks are for docs.py; the stylesheet pages load leaves them out (build.py does the same for components.css).
+    src = re.sub(r"/\* @doc [\w-]+\n.*?\*/\n?", "", (root / "src" / "code.css").read_text(), flags=re.S)
     generated = hljs_rules(lambda role: f"var(--{role})")
     css = (
         f"/* {tokens['name']} {version} code add-on, built from src/code.css and code_themes.py by build.py. Do not edit by hand. */\n\n"

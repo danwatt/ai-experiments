@@ -10,20 +10,42 @@
  *   3. Outside Bluebonnet: themes/highlightjs/ and themes/intellij/ carry the same colors as hex.
  *
  * <figure class="bb-code">
- *   <figcaption class="bb-code__title">Decoding one token</figcaption>   (optional, numbered "Listing N" in .bb-report)
+ *   <figcaption class="bb-code__title">Decoding one token</figcaption>
  *   <div class="bb-code__frame">
  *     <div class="bb-code__bar"> lang · file · tools </div>
  *     <pre class="bb-code__body"><code><span class="bb-code__line">…</span>…</code></pre>
  *   </div>
- *   <ol class="bb-code__notes">…</ol>                                     (optional, matches .bb-code__mark numbers)
+ *   <ol class="bb-code__notes">…</ol>
  * </figure>
- *
- * Modifiers: .bb-code--numbered (line numbers, start with style="--bb-start: 9"), .bb-code--wrap (wrap long lines).
- * Lines: .is-hl highlighted, .is-add / .is-del with a .bb-code__sign, .bb-code__mark callouts,
- * .bb-code__prompt and .bb-code__out for shell sessions.
  */
 
 /* ---------- Code block ---------- */
+/* @doc bb-code
+   .bb-code                 The block, on a `<figure>`. In a `.bb-report` it takes the wide column.
+   .bb-code--numbered       Shows line numbers. They aren't selected when the reader copies code.
+   .bb-code--wrap           Wraps long lines instead of scrolling sideways.
+   .bb-code__title          An optional heading, on a `<figcaption>`. In a `.bb-report` it is numbered Listing 1, Listing 2.
+   .bb-code__frame          The bordered box around the bar and the code.
+   .bb-code__bar            The top line: language, file and tools.
+   .bb-code__lang           The language.
+   .bb-code__file           The file name or path. Cut short with an ellipsis when it doesn't fit.
+   .bb-code__tools          Buttons at the right of the bar. Left out of print.
+   .bb-code__btn            A small button for the bar, such as Copy.
+   .bb-code__body           The code, on a `<pre>` with a `<code>` inside. Add `tabindex="0"` so the keyboard can scroll it.
+   .bb-code__line           One line of code. `highlightBlocks()` adds them; write them yourself in a hand-tagged block.
+   .is-hl                   On a line: highlighted.
+   .is-add                  On a line: added in a diff.
+   .is-del                  On a line: removed in a diff.
+   .bb-code__sign           The + or − at the start of a diff line. Not selected on copy.
+   .bb-code__mark           A numbered badge at the end of a line, explained in the notes.
+   .bb-code__notes          The list under the frame that explains the badges, on an `<ol>`. It numbers itself.
+   .bb-code__prompt         The `$` of a shell session. Not selected on copy.
+   .bb-code__out            On a line: output, muted.
+   .bb-code__source         A caption line under the block that credits the code.
+   data-hl="3,5-7"          On the figure or the `<code>`: the lines `highlightBlocks()` marks.
+   data-bb-copy             On a button in the bar: `copyButtons()` makes it copy the code. Start it `hidden`.
+   --bb-start               On a numbered block: the number before the first line, so 8 starts at line 9. Default 0.
+*/
 .bb-code { margin: 0; min-width: 0; }
 .bb-code__title { margin: 0 0 var(--space-2); font: var(--text-h3); color: var(--ink); }
 .bb-code__frame { background: var(--surface-sunken); border-radius: var(--radius-md); border: 1px solid var(--line); overflow: hidden; }
@@ -76,6 +98,14 @@
 }
 
 /* ---------- Hand-tagged tokens ---------- */
+/* @doc tk
+   .tk-kw                   A keyword.
+   .tk-str                  A string.
+   .tk-num                  A number, a literal such as true, a constant.
+   .tk-com                  A comment.
+   .tk-fn                   A function name, an attribute, a JSON key, a CSS property.
+   .tk-type                 A type, a class, a tag, a built-in.
+*/
 .tk-kw { color: var(--code-keyword); font-weight: 600; }
 .tk-str { color: var(--code-string); }
 .tk-num { color: var(--code-number); }

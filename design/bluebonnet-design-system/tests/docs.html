@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check the documentation pages</title>
+<link rel="stylesheet" href="../dist/1.2/bluebonnet.css">
+<body style="max-width:70rem;margin:0 auto;padding:var(--space-5)">
+<h1>Check the documentation pages</h1>
+<p>Opens each page in a frame at phone and desktop width and lists script errors, sideways overflow, repeated ids, empty examples, missing alternative text and dead links. Serve the repo and open <code>tests/docs.html?p=components/table</code> for one page or a prefix, <code>?w=375</code> for one width, or no query for everything. The results are also in <code>window.results</code>.</p>
+<p id="status" role="status">Starting…</p>
+<div class="bb-table-wrap"><table class="bb-table bb-table--compact"><thead><tr><th>Page</th><th>Width</th><th>Problem</th></tr></thead><tbody id="out"></tbody></table></div>
+<iframe id="frame" title="Page being checked" style="border:var(--rule-hair);width:1280px;height:900px;transform-origin:0 0;transform:scale(.5)"></iframe>
+<script src="../docs/nav-data.js"></script>
+<script type="module">
+const q = new URLSearchParams(location.search), want = (q.get("p") || "").split(",").filter(Boolean);
+const widths = (q.get("w") || "375,1280").split(",").map(Number), D = window.BB_DOCS;
+const ids = D.sections.flatMap((s) => [...(s.groups.length ? [s.id + "/index"] : [s.id + "/index"]), ...s.groups.flatMap((g) => g.pages.map((p) => p[0]))])
+  .filter((id) => !want.length || want.some((w) => id.startsWith(w)));
+const url = (id) => id === D.home ? "../index.html" : `../docs/${id}.html`;
+const frame = document.getElementById("frame"), out = document.getElementById("out"), status = document.getElementById("status");
+const results = window.results = [], checked = new Map();
+const add = (page, width, problem) => {
+  results.push({ page, width, problem });
+  const tr = out.insertRow();
+  [page, width, problem].forEach((v) => { tr.insertCell().textContent = v; });
+};
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function check(id, width) {
+  const errors = [];
+  frame.style.width = width + "px";
+  // Fetch past the cache first, so an edited script or stylesheet is the one that runs.
+  const loaded = new Promise((r) => { frame.onload = r; });
+  frame.src = url(id) + "?check=" + Date.now();
+  const hook = setInterval(() => {
+    const w = frame.contentWindow;
+    if (!w || w.__hooked || !w.location.href.includes("check=")) return;
+    w.__hooked = true;
+    w.addEventListener("error", (e) => errors.push(e.message ? `script error: ${e.message}` : `failed to load ${e.target.src || e.target.href}`), true);
+    w.addEventListener("unhandledrejection", (e) => errors.push(`unhandled rejection: ${e.reason?.message || e.reason}`));
+    const ce = w.console.error; w.console.error = (...a) => { errors.push("console.error: " + a.join(" ").slice(0, 300)); ce.apply(w.console, a); };
+  }, 1);
+  await Promise.race([loaded, wait(15000)]);
+  await wait(+q.get("wait") || 900);
+  clearInterval(hook);
+  const doc = frame.contentDocument, page = doc.documentElement;
+  [...new Set(errors)].forEach((e) => add(id, width, e));
+  if (page.scrollWidth > width + 1) {
+    const wide = [...doc.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().right > width + 1 && !e.closest("svg *") && ![...(function* () { for (let p = e.parentElement; p; p = p.parentElement) yield p; })()].some((p) => /auto|scroll|hidden|clip/.test(doc.defaultView.getComputedStyle(p).overflowX)));
+    add(id, width, `page scrolls sideways (${page.scrollWidth}px): ${wide.slice(0, 3).map((e) => e.tagName.toLowerCase() + (e.className ? "." + String(e.className.baseVal ?? e.className).split(" ")[0] : "")).join(", ")}`);
+  }
+  if (width !== widths[0]) return;
+  const seen = {};
+  doc.querySelectorAll("[id]").forEach((e) => { seen[e.id] = (seen[e.id] || 0) + 1; });
+  Object.entries(seen).filter(([, n]) => n > 1).forEach(([k, n]) => add(id, width, `id "${k}" appears ${n} times`));
+  doc.querySelectorAll(".demo__stage").forEach((e, i) => { if (e.getBoundingClientRect().height < 24) add(id, width, `example ${i + 1} is empty`); });
+  doc.querySelectorAll("main img:not([alt])").forEach((e) => add(id, width, `image without alt: ${e.getAttribute("src")}`));
+  doc.querySelectorAll("main :is(button, a[href])").forEach((e) => { if (!e.closest("[inert]") && !e.hidden && !(e.textContent.trim() || e.getAttribute("aria-label") || e.title || e.querySelector("[alt]:not([alt=''])"))) add(id, width, `no accessible name: ${e.outerHTML.slice(0, 90)}`); });
+  for (const a of doc.querySelectorAll("a[href]")) {
+    const u = new URL(a.href);
+    if (u.origin !== location.origin || a.getAttribute("href") === "#") continue;
+    const path = u.pathname;
+    if (!checked.has(path)) checked.set(path, fetch(path).then(async (r) => ({ ok: r.ok, text: r.ok && /html/.test(r.headers.get("content-type")) && path.includes("bluebonnet-design-system") ? await r.text() : "" }), () => ({ ok: false, text: "" })));
+    const r = await checked.get(path);
+    if (!r.ok) { if (!/\/(prompt|README)\.html$/.test(path)) add(id, width, `dead link: ${a.getAttribute("href")}`); }
+    else if (u.hash && r.text && u.pathname !== doc.location.pathname && !r.text.includes(`id="${decodeURIComponent(u.hash.slice(1))}"`)) add(id, width, `link to a missing #id: ${a.getAttribute("href")}`);
+    else if (u.hash && u.pathname === doc.location.pathname && !doc.getElementById(decodeURIComponent(u.hash.slice(1)))) add(id, width, `link to a missing #id: ${u.hash}`);
+  }
+}
+// Refresh what every page shares, so a check never runs yesterday's copy.
+const mods = ["report", "marks", "charts", "map", "tiles", "canvas", "3d", "code", "theme"].map((m) => `../dist/1.2/bluebonnet-${m}.js`);
+await Promise.all([...mods, "../dist/1.2/bluebonnet.js", "../dist/1.2/bluebonnet.css", "../dist/1.2/bluebonnet-tokens.css", "../dist/1.2/bluebonnet-code.css", "../docs/site.js", "../docs/nav.js", "../docs/site.css"]
+  .flatMap((u) => [u, u + `?v=${D.release}`]).map((u) => fetch(u, { cache: "reload" }).catch(() => {})));
+let n = 0;
+for (const id of ids) for (const w of widths) { status.textContent = `${++n} of ${ids.length * widths.length}: ${id} at ${w}px`; await check(id, w); }
+status.textContent = `Done: ${ids.length} pages, ${results.length} problems.`;
+window.done = true;
+</script>
+</html>
