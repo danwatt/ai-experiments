@@ -113,15 +113,17 @@
   $("#net").addEventListener("change", (e) => { state.net = e.target.checked; render(); });
   function setHash() { try { history.replaceState(null, "", "#s=" + state.ab); } catch (e) {} }
 
+  // pressed state for a group of toggle buttons
+  const press = (q, on) => document.querySelectorAll(q).forEach((b) => b.setAttribute("aria-pressed", String(on(b))));
   const outputs = {};
   for (const [box, list] of Object.entries(FIELDS)) {
     const host = document.getElementById(box);
     for (const [k, label, def, min, max, stepv, unit, help] of list) {
       const d = document.createElement("div");
-      d.className = "field";
-      d.innerHTML = `<label for="p_${k}">${label}</label><output id="o_${k}"></output>
-        <input type="range" id="p_${k}" min="${min}" max="${max}" step="${stepv}" value="${def}">
-        ${help ? `<div class="h">${help}</div>` : ""}`;
+      d.className = "bb-field";
+      d.innerHTML = `<div class="field-h"><label class="bb-field__label" for="p_${k}">${label}</label><output id="o_${k}"></output></div>
+        <input type="range" class="bb-slider" id="p_${k}" min="${min}" max="${max}" step="${stepv}" value="${def}">
+        ${help ? `<p class="bb-field__hint">${help}</p>` : ""}`;
       host.appendChild(d);
       const inp = d.querySelector("input");
       outputs[k] = { inp, out: d.querySelector("output"), unit, stepv };
@@ -134,24 +136,15 @@
       const d = o.stepv < 0.1 ? 2 : o.stepv < 1 ? 1 : 0;
       o.out.textContent = `${nf(P[k], d)} ${o.unit}`;
     }
-    document.querySelectorAll("[data-ev]").forEach((b) => b.classList.toggle("on", +b.dataset.ev === P.kwh100));
+    press("[data-ev]", (b) => +b.dataset.ev === P.kwh100);
   }
   document.querySelectorAll("[data-ev]").forEach((b) => b.addEventListener("click", () => { P.kwh100 = +b.dataset.ev; render(); }));
   $("#reset").addEventListener("click", () => { Object.assign(P, DEFAULTS); render(); });
   document.querySelectorAll("[data-sort]").forEach((b) => b.addEventListener("click", () => {
     state.sort = b.dataset.sort;
-    document.querySelectorAll("[data-sort]").forEach((x) => x.classList.toggle("on", x === b));
+    press("[data-sort]", (x) => x === b);
     renderStates();
   }));
-
-  // theme
-  const root = document.documentElement;
-  try { const t = localStorage.getItem("acre-theme"); if (t) root.dataset.theme = t; } catch (e) {}
-  $("#theme").addEventListener("click", () => {
-    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    root.dataset.theme = dark ? "light" : "dark";
-    try { localStorage.setItem("acre-theme", root.dataset.theme); } catch (e) {}
-  });
 
   // ---------- render
   const ICONS = {
@@ -219,32 +212,33 @@
       ["blend", "Blended", `${nf(e10)} gal`, "of E10 at the terminal rack: 1 gallon ethanol per 10 gallons of gasoline blend."],
       ["pump", "Driven", `${sig(m.cornMiles)} mi`, `Ethanol's share of the miles at ${nf(P.mpg, 1)} mpg, ${nf(m.btuMile)} BTU a mile${state.net ? ", net of fossil inputs" : ""}.`],
     ];
-    $("#cornFlow").innerHTML = steps.map(([ic, t, v, d]) => `<li><div class="ic">${ICONS[ic]}</div><div class="t">${t}</div><div class="v">${v}</div><div class="d">${d}</div></li>`).join("");
+    $("#cornFlow").innerHTML = steps.map(([ic, t, v, d]) => `<li class="bb-stat"><div class="ic">${ICONS[ic]}</div><p class="bb-stat__label">${t}</p><p class="bb-stat__value">${v}</p><p class="bb-stat__note">${d}</p></li>`).join("");
 
     // bushel breakdown (lb per bushel)
     const ethLb = P.galBu * 6.58;
     const parts = [
       ["Ethanol", ethLb, "var(--corn)"],
-      ["Distillers grains (feed)", 15.5, "color-mix(in srgb, var(--corn) 55%, var(--bg))"],
+      ["Distillers grains (feed)", 15.5, "var(--corn-2)"],
       ["CO₂ from fermentation", 17.0, "var(--loss)"],
-      ["Distillers corn oil", 0.8, "color-mix(in srgb, var(--corn) 30%, var(--ink))"],
+      ["Distillers corn oil", 0.8, "var(--corn-deep)"],
     ];
     const rest = Math.max(0, 56 - parts.reduce((a, p) => a + p[1], 0));
-    parts.push(["Water and other losses", rest, "color-mix(in srgb, var(--loss) 45%, var(--bg))"]);
+    parts.push(["Water and other losses", rest, "var(--loss-2)"]);
     stack($("#bushel"), $("#bushelLegend"), parts, (v) => `${nf(v, 1)} lb`, 56);
 
     const exp = ETH_2025.exported / ETH_2025.made;
     const dom = 1 - exp;
     const d = [
       ["Blended into U.S. gasoline", dom * m.gal, "var(--corn)"],
-      ["Exported (Canada, EU, Asia…)", exp * m.gal, "color-mix(in srgb, var(--corn) 45%, var(--bg))"],
+      ["Exported (Canada, EU, Asia…)", exp * m.gal, "var(--corn-2)"],
     ];
     stack($("#dist"), $("#distLegend"), d, (v, t) => `${nf(v)} gal · ${pct(v / t)}`, m.gal);
   }
 
+  const keyRow = (c, n, v) => `<div><dt><i class="bb-dot bb-dot--square" style="--bb-swatch:${c}"></i><span>${n}</span></dt><dd>${v}</dd></div>`;
   function stack(barEl, legEl, parts, fmt, total) {
-    barEl.innerHTML = parts.map(([n, v, c]) => `<div title="${n}" style="flex:${v};background:${c}"></div>`).join("");
-    legEl.innerHTML = parts.map(([n, v, c]) => `<li><i style="background:${c}"></i><span>${n}</span><b>${fmt(v, total)}</b></li>`).join("");
+    barEl.innerHTML = parts.map(([n, v, c]) => `<span title="${n}" style="--v:${v / total};--bb-swatch:${c}"></span>`).join("");
+    legEl.innerHTML = parts.map(([n, v, c]) => keyRow(c, n, fmt(v, total))).join("");
   }
 
   function renderSun(s, m) {
@@ -254,12 +248,14 @@
       `A ${state.mount === "trk" ? "tracking" : "fixed-tilt"} plant fits ${nf(m.dens * 1000)} kW of panels, covering about ${pct(Math.min(1, cover))} of the ground; the rest is row spacing, roads and setback. ` +
       `Each kW makes ${nf(m.yld)} kWh a year${s.pvw ? " (PVWatts at this location)" : " (fit to PVWatts)"}, so the acre sends ${mwh(m.acKwh)} to the grid: ${pct(m.acKwh / m.sunKwh)} of the sunlight that lands on it.`;
     const base = m.acKwh;
-    let h = `<div class="wf head"><div class="n">Electricity leaving the plant<small>AC, first year</small></div><div class="bar"><span class="keep" style="width:100%"></span></div><div class="val">${mwh(base)}</div></div>`;
+    // a row is a bar as long as what arrives at the step, split into what is kept and what is lost
+    const row = (cls, name, note, v, parts, val) => `<li class="${cls}"><span class="bb-bars__label">${name}<small class="bb-subline">${note}</small></span><span class="bb-bars__track">${parts ? `<span class="bb-bars__bar" style="--v:${v}">${parts}</span>` : ""}</span><span class="bb-bars__value">${val}</span></li>`;
+    let h = row("first", "Electricity leaving the plant", "AC, first year", 1, `<i style="--v:1;--bb-swatch:var(--sun-soft)"></i>`, mwh(base));
     for (const st of m.steps) {
-      const kw = (st.after / base) * 100, lw = ((st.before - st.after) / base) * 100;
-      h += `<div class="wf"><div class="n">${st.name}<small>${st.note}</small></div><div class="bar"><span class="keep" style="width:${kw}%"></span><span class="lost" style="left:${kw}%;width:${lw}%"></span></div><div class="val">${mwh(st.after)}<small>−${mwh(st.before - st.after)}</small></div></div>`;
+      const kept = st.before ? st.after / st.before : 0;
+      h += row("", st.name, st.note, st.before / base, `<i style="--v:${kept};--bb-swatch:var(--sun)"></i><i class="lost" style="--v:${1 - kept}"></i>`, `${mwh(st.after)}<small class="bb-subline bb-neg">−${mwh(st.before - st.after)}</small>`);
     }
-    h += `<div class="wf result"><div class="n">Miles driven<small>${mwh(m.wallKwh)} at the wall ÷ ${P.kwh100} kWh per 100 mi${P.chg !== 88 ? `, scaled for ${P.chg}% charging` : ""}</small></div><div class="bar"></div><div class="val">${sig(m.sunMiles)} mi</div></div>`;
+    h += row("result", "Miles driven", `${mwh(m.wallKwh)} at the wall ÷ ${P.kwh100} kWh per 100 mi${P.chg !== 88 ? `, scaled for ${P.chg}% charging` : ""}`, 0, "", `${sig(m.sunMiles)} mi`);
     $("#waterfall").innerHTML = h;
   }
 
@@ -384,9 +380,9 @@
     const S = 552, pad = 4, W = S + pad * 2 + 150, H = S + pad * 2;
     const side = (a) => S * Math.sqrt(a / NAT.crops);
     const sq = [
-      ["All principal crops", NAT.crops, "color-mix(in srgb, var(--line) 60%, transparent)", "var(--muted)"],
-      ["Corn", NAT.corn, "color-mix(in srgb, var(--corn) 22%, var(--surface))", "var(--corn)"],
-      ["Corn for ethanol", ethAcres, "color-mix(in srgb, var(--corn) 55%, var(--surface))", "var(--corn)"],
+      ["All principal crops", NAT.crops, "var(--land)", "var(--ink-muted)"],
+      ["Corn", NAT.corn, "var(--corn-3)", "var(--corn)"],
+      ["Corn for ethanol", ethAcres, "var(--corn-2)", "var(--corn)"],
       ["…net of feed returned", netEth, "var(--corn)", "var(--corn)"],
     ];
     let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Nested squares sized by acreage: principal crops ${sig(NAT.crops)} acres, corn ${sig(NAT.corn)}, corn for ethanol ${sig(ethAcres)}, solar ${sig(solarAcres)}">`;
@@ -397,44 +393,45 @@
     const labels = [[NAT.crops, "All principal crops planted", NAT.crops], [NAT.corn, "Corn", NAT.corn]];
     labels.forEach(([a, n, v]) => {
       const d = side(a);
-      h += `<text x="${pad + d - 8}" y="${pad + S - d + 18}" text-anchor="end">${n}<tspan class="v" x="${pad + d - 8}" dy="14">${nf(v / 1e6, 1)}M acres</tspan></text>`;
+      h += `<text x="${pad + d - 8}" y="${pad + S - d + 3}" dy="1em" text-anchor="end">${n}<tspan class="v" x="${pad + d - 8}" dy="1.1em">${nf(v / 1e6, 1)}M acres</tspan></text>`;
     });
     const dn = side(netEth);
-    h += `<text x="${pad + 10}" y="${pad + S - dn + 20}" style="fill:var(--surface)">Corn for ethanol<tspan x="${pad + 10}" dy="17" style="font:400 13px var(--mono);fill:var(--surface)">${nf(ethAcres / 1e6, 1)}M acres</tspan><tspan x="${pad + 10}" dy="16" style="font:400 13px var(--mono);fill:var(--surface)">${nf(netEth / 1e6, 1)}M net of feed</tspan></text>`;
+    h += `<g class="bb-on-swatch key-only" style="--bb-swatch:var(--corn)"><text class="on" x="${pad + 10}" y="${pad + S - dn + 20}">Corn for ethanol<tspan class="v" x="${pad + 10}" dy="1.1em">${nf(ethAcres / 1e6, 1)}M acres</tspan><tspan class="v" x="${pad + 10}" dy="1.1em">${nf(netEth / 1e6, 1)}M net of feed</tspan></text></g>`;
     // solar square, placed to the right of the ethanol square
     const ds = side(solarAcres), de = side(ethAcres);
     const sx = pad + de + 26, sy = pad + S - ds;
     h += `<rect x="${sx}" y="${sy}" width="${Math.max(ds, 1)}" height="${Math.max(ds, 1)}" fill="var(--sun)" rx="1"/>`;
     h += `<line x1="${sx + ds / 2}" y1="${sy - 4}" x2="${sx + ds / 2}" y2="${sy - 40}" stroke="var(--sun)"/>`;
-    h += `<text x="${sx + ds / 2 + 6}" y="${sy - 30}">Utility-scale solar<tspan class="v" x="${sx + ds / 2 + 6}" dy="14">${nf(solarAcres / 1e6, 2)}M acres</tspan></text>`;
+    h += `<text class="key-only" x="${sx + ds / 2 + 6}" y="${sy - 30}">Utility-scale solar<tspan class="v" x="${sx + ds / 2 + 6}" dy="1.1em">${nf(solarAcres / 1e6, 2)}M acres</tspan></text>`;
     // rooftop solar, outside the land: panel area, dashed
     const dr = side(roofAcres), rx = pad + S + 24, ry = pad + S - dr;
-    h += `<rect x="${rx}" y="${ry}" width="${Math.max(dr, 1)}" height="${Math.max(dr, 1)}" fill="color-mix(in srgb, var(--sun) 25%, transparent)" stroke="var(--sun)" stroke-dasharray="2 2" rx="1"/>`;
+    h += `<rect x="${rx}" y="${ry}" width="${Math.max(dr, 1)}" height="${Math.max(dr, 1)}" fill="var(--sun-3)" stroke="var(--sun)" stroke-dasharray="2 2" rx="1"/>`;
     h += `<line x1="${rx + dr / 2}" y1="${ry - 4}" x2="${rx + dr / 2}" y2="${ry - 64}" stroke="var(--sun)" stroke-dasharray="2 2"/>`;
-    h += `<text x="${rx}" y="${ry - 124}">Rooftop solar<tspan class="v" x="${rx}" dy="16">${nf(roofAcres / 1e6, 2)}M acres</tspan><tspan class="v" x="${rx}" dy="16">of panels,</tspan><tspan class="v" x="${rx}" dy="16">on roofs</tspan></text>`;
+    h += `<text class="key-only" x="${rx}" y="${ry - 124}">Rooftop solar<tspan class="v" x="${rx}" dy="1.1em">${nf(roofAcres / 1e6, 2)}M acres</tspan><tspan class="v" x="${rx}" dy="1.1em">of panels,</tspan><tspan class="v" x="${rx}" dy="1.1em">on roofs</tspan></text>`;
     h += "</svg>";
     $("#natSquares").innerHTML = h;
     $("#natLegend").innerHTML = [
-      ["color-mix(in srgb, var(--line) 60%, transparent)", "All principal crops planted, 2025", NAT.crops],
-      ["color-mix(in srgb, var(--corn) 22%, var(--surface))", "Corn planted (grain and silage)", NAT.corn],
-      ["color-mix(in srgb, var(--corn) 55%, var(--surface))", `Corn for ethanol, ${pct(ethShare)} of the crop`, ethAcres],
+      ["var(--land)", "All principal crops planted, 2025", NAT.crops],
+      ["var(--corn-3)", "Corn planted (grain and silage)", NAT.corn],
+      ["var(--corn-2)", `Corn for ethanol, ${pct(ethShare)} of the crop`, ethAcres],
       ["var(--corn)", `Same, minus the ${pct(NAT.ddgsShare)} returned as cattle feed`, netEth],
       ["var(--sun)", `Utility-scale solar, ~${NAT.solarGWac} GWac × ${nf(P.acresMw, 1)} acres/MW`, solarAcres],
-      ["color-mix(in srgb, var(--sun) 25%, transparent)", `Rooftop solar panel area (on roofs, not cropland); a ground plant making the same ${NAT.roofTWh} TWh would need ${nf(roofLandEq / 1e6, 2)}M acres`, roofAcres],
-    ].map(([c, n, v]) => `<li><i style="background:${c}"></i><span>${n}</span><b>${nf(v / 1e6, v < 1e6 ? 2 : 1)}M</b></li>`).join("");
+      ["var(--sun-3)", `Rooftop solar panel area (on roofs, not cropland); a ground plant making the same ${NAT.roofTWh} TWh would need ${nf(roofLandEq / 1e6, 2)}M acres`, roofAcres],
+    ].map(([c, n, v]) => keyRow(c, n, `${nf(v / 1e6, v < 1e6 ? 2 : 1)}M`)).join("");
 
     const maxA = ethAcres, maxM = Math.max(ethMiles, solarMiles), maxD = Math.max(ethMiles / ethAcres, solarMiles / solarAcres);
-    const bar = (lab, v, max, col, txt) => `<div class="nb-row"><span>${lab}</span><div class="tr"><span style="width:${Math.max(0.4, (v / max) * 100)}%;background:${col}"></span></div><b>${txt}</b></div>`;
-    $("#natBars").innerHTML = `
-      <div class="nb"><div class="nb-h"><span>Corn ethanol</span><b>${nf(NAT.ethGal / 1e9, 1)}B gal</b></div>
-        ${bar("Land", ethAcres, maxA, "var(--corn)", nf(ethAcres / 1e6, 1) + "M ac")}
-        ${bar("Miles", ethMiles, maxM, "var(--corn)", nf(ethMiles / 1e9) + "B mi")}
-        ${bar("Per acre", ethMiles / ethAcres, maxD, "var(--corn)", sig(ethMiles / ethAcres) + " mi")}</div>
-      <div class="nb"><div class="nb-h"><span>Utility-scale solar</span><b>${NAT.solarTWh} TWh</b></div>
-        ${bar("Land", solarAcres, maxA, "var(--sun)", nf(solarAcres / 1e6, 2) + "M ac")}
-        ${bar("Miles", solarMiles, maxM, "var(--sun)", nf(solarMiles / 1e9) + "B mi")}
-        ${bar("Per acre", solarMiles / solarAcres, maxD, "var(--sun)", sig(solarMiles / solarAcres) + " mi")}</div>
-      <div class="nat-call">Solar farms use <b>${pct(solarAcres / ethAcres)}</b> as much land as ethanol corn (${nf(ethAcres / solarAcres)}× less) yet their 2025 output could drive <b>${nf(solarMiles / ethMiles, 1)}×</b> as many EV miles as all U.S. ethanol drove gasoline-car miles.</div>`;
+    const bar = (lab, v, max, col, txt) => `<li style="--v:${Math.max(0.004, v / max)}"><span class="bb-bars__label">${lab}</span><span class="bb-bars__bar" style="background:${col}"></span><span class="bb-bars__value">${txt}</span></li>`;
+    const group = (name, total, col, rows) => `<div class="nb-h"><span><i class="bb-dot" style="--bb-swatch:${col}"></i>${name}</span><b>${total}</b></div><ol class="bb-bars">${rows}</ol>`;
+    $("#natBars").innerHTML =
+      group("Corn ethanol", `${nf(NAT.ethGal / 1e9, 1)}B gal`, "var(--corn)",
+        bar("Land", ethAcres, maxA, "var(--corn)", nf(ethAcres / 1e6, 1) + "M ac") +
+        bar("Miles", ethMiles, maxM, "var(--corn)", nf(ethMiles / 1e9) + "B mi") +
+        bar("Per acre", ethMiles / ethAcres, maxD, "var(--corn)", sig(ethMiles / ethAcres) + " mi")) +
+      group("Utility-scale solar", `${NAT.solarTWh} TWh`, "var(--sun)",
+        bar("Land", solarAcres, maxA, "var(--sun)", nf(solarAcres / 1e6, 2) + "M ac") +
+        bar("Miles", solarMiles, maxM, "var(--sun)", nf(solarMiles / 1e9) + "B mi") +
+        bar("Per acre", solarMiles / solarAcres, maxD, "var(--sun)", sig(solarMiles / solarAcres) + " mi")) +
+      `<div class="bb-alert--plain bb-alert--paintbrush">Solar farms use <b>${pct(solarAcres / ethAcres)}</b> as much land as ethanol corn (${nf(ethAcres / solarAcres)}× less) yet their 2025 output could drive <b>${nf(solarMiles / ethMiles, 1)}×</b> as many EV miles as all U.S. ethanol drove gasoline-car miles.</div>`;
     $("#natNotes").textContent =
       `Corn acreage and production: NASS 2025. Ethanol share: 5.6 billion of 17.0 billion bushels (USDA WASDE 2025/26 projection) applied to planted acres; exported ethanol is included. ` +
       `Solar capacity is estimated (about 122 GWac at the end of 2024 plus 27.7 GW built in 2025) and its land uses the slider; rooftop solar's square is the panel area, from EIA's 93 TWh of small-scale generation at about 1,250 kWh per kW and 20%-efficient panels; it sits on existing roofs and is left out of the miles. ` +
@@ -445,9 +442,8 @@
   // ---------- sankeys
   const GRAIN_KWH_BU = (56 * 0.845 * 0.45359 * 16.6) / 3.6; // dry matter x ~16.6 MJ/kg LHV, ~99 kWh/bu
   const C = {
-    corn: "var(--corn)", co: "color-mix(in srgb, var(--corn) 50%, var(--bg))", fossil: "#8a7f6c",
-    sun: "var(--sun)", stor: "color-mix(in srgb, var(--sun) 55%, var(--bg))", loss: "var(--loss)",
-    cw: "color-mix(in srgb, var(--corn) 60%, var(--ink))", sw: "color-mix(in srgb, var(--sun) 60%, var(--ink))",
+    corn: "var(--corn)", co: "var(--corn-2)", cw: "var(--corn-deep)", fossil: "var(--fossil)",
+    sun: "var(--sun)", stor: "var(--sun-2)", sw: "var(--sun-deep)", loss: "var(--loss)",
   };
 
   function cornGraph(m) {
@@ -519,7 +515,7 @@
   }
 
   function drawSankey(el, g) {
-    if (!window.d3 || !d3.sankey) { el.innerHTML = '<p class="note">Sankey library did not load.</p>'; return; }
+    if (!window.d3 || !d3.sankey) { el.innerHTML = '<p class="bb-empty">Sankey library did not load.</p>'; return; }
     const W = Math.max(640, el.clientWidth || 900), labelW = W < 760 ? 150 : 190;
     const ncol = g.cols.length;
     const H = 360, top = 22;
@@ -534,16 +530,16 @@
     let h = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Sankey diagram of energy flows">`;
     const colX = {};
     N.forEach((n) => (colX[n.col] = n.x0));
-    g.cols.forEach((c, i) => { if (colX[i] != null) h += `<text class="col-h" x="${colX[i]}" y="11">${c}</text>`; });
+    g.cols.forEach((c, i) => { if (colX[i] != null) h += `<text class="col-h bb-axis" x="${colX[i]}" y="11">${c}</text>`; });
     for (const l of L) {
-      h += `<path class="lnk" d="${path(l)}" stroke="${l.c}" stroke-width="${Math.max(1, l.width)}"><title>${l.source.name} → ${l.target.name}: ${fmt(l.value)} (${pct(l.value / g.ref)})</title></path>`;
+      h += `<path class="bb-sankey__link" d="${path(l)}" stroke="${l.c}" stroke-width="${Math.max(1, l.width)}"><title>${l.source.name} → ${l.target.name}: ${fmt(l.value)} (${pct(l.value / g.ref)})</title></path>`;
     }
     for (const n of N) {
       const hgt = Math.max(1, n.y1 - n.y0);
       const v = Math.max(n.value, 0);
       const ty = Math.min(H - 16, Math.max(top + 10, (n.y0 + n.y1) / 2 - 3));
-      h += `<g class="nd"><rect x="${n.x0}" y="${n.y0}" width="${n.x1 - n.x0}" height="${hgt}" fill="${n.c}" rx="2"><title>${n.name}: ${fmt(v)}</title></rect>`;
-      h += `<text x="${n.x1 + 6}" y="${ty}">${n.name}<tspan class="v" x="${n.x1 + 6}" dy="14">${fmt(v)} · ${pct(v / g.ref)}</tspan></text></g>`;
+      h += `<g><rect x="${n.x0}" y="${n.y0}" width="${n.x1 - n.x0}" height="${hgt}" fill="${n.c}" rx="2"><title>${n.name}: ${fmt(v)}</title></rect>`;
+      h += `<text class="bb-sankey__label" x="${n.x1 + 6}" y="${ty}">${n.name}<tspan class="bb-sankey__value" x="${n.x1 + 6}" dy="14">${fmt(v)} · ${pct(v / g.ref)}</tspan></text></g>`;
     }
     el.innerHTML = h + "</svg>";
   }
@@ -568,20 +564,15 @@
     const lo = minV / 1.35, hi = maxV * 1.35;
     const ticks = [1e3, 2e3, 5e3, 1e4, 2e4, 5e4, 1e5, 2e5, 5e5, 1e6, 2e6, 5e6, 1e7].filter((v) => v >= lo && v <= hi);
     const el = $("#states");
-    const W = Math.max(160, Math.round(el.clientWidth - (innerWidth <= 720 ? 168 : 220)));
-    const x = (v) => 6 + ((Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) * (W - 12);
+    const at = (v) => (Math.log10(v) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo)); // 0 to 1 along the track
     const tl = (v) => (v >= 1e6 ? v / 1e6 + "M" : v / 1e3 + "k");
-    let h = `<div class="hd">State · miles</div><div class="hd"><svg viewBox="0 0 ${W} 16" class="st-axis" style="width:100%;height:auto">`;
-    for (const v of ticks) h += `<text x="${x(v)}" y="11" text-anchor="middle">${tl(v)}</text>`;
-    h += `</svg></div><div class="hd r">×</div>`;
+    const grid = ticks.map((v) => `<i class="bb-bars__grid" style="--at:${at(v)}"></i>`).join("");
+    let h = `<li class="bb-bars__axis"><span>State · miles</span><span class="bb-bars__ticks">${ticks.map((v) => `<span style="--at:${at(v)}">${tl(v)}</span>`).join("")}</span><span class="bb-bars__value">×</span></li>`;
     for (const r of rows) {
-      const grid = ticks.map((v) => `<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="16" stroke="var(--line)"/>`);
-      h += `<div class="st${r.s.ab === state.ab ? " sel" : ""}" data-ab="${r.s.ab}" title="${r.s.name}: corn ${sig(r.c)} mi, solar ${sig(r.u)} mi">
-        <div class="nm">${r.s.name}</div>
-        <div><svg viewBox="0 0 ${W} 16">${grid.join("")}
-          <line x1="${x(r.c)}" x2="${x(r.u)}" y1="8" y2="8" stroke="var(--line)" stroke-width="3"/>
-          <circle cx="${x(r.c)}" cy="8" r="5" fill="var(--corn)"/><circle cx="${x(r.u)}" cy="8" r="5" fill="var(--sun)"/></svg></div>
-        <div class="rt">${nf(r.r)}</div></div>`;
+      h += `<li class="st${r.s.ab === state.ab ? " is-focus" : ""}" data-ab="${r.s.ab}" title="${r.s.name}: corn ${sig(r.c)} mi, solar ${sig(r.u)} mi">
+        <button type="button" class="bb-bars__label">${r.s.name}</button>
+        <span class="bb-bars__track" style="--from:${at(r.c)};--to:${at(r.u)}">${grid}<i class="bb-bars__link"></i><i class="bb-bars__to" style="--to:${at(r.c)};--bb-swatch:var(--corn)"></i><i class="bb-bars__to" style="--bb-swatch:var(--sun)"></i></span>
+        <span class="bb-bars__value">${nf(r.r)}</span></li>`;
     }
     el.innerHTML = h;
     el.querySelectorAll(".st").forEach((d) => d.addEventListener("click", () => {
@@ -605,7 +596,7 @@
   evSel.addEventListener("change", () => evSelect(evSel.value));
   document.querySelectorAll("[data-fleet]").forEach((b) => b.addEventListener("click", () => {
     evS.fleet = b.dataset.fleet;
-    document.querySelectorAll("[data-fleet]").forEach((x) => x.classList.toggle("on", x === b));
+    press("[data-fleet]", (x) => x === b);
     renderEV();
   }));
   $("#evUS").addEventListener("click", () => { evS.us = evS.k > 1.05; if (G) evZoom(true); });
@@ -629,10 +620,10 @@
 
   async function evInit() {
     const host = $("#evMap");
-    if (!window.d3 || !window.topojson || !EV.length) { host.innerHTML = '<p class="note">Map libraries did not load.</p>'; return; }
+    if (!window.d3 || !window.topojson || !EV.length) { host.innerHTML = '<p class="bb-empty">Map libraries did not load.</p>'; return; }
     let us;
     try { us = await (await fetch("https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json")).json(); }
-    catch (e) { host.innerHTML = '<p class="note">Could not load state outlines.</p>'; return; }
+    catch (e) { host.innerHTML = '<p class="bb-empty">Could not load state outlines.</p>'; return; }
     const fc = topojson.feature(us, us.objects.states);
     const want = new Set(EV.map((e) => e.fips));
     fc.features = fc.features.filter((f) => want.has(f.id));
@@ -643,15 +634,17 @@
     host.innerHTML = "";
     const svg = mk("svg", { viewBox: `0 0 ${MW} ${MH}`, class: "ev-svg", role: "img", "aria-label": "Map of U.S. states" }, host);
     const zg = mk("g", {}, svg);
-    const gStates = mk("g", { class: "ev-states" }, zg);
+    const gStates = mk("g", { class: "ev-states bb-map__areas bb-map__areas--interactive" }, zg);
     const gSun = mk("g", { class: "ev-sun" }, zg); // sunlight overlay, between state fills and roads
-    const gRoads = mk("g", { class: "ev-roads" }, zg);
+    const gRoads = mk("g", { class: "ev-roads bb-map__roads" }, zg);
     // Alaska and Hawaii are insets: their roads get their own group so a zoomed view can hide them
     const inset = (l) => l[0][0] < -129;
-    const gRoadsX = mk("g", { class: "ev-roads inset" }, zg);
-    for (const [cls, lines] of Object.entries(BASEMAP.roads)) {
-      mk("path", { class: cls, d: path({ type: "MultiLineString", coordinates: lines.filter((l) => !inset(l)) }) || "" }, gRoads);
-      mk("path", { class: cls, d: path({ type: "MultiLineString", coordinates: lines.filter(inset) }) || "" }, gRoadsX);
+    const gRoadsX = mk("g", { class: "ev-roads bb-map__roads" }, zg);
+    // each road is drawn twice, casing then line; all the casings go first so crossings stay clean
+    for (const part of ["casing", "road"]) for (const [cls, lines] of Object.entries(BASEMAP.roads)) {
+      const c = `bb-map__${part}${cls === "i" ? ` bb-map__${part}--i` : ""}`;
+      mk("path", { class: c, d: path({ type: "MultiLineString", coordinates: lines.filter((l) => !inset(l)) }) || "" }, gRoads);
+      mk("path", { class: c, d: path({ type: "MultiLineString", coordinates: lines.filter(inset) }) || "" }, gRoadsX);
     }
     const selOutline = mk("path", { class: "ev-selline" }, zg);
     const gCities = mk("g", { class: "ev-cities" }, zg);
@@ -678,7 +671,7 @@
     // zoom and pan: pinch, Ctrl/⌘ + scroll, drag the background, or the buttons
     const ctl = document.createElement("div");
     ctl.className = "ev-zoom";
-    ctl.innerHTML = '<button type="button" aria-label="Zoom in">+</button><button type="button" aria-label="Zoom out">−</button>';
+    ctl.innerHTML = '<button type="button" class="bb-btn bb-btn--secondary bb-btn--icon bb-btn--sm" aria-label="Zoom in">+</button><button type="button" class="bb-btn bb-btn--secondary bb-btn--icon bb-btn--sm" aria-label="Zoom out">−</button>';
     host.appendChild(ctl);
     const hint = document.createElement("div");
     hint.className = "ev-wheelhint";
@@ -837,7 +830,7 @@
     let n = 0;
     for (const { c } of cand) {
       if (n >= (zoomed ? 16 : 14)) break;
-      const w = c.name.length * fs * 0.56;
+      const w = c.name.length * fs * 0.5;
       const left = c.x + r * 2 + w > vx1 - 4 * u;
       const bx0 = left ? c.x - r * 2 - w : c.x - r, bx1 = left ? c.x + r : c.x + r * 2 + w;
       const bb = [bx0, c.y - fs * 0.7, bx1, c.y + fs * 0.5];
@@ -909,25 +902,25 @@
     let cornTxt = "";
     if (corn) {
       const cm = model(corn);
-      cornTxt = `<div class="ev-corn">The same ${sig(c.acres)} acres in ${e.name} corn ethanol would drive <b>${pct((c.acres * cm.cornMiles) / c.miles)}</b> of those miles in gasoline cars.</div>`;
+      cornTxt = `<div class="bb-alert--plain">The same ${sig(c.acres)} acres in ${e.name} corn ethanol would drive <b>${pct((c.acres * cm.cornMiles) / c.miles)}</b> of those miles in gasoline cars.</div>`;
     }
     const all = evS.fleet === "all";
     const extrap = e.src === "extrap" ? ` Solar yield here is extrapolated below the irradiance range the model was calibrated on, so treat it as approximate.` : "";
     $("#evSide").innerHTML = `
       <h3>${e.name}</h3>
-      <div class="big ev-big">${sqMi >= 100 ? nf(sqMi) : nf(sqMi, 1)}<span> sq mi</span></div>
+      <div class="big">${sqMi >= 100 ? nf(sqMi) : nf(sqMi, 1)}<span class="bb-stat__unit"> sq mi</span></div>
       <div class="unit">of solar farm, a square <b>${nf(sideMi, sideMi < 10 ? 1 : 0)} miles</b> on a side</div>
-      ${share != null ? `<div class="ev-share"><div class="tr"><span style="width:${Math.max(0.6, Math.min(100, share * 100))}%"></span></div><b>${share >= 1e-4 ? pct(share) : nf(share * 100, 3) + "%"}</b> of ${e.name}'s area</div>` : ""}
-      <dl class="ev-dl">
-        <dt>Miles driven, 2024</dt><dd>${nf(e.vmt / 1e3, 1)}B</dd>
-        <dt>${all ? "All vehicles counted" : "Cars, SUVs, pickups"}</dt><dd>${nf(c.miles / 1e9, 1)}B mi${all ? "" : ` (${pct(e.ld / e.vmt)})`}</dd>
-        <dt>Electricity at the plug</dt><dd>${nf(twh, twh < 10 ? 2 : 1)} TWh</dd>
-        <dt>Solar panels needed</dt><dd>${nf(c.mwdc / 1000, c.mwdc < 1e4 ? 2 : 1)} GWdc</dd>
-        <dt>Land</dt><dd>${sig(c.acres)} acres</dd>
-        <dt>Registered vehicles</dt><dd>${sig(e.reg)}</dd>
-        <dt>Land per vehicle</dt><dd>${nf(perVeh)} sq ft</dd>
+      ${share != null ? `<div class="bb-sharebar bb-sharebar--thin"><span style="--v:${Math.max(0.006, Math.min(1, share))};--bb-swatch:var(--sun)"></span></div><div class="bb-sharebar__labels"><b>${share >= 1e-4 ? pct(share) : nf(share * 100, 3) + "%"}</b> <span>of ${e.name}'s area</span></div>` : ""}
+      <dl class="bb-kv bb-kv--ruled">
+        <div><dt>Miles driven, 2024</dt><dd>${nf(e.vmt / 1e3, 1)}B</dd></div>
+        <div><dt>${all ? "All vehicles counted" : "Cars, SUVs, pickups"}</dt><dd>${nf(c.miles / 1e9, 1)}B mi${all ? "" : ` (${pct(e.ld / e.vmt)})`}</dd></div>
+        <div><dt>Electricity at the plug</dt><dd>${nf(twh, twh < 10 ? 2 : 1)} TWh</dd></div>
+        <div><dt>Solar panels needed</dt><dd>${nf(c.mwdc / 1000, c.mwdc < 1e4 ? 2 : 1)} GWdc</dd></div>
+        <div><dt>Land</dt><dd>${sig(c.acres)} acres</dd></div>
+        <div><dt>Registered vehicles</dt><dd>${sig(e.reg)}</dd></div>
+        <div><dt>Land per vehicle</dt><dd>${nf(perVeh)} sq ft</dd></div>
       </dl>
-      <div class="ev-call">About <b>${nf(perVeh / PARKING_SQFT, 1)} parking spaces</b> of panels per registered vehicle${all ? ", trucks included" : ""}.</div>
+      <div class="bb-alert--plain bb-alert--paintbrush">About <b>${nf(perVeh / PARKING_SQFT, 1)} parking spaces</b> of panels per registered vehicle${all ? ", trucks included" : ""}.</div>
       ${cornTxt}`;
     $("#evNotes").textContent =
       `Miles are every vehicle-mile on public roads in the state (FHWA VM-2), so they include visitors and through traffic and miss residents' out-of-state driving. ` +
@@ -948,6 +941,7 @@
   const SUN = window.SUN_GRID;
   const sunS = { on: false, ready: false, grids: {}, url: null, job: 0 };
   const W2KWH = 24 / 1000; // average W/m2 (day and night) -> kWh/m2/day
+  // the map's own color scale, the same in both themes: cloudy gray-blue to desert red
   const SUN_STOPS = [[2.5, "#a9b9cd"], [3.3, "#dcdccb"], [4.0, "#f2d47c"], [4.7, "#f3ad44"], [5.3, "#e57c2e"], [5.9, "#c84d22"], [6.5, "#9c3119"]];
   const SUN_LUT = (() => {
     if (!SUN || !window.d3) return null;
@@ -987,11 +981,11 @@
     box.className = "ev-sunbox";
     const ticks = [3, 4, 5, 6];
     const lo = SUN_STOPS[0][0], hi = SUN_STOPS[SUN_STOPS.length - 1][0];
-    box.innerHTML = `<label><input type="checkbox" id="evSunOn"> Sunlight</label>
+    box.innerHTML = `<label class="bb-choice"><input type="checkbox" id="evSunOn"><span class="bb-choice__text"> Sunlight</span></label>
       <div class="ev-sunleg" hidden>
         <div class="bar" style="background:linear-gradient(90deg,${SUN_STOPS.map(([v, c]) => `${c} ${((v - lo) / (hi - lo)) * 100}%`).join(",")})"></div>
         <div class="tk">${ticks.map((t) => `<span style="left:${((t - lo) / (hi - lo)) * 100}%">${t}</span>`).join("")}</div>
-        <div class="u">kWh/m² per day, NSRDB 2005–15</div>
+        <div>kWh/m² per day, NSRDB 2005–15</div>
       </div>`;
     host.after(box);
     const cb = box.querySelector("input"), leg = box.querySelector(".ev-sunleg");
@@ -1006,7 +1000,7 @@
       const ll = G.proj.invert([m.x, m.y]);
       const w = ll && sunAt(ll[0], ll[1]);
       if (w == null) { tip.hidden = true; return; }
-      tip.innerHTML = `<b>${nf(w * W2KWH, 2)}</b> kWh/m²/day · ${nf(w * 8.766)} kWh/m²/yr<br>${evById[ev.target.dataset.ab].name}`;
+      tip.innerHTML = `<p class="bb-tip__title">${nf(w * W2KWH, 2)} kWh/m²/day · ${nf(w * 8.766)} kWh/m²/yr</p><p class="bb-tip__row">${evById[ev.target.dataset.ab].name}</p>`;
       tip.hidden = false;
       tip.style.left = Math.min(innerWidth - 270, ev.clientX + 14) + "px";
       tip.style.top = ev.clientY + 14 + "px";
@@ -1087,7 +1081,7 @@
       if (w != null) { t += w; n++; }
     }
     let el = side.querySelector(".ev-sunnote");
-    if (!el) { el = document.createElement("div"); el.className = "ev-sunnote"; side.appendChild(el); }
+    if (!el) { el = document.createElement("div"); el.className = "ev-sunnote bb-alert--plain bb-alert--neutral"; side.appendChild(el); }
     const html = n ? `Sunlight under the square: <b>${nf((t / n) * W2KWH, 2)} kWh/m²</b> a day (${nf((t / n) * 8.766)} a year), NSRDB 2005–15 average. Drag it to compare places; the acreage uses one solar yield for the whole state.`
       : "No NSRDB sunlight data here: the grid stops at 60°N.";
     if (el.innerHTML !== html) el.innerHTML = html;
