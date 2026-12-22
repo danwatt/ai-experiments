@@ -14,25 +14,6 @@ DIST = Path(__file__).resolve().parent.parent.parent.parent / "design" / "bluebo
 PALETTE = "capitol"
 SHEETS = ("bluebonnet.css", f"palettes/{PALETTE}.css")
 
-# Party colors belong to the data, not the palette. A party letter is a filled badge and links are always underlined,
-# so Republican red doesn't read as the palette's granite-red links.
-PARTY_CSS = """
-:root{--party-dem:light-dark(#3149a3,#5f80e0);--party-rep:light-dark(#bb3a20,#e36045)}
-"""
-
-# themeToggle() from bluebonnet-report.js, for pages opened from disk: browsers don't load modules over file://.
-_INLINE_TOGGLE = """
-document.querySelectorAll('[data-bb-theme-key]').forEach(function(seg){
-  seg.addEventListener('click',function(e){
-    var b=e.target.closest('button'); if(!b) return;
-    var v=b.dataset.value, root=document.documentElement;
-    if(v==='auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme',v);
-    seg.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
-    try{localStorage.setItem(seg.dataset.bbThemeKey,v)}catch(_){}
-  });
-});
-"""
-
 
 def _read(name: str) -> str:
     try:
@@ -50,25 +31,17 @@ def page_open(title: str, css: str, link: str | None = None) -> str:
         sheets = "".join(f"<style>{_read(s)}</style>" for s in SHEETS)
     return (f"<!doctype html><html lang=en data-palette={PALETTE}><head><meta charset=utf-8>"
             "<meta name=viewport content='width=device-width,initial-scale=1'>"
-            f"<title>{escape(title)}</title>{sheets}<style>{PARTY_CSS}{css}</style></head><body>")
+            f"<title>{escape(title)}</title>{sheets}<style>{css}</style></head><body>")
 
 
 def theme_switch(link: str | None = None) -> str:
-    """Auto / Light / Dark, drawn (and the saved choice applied) before the first paint."""
+    """Auto / Light / Dark, drawn (and the saved choice applied) before the first paint. The script needs nothing else."""
     if link:
         script = f'<script src="{escape(link)}/bluebonnet-theme.js"></script>'
     else:
-        script = "<script>" + _read("bluebonnet-theme.js").replace("</script", "<\\/script") + "</script>"
+        script = "<script>" + _read("bluebonnet-theme.js") + "</script>"
     return "<div class='bb-seg bb-head__tools' data-bb-theme-key=tx-lege-theme></div>" + script
 
 
-def page_close(js: str = "", link: str | None = None) -> str:
-    toggle = _INLINE_TOGGLE
-    module = ""
-    if link:
-        toggle = ""
-        module = (f'<script type=module>import {{themeToggle}} from "{escape(link)}/bluebonnet-report.js";'
-                  "document.querySelectorAll('[data-bb-theme-key]')"
-                  ".forEach(el=>themeToggle(el,{key:el.dataset.bbThemeKey}));</script>")
-    script = f"<script>{toggle}{js}</script>" if toggle or js else ""
-    return f"{script}{module}</body></html>"
+def page_close(js: str = "") -> str:
+    return (f"<script>{js}</script>" if js else "") + "</body></html>"

@@ -135,11 +135,9 @@ p{max-width:75ch}ul{max-width:none}summary{font:var(--text-data)}
 .bb-table-wrap .bb-table{min-width:var(--min,0)}
 .pass{color:var(--success);font-weight:600}.fail{color:var(--danger);font-weight:600}
 
-/* party: a filled badge for the letter, colored text for a member's name */
-.p-R{--party:var(--party-rep)}.p-D{--party:var(--party-dem)}
-.party{--bb-swatch:var(--party,var(--ink-muted));background:var(--bb-swatch);min-width:18px;justify-content:center;font-weight:700}
-.bb-table .party{margin-left:0}.split{white-space:nowrap}
-.names .p-R,.names .p-D{color:var(--party)}
+/* party: a filled badge for the letter, so Republican red doesn't read as the palette's granite-red links; colored text for a name */
+.party{min-width:18px;justify-content:center;margin-left:0}.split{white-space:nowrap}
+.names .p-R{color:var(--party-rep-text)}.names .p-D{color:var(--party-dem-text)}
 
 .timeline td{font:var(--text-data)}.timeline td:first-child{width:1%}.timeline td:last-child{white-space:nowrap}
 .timeline tr.is-muted td{font:var(--text-caption)}
@@ -184,7 +182,8 @@ def _party(m: dict) -> str:
 
 
 def _party_badge(p: str) -> str:
-    return f'<span class="bb-badge bb-badge--sm bb-on-swatch party p-{_e(p)}">{_e(p)}</span>'
+    tone = {"R": "rep bb-badge--solid", "D": "dem bb-badge--solid"}.get(p, "neutral")
+    return f'<span class="bb-badge bb-badge--sm bb-badge--{tone} party">{_e(p)}</span>'
 
 
 def _member_link(m: dict) -> str:
@@ -400,7 +399,7 @@ def render_html(rec: dict, bluebonnet: str | None = None) -> str:
             w(f"<p class=bb-muted>… {len(paras) - 600} more paragraphs in the <a href='{_e(s['journal_url'])}'>journal</a>.</p>")
         w(f"<p class=small><a href='{_e(s['journal_url'])}'>Full journal</a></p></details>")
 
-    w("</main>" + page_close(JS + DIFF_JS, bluebonnet))
+    w("</main>" + page_close(JS + DIFF_JS))
     return "\n".join(out)
 
 

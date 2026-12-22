@@ -41,9 +41,7 @@ body {
 .timebar.stuck .fuel-tag { display: inline; }
 #month-label { min-width: 4.25rem; font: var(--text-ui); font-weight: 600; color: var(--ink); text-align: right; }
 
-/* .bb-stat__value sets its own ink, over .bb-pos and .bb-neg */
-.bb-stat__value:is(.fuel, .bb-pos) { color: var(--brand); }
-.bb-stat__value.bb-neg { color: var(--danger); }
+.bb-stat__value.fuel { color: var(--brand); }
 .map-grid { --bb-split-main: 2.1fr; --bb-split-side: 1fr; }
 .two { --bb-split-min: 27.5rem; gap: var(--space-4); }
 

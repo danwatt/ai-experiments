@@ -7,24 +7,10 @@
 <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
 <link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/palettes/ballot.css">
 <style>
-/* Party colors belong to the data, so they stay the same in every palette. The -ink pair is for text: a little ink mixed
-   in keeps small numbers readable on both themes. Everything else on the page takes its color from the palette. */
-:root {
-  --party-dem: light-dark(#3149a3, #5f80e0);
-  --party-rep: light-dark(#bb3a20, #e36045);
-  --party-other: var(--chart-other);
-  --party-dem-ink: color-mix(in oklab, var(--party-dem) 80%, var(--ink));
-  --party-rep-ink: color-mix(in oklab, var(--party-rep) 80%, var(--ink));
-}
 html { scroll-behavior: smooth; }
 .bb-container { --bb-container: 1250px; }
-.dem, .bb-kv dd.dem, .bb-facts dd.dem { color: var(--party-dem-ink); }
-.rep, .bb-kv dd.rep, .bb-facts dd.rep { color: var(--party-rep-ink); }
-/* DEM, REP, LIB…: always a letter or word beside the color */
-.party { background: var(--surface-sunken); color: var(--ink-muted); font-weight: 600; }
-.party.D { background: color-mix(in oklab, var(--party-dem) 13%, var(--surface-raised)); color: var(--party-dem-ink); }
-.party.R { background: color-mix(in oklab, var(--party-rep) 13%, var(--surface-raised)); color: var(--party-rep-ink); }
-
+.dem, .bb-kv dd.dem, .bb-facts dd.dem { color: var(--party-dem-text); }
+.rep, .bb-kv dd.rep, .bb-facts dd.rep { color: var(--party-rep-text); }
 /* layout */
 .jump-nav a { text-decoration: none; }
 .bb-stats { --bb-stat-min: 9rem; margin: var(--space-4) 0; }
@@ -343,7 +329,7 @@ const fmt=n=>cnFmt.format(n), pct=n=>`${n.toFixed(2)}%`, points=n=>`${n.toFixed(
 const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const pc={D:'DEM',R:'REP',L:'LIB',G:'GRN',W:'WRITE-IN'};
 const pcname=p=>pc[p]||p;
-const partyTag=(p,text=pcname(p))=>`<span class="bb-badge bb-badge--sm party ${esc(p)}">${esc(text)}</span>`;
+const partyTag=(p,text=pcname(p))=>`<span class="bb-badge bb-badge--sm bb-badge--${p==='D'?'dem':p==='R'?'rep':'neutral'} party">${esc(text)}</span>`;
 const val=(c,m)=>m==='total'?c.total:c[m];
 const names={total:'All votes',early:'Early in-person',day:'Election Day',mail:'By mail'};
 const countywide=new Set([1,...Array.from({length:14},(_,i)=>i+7),59,60,76,77]);
@@ -440,7 +426,7 @@ function officeMix(rows){
  $('#office-mix').innerHTML=cats.map(cat=>{
   const list=contested.filter(c=>c.category===cat);if(!list.length)return '';
   const d=list.filter(c=>c.winner.party==='D').length,r=list.filter(c=>c.winner.party==='R').length,o=list.length-d-r;
-  return `<div class="party-row"><div class="party-top"><span>${cat}</span><span class="count"><span class="dem">${d} D</span> · <span class="rep">${r} R</span>${o?' · '+o+' other':''}</span></div><div class="bb-sharebar bb-sharebar--thin" role="img" aria-label="${d} Democratic and ${r} Republican leads"><span style="--v:${d/list.length};--bb-swatch:var(--party-dem)"></span><span style="--v:${r/list.length};--bb-swatch:var(--party-rep)"></span>${o?`<span style="--v:${o/list.length};--bb-swatch:var(--party-other)"></span>`:''}</div></div>`;
+  return `<div class="party-row"><div class="party-top"><span>${cat}</span><span class="count"><span class="dem">${d} D</span> · <span class="rep">${r} R</span>${o?' · '+o+' other':''}</span></div><div class="bb-sharebar bb-sharebar--thin" role="img" aria-label="${d} Democratic and ${r} Republican leads"><span style="--v:${d/list.length};--bb-swatch:var(--party-dem)"></span><span style="--v:${r/list.length};--bb-swatch:var(--party-rep)"></span>${o?`<span style="--v:${o/list.length};--bb-swatch:var(--chart-other)"></span>`:''}</div></div>`;
  }).join('')||'<div class="bb-empty">No contested races to compare.</div>';
  const swingRows=[...rows].filter(c=>c.party.comparable&&c.swing!==null).sort((a,b)=>Math.abs(b.swing)-Math.abs(a.swing)).slice(0,6);
  $('#swings').innerHTML=swingRows.length?swingRows.map(r=>`<button type="button" data-focus="${r.id}" class="shift-row"><span class="name" title="${esc(r.name)}">${esc(r.name)}${r.flip?' <span class="bb-badge bb-badge--sm bb-badge--accent">FLIP</span>':''}</span><span class="value ${r.swing>=0?'dem':'rep'}">${signed(r.swing)}</span></button>`).join(''):'<p class="footnote">No comparable Democratic/Republican races.</p>';
@@ -518,7 +504,7 @@ function compare(){
    const x=dr(c,m);if(!x.comparable)return `<div><dt>${names[m]}</dt><dd>Not comparable</dd></div>`;
    return `<div><dt>${names[m]}</dt><dd class="${x.margin>0?'dem':x.margin<0?'rep':''}">${x.margin>0?'D':x.margin<0?'R':'Tie'} ${Math.abs(x.margin).toFixed(2)} pp</dd></div>`;
   }).join('');
-  return `<article class="bb-panel bb-panel--compact"><div class="compare-card-header"><span class="bb-badge bb-badge--neutral">${c.category}${countywide.has(c.id)?' · Countywide':''}</span><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm bb-btn--icon remove-compare" data-remove="${c.id}" aria-label="Remove ${esc(c.name)}">×</button></div><h3>${esc(c.name)}</h3><div>${esc(s.winner.name)} ${partyTag(s.winner.party)}</div><div class="compare-highlight">${s.margin?.toFixed(2)??'—'} <span class="bb-subline">pp winner vs runner-up · ${fmt(s.leadVotes??0)} votes</span></div><div class="bb-sharebar bb-sharebar--thin" aria-hidden="true"><span style="--v:${(dShare/100).toFixed(5)};--bb-swatch:var(--party-dem)"></span><span style="--v:${(rShare/100).toFixed(5)};--bb-swatch:var(--party-rep)"></span><span style="--v:${(Math.max(0,100-dShare-rShare)/100).toFixed(5)};--bb-swatch:var(--party-other)"></span></div><div class="bb-sharebar__labels"><span>D ${pct(d.votes?100*d.d/d.votes:0)}</span><span>R ${pct(d.votes?100*d.r/d.votes:0)}</span></div><dl class="bb-kv bb-kv--ruled">${methods}</dl><button class="bb-btn bb-btn--quiet bb-btn--sm open-race" data-focus="${c.id}" type="button">Open full race ↗</button></article>`;
+  return `<article class="bb-panel bb-panel--compact"><div class="compare-card-header"><span class="bb-badge bb-badge--neutral">${c.category}${countywide.has(c.id)?' · Countywide':''}</span><button type="button" class="bb-btn bb-btn--quiet bb-btn--sm bb-btn--icon remove-compare" data-remove="${c.id}" aria-label="Remove ${esc(c.name)}">×</button></div><h3>${esc(c.name)}</h3><div>${esc(s.winner.name)} ${partyTag(s.winner.party)}</div><div class="compare-highlight">${s.margin?.toFixed(2)??'—'} <span class="bb-subline">pp winner vs runner-up · ${fmt(s.leadVotes??0)} votes</span></div><div class="bb-sharebar bb-sharebar--thin" aria-hidden="true"><span style="--v:${(dShare/100).toFixed(5)};--bb-swatch:var(--party-dem)"></span><span style="--v:${(rShare/100).toFixed(5)};--bb-swatch:var(--party-rep)"></span><span style="--v:${(Math.max(0,100-dShare-rShare)/100).toFixed(5)};--bb-swatch:var(--chart-other)"></span></div><div class="bb-sharebar__labels"><span>D ${pct(d.votes?100*d.d/d.votes:0)}</span><span>R ${pct(d.votes?100*d.r/d.votes:0)}</span></div><dl class="bb-kv bb-kv--ruled">${methods}</dl><button class="bb-btn bb-btn--quiet bb-btn--sm open-race" data-focus="${c.id}" type="button">Open full race ↗</button></article>`;
  }).join(''):'<div class="bb-empty">Choose up to three races. Your selections stay visible when filters change.</div>';
 }
 function render(){
@@ -790,15 +776,6 @@ try{const saved=JSON.parse($('#embedded-precinct-geometry').textContent);if(save
  }catch(e){notice('Could not load embedded precinct candidate totals: '+e.message,'error');console.error(e);}
 })();
 renderMap();
-})();
-</script>
-<script>
-/* The Auto / Light / Dark switch bluebonnet-theme.js drew. Wired here rather than with themeToggle(), which is an ES module
-   and would not load when this page, or a saved copy, is opened from disk. */
-(()=>{const seg=document.getElementById('theme'),root=document.documentElement,buttons=[...seg.querySelectorAll('button')];
-function pick(button){const v=button.dataset.value;if(v==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',v);
- buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));try{localStorage.setItem(seg.dataset.bbThemeKey,v);}catch(e){/* storage blocked */}}
-buttons.forEach((b,i)=>{b.addEventListener('click',()=>pick(b));b.addEventListener('keydown',e=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d)return;e.preventDefault();const n=buttons[(i+d+buttons.length)%buttons.length];n.focus();pick(n);});});
 })();
 </script>
 

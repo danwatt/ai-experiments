@@ -70,7 +70,7 @@ def main() -> None:
     (DEMO / "index.html").write_text(
         page_open("tx-lege reports", CSS, BLUEBONNET)
         + BODY.format(switch=theme_switch(BLUEBONNET), cards="\n".join(cards))
-        + page_close(link=BLUEBONNET) + "\n")
+        + page_close() + "\n")
     print("  demo/index.html")
 
 
