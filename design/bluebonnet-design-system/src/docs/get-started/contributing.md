@@ -51,7 +51,7 @@ It isn't done until all of that is. Inside a version, add only: about 40 pages l
 
 ## Add a palette
 
-1. Add it to `palettes.list` in `tokens.json`: an id, a name, a sentence on what it's for, and its color values in light and dark. Copy an existing one to see which. Leave the status and party colors out; they never change.
+1. Add it to `palettes.list` in `tokens.json`: an id, a name, a sentence on what it's for, and its color values in light and dark. Copy an existing one to see which. Leave the status and party colors out; they never change. If the accent you want is too pale to read as text, set `accent` to a darker color and put the pale one in `accent-fill`, with `on-accent-fill` for the text on it. Big Sky does this.
 2. Fill in the rest. This works out the chart series, ramps, map lines and code colors from the ones you chose:
 
    ```sh

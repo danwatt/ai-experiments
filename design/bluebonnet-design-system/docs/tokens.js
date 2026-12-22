@@ -124,7 +124,7 @@ const PAIRS = [
   ["ink", "surface", 4.5, "Body text"], ["ink", "surface-raised", 4.5, "Text in panels and fields"],
   ["ink-muted", "surface", 4.5, "Secondary text"], ["ink-muted", "surface-raised", 4.5, "Secondary text in panels"], ["ink-muted", "surface-sunken", 4.5, "Secondary text on a sunken ground"],
   ["brand", "surface", 4.5, "Links"], ["brand", "surface-raised", 4.5, "Links in panels"], ["brand-deep", "surface", 4.5, "Links under the pointer"], ["link-visited", "surface", 4.5, "Visited links"],
-  ["on-brand", "brand", 4.5, "Primary button"], ["on-accent", "accent", 4.5, "Accent button"], ["on-danger", "danger", 4.5, "Danger button"], ["on-highlight", "highlight", 4.5, "Highlight badge, selected text"],
+  ["on-brand", "brand", 4.5, "Primary button"], ["on-accent-fill", "accent-fill", 4.5, "Accent button"], ["on-danger", "danger", 4.5, "Danger button"], ["on-highlight", "highlight", 4.5, "Highlight badge, selected text"],
   ["brand", "brand-soft", 4.5, "Info alert, brand badge"], ["accent", "accent-soft", 4.5, "Accent badge"], ["success", "success-soft", 4.5, "Success alert and badge"],
   ["warning", "warning-soft", 4.5, "Warning alert and badge"], ["danger", "danger-soft", 4.5, "Danger alert and badge"], ["danger", "surface-raised", 4.5, "Field error"],
   ["party-dem-text", "surface", 4.5, "Democratic numbers and names"], ["party-rep-text", "surface", 4.5, "Republican numbers and names"],
@@ -189,7 +189,7 @@ function lab(h, M) {
 const apart = (a, b, M) => 100 * Math.hypot(...lab(a, M).map((v, i) => v - lab(b, M)[i]));
 const alike = (a, b) => apart(a, b) < 15 || Math.min(apart(a, b, PROTAN), apart(a, b, DEUTAN)) < 8;
 
-const ROLES = ["surface", "surface-raised", "surface-sunken", "line", "line-strong", "ink", "ink-muted", "brand", "brand-deep", "brand-soft", "accent", "accent-soft", "highlight", "accent-2", "map-land", "map-water"];
+const ROLES = ["surface", "surface-raised", "surface-sunken", "line", "line-strong", "ink", "ink-muted", "brand", "brand-deep", "brand-soft", "accent", "accent-soft", "accent-fill", "highlight", "accent-2", "map-land", "map-water"];
 
 function minimap() {
   let hexes = "";

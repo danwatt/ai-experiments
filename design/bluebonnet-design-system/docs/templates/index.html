@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Templates · Bluebonnet</title>
 <meta name="description" content="Six whole pages to copy: a report, a data explorer, a one-page brief, a form, empty states and a social card.">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.39">
-<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.39">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.39">
-<link rel="stylesheet" href="../site.css?v=1.2.39">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.40">
+<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.40">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.40">
+<link rel="stylesheet" href="../site.css?v=1.2.40">
 <style>
 .tpl-bar { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0 var(--space-3); }
 .tpl-stage { overflow: hidden; border: var(--border-control); border-radius: var(--radius-md); background: var(--surface-sunken); }
@@ -20,8 +20,8 @@
 </head>
 <body class="docs" data-root="../../" data-page="templates/index">
 <a class="skip" href="#main">Skip to content</a>
-<script src="../nav-data.js?v=1.2.39"></script>
-<script src="../nav.js?v=1.2.39"></script>
+<script src="../nav-data.js?v=1.2.40"></script>
+<script src="../nav.js?v=1.2.40"></script>
 <script src="../../dist/1.2/bluebonnet-theme.js"></script>
 <div class="docs-body">
 <main id="main" class="docs-main">
@@ -55,16 +55,20 @@
 <h2 id="classes">Classes</h2>
 <div class="bb-table-wrap api"><table class="bb-table bb-table--compact bb-table--unnumbered"><thead><tr><th scope="col">Class or attribute</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>.bb-og</code></th><td>The card, fixed at 1200 × 630 px, the size link previews use.</td></tr><tr><th scope="row"><code>.bb-og__kicker</code></th><td>Topic · place.</td></tr><tr><th scope="row"><code>.bb-og__title</code></th><td>The finding, up to about 18 characters a line.</td></tr><tr><th scope="row"><code>.bb-og__foot</code></th><td>The bottom row: a figure at the left, source and date at the right.</td></tr><tr><th scope="row"><code>.bb-og__figure</code></th><td>The one large number.</td></tr></tbody></table></div>
 </section>
+<section aria-labelledby="recent-changes">
+<h2 id="recent-changes">Recent changes</h2>
+<div class="bb-table-wrap"><table class="bb-table bb-table--compact bb-table--unnumbered changes"><thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">What changed</th></tr></thead><tbody><tr><th scope="row"><a href="../changelog/index.html#v1.2.40">1.2.40</a></th><td class="nowrap">Dec 22, 2026</td><td><code class=whole>accent-fill</code> and <code class=whole>on-accent-fill</code>: new tokens for the accent button and the short bars on <code class=whole>.bb-head__kicker</code>, <code class=whole>.bb-takeaway</code> and <code class=whole>.bb-og__kicker</code>. They follow <code class=whole>accent</code> and <code class=whole>on-accent</code> unless a palette sets them, so a palette can have a yellow button and still have an accent that reads as text. Only Big Sky sets them; every other palette looks the same.</td></tr></tbody></table></div>
+</section>
 <section aria-labelledby="related">
 <h2 id="related">Related</h2>
 <ul class="related"><li><a href="../patterns/write-a-report.html">Write a report</a><span class="bb-subline">A page that tells people what you found: the headline, the short version, the figures, the limits and the sources.</span></li><li><a href="../patterns/build-an-explorer.html">Build an explorer</a><span class="bb-subline">A page where people look things up: controls, one chart, the picked row in detail, and the table under it.</span></li><li><a href="../patterns/empty-and-loading.html">Empty and loading</a><span class="bb-subline">What to put where a chart or table would be while it loads, when it fails, and when there is nothing to show.</span></li><li><a href="../get-started/install.html">Install</a><span class="bb-subline">The link tags to copy, what each file does, and using Bluebonnet from another site or from disk.</span></li></ul>
 </section>
 <nav class="page-next" aria-label="Previous and next page"><a href="../helpers/geometry.html" rel="prev">← Geometry</a><a href="../changelog/index.html" rel="next">Changelog →</a></nav>
-<footer class="bb-foot"><p>Bluebonnet 1.2.39. Free to use in any project.</p></footer>
+<footer class="bb-foot"><p>Bluebonnet 1.2.40. Free to use in any project.</p></footer>
 </main>
-<nav class="bb-toc docs-toc" aria-label="On this page"><p class="bb-toc__title">On this page</p><ul><li><a href="#look-through-them">Look through them</a></li><li><a href="#use-one">Use one</a></li><li><a href="#social-card">Social card</a></li><li><a href="#classes">Classes</a></li><li><a href="#related">Related</a></li></ul></nav>
+<nav class="bb-toc docs-toc" aria-label="On this page"><p class="bb-toc__title">On this page</p><ul><li><a href="#look-through-them">Look through them</a></li><li><a href="#use-one">Use one</a></li><li><a href="#social-card">Social card</a></li><li><a href="#classes">Classes</a></li><li><a href="#recent-changes">Recent changes</a></li><li><a href="#related">Related</a></li></ul></nav>
 </div>
-<script type="module" src="../site.js?v=1.2.39"></script>
+<script type="module" src="../site.js?v=1.2.40"></script>
 <script type="module">
 import { onThemeChange, segmented } from "../../dist/1.2/bluebonnet-report.js";
 const frame = document.getElementById("tpl-frame"), stage = document.getElementById("tpl-stage"), base = frame.getAttribute("src").replace("article.html", "");

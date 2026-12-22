@@ -79,7 +79,7 @@ The palette this site is in now, with its values. Pick another above to see it h
 
 - **Changes:** surfaces, lines, text, the brand and accent roles, chart series and ramps, the base map, code colors, and the tint of shadows.
 - **Stays:** `success`, `warning` and `danger`, so a red accent never reads as an error. Party colors too. Every palette is checked against both.
-- **Charts:** `chart-1` is the palette's brand and `chart-2` its accent. The low-to-high ramp runs in the brand color, the two-sided ramp from accent to brand.
+- **Charts:** `chart-1` is the palette's brand and `chart-2` its accent (its `accent-fill`, if it sets one). The low-to-high ramp runs in the brand color, the two-sided ramp from accent to brand.
 - **Canvas, 3D and tile maps** read colors once. Redraw them with [`onThemeChange()`](page:helpers/theme-and-size), which also fires when the palette changes.
 - **Print** has grays for its first four series. Past four, use patterns or labels.
 - **Editors and terminals:** each palette also comes as a [code theme](page:get-started/editor-themes).

@@ -6,15 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contributing · Bluebonnet</title>
 <meta name="description" content="How to add a component or a palette, and how to build and check the result.">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.39">
-<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.39">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.39">
-<link rel="stylesheet" href="../site.css?v=1.2.39">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.40">
+<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.40">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.40">
+<link rel="stylesheet" href="../site.css?v=1.2.40">
 </head>
 <body class="docs" data-root="../../" data-page="get-started/contributing">
 <a class="skip" href="#main">Skip to content</a>
-<script src="../nav-data.js?v=1.2.39"></script>
-<script src="../nav.js?v=1.2.39"></script>
+<script src="../nav-data.js?v=1.2.40"></script>
+<script src="../nav.js?v=1.2.40"></script>
 <script src="../../dist/1.2/bluebonnet-theme.js"></script>
 <div class="docs-body">
 <main id="main" class="docs-main">
@@ -44,7 +44,7 @@
 </section>
 <section aria-labelledby="add-a-palette">
 <h2 id="add-a-palette">Add a palette</h2>
-<ol><li>Add it to <code class=whole>palettes.list</code> in <code class=whole>tokens.json</code>: an id, a name, a sentence on what it's for, and its color values in light and dark. Copy an existing one to see which. Leave the status and party colors out; they never change.</li><li>Fill in the rest. This works out the chart series, ramps, map lines and code colors from the ones you chose:</li></ol>
+<ol><li>Add it to <code class=whole>palettes.list</code> in <code class=whole>tokens.json</code>: an id, a name, a sentence on what it's for, and its color values in light and dark. Copy an existing one to see which. Leave the status and party colors out; they never change. If the accent you want is too pale to read as text, set <code class=whole>accent</code> to a darker color and put the pale one in <code class=whole>accent-fill</code>, with <code class=whole>on-accent-fill</code> for the text on it. Big Sky does this.</li><li>Fill in the rest. This works out the chart series, ramps, map lines and code colors from the ones you chose:</li></ol>
 <p><code>sh python3 palettes.py --fill</code></p>
 <ol><li>Check it. This tests contrast and how far apart the chart colors are, for full and for red-green color-blind vision:</li></ol>
 <p><code>sh python3 palettes.py</code></p>
@@ -63,10 +63,10 @@ python3 docs.py coverage</code></pre></div></figure>
 <ul class="related"><li><a href="versions.html">Versions</a><span class="bb-subline">What the version numbers promise, and moving a page from 1.1 to 1.2.</span></li><li><a href="../foundations/palettes.html">Palettes</a><span class="bb-subline">Eighteen sets of colors for the same components. Each has light and dark, chart colors, ramps and map colors.</span></li><li><a href="../foundations/writing.html">Writing</a><span class="bb-subline">How the words on a page should read: headings, numbers, chart titles, caveats, errors and buttons.</span></li></ul>
 </section>
 <nav class="page-next" aria-label="Previous and next page"><a href="editor-themes.html" rel="prev">← Editor themes</a><a href="../foundations/color.html" rel="next">Color →</a></nav>
-<footer class="bb-foot"><p>Bluebonnet 1.2.39. Free to use in any project.</p></footer>
+<footer class="bb-foot"><p>Bluebonnet 1.2.40. Free to use in any project.</p></footer>
 </main>
 <nav class="bb-toc docs-toc" aria-label="On this page"><p class="bb-toc__title">On this page</p><ul><li><a href="#where-things-are">Where things are</a></li><li><a href="#add-a-component">Add a component</a></li><li><a href="#add-a-palette">Add a palette</a></li><li><a href="#check-your-work">Check your work</a></li><li><a href="#related">Related</a></li></ul></nav>
 </div>
-<script type="module" src="../site.js?v=1.2.39"></script>
+<script type="module" src="../site.js?v=1.2.40"></script>
 </body>
 </html>

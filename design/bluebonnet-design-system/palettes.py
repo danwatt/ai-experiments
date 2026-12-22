@@ -5,13 +5,14 @@ A palette lives in tokens.json under "palettes". Its hand-picked colors are the 
 ink-muted), the brand and accent roles and the map's land and water. Everything else a chart or map needs
 (chart-1 to chart-16, chart-other, the story colors, the sequential and diverging ramps, roads, boundaries,
 labels and shadows) is derived from those here and written back into tokens.json, where it can be
-hand-edited like any other token. build.py turns each palette into dist/<version>/palettes/<id>.css.
+hand-edited like any other token. A palette whose accent is too pale for text also sets accent-fill and
+on-accent-fill (Big Sky's yellow), and chart-2 then follows accent-fill. build.py turns each palette into dist/<version>/palettes/<id>.css.
 
   python3 palettes.py            # check every palette: contrast and the colorblind neighbor checks
   python3 palettes.py --fill     # derive the missing tokens of every palette and write them to tokens.json
   python3 palettes.py --refill   # derive them again, replacing what is there (undoes hand edits)
 
-Series colors: chart-1 is the palette's brand and chart-2 its accent, moved into the lightness band charts
+Series colors: chart-1 is the palette's brand and chart-2 its accent (or accent-fill), moved into the lightness band charts
 use (OKLab L 0.35–0.80 in light mode, 0.55–0.75 in dark). The other fourteen come from the palette's
 highlight and second accent, then Bluebonnet's sixteen validated series colors in their order, skipping any
 that a colorblind reader would confuse with chart-1 or chart-2. Each slot takes the first color that passes
@@ -151,7 +152,7 @@ def series(pal, base, beam=600):
     v = pal["values"]
     fit = lambda name: {m: with_lightness(v[name][m], *CHART_L[m]) for m in MODES}
     c1 = fit("brand")
-    c2 = apart(c1, fit("accent"))
+    c2 = apart(c1, fit("accent-fill" if "accent-fill" in v else "accent"))
     same = lambda a, b: min(delta_e(a[m], b[m]) for m in MODES) < 8
     late_names = set(pal.get("series-late", []))
     pool = [fit("highlight"), fit("accent-2")] + [base[f"chart-{i}"] for i in range(1, 17)]
@@ -278,7 +279,7 @@ def shadows(pal):
 TEXT_CHECKS = [  # fg, bg, minimum
     ("ink", "surface", 7), ("ink", "surface-raised", 7), ("ink-muted", "surface", 4.5), ("ink-muted", "surface-sunken", 4.5),
     ("brand", "surface", 4.5), ("brand", "surface-raised", 4.5), ("brand", "brand-soft", 4.5), ("on-brand", "brand", 4.5),
-    ("on-brand", "brand-deep", 4.5), ("accent", "surface-raised", 4.5), ("accent", "accent-soft", 4.5), ("on-accent", "accent", 4.5),
+    ("on-brand", "brand-deep", 4.5), ("accent", "surface-raised", 4.5), ("accent", "accent-soft", 4.5), ("on-accent", "accent", 4.5), ("on-accent-fill", "accent-fill", 4.5),
     ("on-highlight", "highlight", 4.5), ("accent-2", "surface", 4.5), ("line-strong", "surface", 3),
     ("success", "surface", 4.5), ("warning", "surface", 4.5), ("danger", "surface", 4.5),
     ("success", "success-soft", 4.5), ("warning", "warning-soft", 4.5), ("danger", "danger-soft", 4.5),
@@ -303,7 +304,9 @@ def base_tokens(tokens):
 
 def full(pal, base):
     """Every color token a page with this palette sees, {name: {light, dark}}."""
-    return {**base, **pal["values"]}
+    v = pal["values"]
+    fills = {"accent-fill": v["accent"], "on-accent-fill": v["on-accent"]}  # aliases unless the palette sets them
+    return {**base, **fills, **v}
 
 
 def alike(cols):

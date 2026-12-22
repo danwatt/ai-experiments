@@ -18,7 +18,7 @@ related: foundations/palettes, charts/choosing-colors, foundations/accessibility
 
 <div class="flowers">
 <div style="background:var(--brand);color:var(--on-brand)"><b>Brand</b>Links, primary buttons, focus, the selected tab</div>
-<div style="background:var(--accent);color:var(--on-accent)"><b>Accent</b>One thing per screen</div>
+<div style="background:var(--accent-fill);color:var(--on-accent-fill)"><b>Accent</b>One thing per screen</div>
 <div style="background:var(--highlight);color:var(--on-highlight)"><b>Highlight</b>Fills only</div>
 <div style="background:var(--accent-2);color:var(--surface-raised)"><b>Accent 2</b>Visited links</div>
 </div>
@@ -44,7 +44,7 @@ import { colorTable, strip } from "./docs/tokens.js";
 const $ = (id) => document.getElementById(id), seq = (p, n) => Array.from({ length: n }, (_, i) => `${p}-${i + 1}`);
 colorTable($("t-surfaces"), ["surface", "surface-raised", "surface-sunken", "line", "line-strong"]);
 colorTable($("t-text"), ["ink", "ink-muted", "link-visited"]);
-colorTable($("t-brand"), ["brand", "brand-deep", "brand-soft", "on-brand", "accent", "accent-soft", "on-accent", "highlight", "on-highlight", "accent-2"]);
+colorTable($("t-brand"), ["brand", "brand-deep", "brand-soft", "on-brand", "accent", "accent-soft", "on-accent", "accent-fill", "on-accent-fill", "highlight", "on-highlight", "accent-2"]);
 colorTable($("t-status"), ["success", "success-soft", "warning", "warning-soft", "danger", "danger-soft", "on-danger"]);
 colorTable($("t-party"), ["party-dem", "party-rep", "party-dem-text", "party-rep-text", "on-party"]);
 colorTable($("t-map"), ["map-land", "map-water", "map-road", "map-boundary", "map-label"]);
@@ -72,6 +72,7 @@ Body text is `ink`. Captions, hints and sources are `ink-muted`. Both hold at le
 
 - `brand` is the only color for primary actions, links, the selected tab and the focus ring. Use `brand-deep` for the hover and pressed look, `brand-soft` behind selected rows.
 - `accent` is one highlighted action or marker per screen. It never means an error.
+- `accent-fill` is the accent as a fill: the accent button and the short bar above a kicker. It is the same color as `accent` except in Big Sky, where the fill is yellow and `accent` is navy (gold in the dark theme) so it can be read as text. Pair it with `on-accent-fill`.
 - `highlight` is a fill with `on-highlight` text, never a text color.
 - Text on a fill uses that fill's own `on-` token. In the dark theme the fills get lighter and the text on them turns dark, so white is not always right.
 

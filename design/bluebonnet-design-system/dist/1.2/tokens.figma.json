@@ -304,6 +304,16 @@
         "type": "color",
         "description": "Text on `accent` fills."
       },
+      "accent-fill": {
+        "value": "{color.accent}",
+        "type": "color",
+        "description": "Fill of the accent button and the short bars that mark a kicker or a takeaway. The same as `accent` unless a palette's accent is too pale to be text, such as Big Sky's yellow. Pair with `on-accent-fill`. Never text."
+      },
+      "on-accent-fill": {
+        "value": "{color.on-accent}",
+        "type": "color",
+        "description": "Text on `accent-fill`."
+      },
       "highlight": {
         "value": "#f2b230",
         "type": "color",
@@ -737,6 +747,16 @@
         "value": "#14171f",
         "type": "color",
         "description": "Text on `accent` fills."
+      },
+      "accent-fill": {
+        "value": "{color.accent}",
+        "type": "color",
+        "description": "Fill of the accent button and the short bars that mark a kicker or a takeaway. The same as `accent` unless a palette's accent is too pale to be text, such as Big Sky's yellow. Pair with `on-accent-fill`. Never text."
+      },
+      "on-accent-fill": {
+        "value": "{color.on-accent}",
+        "type": "color",
+        "description": "Text on `accent-fill`."
       },
       "highlight": {
         "value": "#f6c453",
@@ -8749,19 +8769,27 @@
         "type": "color"
       },
       "accent": {
-        "value": "#8a6200",
+        "value": "#0b3a78",
         "type": "color"
       },
       "accent-soft": {
-        "value": "#fdf0c4",
+        "value": "#fff5b3",
         "type": "color"
       },
       "on-accent": {
         "value": "#ffffff",
         "type": "color"
       },
+      "accent-fill": {
+        "value": "#ffe42e",
+        "type": "color"
+      },
+      "on-accent-fill": {
+        "value": "#121a26",
+        "type": "color"
+      },
       "highlight": {
-        "value": "#ffd21f",
+        "value": "#ffe42e",
         "type": "color"
       },
       "on-highlight": {
@@ -8785,11 +8813,11 @@
         "type": "color"
       },
       "chart-2": {
-        "value": "#8a6200",
+        "value": "#dcbc10",
         "type": "color"
       },
       "chart-3": {
-        "value": "#0a938e",
+        "value": "#c23a4a",
         "type": "color"
       },
       "chart-4": {
@@ -8797,27 +8825,27 @@
         "type": "color"
       },
       "chart-5": {
-        "value": "#c23a4a",
+        "value": "#0a938e",
         "type": "color"
       },
       "chart-6": {
-        "value": "#e2a520",
+        "value": "#7e3123",
         "type": "color"
       },
       "chart-7": {
-        "value": "#dc7d94",
-        "type": "color"
-      },
-      "chart-8": {
         "value": "#7750b1",
         "type": "color"
       },
-      "chart-9": {
+      "chart-8": {
         "value": "#448335",
         "type": "color"
       },
-      "chart-10": {
+      "chart-9": {
         "value": "#8e2a6b",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#f28e42",
         "type": "color"
       },
       "chart-11": {
@@ -8825,27 +8853,27 @@
         "type": "color"
       },
       "chart-12": {
-        "value": "#7e3123",
+        "value": "#dc7d94",
         "type": "color"
       },
       "chart-13": {
-        "value": "#564c91",
-        "type": "color"
-      },
-      "chart-14": {
         "value": "#848f1e",
         "type": "color"
       },
+      "chart-14": {
+        "value": "#564c91",
+        "type": "color"
+      },
       "chart-15": {
-        "value": "#a864a2",
+        "value": "#e2a520",
         "type": "color"
       },
       "chart-16": {
-        "value": "#f28e42",
+        "value": "#a864a2",
         "type": "color"
       },
       "chart-focus": {
-        "value": "#8a6200",
+        "value": "#0a64c8",
         "type": "color"
       },
       "chart-other": {
@@ -8889,15 +8917,15 @@
         "type": "color"
       },
       "chart-div-1": {
-        "value": "#8a6200",
+        "value": "#dcbc10",
         "type": "color"
       },
       "chart-div-2": {
-        "value": "#a98f63",
+        "value": "#e0ce7c",
         "type": "color"
       },
       "chart-div-3": {
-        "value": "#c8beab",
+        "value": "#e3deba",
         "type": "color"
       },
       "chart-div-4": {
@@ -8933,7 +8961,7 @@
         "type": "color"
       },
       "code-function": {
-        "value": "#865f02",
+        "value": "#0b3a78",
         "type": "color"
       },
       "code-number": {
@@ -9001,19 +9029,27 @@
         "type": "color"
       },
       "accent": {
-        "value": "#f5c542",
+        "value": "#ebb520",
         "type": "color"
       },
       "accent-soft": {
-        "value": "#3a2f08",
+        "value": "#3a3208",
         "type": "color"
       },
       "on-accent": {
         "value": "#0d1420",
         "type": "color"
       },
+      "accent-fill": {
+        "value": "#ffe95c",
+        "type": "color"
+      },
+      "on-accent-fill": {
+        "value": "#0d1420",
+        "type": "color"
+      },
       "highlight": {
-        "value": "#ffe066",
+        "value": "#ffe95c",
         "type": "color"
       },
       "on-highlight": {
@@ -9037,11 +9073,11 @@
         "type": "color"
       },
       "chart-2": {
-        "value": "#d6a70c",
+        "value": "#c9ad00",
         "type": "color"
       },
       "chart-3": {
-        "value": "#079a94",
+        "value": "#fa8690",
         "type": "color"
       },
       "chart-4": {
@@ -9049,27 +9085,27 @@
         "type": "color"
       },
       "chart-5": {
-        "value": "#fa8690",
+        "value": "#079a94",
         "type": "color"
       },
       "chart-6": {
-        "value": "#bf8909",
+        "value": "#ab594a",
         "type": "color"
       },
       "chart-7": {
-        "value": "#d2748b",
-        "type": "color"
-      },
-      "chart-8": {
         "value": "#835cbe",
         "type": "color"
       },
-      "chart-9": {
+      "chart-8": {
         "value": "#58994a",
         "type": "color"
       },
-      "chart-10": {
+      "chart-9": {
         "value": "#b6508e",
+        "type": "color"
+      },
+      "chart-10": {
+        "value": "#d67523",
         "type": "color"
       },
       "chart-11": {
@@ -9077,27 +9113,27 @@
         "type": "color"
       },
       "chart-12": {
-        "value": "#ab594a",
+        "value": "#d2748b",
         "type": "color"
       },
       "chart-13": {
-        "value": "#867dc8",
-        "type": "color"
-      },
-      "chart-14": {
         "value": "#798205",
         "type": "color"
       },
+      "chart-14": {
+        "value": "#867dc8",
+        "type": "color"
+      },
       "chart-15": {
-        "value": "#9b5896",
+        "value": "#bf8909",
         "type": "color"
       },
       "chart-16": {
-        "value": "#d67523",
+        "value": "#9b5896",
         "type": "color"
       },
       "chart-focus": {
-        "value": "#d6a70c",
+        "value": "#c9ad00",
         "type": "color"
       },
       "chart-other": {
@@ -9141,15 +9177,15 @@
         "type": "color"
       },
       "chart-div-1": {
-        "value": "#d6a70c",
+        "value": "#c9ad00",
         "type": "color"
       },
       "chart-div-2": {
-        "value": "#947b3a",
+        "value": "#8b7f39",
         "type": "color"
       },
       "chart-div-3": {
-        "value": "#565240",
+        "value": "#525340",
         "type": "color"
       },
       "chart-div-4": {
@@ -9185,7 +9221,7 @@
         "type": "color"
       },
       "code-function": {
-        "value": "#f5c542",
+        "value": "#ebb520",
         "type": "color"
       },
       "code-number": {

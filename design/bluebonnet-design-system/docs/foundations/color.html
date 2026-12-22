@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Color · Bluebonnet</title>
 <meta name="description" content="Which color to use for what: text, surfaces, actions, status, parties and text on a color.">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.39">
-<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.39">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.39">
-<link rel="stylesheet" href="../site.css?v=1.2.39">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.40">
+<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.40">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.40">
+<link rel="stylesheet" href="../site.css?v=1.2.40">
 <style>
 .flowers { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2px; margin-bottom: var(--space-5); border-radius: var(--radius-md); overflow: hidden; }
 .flowers > div { display: flex; flex-direction: column; justify-content: flex-end; min-height: 11rem; padding: var(--space-4); font: var(--text-control); font-weight: 400; }
@@ -23,8 +23,8 @@
 </head>
 <body class="docs" data-root="../../" data-page="foundations/color">
 <a class="skip" href="#main">Skip to content</a>
-<script src="../nav-data.js?v=1.2.39"></script>
-<script src="../nav.js?v=1.2.39"></script>
+<script src="../nav-data.js?v=1.2.40"></script>
+<script src="../nav.js?v=1.2.40"></script>
 <script src="../../dist/1.2/bluebonnet-theme.js"></script>
 <div class="docs-body">
 <main id="main" class="docs-main">
@@ -35,7 +35,7 @@
 </header>
 <div class="flowers">
 <div style="background:var(--brand);color:var(--on-brand)"><b>Brand</b>Links, primary buttons, focus, the selected tab</div>
-<div style="background:var(--accent);color:var(--on-accent)"><b>Accent</b>One thing per screen</div>
+<div style="background:var(--accent-fill);color:var(--on-accent-fill)"><b>Accent</b>One thing per screen</div>
 <div style="background:var(--highlight);color:var(--on-highlight)"><b>Highlight</b>Fills only</div>
 <div style="background:var(--accent-2);color:var(--surface-raised)"><b>Accent 2</b>Visited links</div>
 </div>
@@ -62,7 +62,7 @@
 </section>
 <section aria-labelledby="brand-and-accents">
 <h2 id="brand-and-accents">Brand and accents</h2>
-<ul><li><code class=whole>brand</code> is the only color for primary actions, links, the selected tab and the focus ring. Use <code class=whole>brand-deep</code> for the hover and pressed look, <code class=whole>brand-soft</code> behind selected rows.</li><li><code class=whole>accent</code> is one highlighted action or marker per screen. It never means an error.</li><li><code class=whole>highlight</code> is a fill with <code class=whole>on-highlight</code> text, never a text color.</li><li>Text on a fill uses that fill's own <code class=whole>on-</code> token. In the dark theme the fills get lighter and the text on them turns dark, so white is not always right.</li></ul>
+<ul><li><code class=whole>brand</code> is the only color for primary actions, links, the selected tab and the focus ring. Use <code class=whole>brand-deep</code> for the hover and pressed look, <code class=whole>brand-soft</code> behind selected rows.</li><li><code class=whole>accent</code> is one highlighted action or marker per screen. It never means an error.</li><li><code class=whole>accent-fill</code> is the accent as a fill: the accent button and the short bar above a kicker. It is the same color as <code class=whole>accent</code> except in Big Sky, where the fill is yellow and <code class=whole>accent</code> is navy (gold in the dark theme) so it can be read as text. Pair it with <code class=whole>on-accent-fill</code>.</li><li><code class=whole>highlight</code> is a fill with <code class=whole>on-highlight</code> text, never a text color.</li><li>Text on a fill uses that fill's own <code class=whole>on-</code> token. In the dark theme the fills get lighter and the text on them turns dark, so white is not always right.</li></ul>
 <div id="t-brand"></div>
 <h3 id="older-names">Older names<a class="anchor" href="#older-names" aria-label="Link to this section">#</a></h3>
 <p>Pages written before palettes use flower names. They still work and point at the roles above. New code uses the roles.</p>
@@ -152,17 +152,17 @@
 <ul class="related"><li><a href="palettes.html">Palettes</a><span class="bb-subline">Eighteen sets of colors for the same components. Each has light and dark, chart colors, ramps and map colors.</span></li><li><a href="../charts/choosing-colors.html">Choosing chart colors</a><span class="bb-subline">Which colors to use for series, for the one that matters, for amounts, and for values around a center.</span></li><li><a href="accessibility.html">Accessibility</a><span class="bb-subline">Contrast for every color pair, and what a page still has to do itself.</span></li><li><a href="../patterns/party-results.html">Party results</a><span class="bb-subline">Show votes, margins and winners by party, on bars, in tables and on maps, without leaning on color alone.</span></li></ul>
 </section>
 <nav class="page-next" aria-label="Previous and next page"><a href="../get-started/contributing.html" rel="prev">← Contributing</a><a href="palettes.html" rel="next">Palettes →</a></nav>
-<footer class="bb-foot"><p>Bluebonnet 1.2.39. Free to use in any project.</p></footer>
+<footer class="bb-foot"><p>Bluebonnet 1.2.40. Free to use in any project.</p></footer>
 </main>
 <nav class="bb-toc docs-toc" aria-label="On this page"><p class="bb-toc__title">On this page</p><ul><li><a href="#use-the-token-not-the-hex">Use the token, not the hex</a></li><li><a href="#surfaces-and-lines">Surfaces and lines</a></li><li><a href="#text">Text</a></li><li><a href="#brand-and-accents">Brand and accents</a></li><li><a href="#status">Status</a></li><li><a href="#parties">Parties</a></li><li><a href="#text-on-a-color">Text on a color</a></li><li><a href="#charts-and-maps">Charts and maps</a></li><li><a href="#the-dark-theme">The dark theme</a></li><li><a href="#classes">Classes</a></li><li><a href="#used-in">Used in</a></li><li><a href="#recent-changes">Recent changes</a></li><li><a href="#related">Related</a></li></ul></nav>
 </div>
-<script type="module" src="../site.js?v=1.2.39"></script>
+<script type="module" src="../site.js?v=1.2.40"></script>
 <script type="module">
 import { colorTable, strip } from "../../docs/tokens.js";
 const $ = (id) => document.getElementById(id), seq = (p, n) => Array.from({ length: n }, (_, i) => `${p}-${i + 1}`);
 colorTable($("t-surfaces"), ["surface", "surface-raised", "surface-sunken", "line", "line-strong"]);
 colorTable($("t-text"), ["ink", "ink-muted", "link-visited"]);
-colorTable($("t-brand"), ["brand", "brand-deep", "brand-soft", "on-brand", "accent", "accent-soft", "on-accent", "highlight", "on-highlight", "accent-2"]);
+colorTable($("t-brand"), ["brand", "brand-deep", "brand-soft", "on-brand", "accent", "accent-soft", "on-accent", "accent-fill", "on-accent-fill", "highlight", "on-highlight", "accent-2"]);
 colorTable($("t-status"), ["success", "success-soft", "warning", "warning-soft", "danger", "danger-soft", "on-danger"]);
 colorTable($("t-party"), ["party-dem", "party-rep", "party-dem-text", "party-rep-text", "on-party"]);
 colorTable($("t-map"), ["map-land", "map-water", "map-road", "map-boundary", "map-label"]);

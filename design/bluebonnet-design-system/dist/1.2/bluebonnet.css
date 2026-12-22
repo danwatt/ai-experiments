@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap");
 
-/* Bluebonnet 1.2.39 tokens — generated from tokens.json by build.py. Do not edit by hand. */
+/* Bluebonnet 1.2.40 tokens — generated from tokens.json by build.py. Do not edit by hand. */
 
 :root, [data-theme="light"] {
   --surface: #f4f5f7;
@@ -17,6 +17,8 @@
   --accent: #bb3a20;
   --accent-soft: #fbe6df;
   --on-accent: #ffffff;
+  --accent-fill: var(--accent);
+  --on-accent-fill: var(--on-accent);
   --highlight: #f2b230;
   --on-highlight: #1b2140;
   --accent-2: #8e2a6b;
@@ -111,6 +113,8 @@
     --accent: #ff8a6b;
     --accent-soft: #3a1f17;
     --on-accent: #14171f;
+    --accent-fill: var(--accent);
+    --on-accent-fill: var(--on-accent);
     --highlight: #f6c453;
     --on-highlight: #14171f;
     --accent-2: #e58ac4;
@@ -204,6 +208,8 @@
   --accent: #ff8a6b;
   --accent-soft: #3a1f17;
   --on-accent: #14171f;
+  --accent-fill: var(--accent);
+  --on-accent-fill: var(--on-accent);
   --highlight: #f6c453;
   --on-highlight: #14171f;
   --accent-2: #e58ac4;
@@ -298,6 +304,8 @@
     --accent: #bb3a20;
     --accent-soft: #fbe6df;
     --on-accent: #ffffff;
+    --accent-fill: var(--accent);
+    --on-accent-fill: var(--on-accent);
     --highlight: #f2b230;
     --on-highlight: #1b2140;
     --accent-2: #8e2a6b;
@@ -532,7 +540,7 @@
 .bb-btn--icon > svg { width: 20px; height: 20px; flex: none; }
 .bb-btn--primary, .bb-btn--primary:visited { background: var(--brand); color: var(--on-brand); }
 .bb-btn--primary:is(:hover, .is-hover):not(:disabled) { background: var(--brand-deep); color: var(--on-brand); }
-.bb-btn--accent, .bb-btn--accent:visited { background: var(--accent); color: var(--on-accent); }
+.bb-btn--accent, .bb-btn--accent:visited { background: var(--accent-fill); color: var(--on-accent-fill); }
 .bb-btn--accent:is(:hover, .is-hover):not(:disabled) { filter: brightness(.92); }
 .bb-btn--secondary, .bb-btn--secondary:visited { background: var(--surface-raised); color: var(--ink); border-color: var(--line-strong); }
 .bb-btn--secondary:is(:hover, .is-hover):not(:disabled) { border-color: var(--brand); color: var(--brand); }
@@ -1945,7 +1953,7 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 /* ---------- Report header ---------- */
 .bb-head { padding: var(--space-8) 0 var(--space-4); border-bottom: var(--rule-double); margin-bottom: var(--space-8); }
 .bb-head__kicker { margin: 0 0 var(--space-3); font: var(--text-kicker); letter-spacing: var(--text-kicker-tracking); font-variant-caps: all-small-caps; color: var(--ink-muted); }
-.bb-head__kicker::before { content: ""; display: block; width: 2.5rem; height: 3px; margin-bottom: var(--space-3); background: var(--accent); }
+.bb-head__kicker::before { content: ""; display: block; width: 2.5rem; height: 3px; margin-bottom: var(--space-3); background: var(--accent-fill); }
 .bb-head__kicker a { color: inherit; text-decoration: none; }
 .bb-head__kicker a:hover { text-decoration: underline; }
 .bb-head__title { margin: 0; font: 700 clamp(32px, 5vw, 48px)/1.08 var(--font-display); letter-spacing: -.02em; text-wrap: balance; max-width: 22ch; }
@@ -1971,7 +1979,7 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-takeaway ul, .bb-takeaway ol { margin: 0; padding: 0; list-style: none; }
 .bb-takeaway li { position: relative; padding-left: var(--space-6); margin: 0; }
 .bb-takeaway li + li { margin-top: var(--space-2); }
-.bb-takeaway li::before { content: ""; position: absolute; left: 0; top: 13px; width: 12px; height: 3px; background: var(--accent); }
+.bb-takeaway li::before { content: ""; position: absolute; left: 0; top: 13px; width: 12px; height: 3px; background: var(--accent-fill); }
 .bb-takeaway ol { counter-reset: bb-take; }
 .bb-takeaway ol li::before { counter-increment: bb-take; content: counter(bb-take); top: 0; width: auto; height: auto; background: none; font: var(--text-ui); font-weight: 600; line-height: inherit; color: var(--accent); }
 .bb-caveat { margin: var(--space-6) 0; padding: var(--space-3) var(--space-4); border: 1px dashed var(--line-strong); border-radius: var(--radius-sm); font: var(--text-small); }
@@ -2042,7 +2050,7 @@ td.bb-est, th.bb-est { text-decoration: none; color: var(--ink-muted); }
 /* ---------- Social preview card, see templates/og-card.html ---------- */
 .bb-og { box-sizing: border-box; width: 1200px; height: 630px; padding: 64px 72px; display: grid; grid-template-rows: auto 1fr auto; background: var(--surface); color: var(--ink); border-top: 12px solid var(--brand); overflow: hidden; }
 .bb-og__kicker { margin: 0; font: 600 28px/32px var(--font-display); font-variant-caps: all-small-caps; letter-spacing: .04em; color: var(--ink-muted); }
-.bb-og__kicker::before { content: ""; display: block; width: 72px; height: 6px; margin-bottom: 20px; background: var(--accent); }
+.bb-og__kicker::before { content: ""; display: block; width: 72px; height: 6px; margin-bottom: 20px; background: var(--accent-fill); }
 .bb-og__title { margin: 24px 0 0; font: 700 68px/1.04 var(--font-display); letter-spacing: -.02em; max-width: 18ch; text-wrap: balance; }
 .bb-og__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; padding-top: 20px; border-top: var(--rule-double); font: 500 24px/30px var(--font-ui); color: var(--ink-muted); }
 .bb-og__figure { font: 600 96px/1 var(--font-ui); color: var(--ink); letter-spacing: -.02em; }

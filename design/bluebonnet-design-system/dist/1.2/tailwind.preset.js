@@ -19,6 +19,8 @@ module.exports = {
         "accent": "var(--accent)",
         "accent-soft": "var(--accent-soft)",
         "on-accent": "var(--on-accent)",
+        "accent-fill": "var(--accent-fill)",
+        "on-accent-fill": "var(--on-accent-fill)",
         "highlight": "var(--highlight)",
         "on-highlight": "var(--on-highlight)",
         "accent-2": "var(--accent-2)",

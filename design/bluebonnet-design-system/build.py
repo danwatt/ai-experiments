@@ -179,7 +179,7 @@ alias_decls = [(n, v) for n, v in colors[light_id] if n in alias_names]
 
 def palette_css(pal):
     vals, sh = pal["values"], palette_tools.shadows(pal)
-    pick = lambda m: [(n, v[m]) for n, v in vals.items()] + alias_decls + [(n, v[m]) for n, v in sh.items()] + rule_decls
+    pick = lambda m: [(n, v[m]) for n, v in vals.items()] + [(n, v) for n, v in alias_decls if n not in vals] + [(n, v[m]) for n, v in sh.items()] + rule_decls
     P = f'[data-palette="{pal["id"]}"]'
     # Descendant rules use :where() and skip elements that name their own palette, so a nested palette
     # (or a specimen with data-palette and data-theme) always beats the one around it.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.40 · Big Sky turns yellow · Dec 22, 2026
+
+- Big Sky: lemon yellow is the secondary color in place of dark gold. `highlight` is lemon in both themes, `accent` is navy in light and gold in dark, and `chart-2` is yellow. The brand, neutrals and map colors are the same. Chart series after the second change order, `chart-focus` is the brand blue in light, and the two-sided ramp runs from yellow to blue. `chart-2` is 1.9 to 1 on white, so use it for bars and areas and not for thin lines on a light page.
+- `accent-fill` and `on-accent-fill`: new tokens for the accent button and the short bars on `.bb-head__kicker`, `.bb-takeaway` and `.bb-og__kicker`. They follow `accent` and `on-accent` unless a palette sets them, so a palette can have a yellow button and still have an accent that reads as text. Only Big Sky sets them; every other palette looks the same.
+- Editor themes: Big Sky's function names are navy in light and gold in dark. IntelliJ plugin 1.2.7, VS Code extension 1.2.5.
+
 ## 1.2.39 · A link to every part of a page · Dec 22, 2026
 
 - `anchors()` and `.bb-anchor`: new. A small link icon after every heading, figure title and table in a report. A click puts the link in the address and copies it. It works on titles and tables a script redraws, keeps settings that live after the `#` (`#year=2024&at=results`), and opens a `<details>` around the part it goes to. `--bb-anchor-top` makes jumps stop below something pinned at the top. From the Half-Wrong site.
