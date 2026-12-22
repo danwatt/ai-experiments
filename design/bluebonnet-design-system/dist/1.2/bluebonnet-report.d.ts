@@ -83,6 +83,10 @@ export interface TableColumn<R = any> {
   heat?: boolean | { clip?: number; color?: string };
   /** Extra classes on the cell, such as "bb-neg". */
   cls?: (v: any, row: R) => string | undefined;
+  /** Classes on the column's head and every cell in it, such as a rule between groups of columns. */
+  className?: string;
+  /** More attributes on the cell, such as { tabindex: 0, "data-tip": "…" }; true writes a bare attribute, null and false leave it off. */
+  attrs?: (v: any, row: R) => Record<string, string | number | boolean | null | undefined> | null | undefined;
   /** A data-src value, for sourceCells(). */
   src?: (row: R) => string | number | null | undefined;
   /** false: the head isn't a sort button. */
@@ -112,6 +116,16 @@ export interface TableOptions<R = any> {
   window?: { focus?: unknown; max?: number; edge?: number; tail?: number; around?: number; top?: number; note?: string };
   /** A header row over the column heads. */
   groups?: Array<{ label?: string; span?: number }>;
+  /** Merged header rows: rows that share by(row) are drawn together in their own <tbody>, under a
+   *  <tr class="bb-group"><th scope="rowgroup" colspan="…"> row, in the order each key first appears (sorted within
+   *  the section). A window is ignored. */
+  sections?: {
+    by: (row: R) => string | number;
+    /** The merged row's HTML; default the key. A <span class="bb-group__note"> after the label is a lighter note. */
+    label?: (key: any, rows: R[]) => string;
+    /** A row drawn through the columns as an .is-total row closing the section. */
+    total?: (key: any, rows: R[]) => R | null | undefined | false;
+  };
   /** Show this many rows, and a "Show all N" button in more. */
   limit?: number;
   more?: HTMLButtonElement;

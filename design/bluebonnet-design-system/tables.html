@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="dist/1.2/bluebonnet.css">
 <link rel="stylesheet" href="dist/1.2/palettes/all.css">
 <link rel="stylesheet" href="docs/site.css">
+<style>.bb-table .spec-rule { border-left: var(--rule-hair); padding-left: var(--space-3); }</style>
 </head>
 <body>
 <div class="wrap">
@@ -107,6 +108,8 @@
               <tr><td><i class="bb-dot" style="--bb-swatch: var(--chart-other)"></i>Llano</td><td class="bb-txt">13</td><td>$12,180</td><td>9.1%</td><td>1,712</td></tr>
             </tbody>
           </table></div>
+          <p class="bb-dots" style="margin-top: var(--space-3)" id="spec-onswatch" aria-label="Numbers on the first eight series colors"><span class="bb-badge bb-on-swatch" style="--bb-swatch: var(--chart-1); background: var(--bb-swatch)">1</span><span class="bb-badge bb-on-swatch" style="--bb-swatch: var(--chart-2); background: var(--bb-swatch)">2</span><span class="bb-badge bb-on-swatch" style="--bb-swatch: var(--chart-3); background: var(--bb-swatch)">3</span><span class="bb-badge bb-on-swatch" style="--bb-swatch: var(--chart-4); background: var(--bb-swatch)">4</span><span class="bb-badge bb-on-swatch" style="--bb-swatch: var(--chart-5); background: var(--bb-swatch)">5</span><span class="bb-badge bb-on-swatch" style="--bb-swatch: var(--chart-6); background: var(--bb-swatch)">6</span><span class="bb-badge bb-on-swatch" style="--bb-swatch: var(--chart-7); background: var(--bb-swatch)">7</span><span class="bb-badge bb-on-swatch" style="--bb-swatch: var(--chart-8); background: var(--bb-swatch)">8</span></p>
+          <p><code>.bb-on-swatch</code> makes text black or white, whichever reads better on <code>--bb-swatch</code>; try another palette or theme. In SVG, put it on the group and give the text <code>fill="currentColor"</code>.</p>
           <p><code>.bb-table--nums</code> right-aligns every column after the first (<code>.bb-txt</code> keeps one left); <code>.bb-table--wraphead</code> lets long heads wrap (<code>--bb-th-min</code>). <code>.bb-tablebar</code> is the line above or below a table. <code>.bb-dot</code> (<code>--square</code>, <code>--sm</code>) colours a label by <code>--bb-swatch</code>. <code>.bb-control--grow</code> takes the rest of a controls row; <code>.bb-field__control--inline</code> is a field that sits beside text (<code>--bb-field-w</code>). A combobox with extra text in its suggestions gets <code>.bb-combobox--wide</code>, and <code>combobox(input, { clearable: false })</code> when something is always picked.</p>
         </div>
       </div>
@@ -116,6 +119,13 @@
           <div class="bb-table-wrap" id="spec-table"></div>
           <p class="bb-notice" id="spec-table-out">Click a column to sort, a row to pick its county.</p>
           <p><code>table(el, { columns, sort, onRow, highlight, total })</code> in <code>report.js</code> draws a <code>.bb-table</code> from rows and redraws it with <code>update(rows)</code>, keeping the sort. Columns take <code>value</code>, <code>format</code>, <code>bar</code> (a <code>.bb-cellbar</code>), <code>cls</code> and <code>src</code> (a number with its source); nulls show a dash and sort last. Rows get tab stops and Enter, a <code>limit</code> adds “Show all”, and <code>csv()</code> downloads what's shown. <code>groups</code> adds a head row over column spans, a column's <code>heat</code> shades it (<code>is-inv</code> when lower is better), <code>pinned</code> rows stay on top, and <code>window: { focus, max }</code> shows the rows around a pick with “⋯ n more” gaps.</p>
+        </div>
+      </div>
+
+      <div class="part part--wide"><h3>Table from rows: merged header rows</h3>
+        <div class="part__demo">
+          <div class="bb-table-wrap" id="spec-sections"></div>
+          <p><code>table(el, { sections: { by, label, total } })</code> draws rows that share <code>by(row)</code> together in their own <code>&lt;tbody&gt;</code>, under a merged <code>.bb-group</code> row (<code>&lt;th scope="rowgroup" colspan&gt;</code>), in the order each key first appears and sorted within the section. <code>label(key, rows)</code> is that row's HTML, with an optional <code>.bb-group__note</code>; <code>total(key, rows)</code> closes the section with an <code>.is-total</code> row drawn through the columns. A column's <code>className</code> goes on its head and every cell (here a rule before the bloom column), and <code>attrs(v, row)</code> adds attributes such as <code>tabindex</code> or <code>data-*</code>.</p>
         </div>
       </div>
 
@@ -297,6 +307,25 @@ sourceCells((el) => ({
     className: "bb-table--compact",
   });
   t.update(COUNTIES.slice(0, 8));
+}
+// Merged header rows: a section per region, sorted within it, each closed by its own total.
+{
+  const sum = (rows, k) => rows.reduce((a, c) => a + c[k], 0);
+  table(document.getElementById("spec-sections"), {
+    columns: [
+      { key: "county", label: "County", rowHeader: true },
+      { key: "r2025", label: "Reports 2025", format: (v) => fmt.num(v) },
+      { key: "r2026", label: "Reports 2026", format: (v) => fmt.num(v), attrs: (v, c) => ({ title: `${c.county}: ${fmt.num(v)} reports in 2026` }) },
+      { key: "bloom", label: "In bloom", format: (v) => fmt.pct(v, { digits: 0 }), className: "spec-rule" },
+    ],
+    sort: { key: "r2026", asc: false },
+    sections: {
+      by: (c) => c.region,
+      label: (region, rows) => `${esc(region)}<span class="bb-group__note">${rows.length} ${rows.length === 1 ? "county" : "counties"}</span>`,
+      total: (region, rows) => ({ county: `All of ${region}`, r2025: sum(rows, "r2025"), r2026: sum(rows, "r2026"), bloom: null }),
+    },
+    className: "bb-table--compact",
+  }).update(COUNTIES);
 }
 // Scroll box: sticky head and first column, a group row over the heads, a pinned totals row.
 {

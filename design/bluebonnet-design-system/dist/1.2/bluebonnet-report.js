@@ -516,25 +516,37 @@ export function sortHeaders(box, { get, set, firstAsc = () => false }) {
  *     className: "bb-table--compact bb-table--sticky", empty: "No schools match these filters.",
  *   });
  *   t.update(rows);                 // on every filter change; keeps the sort
+ * Merged header rows, one section a year with its own total row:
+ *   table(el, { columns, sections: { by: (r) => r.year, label: (y) => `Year ${y}`,
+ *     total: (y, rows) => ({ month: `Year ${y}`, spent: rows.reduce((a, r) => a + r.spent, 0) }) } }).update(months);
  * el is a <table> to fill, or a box (a .bb-table-wrap) to draw a new <table class="bb-table …"> into.
  * Columns: key, label (HTML), value(r) (default r[key]), format(v, r) → HTML (default the value, escaped),
  * cell(r, v) → HTML (replaces format), text (left-aligned, sorts A to Z first; default: the first value is a
  * string), rowHeader (a <th scope="row">), bar (a .bb-cellbar scaled to the column's largest value), cls(v, r)
- * (extra classes on the cell, such as "bb-neg"), src(r) (a data-src value for sourceCells), sort: false, and
- * sortValue(r) when the sort differs from the value, and cardLabel (the data-label text; default the label without
- * its tags). Nulls show as nullText ("–") and always sort last.
+ * (extra classes on the cell, such as "bb-neg"), className (classes on the column's head and every cell in it, such
+ * as a rule between groups of columns), attrs(v, r) (more attributes on the cell: { tabindex: 0, "data-tip": "…" };
+ * true writes a bare attribute, null and false leave it off), src(r) (a data-src value for sourceCells), sort: false,
+ * and sortValue(r) when the sort differs from the value, and cardLabel (the data-label text; default the label
+ * without its tags). Nulls show as nullText ("–") and always sort last.
  * Options: sort ({ key, asc }; leave out for a fixed order), onSort(s), firstAsc(key), rowId(r) (data-id),
  * onRow(r, event) (rows become .bb-table--rows with keyboard access), highlight(r) (.is-highlight),
  * rowClass(r), total ({ cells: { key: HTML }, position: "top" | "bottom" }, or a function of the shown rows
  * that returns one, or an array of them), pinned (rows drawn first through the columns as .is-total rows, unsorted
  * and unshaded; or a function of the shown rows), limit and more (a button: "Show all N"), window ({ focus, max,
  * edge, around, note }: keep the ends and the rows around focus, a rowId, with "⋯ n more" rows between; rows get
- * rank), groups ([{ label, span }]: a header row over the column heads), empty, caption, className, labels
- * (data-label on each cell, for .bb-table--cards; default true).
+ * rank), groups ([{ label, span }]: a header row over the column heads), sections ({ by(r), label(key, rows),
+ * total(key, rows) }: rows that share a key drawn together in their own <tbody> under a merged header row,
+ * <tr class="bb-group"><th scope="rowgroup" colspan="…">, in the order each key first appears, sorted within
+ * their section; label is that row's HTML (default the key; a <span class="bb-group__note"> after the label is
+ * a lighter note), total returns a row drawn through the columns as an .is-total row closing the section; a
+ * window is ignored), empty, caption, className, labels (data-label on each cell, for .bb-table--cards;
+ * default true).
  * A column's heat: true (or { clip: 0.05, color }) shades its cells by --bb-heat between the clip and 1 − clip
  * quantiles of the shown rows (add .bb-table--heat to the table); dark cells get .is-inv.
  * Returns { update(rows, opts), sort(key, asc), rows(), csv(filename), el }.
  */
+// Extra cell attributes from a column's attrs(): true writes a bare attribute, null and false leave it off.
+const attrsOf = (a) => (a ? Object.entries(a).map(([k, x]) => (x == null || x === false ? "" : x === true ? ` ${k}` : ` ${k}="${esc(x)}"`)).join("") : "");
 export function table(el, opts = {}) {
   let o = { nullText: "–", labels: true, ...opts };
   let data = [], state = o.sort ? { ...o.sort } : null, showAll = false;
@@ -577,16 +589,23 @@ export function table(el, opts = {}) {
     const cols = o.columns, text = cols.map(isText);
     const all = sorted();
     shownRows = o.limit && !showAll ? all.slice(0, o.limit) : all;
+    let secs = null;
+    if (o.sections) {
+      const by = new Map();
+      for (const r of shownRows) { const k = o.sections.by(r); if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+      secs = [...by].map(([key, rows]) => ({ key, rows }));
+      shownRows = secs.flatMap((x) => x.rows);
+    }
     const max = cols.map((c) => (c.bar ? Math.max(0, ...shownRows.map((r) => +val(c, r) || 0)) || 1 : 0));
     const heat = cols.map((c) => {
       if (!c.heat) return null;
       const clip = c.heat.clip ?? 0.05, v = shownRows.map((r) => val(c, r)).filter(isNum).sort((a, b) => a - b);
       return v.length ? [v[Math.floor((v.length - 1) * clip)], v[Math.floor((v.length - 1) * (1 - clip))]] : null;
     });
-    const win = o.window && o.rowId ? windowRows(shownRows, o.window.focus, { ...o.window, key: o.rowId }) : null;
+    const win = o.window && o.rowId && !secs ? windowRows(shownRows, o.window.focus, { ...o.window, key: o.rowId }) : null;
     const lbl = (c) => (o.labels ? ` data-label="${esc(c.cardLabel ?? plain(c.label ?? c.key))}"` : "");
     const head = cols.map((c, i) => {
-      const cls = text[i] ? "bb-txt" : "bb-num";
+      const cls = [text[i] ? "bb-txt" : "bb-num", c.className].filter(Boolean).join(" ");
       return sorter && c.sort !== false ? sorter.th(c.key, c.label ?? esc(c.key), cls) : `<th scope="col" class="${cls}">${c.label ?? esc(c.key)}</th>`;
     }).join("");
     const cell = (c, i, r, pin) => {
@@ -599,10 +618,10 @@ export function table(el, opts = {}) {
         shade = `--bb-heat:${f.toFixed(3)}${c.heat.color ? `; --bb-heat-color:${esc(c.heat.color)}` : ""}`;
         inv = f > 0.6;
       }
-      const cls = [text[i] ? "bb-txt" : "bb-num", inv && "is-inv", c.cls?.(v, r)].filter(Boolean).join(" ");
+      const cls = [text[i] ? "bb-txt" : "bb-num", c.className, inv && "is-inv", c.cls?.(v, r)].filter(Boolean).join(" ");
       const src = c.src ? c.src(r) : null;
       const tag = c.rowHeader ? 'th scope="row"' : "td";
-      return `<${tag} class="${cls}"${lbl(c)}${shade ? ` style="${shade}"` : ""}${src != null ? ` data-src="${esc(src)}"` : ""}>${html}</${tag.slice(0, 2)}>`;
+      return `<${tag} class="${cls}"${lbl(c)}${shade ? ` style="${shade}"` : ""}${src != null ? ` data-src="${esc(src)}"` : ""}${attrsOf(c.attrs?.(v, r))}>${html}</${tag.slice(0, 2)}>`;
     };
     const rowTR = (r, n, pin) => {
       const cls = [pin && "is-total", !pin && o.highlight?.(r) ? "is-highlight" : "", o.rowClass?.(r) || ""].filter(Boolean).join(" ");
@@ -616,12 +635,22 @@ export function table(el, opts = {}) {
     const pins = typeof o.pinned === "function" ? o.pinned(all) : o.pinned;
     const pinRows = (pins || []).filter(Boolean).map((r) => rowTR(r, 0, true)).join("");
     const ts = [].concat((typeof o.total === "function" ? o.total(all) : o.total) || []).filter(Boolean);
-    const totalTR = (t) => `<tr class="is-total">${cols.map((c, i) => `<td class="${text[i] ? "bb-txt" : "bb-num"}"${lbl(c)}>${t.cells?.[c.key] ?? ""}</td>`).join("")}</tr>`;
+    const totalTR = (t) => `<tr class="is-total">${cols.map((c, i) => `<td class="${[text[i] ? "bb-txt" : "bb-num", c.className].filter(Boolean).join(" ")}"${lbl(c)}>${t.cells?.[c.key] ?? ""}</td>`).join("")}</tr>`;
     const top = ts.filter((t) => t.position !== "bottom").map(totalTR).join(""), bottom = ts.filter((t) => t.position === "bottom").map(totalTR).join("");
     const empty = !all.length && o.empty ? `<tr><td colspan="${cols.length}">${o.empty}</td></tr>` : "";
     const rowsHTML = body ? top + pinRows + body + bottom : "";
     const groups = o.groups ? `<tr class="bb-table__groups">${o.groups.map((g) => `<th scope="colgroup"${g.span > 1 ? ` colspan="${g.span}"` : ""}>${g.label ?? ""}</th>`).join("")}</tr>` : "";
-    const inner = `${o.caption ? `<caption>${o.caption}</caption>` : ""}<thead>${groups}<tr>${head}</tr></thead><tbody>${rowsHTML || empty || top + pinRows}</tbody>`;
+    let tbodies = `<tbody>${rowsHTML || empty || top + pinRows}</tbody>`;
+    if (secs && secs.length) {
+      let n = 0;
+      const tb = (html) => (html ? `<tbody>${html}</tbody>` : "");
+      tbodies = tb(top + pinRows) + secs.map(({ key, rows }) => {
+        const t = o.sections.total?.(key, rows);
+        return `<tbody><tr class="bb-group"><th scope="rowgroup" colspan="${cols.length}">${o.sections.label ? o.sections.label(key, rows) : esc(key)}</th></tr>` +
+          rows.map((r) => rowTR(r, n++)).join("") + (t ? rowTR(t, 0, true) : "") + "</tbody>";
+      }).join("") + tb(bottom);
+    }
+    const inner = `${o.caption ? `<caption>${o.caption}</caption>` : ""}<thead>${groups}<tr>${head}</tr></thead>${tbodies}`;
     const classes = ["bb-table", o.onRow ? "bb-table--rows" : "", o.className || ""].filter(Boolean).join(" ");
     if (own) {
       const wrap = el.scrollTop; // keep the place in a scrolling box across redraws
@@ -1314,7 +1343,7 @@ export function sourceCells(lookup, { root = document, selector = "[data-src]", 
  *   clickableRows(document);
  */
 export function clickableRows(root = document) {
-  const sel = ".bb-table--rows tbody tr:not(.is-gap, .is-total, [tabindex])";
+  const sel = ".bb-table--rows tbody tr:not(.is-gap, .is-total, .bb-group, [tabindex])";
   const mark = () => root.querySelectorAll(sel).forEach((tr) => { tr.tabIndex = 0; });
   mark();
   new MutationObserver(mark).observe(root === document ? document.documentElement : root, { childList: true, subtree: true });

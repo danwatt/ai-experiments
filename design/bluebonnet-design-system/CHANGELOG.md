@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.2 text on data colors · Dec 21, 2026
+
+- `.bb-on-swatch` sets text black or white, whichever reads better on `--bb-swatch`, and follows the theme and
+  palette. For numbers on markers and map circles, in HTML or SVG (`fill="currentColor"`). From the Garden Map.
+- A pressed `.bb-btn` in `.bb-stage__tools` shows its pressed tint; the toolbar's own background used to hide it.
+
+## 1.2 merged header rows · Dec 20, 2026
+
+- `table({ sections: { by, label, total } })` draws merged header rows: rows that share a key go in their own
+  `<tbody>` under a `.bb-group` row (`<th scope="rowgroup" colspan>`), sorted within the section, and
+  `total(key, rows)` closes each section with an `.is-total` row drawn through the columns. A
+  `.bb-group__note` after the label is a lighter note in sentence case.
+- Columns take `className` (on the head and every cell, such as a rule between column groups) and
+  `attrs(v, row)` (more cell attributes, such as `tabindex` or `data-*`).
+- `clickableRows()` gives `.bb-group` rows no tab stop, and they take no hover tint or pointer.
+
 ## 1.2 Big Sky · Dec 20, 2026
 
 - New palette: Big Sky, azure blue on a cool white with lemon highlights, a deep gold accent for text and a

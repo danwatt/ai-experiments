@@ -247,8 +247,12 @@ textarea.bb-field__control { min-height: 96px; resize: vertical; }
 .bb-table tfoot td, .bb-table tfoot th { border-top: var(--rule-thin); border-bottom: 0; font-weight: 600; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: inherit; }
 .bb-table .bb-num { text-align: right; }
 .bb-table th.bb-num { text-align: right; }
-.bb-table .bb-group th { padding-top: var(--space-4); border-bottom: var(--rule-hair); color: var(--ink); }
+/* A merged header row over a section of rows: <tr class="bb-group"><th scope="rowgroup" colspan="5">Region</th></tr>,
+   from table({ sections }) or by hand. A <span class="bb-group__note"> after the label is a lighter note in sentence case. */
+.bb-table .bb-group th { padding-top: var(--space-4); border-bottom: var(--rule-hair); color: var(--ink); text-align: left; }
 .bb-table .bb-group th[colspan] { position: static; }
+.bb-table .bb-group .bb-group__note { margin-left: var(--space-2); font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-muted); }
+.bb-table tbody tr.bb-group:hover :is(td, th), .bb-table--rows tbody tr.bb-group { background: none; cursor: default; }
 /* Preliminary row: every value in it is estimated or provisional. Same hatch as the legend's --hatch swatch;
    pair it with .bb-badge--prelim in the row so the status is also in words. */
 .bb-table tbody tr.is-prelim :is(td, th) { background-image: repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--line-strong) 14%, transparent) 6px 12px); }
@@ -546,6 +550,17 @@ button.bb-bars__label:focus-visible { outline: var(--focus-ring); outline-offset
 /* In a row that already has a gap, and in a group of dots read as one key (<span class="bb-dots">), no margin. */
 :is(.bb-legend__item, .bb-chip, .bb-dots) > .bb-dot { margin-right: 0; }
 .bb-dots { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
+/* Text on a data color: black or white, whichever reads better on --bb-swatch (4.5:1 or more on any solid color), and it
+   follows the theme and palette. For numbers on markers, map circles and tags. It sets only the text color; paint the fill
+   yourself: <span class="bb-on-swatch" style="--bb-swatch:var(--chart-5); background:var(--bb-swatch)">7</span>.
+   In SVG put it on the <g> and give the text fill="currentColor". .179 is the luminance where black and white tie. */
+.bb-on-swatch { color: #fff; }
+@supports (color: color(from red xyz-d65 x y z)) {
+  .bb-on-swatch {
+    --bb-on-swatch-w: clamp(0, (.179 - y) * 100000, 1);
+    color: color(from var(--bb-swatch, var(--chart-1)) xyz-d65 calc(.9505 * var(--bb-on-swatch-w)) var(--bb-on-swatch-w) calc(1.089 * var(--bb-on-swatch-w)) / 1);
+  }
+}
 .bb-chip__dot { width: 8px; height: 8px; flex: none; border-radius: var(--radius-pill); background: var(--bb-swatch, currentColor); }
 
 /* Key/value list: a label and its number per row, value right-aligned in tabular figures. For the detail beside
@@ -1104,6 +1119,7 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
 .bb-stage__hint { position: absolute; left: var(--space-3); bottom: var(--space-2); margin: 0; max-width: none; font: var(--text-caption); color: var(--ink-muted); pointer-events: none; }
 .bb-stage__tools { position: absolute; z-index: 2; right: var(--space-3); top: var(--space-3); display: flex; gap: var(--space-1); }
 .bb-stage__tools .bb-btn { background: var(--surface-raised); }
+.bb-stage__tools .bb-btn[aria-pressed="true"] { background: var(--brand-soft); }
 /* A second set of tools in the top-left corner (a Turn / Move .bb-seg, a layer switch). */
 .bb-stage__tools--start { right: auto; left: var(--space-3); }
 .bb-stage__label {
