@@ -1,11 +1,15 @@
 import { terms, link, figure, search as chainSearch } from "./codec/linktext.js";
 import { PagedText } from "./codec/pagedreader.js";
 import { STOP } from "./codec/stopwords.js";
-import { esc, fmt, tabs } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { esc, fmt, tabs, themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const num = (n) => n.toLocaleString("en-US");  // keeps decimals, unlike fmt.num
 const mb = (n) => fmt.unit(n / 1e6, "MB", { digits: 2 });
+/** Fill a table: heads (a leading "|" marks a column of words, kept left) and its rows as HTML. */
+const fill = (sel, heads, rows) => {
+  $(sel).innerHTML = `<thead><tr>${heads.map((t) => (t[0] === "|" ? `<th scope="col" class="bb-txt">${t.slice(1)}</th>` : `<th scope="col">${t}</th>`)).join("")}</tr></thead><tbody>${rows}</tbody>`;
+};
 const setK = (k, v) => document.querySelectorAll(`[data-k="${k}"]`).forEach((el) => (el.textContent = v));
 
 // =====================================================================
@@ -229,7 +233,7 @@ function verseHTML(lt, start, hits) {
       hops += tk.hops;
       const h = Math.min(1, Math.log10(1 + tk.hops) / 3.5);
       const hit = hits?.has(tk.at) ? " hit" : "";
-      s += `<span class="w${hit}" data-at="${tk.at}" style="--h: color-mix(in srgb, var(--chain) ${Math.round(15 + 85 * h)}%, transparent)" title="${tk.hops} hops">${esc(tk.t)}</span>`;
+      s += `<span class="w${hit}" data-at="${tk.at}" style="--h: color-mix(in srgb, var(--brand) ${Math.round(15 + 85 * h)}%, transparent)" title="${tk.hops} hops">${esc(tk.t)}</span>`;
     } else s += esc(tk.t);
     prev = tk.t;
   }
@@ -261,7 +265,7 @@ function showRead(ref) {
   }
   const found = `Found ${esc(refName(ref))} from the book table, ${num(loc.hops)} chapter link${loc.hops === 1 ? "" : "s"} and ${num(ref.v - 1)} verse mark${ref.v === 2 ? "" : "s"} (${num(loc.stepped)} entries stepped).`;
   $("#q-out").innerHTML =
-    `<div class="readbar"><button data-nav="back">◀ back</button><button data-nav="next"${K.readNext ? "" : " disabled"}>next ▶</button>` +
+    `<div class="readbar"><button class="bb-btn bb-btn--secondary bb-btn--sm" data-nav="back">◀ back</button><button class="bb-btn bb-btn--secondary bb-btn--sm" data-nav="next"${K.readNext ? "" : " disabled"}>next ▶</button>` +
     `<span>Read mode · ${found} ${num(total)} link hops to show these ${n} verses. Underline depth = hops for that word; tap a word.</span></div>` +
     html + `<div id="wordinfo"></div>`;
 }
@@ -282,10 +286,10 @@ function wordInfo(at) {
   const r = lt.resolve(at);
   const occ = lt.occurrences(r.row);
   const k = occ.indexOf(at);
-  $("#wordinfo").innerHTML = `<div class="wordinfo"><b>${esc(r.word)}</b>: lexicon row ${num(r.row + 1)} of ${num(lt.words.length)}, ` +
+  $("#wordinfo").innerHTML = `<div class="bb-notice"><b>${esc(r.word)}</b>: lexicon row ${num(r.row + 1)} of ${num(lt.words.length)}, ` +
     `occurrence ${num(k + 1)} of ${num(occ.length)}. Reading it walked ${num(r.hops)} link${r.hops === 1 ? "" : "s"} to ` +
     `${r.via === "short" ? "a type 4 shortcut" : "the last occurrence"}, which names the row. ` +
-    `<button data-search="${esc(r.word)}">Search ${esc(r.word)}</button></div>`;
+    `<button class="bb-btn bb-btn--secondary bb-btn--sm" data-search="${esc(r.word)}">Search ${esc(r.word)}</button></div>`;
 }
 
 function showSearch(input) {
@@ -303,7 +307,7 @@ function showSearch(input) {
   if (!groups.length) { $("#q-out").innerHTML = `<p>Only common words: none of them is in the lexicon, so there is nothing to search (as in the patent's "the meek shall inherit the earth" example).</p>`; return; }
   if (missing.length) {
     const sugg = (w) => lt.words.filter((x) => x.toLowerCase().startsWith(w.toLowerCase().slice(0, 4))).slice(0, 8);
-    $("#q-out").innerHTML = missing.map((g) => `<p><b>${esc(g.w)}</b> is not in the lexicon. ${sugg(g.w).length ? `Nearby: ${sugg(g.w).map((x) => `<button data-search="${esc(x)}">${esc(x)}</button>`).join(" ")}` : ""}</p>`).join("");
+    $("#q-out").innerHTML = missing.map((g) => `<p><b>${esc(g.w)}</b> is not in the lexicon. ${sugg(g.w).length ? `Nearby: ${sugg(g.w).map((x) => `<button class="bb-btn bb-btn--secondary bb-btn--sm" data-search="${esc(x)}">${esc(x)}</button>`).join(" ")}` : ""}</p>`).join("");
     return;
   }
   // walk every form's chain; place each hit by chapter links and verse marks; intersect by verse
@@ -348,7 +352,7 @@ function moreHits(fromBook) {
     html += `<p class="verse"><span class="ref"><a href="#" data-read="${r.b}.${r.c}.${r.v}">${refName(r)}</a></span>${verseHTML(lt, r.start, H.hitAt).html}</p>`;
   }
   $("#hits .more")?.remove();
-  box.insertAdjacentHTML("beforeend", html + (end < H.list.length ? `<button class="more readbar" data-more>Show more (${num(H.list.length - end)} left)</button>` : ""));
+  box.insertAdjacentHTML("beforeend", html + (end < H.list.length ? `<button class="bb-btn bb-btn--secondary bb-btn--sm more" data-more>Show more (${num(H.list.length - end)} left)</button>` : ""));
   H.shown = end;
 }
 
@@ -361,7 +365,7 @@ function runQuery(input, force) {
     // claim 2: the entry names a book and also occurs in the text: ask
     $("#q-choice").hidden = false;
     $("#q-choice").innerHTML = `<span><b>${esc(input.toUpperCase())}</b> is a book and a word in the text.</span>` +
-      `<button data-force="read">1 · Read ${esc(BOOKS[ref.book])}</button><button data-force="search">2 · Search the word</button>`;
+      `<button class="bb-btn bb-btn--secondary bb-btn--sm" data-force="read">1 · Read ${esc(BOOKS[ref.book])}</button><button class="bb-btn bb-btn--secondary bb-btn--sm" data-force="search">2 · Search the word</button>`;
     $("#q-out").innerHTML = "";
     return;
   }
@@ -447,14 +451,14 @@ async function initNumbers() {
     const bi = K.lt ? K.lt.books.findIndex((b) => b.code === bk) : -1;
     setK("verseWorst", `${bi >= 0 ? BOOKS[bi] : bk} ${cv}, ${num(A.verseHops.max)}`);
     const base = A.shortcutSweep.find((r) => r.every === 0).total;
-    $("#t-short").innerHTML = `<tr><th>Row signal every</th><th>Bytes</th><th>Extra</th><th>Avg hops per word</th><th>Worst word</th></tr>` +
-      A.shortcutSweep.map((r) => `<tr class="${r.every === 1000 ? "pick" : ""}"><td>${r.every ? `${num(r.every)}th occurrence${r.every === 1000 ? " (patent)" : ""}` : "never"}</td><td>${num(r.total)}</td><td>${r.every ? `+${num(r.total - base)}` : ""}</td><td>${fmt.num(r.avgHops, { digits: 1 })}</td><td>${num(r.maxHops)}</td></tr>`).join("");
+    fill("#t-short", ["Row signal every", "Bytes", "Extra", "Avg hops per word", "Worst word"],
+      A.shortcutSweep.map((r) => `<tr class="${r.every === 1000 ? "is-highlight" : ""}"><td>${r.every ? `${num(r.every)}th occurrence${r.every === 1000 ? " (patent)" : ""}` : "never"}</td><td>${num(r.total)}</td><td>${r.every ? `+${num(r.total - base)}` : ""}</td><td>${fmt.num(r.avgHops, { digits: 1 })}</td><td>${num(r.maxHops)}</td></tr>`).join(""));
     const pickN = A.stopSweep.reduce((best, r) => (Math.abs(r.n - A.stopList.n) < Math.abs(best.n - A.stopList.n) ? r : best));
     setK("stopN", A.stopList.n);
     setK("stopCost", `${num(A.stopList.total - pickN.total)} bytes (${fmt.pct((A.stopList.total / pickN.total) - 1, { digits: 1 })})`);
-    $("#t-stop").innerHTML = `<tr><th>Coded directly</th><th>Bytes</th><th>Linked words</th></tr>` +
+    fill("#t-stop", ["Coded directly", "Bytes", "Linked words"],
       A.stopSweep.map((r) => `<tr><td>${r.n ? `${r.n} most frequent words` : "no words (punctuation only)"}</td><td>${num(r.total)}</td><td>${num(r.linked)}</td></tr>`).join("") +
-      `<tr class="pick"><td>our function-word list (${A.stopList.n})</td><td>${num(A.stopList.total)}</td><td>${num(A.stopList.linked)}</td></tr>`;
+      `<tr class="is-highlight"><td>our function-word list (${A.stopList.n})</td><td>${num(A.stopList.total)}</td><td>${num(A.stopList.linked)}</td></tr>`);
   }
   if (P) setK("nPatents", P.length);
   if (PH && R) drawPhrases(PH, R);
@@ -479,9 +483,8 @@ async function drawBars(sel, rows, { height, aria, id }) {
     valueAxis: valueAxis({ label: "Bytes", format: (d) => `${d / 1e6} MB`, count: narrow ? 3 : 5 }),
     margin: narrow ? { left: 150, right: 52 } : { left: 200, right: 120 },
   }), { height, label: aria, id });
-  // this page loads Bluebonnet's tokens, not its components: a plain key in the page's own style
-  const key = Object.assign(document.createElement("p"), { className: "muted" });
-  key.innerHTML = kinds.map((k, i) => `<span style="color:${color.range[i]}">■</span> ${k}`).join(" &nbsp; ");
+  const key = Object.assign(document.createElement("div"), { className: "bb-legend bb-legend--inline" });
+  key.innerHTML = `<ul class="bb-legend__items">${kinds.map((k, i) => `<li class="bb-legend__item"><span class="bb-legend__swatch" style="--bb-swatch: ${color.range[i]}"></span>${k}</li>`).join("")}</ul>`;
   el.after(key);
 }
 
@@ -494,7 +497,8 @@ function barRows(rows, plain) {
   return rows;
 }
 const barFallback = (sel, rows, plain) => (e) => {
-  $(sel).innerHTML = `<table class="num"><tr><th>Form</th><th>Bytes</th><th>of plain</th></tr>${rows.map((r) => `<tr><td>${esc(r.label)}</td><td>${num(r.bytes)}</td><td>${fmt.pct(r.bytes / plain, { digits: 1 })}</td></tr>`).join("")}</table>`;
+  $(sel).style.height = "auto"; // the table is taller than the plot
+  $(sel).innerHTML = `<table class="bb-table bb-table--nums"><thead><tr><th scope="col">Form</th><th scope="col">Bytes</th><th scope="col">of plain</th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.label)}</td><td>${num(r.bytes)}</td><td>${fmt.pct(r.bytes / plain, { digits: 1 })}</td></tr>`).join("")}</tbody></table>`;
   console.warn("chart fallback", e);
 };
 
@@ -507,13 +511,13 @@ function drawMarks(R) {
   setK("markStepMean", num(Math.round(n.bytesStepped.mean)));
   const name = (ref) => { const [bk, cv] = ref.split(" "); const i = K.lt ? K.lt.books.findIndex((b) => b.code === bk) : -1; return `${i >= 0 ? BOOKS[i] : bk} ${cv}`; };
   const rest = T.sizes.text - M.sizes.text + s.chapterMarkBytes + s.verseMarksAloneBytes; // text change not due to the marks themselves
-  $("#t-marks").innerHTML = `<tr><th>Finding a verse</th><th>Bytes</th><th>Cost of a lookup</th></tr>` +
-    `<tr><td>Verse table: 4-byte offset per chapter, length per verse, verses per chapter</td><td>${num(T.sizes.index + T.sizes.books)}</td><td>direct</td></tr>` +
-    `<tr class="pick"><td>Book table (code, chapters, first chapter mark)</td><td>${num(M.sizes.books)}</td><td>one lookup</td></tr>` +
-    `<tr class="pick"><td>Chapter marks: ${num(s.chapterMarks)} links to the next chapter, 3 bytes each</td><td>${num(s.chapterMarkBytes)}</td><td>${fmt.num(n.chapterHops.mean, { digits: 0 })} hops on average, ${num(n.chapterHops.max)} for ${name(n.chapterHops.at)}</td></tr>` +
-    `<tr class="pick"><td>Verse marks: ${num(s.verseMarksInPhrase)} joined to the punctuation before them, ${num(s.verseMarksAlone)} alone</td><td>${num(s.verseMarksAloneBytes)}</td><td>${num(Math.round(n.bytesStepped.mean))} bytes stepped on average, ${num(n.bytesStepped.max)} for ${name(n.bytesStepped.at)}</td></tr>` +
-    `<tr class="pick"><td>Phrases those joins displaced, one fewer 1-byte code</td><td>${num(-rest)}</td><td></td></tr>` +
-    `<tr><td>Whole file: verse table → marks</td><td>${num(T.total)} → ${num(M.total)}</td><td></td></tr>`;
+  fill("#t-marks", ["Finding a verse", "Bytes", "|Cost of a lookup"],
+    `<tr><td>Verse table: 4-byte offset per chapter, length per verse, verses per chapter</td><td>${num(T.sizes.index + T.sizes.books)}</td><td class="bb-txt">direct</td></tr>` +
+    `<tr class="is-highlight"><td>Book table (code, chapters, first chapter mark)</td><td>${num(M.sizes.books)}</td><td class="bb-txt">one lookup</td></tr>` +
+    `<tr class="is-highlight"><td>Chapter marks: ${num(s.chapterMarks)} links to the next chapter, 3 bytes each</td><td>${num(s.chapterMarkBytes)}</td><td class="bb-txt">${fmt.num(n.chapterHops.mean, { digits: 0 })} hops on average, ${num(n.chapterHops.max)} for ${name(n.chapterHops.at)}</td></tr>` +
+    `<tr class="is-highlight"><td>Verse marks: ${num(s.verseMarksInPhrase)} joined to the punctuation before them, ${num(s.verseMarksAlone)} alone</td><td>${num(s.verseMarksAloneBytes)}</td><td class="bb-txt">${num(Math.round(n.bytesStepped.mean))} bytes stepped on average, ${num(n.bytesStepped.max)} for ${name(n.bytesStepped.at)}</td></tr>` +
+    `<tr class="is-highlight"><td>Phrases those joins displaced, one fewer 1-byte code</td><td>${num(-rest)}</td><td></td></tr>` +
+    `<tr><td>Whole file: verse table → marks</td><td>${num(T.total)} → ${num(M.total)}</td><td></td></tr>`);
 }
 
 function drawBits(PB) {
@@ -527,25 +531,25 @@ function drawBits(PB) {
   setK("bitsDirect", fmt.num(st.bitsPerDirect, { digits: 1 }));
   setK("bitsLinked", fmt.num(st.bitsPerLinkedEntry, { digits: 1 }));
   let prev = PB.base.total;
-  $("#t-steps").innerHTML = `<tr><th>Step</th><th>Bytes</th><th>Change</th><th>Text</th><th>Lexicon</th><th>Code tables</th></tr>` +
+  fill("#t-steps", ["Step", "Bytes", "Change", "Text", "Lexicon", "Code tables"],
     `<tr><td>${esc(PB.base.label)}</td><td>${num(PB.base.total)}</td><td></td><td></td><td></td><td></td></tr>` +
     PB.steps.map((x, i) => {
       const ch = x.total - prev;
       prev = x.total;
-      return `<tr class="${i === PB.steps.length - 1 ? "pick" : ""}"><td>${esc(x.label)}</td><td>${num(x.total)}</td><td>${num(ch)}</td><td>${num(x.sizes.text)}</td><td>${num(x.sizes.lexicon)}</td><td>${num(x.sizes.tables)}</td></tr>`;
-    }).join("");
-  $("#t-ctx").innerHTML = `<tr><th>Code tables</th><th>Bytes</th><th>Text</th><th>Tables</th></tr>` +
-    PB.sweeps.contexts.map((c) => `<tr class="${c.contexts === "auto" ? "pick" : ""}"><td>${c.contexts === "auto" ? `those that pay for themselves (${num(c.own)})` : c.contexts === "all" ? `one per previous symbol (${num(c.own)})` : c.contexts === 0 ? "one table" : `${c.contexts} most frequent previous symbols`}</td><td>${num(c.total)}</td><td>${num(c.text)}</td><td>${num(c.tables)}</td></tr>`).join("");
-  $("#t-pages").innerHTML = `<tr><th>Page</th><th>Bytes</th><th>Pages</th><th>Entries per page</th><th>Link field, bits</th><th>Headers + empty ends</th></tr>` +
-    PB.sweeps.pages.map((p) => `<tr class="${p.pageBytes === S.pageBytes ? "pick" : ""}"><td>${num(p.pageBytes)} bytes</td><td>${num(p.total)}</td><td>${num(p.pages)}</td><td>${fmt.num(p.entriesPerPage, { digits: 0 })}</td><td>${fmt.num(p.linkField, { digits: 1 })}</td><td>${num(p.headerBytes + p.padBytes)}</td></tr>`).join("");
+      return `<tr class="${i === PB.steps.length - 1 ? "is-highlight" : ""}"><td>${esc(x.label)}</td><td>${num(x.total)}</td><td>${num(ch)}</td><td>${num(x.sizes.text)}</td><td>${num(x.sizes.lexicon)}</td><td>${num(x.sizes.tables)}</td></tr>`;
+    }).join(""));
+  fill("#t-ctx", ["Code tables", "Bytes", "Text", "Tables"],
+    PB.sweeps.contexts.map((c) => `<tr class="${c.contexts === "auto" ? "is-highlight" : ""}"><td>${c.contexts === "auto" ? `those that pay for themselves (${num(c.own)})` : c.contexts === "all" ? `one per previous symbol (${num(c.own)})` : c.contexts === 0 ? "one table" : `${c.contexts} most frequent previous symbols`}</td><td>${num(c.total)}</td><td>${num(c.text)}</td><td>${num(c.tables)}</td></tr>`).join(""));
+  fill("#t-pages", ["Page", "Bytes", "Pages", "Entries per page", "Link field, bits", "Headers + empty ends"],
+    PB.sweeps.pages.map((p) => `<tr class="${p.pageBytes === S.pageBytes ? "is-highlight" : ""}"><td>${num(p.pageBytes)} bytes</td><td>${num(p.total)}</td><td>${num(p.pages)}</td><td>${fmt.num(p.entriesPerPage, { digits: 0 })}</td><td>${fmt.num(p.linkField, { digits: 1 })}</td><td>${num(p.headerBytes + p.padBytes)}</td></tr>`).join(""));
   const J = PB.sweeps.joint;
   if (J) setK("jointNote", `a searchable word costs ${fmt.num(J.bitsPerLinkedEntry, { digits: 1 })} bits instead of ${fmt.num(st.bitsPerLinkedEntry, { digits: 1 })}, but the code tables grow from ${num(S.sizes.tables)} to ${num(J.tables)} bytes, and because a link's code then depends on where pages break, the layout needs more spare room (empty page ends ${num(J.padBytes)} bytes instead of ${num(st.padBytes)}). The file comes to ${num(J.total)} bytes, ${num(S.total - J.total)} smaller, for about three times the encode time. This page does not use it; the pages are kept because a reader decodes one page per hop, from its start.`);
   const fw = PB.sweeps.stop.find((x) => x.list.startsWith("function words (")), plus = PB.sweeps.stop.find((x) => x.list.startsWith("function words +"));
   const best = PB.sweeps.stop.filter((x) => x.list.startsWith("top")).reduce((a, b) => (b.total < a.total ? b : a));
   setK("stopNote", `Adding ${PB.extraStop.length} frequent words nobody searches for (${PB.extraStop.slice(0, 6).join(", ")} …) saves ${num(fw.total - plus.total)} bytes. ` +
     `The smallest file comes from the ${best.n} most frequent words, ${num(fw.total - best.total)} bytes less, but then ${best.newlyUnsearchable.slice(0, 5).join(", ")} and ${num(best.newlyUnsearchableCount - 5)} more words cannot be searched. This page keeps the function words.`);
-  $("#t-stoplist").innerHTML = `<tr><th>Coded directly</th><th>Bytes</th><th>Searchable words</th><th>Newly unsearchable</th></tr>` +
-    PB.sweeps.stop.map((x) => `<tr class="${x === fw ? "pick" : ""}"><td>${esc(x.list === "top 0" ? "no words (punctuation only)" : x.list.replace(/^top (\d+)/, "$1 most frequent words"))}</td><td>${num(x.total)}</td><td>${num(x.searchable)}</td><td>${x.newlyUnsearchableCount ? `${num(x.newlyUnsearchableCount)}: ${esc(x.newlyUnsearchable.slice(0, 4).join(", "))}${x.newlyUnsearchableCount > 4 ? " …" : ""}` : ""}</td></tr>`).join("");
+  fill("#t-stoplist", ["Coded directly", "Bytes", "Searchable words", "|Newly unsearchable"],
+    PB.sweeps.stop.map((x) => `<tr class="${x === fw ? "is-highlight" : ""}"><td>${esc(x.list === "top 0" ? "no words (punctuation only)" : x.list.replace(/^top (\d+)/, "$1 most frequent words"))}</td><td>${num(x.total)}</td><td>${num(x.searchable)}</td><td class="bb-txt">${x.newlyUnsearchableCount ? `${num(x.newlyUnsearchableCount)}: ${esc(x.newlyUnsearchable.slice(0, 4).join(", "))}${x.newlyUnsearchableCount > 4 ? " …" : ""}` : ""}</td></tr>`).join(""));
 }
 
 function drawPhrases(PH, R) {
@@ -555,9 +559,9 @@ function drawPhrases(PH, R) {
   setK("phraseSave", `${num(base.total - at(v.rows, 64).total)} bytes (${fmt.pct(1 - at(v.rows, 64).total / base.total, { digits: 1 })})`);
   setK("phraseWords", num(at(w.rows, 64).total));
   setK("phraseTop", v.top.slice(0, 8).map((p) => `"${p.phrase}"`).join(", "));
-  $("#t-phrases").innerHTML = `<tr><th>Phrases</th><th>FIG. 3, byte codes</th><th>Huffman, no context</th><th>Huffman, by previous word</th></tr>` +
-    v.rows.map((r) => `<tr class="${r.phrases === 64 ? "pick" : ""}"><td>${r.phrases || "none"}</td><td>${num(r.total)}</td><td>${num(r.order0)}</td><td>${num(r.order1)}</td></tr>`).join("") +
-    `<tr><td colspan="4" class="muted">Huffman columns: the non-search words and punctuation only (links not included), as entropy.</td></tr>`;
+  fill("#t-phrases", ["Phrases", "FIG. 3, byte codes", "Huffman, no context", "Huffman, by previous word"],
+    v.rows.map((r) => `<tr class="${r.phrases === 64 ? "is-highlight" : ""}"><td>${r.phrases || "none"}</td><td>${num(r.total)}</td><td>${num(r.order0)}</td><td>${num(r.order1)}</td></tr>`).join("") +
+    `<tr><td colspan="4" class="bb-muted">Huffman columns: the non-search words and punctuation only (links not included), as entropy.</td></tr>`);
 }
 
 function drawRelated(REL, R) {
@@ -586,8 +590,8 @@ function drawRelated(REL, R) {
     ["Novell 5,701,459 granule codes", "verse", k.novell.verseIndex, ""],
     ["Del Monte 5,704,060, Table 7 lists", "verse", k.delmonte.verseIndex, ""],
   ];
-  $("#t-index").innerHTML = `<tr><th>Search index</th><th>Finds</th><th>Bytes</th><th>of plain</th></tr>` +
-    idx.map(([name, g, b, note, pick]) => `<tr class="${pick ? "pick" : ""}"><td>${esc(name)}${note ? `<br><span class="muted">${esc(note)}</span>` : ""}</td><td>${g}</td><td>${num(b)}</td><td>${fmt.pct(b / plain, { digits: 1 })}</td></tr>`).join("");
+  fill("#t-index", ["Search index", "|Finds", "Bytes", "of plain"],
+    idx.map(([name, g, b, note, pick]) => `<tr class="${pick ? "is-highlight" : ""}"><td>${esc(name)}${note ? `<br><span class="bb-muted">${esc(note)}</span>` : ""}</td><td class="bb-txt">${g}</td><td>${num(b)}</td><td>${fmt.pct(b / plain, { digits: 1 })}</td></tr>`).join(""));
   const d = k.delmonte.lexicon;
   setK("dmTerms", num(d.terms));
   setK("dmSurface", num(d.surface));
@@ -603,12 +607,13 @@ function drawFamily(rows, P) {
   $("#t-family").innerHTML = `<thead><tr><th>Patent</th><th>Relation</th><th>Title</th><th>Method described</th><th>Here</th></tr></thead><tbody>` +
     rows.map((r) => {
       const p = byPub.get(r.pub) ?? {};
-      return `<tr><td><a href="https://patents.google.com/patent/${r.pub}/en">${r.pub}</a><br><span class="muted">${(p.priority ?? "").slice(0, 4)} · ${esc((p.assignee ?? [])[0] ?? "")}</span></td>` +
-        `<td data-l="Relation">${esc(r.relation)}</td><td>${esc(p.title ?? r.title ?? "")}</td>` +
-        `<td data-l="Method">${r.method ? esc(r.method) : `<span class="muted">none described</span>`}</td>` +
-        `<td data-l="Here">${r.here ?? ""}</td></tr>`; // r.here is our own generated HTML (scripts/related_kjv.js)
+      return `<tr><td><a href="https://patents.google.com/patent/${r.pub}/en">${r.pub}</a><br><span class="bb-muted">${(p.priority ?? "").slice(0, 4)} · ${esc((p.assignee ?? [])[0] ?? "")}</span></td>` +
+        `<td data-label="Relation">${esc(r.relation)}</td><td>${esc(p.title ?? r.title ?? "")}</td>` +
+        `<td data-label="Method">${r.method ? esc(r.method) : `<span class="bb-muted">none described</span>`}</td>` +
+        `<td data-label="Here">${r.here ?? ""}</td></tr>`; // r.here is our own generated HTML (scripts/related_kjv.js)
     }).join("") + "</tbody>";
 }
 
+themeToggle($("#themeSeg"), { key: "patent-6411973-theme" });
 initFig();
 initKJV().catch((e) => ($("#q-out").innerHTML = `<p>Could not load data/kjv.lbt: ${esc(e.message)}</p>`)).finally(initNumbers);

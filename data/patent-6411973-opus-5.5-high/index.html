@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette="blueprint">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>US 6,411,973 · the hand-held Bible's linked text, rebuilt</title>
-<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-tokens.css">
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/palettes/blueprint.css">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">
 {
@@ -25,21 +26,25 @@
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header class="sheet-head">
+<div class="sheet-head">
   <a class="home" href="../../">ai-experiments</a>
   <span>U.S. Patent 6,411,973 · Jun. 25, 2002 · priority May 29, 1990</span>
   <span>Sheet 1 of 1</span>
-</header>
+</div>
 
-<main>
-<h1>The Bible as its own index</h1>
-<p class="lede">
+<main class="bb-container">
+<header class="bb-head bb-head--compact">
+<div class="bb-seg bb-head__tools" id="themeSeg" data-bb-theme-key="patent-6411973-theme"></div>
+<script src="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
+<h1 class="bb-head__title">The Bible as its own index</h1>
+<p class="bb-head__dek">
   US 6,411,973 covers the search screens of Franklin's 1989 hand-held King James Bible. The compression
   behind it was filed the same day as <a href="https://patents.google.com/patent/US5153831A/en">US 5,153,831</a>.
   Each searchable word is stored as the distance to its own next occurrence. The last occurrence points back to the
   lexicon, so the text doubles as its index. Below, that scheme is rebuilt from the patent text and drawings,
   checked against the printed figures, and run on the whole KJV.
 </p>
+</header>
 
 <section id="fig">
   <div class="fig-tabs" role="tablist" aria-label="Embodiment">
@@ -52,8 +57,8 @@
     <div id="fig-text" class="fig-text"></div>
     <details class="edit">
       <summary>Use your own text</summary>
-      <textarea id="fig-input" rows="3" spellcheck="false"></textarea>
-      <button id="fig-reset" type="button">Patent text</button>
+      <textarea id="fig-input" class="bb-field__control" rows="3" spellcheck="false" aria-label="Your own text"></textarea>
+      <button id="fig-reset" class="bb-btn bb-btn--secondary bb-btn--sm" type="button">Patent text</button>
     </details>
   </div>
   <div class="box">
@@ -67,7 +72,7 @@
   <p id="fig-errata" class="errata"></p>
 </section>
 
-<section id="kjv">
+<section id="kjv" class="bb-section">
   <h2>The whole King James Bible, stored this way</h2>
   <p>
     This page loads <a href="data/kjv.lbt">kjv.lbt</a> (<span data-k="ltxSize"></span>), built by
@@ -78,24 +83,24 @@
     otherwise. Book names follow the patent's Table I, so JOHN 3 16, I KG 3, KING I 3 and MW 5 all work.
   </p>
   <form id="q-form" class="q" autocomplete="off">
-    <input id="q" type="text" value="JOHN 3 16" aria-label="Reference or search words">
-    <button type="submit">Enter</button>
+    <input id="q" class="bb-field__control" type="text" value="JOHN 3 16" aria-label="Reference or search words">
+    <button class="bb-btn bb-btn--primary" type="submit">Enter</button>
   </form>
   <div id="q-choice" class="choice" hidden></div>
-  <div id="q-out" class="q-out" aria-live="polite"><p class="muted">Loading the compressed Bible…</p></div>
+  <div id="q-out" class="q-out" aria-live="polite"><p class="bb-muted">Loading the compressed Bible…</p></div>
 </section>
 
-<section id="sizes">
+<section id="sizes" class="bb-section">
   <h2>What it costs</h2>
   <p>
     Bytes for the 31,102 verses (<span data-k="plain"></span> of plain text). Red bars can both read and
     search the text from the stored form. Grey bars can only read it, or need a separate index added.
   </p>
-  <div id="chart-sizes" class="chart"><p class="muted">Loading chart…</p></div>
-  <div class="facts">
-    <div><b data-k="bitsId"></b><span>bits to name a search word, ideal static code</span></div>
-    <div><b data-k="bitsGap3"></b><span>bits for the gap to its next use (FIG. 3 units)</span></div>
-    <div><b data-k="bitsGap4"></b><span>bits for the gap counted in the search-subfile (FIG. 4)</span></div>
+  <figure class="bb-chart"><div id="chart-sizes" class="bb-chart__plot" style="--bb-plot-h: 500px"><p class="bb-muted">Loading chart…</p></div></figure>
+  <div class="bb-stats">
+    <div class="bb-stat"><p class="bb-stat__value" data-k="bitsId"></p><p class="bb-stat__note">bits to name a search word, ideal static code</p></div>
+    <div class="bb-stat"><p class="bb-stat__value" data-k="bitsGap3"></p><p class="bb-stat__note">bits for the gap to its next use (FIG. 3 units)</p></div>
+    <div class="bb-stat"><p class="bb-stat__value" data-k="bitsGap4"></p><p class="bb-stat__note">bits for the gap counted in the search-subfile (FIG. 4)</p></div>
   </div>
   <p>
     The links are cheap because words come in clusters. Entropy-coded, the gap to a word's next use costs less than naming the
@@ -113,7 +118,7 @@
     hops with the shipped file (worst: <span data-k="verseWorst"></span>). The patent suggests repeating the row once
     in every thousand occurrences.
   </p>
-  <table class="num" id="t-short"></table>
+  <div class="bb-table-wrap"><table class="bb-table bb-table--nums" id="t-short"></table></div>
 
   <h3>Which words to code directly</h3>
   <p>
@@ -121,7 +126,7 @@
     150 include LORD, God, Israel and Jesus. Our list of <span data-k="stopN"></span> function words costs
     <span data-k="stopCost"></span> more than the frequency pick of the same size and keeps those searchable.
   </p>
-  <table class="num" id="t-stop"></table>
+  <div class="bb-table-wrap"><table class="bb-table bb-table--nums" id="t-stop"></table></div>
 
   <h3>Phrases of non-search words</h3>
   <p>
@@ -130,7 +135,7 @@
     1970s digram coders did. With byte codes, 64 phrases save <span data-k="phraseSave"></span>; this page's file uses them.
     The most used: <span data-k="phraseTop"></span>.
   </p>
-  <table class="num" id="t-phrases"></table>
+  <div class="bb-table-wrap"><table class="bb-table bb-table--nums" id="t-phrases"></table></div>
   <p>
     With Huffman codes the gain is smaller, and almost gone once each code depends on the word before it, since a
     code for "the" after "of" already says what the phrase says. Phrases made of words only, without
@@ -148,7 +153,7 @@
     before it (<span data-k="markPhrases"></span>), so <span data-k="markInPhrase"></span> verse marks cost nothing.
     Together this saves <span data-k="markSave"></span>.
   </p>
-  <table class="num" id="t-marks"></table>
+  <div class="bb-table-wrap"><table class="bb-table bb-table--nums" id="t-marks"></table></div>
   <p>
     Finding a verse takes <span data-k="markHopsMean"></span> chapter links and <span data-k="markStepMean"></span>
     bytes of stepping on average. A search hit is a byte offset, so naming its verse means the same walk from
@@ -156,7 +161,7 @@
   </p>
 </section>
 
-<section id="bits">
+<section id="bits" class="bb-section">
   <h2>Bits instead of bytes</h2>
   <p>
     Everything above is byte-aligned. A 1990 ROM could hold tighter codes, and each change below was in print by
@@ -164,7 +169,7 @@
     <span data-k="bitsTo"></span>. Every file in this table was decoded back to the KJV, every chain walked from the
     lexicon, and every verse found through the book table and chapter links.
   </p>
-  <table class="num" id="t-steps"></table>
+  <div class="bb-table-wrap"><table class="bb-table bb-table--nums" id="t-steps"></table></div>
   <ul class="steps">
     <li><b>1 · Huffman codes in ROM pages.</b> Every entry starts with a static Huffman code (Huffman 1952). Once codes
       are bits, a byte distance no longer names an entry, so the text is cut into pages: each page starts with two
@@ -184,14 +189,14 @@
   </ul>
 
   <h3>How many code tables</h3>
-  <table class="num" id="t-ctx"></table>
+  <div class="bb-table-wrap"><table class="bb-table bb-table--nums" id="t-ctx"></table></div>
 
   <h3>Page size</h3>
   <p>
     Small pages pay a header and a partly empty end more often; large pages need more bits to number an entry
     and more decoding per hop.
   </p>
-  <table class="num" id="t-pages"></table>
+  <div class="bb-table-wrap"><table class="bb-table bb-table--nums" id="t-pages"></table></div>
 
   <h3>The distance inside the symbol</h3>
   <p>
@@ -205,17 +210,17 @@
     <span data-k="bitsLinked"></span>, so every word moved to the stop list saves space, but it can no longer be
     searched, and each word moved adds code tables. <span data-k="stopNote"></span>
   </p>
-  <table class="num" id="t-stoplist"></table>
+  <div class="bb-table-wrap"><table class="bb-table bb-table--nums" id="t-stoplist"></table></div>
 </section>
 
-<section id="related">
+<section id="related" class="bb-section">
   <h2>The same Bible through the neighbours' methods</h2>
   <p>
     Each compression method in the patents that US 5,153,831 cites, or that cite it, was rebuilt from its text and
     run on the same KJV. Each one's printed examples are in <code>test/related.test.js</code>, and each decodes the
     whole Bible back exactly.
   </p>
-  <div id="chart-related" class="chart"><p class="muted">Loading chart…</p></div>
+  <figure class="bb-chart"><div id="chart-related" class="bb-chart__plot" style="--bb-plot-h: 260px"><p class="bb-muted">Loading chart…</p></div></figure>
   <p>
     The surprise is the oldest. US 4,597,057 (1981), which Yianilos cites, stores text as strings of 4-bit nibbles:
     whole words from two small dictionaries, other words as prefix, suffix and letters coded by the previous letter.
@@ -230,7 +235,7 @@
     Novell and Del Monte keep the text and a separate index. Their indexes, against ours and against what the links cost the
     linked text (<span data-k="linkBytes"></span> bytes):
   </p>
-  <table class="num" id="t-index"></table>
+  <div class="bb-table-wrap"><table class="bb-table bb-table--nums" id="t-index"></table></div>
   <p>
     Del Monte's terms go through its Table 9 plural rules first: the <span data-k="dmSurface"></span> searchable surface
     forms become <span data-k="dmTerms"></span> terms (<span data-k="dmPlural"></span> plurals folded). Block compression trained
@@ -240,16 +245,16 @@
   </p>
 </section>
 
-<section id="family">
+<section id="family" class="bb-section">
   <h2>The patent family and its citations</h2>
   <p>
     US 6,411,973 cites 15 patents and is cited by 30; US 5,153,831 cites 3 and is cited by 81. All
     <span data-k="nPatents"></span> were fetched and scanned for a compression method. The table lists the ones that
     describe one, and what became of each here.
   </p>
-  <table id="t-family" class="family"></table>
+  <div class="bb-table-wrap"><table id="t-family" class="bb-table bb-table--cards"></table></div>
   <h3>Parent case text</h3>
-  <table class="family">
+  <div class="bb-table-wrap"><table id="t-parent" class="bb-table">
     <thead><tr><th>Application</th><th>Filed</th><th>Relation</th></tr></thead>
     <tbody>
       <tr><td>07/529,867</td><td>1990-05-29</td><td>"User Interface For Electronic Text", abandoned</td></tr>
@@ -260,7 +265,7 @@
       <tr><td>08/497,636</td><td>1995-06-30</td><td>continuation of 08/153,869</td></tr>
       <tr><td>08/767,220</td><td>1996-12-16</td><td>continuation of 08/497,636: <b>US 6,411,973</b></td></tr>
     </tbody>
-  </table>
+  </table></div>
   <p>
     All three Franklin patents name the same Appendix A: 6 microfiche, 311 frames, with a 92-page
     "Primary Compression Method Listing" in C. It was filed on film and never printed. The byte formats here
@@ -268,9 +273,9 @@
   </p>
 </section>
 
-<section id="sources">
+<section id="sources" class="bb-section">
   <h2>Sources</h2>
-  <ul>
+  <ul class="bb-sources">
     <li><a href="https://patents.google.com/patent/US6411973B1/en">US 6,411,973 B1</a>, Yianilos, Franklin Electronic Publishers: claims, Table I, FIGS. 2a-2g.</li>
     <li><a href="https://patents.google.com/patent/US5153831A/en">US 5,153,831 A</a>, "Electronic text": the linked text, FIGS. 2-6, claims 1-25.</li>
     <li><a href="https://patents.google.com/patent/US5640552A/en">US 5,640,552 A</a>: level 1/2/3 search expansion.</li>
