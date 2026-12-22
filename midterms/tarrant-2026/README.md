@@ -1,6 +1,8 @@
 # Tarrant County 2026 — Election Intelligence Dashboard
 
-Single-file HTML election analysis with 707 real precinct boundaries already embedded.
+One HTML page of election analysis with 707 real precinct boundaries already embedded.
+It uses the Bluebonnet 1.2 design system (`../../design/bluebonnet-design-system/`) with the
+`ballot` palette, linked by relative path; everything else is in `index.html`.
 Precinct data and analysis work offline; the optional basemap uses online tiles.
 
 ## Basemap
@@ -13,7 +15,10 @@ Map color for an unfilled overlay, or **None (offline)** under Basemap to disabl
 Stamen tiles are disabled. If OpenStreetMap tiles fail, a notice appears and
 precinct data and selection remain usable.
 Attribution stays visible on the map. Offline HTML exports embed precinct data,
-but do not download or embed basemap tiles.
+but do not download or embed basemap tiles. They also embed the page's styles, so a saved
+copy stands alone. If you open `index.html` from disk (no web server), the browser can't read
+the linked styles; the export then takes them from the published site, which needs a connection.
+Without either, the saved copy says so and links to the published styles.
 
 The served `index.html` embeds precinct vote counts. To update those counts,
 convert Clarity's detailed results with the script below. **Check the generated
@@ -67,7 +72,8 @@ open index.html
 
 The embed step updates the input HTML in place by default, so the `tarrant-2026/`
 link serves the vote data too. To create an additional packaged copy, run
-`uv run python scripts/embed_results.py --output dist/index.html`.
+`uv run python scripts/embed_results.py --output dist/index.html`. A copy written to another
+folder has the Bluebonnet styles inlined, so it works on its own.
 
 If it is a very large archive, leave the ZIP under `data/source/` and pass its path;
 we never copy the full XML into the HTML. For repeat builds, the original ZIP is cached.
@@ -126,7 +132,8 @@ that export also gzip-compresses rows inside the HTML.
   them before interpreting the map.
 - No votes are estimated or assigned from geography or voter history.
 - Source archives are retained under `data/source/` and excluded from Git by default.
-- The served `index.html` needs **no server, external JS, libraries, or API keys** for precinct analysis.
+- The served `index.html` needs **no server, third-party JS, libraries, or API keys** for precinct analysis.
+  Its styles and the light/dark switch come from the Bluebonnet files elsewhere in this repo.
   The browser uses native `DecompressionStream` for the embedded gzipped vote rows.
 
 ## Source references
