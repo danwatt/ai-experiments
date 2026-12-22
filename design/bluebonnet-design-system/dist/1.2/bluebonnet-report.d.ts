@@ -704,7 +704,7 @@ export interface UrlState<S> {
 export declare function urlState<S extends Record<string, number | boolean | string | string[] | null>>(defaults: S, opts?: {
   /** Add each change to the browser's history, so the back button undoes it. Default false. */
   push?: boolean;
-  /** Keep the state after the `#`, as `#year=2024&county=48439`, instead of after the `?`. Not for a page with links to its own sections. Default false. */
+  /** Keep the state after the `#`, as `#year=2024&county=48439`, instead of after the `?`. For links to its own sections on such a page, call `anchors()`. Default false. */
   hash?: boolean;
   /** Keep these keys after the `#` as parts of a path, in this order: `["view", "id"]` reads `#county/48439`. */
   path?: Array<keyof S & string>;
@@ -714,6 +714,20 @@ export declare function urlState<S extends Record<string, number | boolean | str
   parse?: Partial<Record<keyof S & string, (raw: string) => unknown>>;
 }): UrlState<S>;
 
+/** Gives every heading, figure and table in a report a link to itself: a small icon after its title. A click puts the link in the address and copies it. Titles and tables that a script redraws get theirs back. On a page that keeps its settings after the `#`, the link keeps them, as `#year=2024&at=results`. A page opened from such a link goes to that part, and opens a `<details>` around it. */
+export declare function anchors(root?: Element, opts?: {
+  /** What gets a link. A figure's own title and data table don't get a second one. Default "h2, h3, h4, figure, .bb-chart, table". */
+  select?: string;
+  /** What to leave alone, with everything in it. Default "dialog, [data-no-anchor]". */
+  skip?: string;
+  /** The start of each link's name for screen readers; the title follows. Default "Copy link to". */
+  label?: string;
+  /** The words shown once the link is copied. Default "Link copied". */
+  done?: string;
+}): {
+  /** Take the links away and stop listening. */
+  destroy(): void;
+};
 /** Makes a button copy a link to the page as it is now. The label says it worked for a second and a half, and a screen reader hears it. */
 export declare function copyLink(button: HTMLButtonElement, opts?: {
   /** What to copy, read at the click. Without it, the page's address. */

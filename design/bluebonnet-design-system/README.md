@@ -33,7 +33,7 @@ Semantic HTML looks right with no classes. The theme follows the operating syste
 
 ## Versions
 
-Pages link a folder, such as `dist/1.2/`. The folder is the major and minor version, and holds the latest release of it (`release` in `tokens.json`, such as 1.2.38). A release within a folder adds and fixes; it doesn't break a page that already links it. Anything that would break one starts a new folder.
+Pages link a folder, such as `dist/1.2/`. The folder is the major and minor version, and holds the latest release of it (`release` in `tokens.json`, such as 1.2.39). A release within a folder adds and fixes; it doesn't break a page that already links it. Anything that would break one starts a new folder.
 
 | Folder | Notes |
 | --- | --- |

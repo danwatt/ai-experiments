@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.39 · A link to every part of a page · Dec 22, 2026
+
+- `anchors()` and `.bb-anchor`: new. A small link icon after every heading, figure title and table in a report. A click puts the link in the address and copies it. It works on titles and tables a script redraws, keeps settings that live after the `#` (`#year=2024&at=results`), and opens a `<details>` around the part it goes to. `--bb-anchor-top` makes jumps stop below something pinned at the top. From the Half-Wrong site.
+- `urlState()` with `hash: true` drops a section link from the address when a setting changes. `#results` used to turn into `#results=&year=2024`.
+
 ## 1.2.38 · A page for every component, and seven new parts · Dec 22, 2026
 The documentation is one page per component, in the order most design systems use: an example, when to use it, when not to, variants, classes and options, accessibility, the demos that use it and what changed. Every release now has its own number.
 

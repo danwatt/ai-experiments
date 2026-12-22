@@ -4,7 +4,7 @@ summary: Links to a page's sections with the one being read marked, as a column 
 keywords: table of contents, toc, jump links, section nav, scrollspy, anchor, sticky nav
 classes: bb-toc
 js: bluebonnet-report.js: toc
-related: components/navbar, components/tabs, components/side-nav, components/report-layout
+related: components/section-links, components/navbar, components/tabs, components/side-nav, components/report-layout
 ---
 
 ```html thumb
