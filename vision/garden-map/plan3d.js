@@ -1,4 +1,4 @@
-// 3D views of the next-year plans. Reads YARDS, FRONT_BEDS, ISLAND, TREE_BED, COLORS, css and plantLinks from index.html.
+// 3D views of the next-year plans. Reads YARDS, FRONT_BEDS, ISLAND, TREE_BED, COLORS and plantLinks from index.html.
 // Feet throughout, y up. Back yard: x along the fence (0–50), z out from the iron fence (0 at the fence, 7 at the lawn).
 // Front yard: x along the house from the left end of the porch bed, z out from the house wall toward the street.
 import * as THREE from "three";
@@ -315,7 +315,7 @@ function planItems() {
     // the two big salvia masses stand taller than a single plant
     const h = p.kind === "salvia" && p.d > 4 ? 3.5 : k.h;
     items.push({ ...k, h, label: String(n), name: p.name, sci: p.sci, x: p.x, z: p.y, spread: NEXT_SPREAD[n] ?? p.d,
-      color: css(COLORS[p.kind]), isOld: true });
+      color: `var(${COLORS[p.kind]})`, isOld: true });
   });
   NEW_PLANTS.forEach(s => s.at.forEach(([x, y]) =>
     items.push({ ...NEW_3D[s.id], label: s.id, name: s.name, sci: s.sci, x, z: y, spread: s.spread, color: s.color, isOld: false })));
@@ -328,7 +328,7 @@ function frontItems() {
   plants.forEach((p, i) => {
     const n = i + 1, k = KIND_3D[p.kind];
     items.push({ ...k, type: p.hanging ? "basket" : k.type, flowerColor: p.x < 9 ? "#d0308a" : "#f2d24a",
-      label: String(n), name: p.name, sci: p.sci, x: p.x, z: p.y, spread: nextSpread[n] ?? p.d, color: css(COLORS[p.kind]), isOld: true });
+      label: String(n), name: p.name, sci: p.sci, x: p.x, z: p.y, spread: nextSpread[n] ?? p.d, color: `var(${COLORS[p.kind]})`, isOld: true });
   });
   newPlants.forEach(s => s.at.forEach(([x, y]) =>
     items.push({ ...NEW_3D_FRONT[s.id], label: s.id, name: s.name, sci: s.sci, x, z: y, spread: s.spread, color: s.color, isOld: false })));
@@ -507,7 +507,7 @@ export function init(container, yard = "back") {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   container.appendChild(renderer.domElement);
   const labels = new CSS2DRenderer();
-  Object.assign(labels.domElement.style, { position: "absolute", top: 0, left: 0, pointerEvents: "none" });
+  Object.assign(labels.domElement.style, { position: "absolute", top: 0, left: 0, zIndex: 1, pointerEvents: "none" });
   container.appendChild(labels.domElement);
 
   const scene = new THREE.Scene();
@@ -534,7 +534,7 @@ export function init(container, yard = "back") {
     scene.add(g);
     picks.push(g);
     const el = document.createElement("div");
-    el.className = "lbl3d"; el.textContent = it.label; el.style.background = it.color;
+    el.className = "lbl3d bb-on-swatch"; el.textContent = it.label; el.style.setProperty("--bb-swatch", it.color);
     el.style.pointerEvents = "auto";
     el.addEventListener("click", () => select(it));
     const lbl = new CSS2DObject(el);
@@ -588,8 +588,10 @@ export function init(container, yard = "back") {
   });
 
   container.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
-  container.querySelector(".v3labels").addEventListener("change", e => {
-    labelEls.forEach(l => { l.visible = e.target.checked; });
+  container.querySelector(".v3labels").addEventListener("click", e => {
+    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    e.currentTarget.setAttribute("aria-pressed", on);
+    labelEls.forEach(l => { l.visible = on; });
     render();
   });
 

@@ -1,189 +1,144 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette="piney-woods">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Garden Map</title>
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/palettes/piney-woods.css">
 <style>
+/* What the plants and ground are drawn in, all taken from the palette, so another data-palette recolors the maps too. */
 :root {
-  --bg: #f6f4ee;
-  --panel: #ffffff;
-  --ink: #23271f;
-  --muted: #6b705f;
-  --line: #d9d6c8;
-  --lawn: #cfe0b0;
-  --mulch: #c9ad86;
-  --rock: #c7c7c2;
-  --fence: #2e2e2e;
-  --wood: #a47448;
-  --path: #e3ddcf;
-  --tree: #3f7a3a;
-  --magnolia: #1f5a3d;
-  --crape: #b5487a;
-  --salvia: #6a5acd;
-  --shrub: #8cbf3f;
-  --herb: #9aa68a;
-  --vine: #c8463c;
-  --yellow: #d9a91a;
-  --accent: #2f6b4f;
-  --pink: #c9558f;
-  --orange: #d9662a;
+  --tree: var(--chart-10); --magnolia: var(--chart-1); --crape: var(--chart-9); --salvia: var(--chart-6);
+  --shrub: var(--chart-14); --herb: var(--chart-other); --vine: var(--chart-2); --yellow: var(--chart-5);
+  --pink: var(--chart-7); --orange: var(--chart-16);
+  --wood: color-mix(in oklab, var(--chart-12) 65%, var(--chart-5));
+  --lawn: color-mix(in oklab, var(--chart-10) 30%, var(--surface));
+  --mulch: color-mix(in oklab, color-mix(in oklab, var(--wood) 60%, var(--chart-14)) 65%, var(--surface));
+  --rock: color-mix(in oklab, var(--line-strong) 50%, var(--surface));
+  --path: color-mix(in oklab, var(--line-strong) 25%, var(--surface));
+  --fence: var(--ink);
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #171a15; --panel: #22261f; --ink: #e8eadf; --muted: #a3a893; --line: #3a3f34;
-    --lawn: #2d3b22; --mulch: #5a4834; --rock: #5a5a57; --fence: #cfcfcf; --wood: #8a603c; --path: #4a4539;
-    --tree: #5fa458; --magnolia: #3f9a6c; --crape: #e07aa8; --salvia: #9d8ff0; --shrub: #a6d65a;
-    --herb: #b5c0a4; --vine: #ef6a5f; --yellow: #f0c445; --accent: #7cc5a0; --pink: #ea83b8; --orange: #f08a4b;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #171a15; --panel: #22261f; --ink: #e8eadf; --muted: #a3a893; --line: #3a3f34;
-  --lawn: #2d3b22; --mulch: #5a4834; --rock: #5a5a57; --fence: #cfcfcf; --wood: #8a603c; --path: #4a4539;
-  --tree: #5fa458; --magnolia: #3f9a6c; --crape: #e07aa8; --salvia: #9d8ff0; --shrub: #a6d65a;
-  --herb: #b5c0a4; --vine: #ef6a5f; --yellow: #f0c445; --accent: #7cc5a0; --pink: #ea83b8; --orange: #f08a4b;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1200px; margin: 0 auto; padding: 24px 16px 48px; }
-h1 { font-size: 26px; margin: 0 0 4px; }
-.sub { color: var(--muted); margin: 0 0 20px; }
-.scroller { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+main > nav + nav { margin-top: var(--space-3); }
+section[id^="tab-"] { padding-top: var(--space-4); }
+.meta { font: var(--text-caption); color: var(--ink-muted); }
+.sci { font: italic var(--text-small); color: var(--ink-muted); margin: 0 0 var(--space-2); }
+td .sci { margin-bottom: 2px; }
+.links { font: var(--text-caption); }
+.notes { font: var(--text-small); color: var(--ink-muted); margin-top: var(--space-5); padding-left: var(--space-5); }
+.scroller { overflow-x: auto; margin: 0; }
+.cols { --bb-split-main: 1fr; --bb-split-side: 340px; margin-top: var(--space-5); }
+.cols > .bb-panel { overflow-x: auto; }
+
+/* maps */
 .mapwrap { min-width: 900px; }
-svg { display: block; width: 100%; height: auto; }
+.mapwrap.front { min-width: 720px; }
+.mapwrap svg { display: block; width: 100%; height: auto; font-family: var(--font-ui); }
+/* --bb-swatch is the plant's color; .bb-on-swatch picks black or white for the number on it */
 .plant { cursor: pointer; }
-.plant circle { stroke: var(--panel); stroke-width: .08; opacity: .88; transition: opacity .15s; }
+.plant circle { fill: var(--bb-swatch); stroke: var(--surface-raised); stroke-width: .08; opacity: .9; transition: opacity .15s; }
 .plant:focus { outline: none; }
 .plant:hover circle, .plant.sel circle, .plant:focus-visible circle { opacity: 1; stroke: var(--ink); stroke-width: .14; }
-.plant text { font-size: .62px; font-weight: 700; fill: #fff; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.lbl { font-size: .5px; fill: var(--muted); }
-/* inset to match the svg viewBox, which starts 1 ft left of 0 ft and is 52 ft wide */
-.strip { display: flex; margin: 6px calc(100% / 52) 0; }
-.strip img { flex: 1 1 0; min-width: 0; height: 64px; object-fit: cover; cursor: pointer; border-right: 1px solid var(--panel); opacity: .85; }
-.strip img:hover { opacity: 1; }
-.cols { display: grid; grid-template-columns: 1fr 340px; gap: 20px; margin-top: 20px; }
-@media (max-width: 820px) { .cols { grid-template-columns: 1fr; } }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
-.detail { position: sticky; top: 12px; align-self: start; }
-.detail img { width: 100%; max-height: 420px; object-fit: cover; border-radius: 6px; display: block; }
-.detail h2 { font-size: 18px; margin: 10px 0 2px; }
-.sci { font-style: italic; color: var(--muted); margin: 0 0 8px; }
-td .sci { margin-bottom: 2px; }
-.links { font-size: 13px; }
-.links a { color: var(--accent); }
-.meta { font-size: 13px; color: var(--muted); }
-.conf { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); margin-left: 6px; }
-.conf.high { color: var(--accent); border-color: var(--accent); }
-.conf.low { color: var(--vine); border-color: var(--vine); }
-table { width: 100%; border-collapse: collapse; font-size: 14px; }
-th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-tbody tr { cursor: pointer; }
-tbody tr:hover, tbody tr.sel { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 700; text-align: center; line-height: 18px; }
-.notes { font-size: 13px; color: var(--muted); margin-top: 20px; }
-.notes li { margin-bottom: 4px; }
-.yards { display: inline-flex; gap: 2px; padding: 3px; background: color-mix(in srgb, var(--line) 60%, transparent); border-radius: 9px; margin: 0 0 10px; }
-.yards button { font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-radius: 7px; padding: 6px 14px; cursor: pointer; }
-.yards button[aria-pressed="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
-.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 0 0 18px; overflow-x: auto; }
-.tabs button { white-space: nowrap; font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; padding: 8px 14px; cursor: pointer; }
-.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-@media (max-width: 640px) { .stats { grid-template-columns: 1fr; } }
-.stat .big { font-size: 28px; font-weight: 700; line-height: 1.1; }
-.stat .bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 8px; overflow: hidden; }
-.stat .bar span { display: block; height: 100%; background: var(--accent); }
+.plant text { font-size: .62px; font-weight: 700; fill: currentColor; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .plant.old circle { opacity: .42; }
 .plant.old text { fill: var(--ink); }
-.plant.canopy circle { fill: none; stroke: var(--muted); stroke-width: .07; stroke-dasharray: .3 .2; opacity: 1; }
-.plant.canopy text { fill: var(--muted); font-size: .5px; }
+.plant.canopy circle { fill: none; stroke: var(--ink-muted); stroke-width: .07; stroke-dasharray: .3 .2; opacity: 1; }
+.plant.canopy text { fill: var(--ink-muted); font-size: .5px; }
 .plant.canopy.sel circle, .plant.canopy:hover circle { stroke: var(--ink); stroke-width: .12; }
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin-top: 8px; }
-.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; margin-right: 6px; }
-.facts { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 14px; margin: 8px 0; }
-.facts dt { color: var(--muted); }
-.facts dd { margin: 0; }
-.swatch { width: 100%; height: 10px; border-radius: 5px; }
-.view3d { position: relative; height: min(72vh, 640px); min-height: 380px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #bcd9ee; }
-.view3d canvas { display: block; touch-action: none; }
-.v3-ui { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 2; pointer-events: none; }
-.v3-ui > * { pointer-events: auto; }
-.v3-ui button, .v3-ui label { font: inherit; font-size: 13px; color: #23271f; background: rgba(255,255,255,.86); border: 1px solid rgba(0,0,0,.15); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
-.v3-ui label { display: flex; align-items: center; gap: 5px; }
-.v3-info { position: absolute; left: 10px; bottom: 10px; max-width: min(340px, calc(100% - 20px)); z-index: 2; background: rgba(255,255,255,.92); color: #23271f; border-radius: 8px; padding: 10px 12px; font-size: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
-.v3-info .sci, .v3-info .meta { color: #6b705f; }
-.v3-info .links a { color: #2f6b4f; }
-.v3-status { position: absolute; inset: 0; display: grid; place-items: center; color: #23271f; font-size: 14px; }
-.lbl3d { font: 700 11px/18px system-ui, sans-serif; color: #fff; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; text-align: center; border: 1px solid rgba(255,255,255,.8); box-shadow: 0 1px 3px rgba(0,0,0,.35); cursor: pointer; }
-h3 { font-size: 16px; margin: 24px 0 0; }
-.care-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; margin-top: 10px; }
-.care-card h4 { font-size: 15px; margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.lbl { font-size: .5px; fill: var(--ink-muted); }
+.dot { display: inline-block; min-width: 20px; height: 20px; border-radius: var(--radius-pill); background: var(--bb-swatch); font: 700 11px/20px var(--font-ui); text-align: center; }
+.mapwrap .bb-legend { margin-top: var(--space-2); }
+section > .bb-legend { margin-bottom: var(--space-3); }
+
+/* photos: inset to match the svg viewBox, which starts 1 ft left of 0 ft and is 52 ft wide */
+.strip { display: flex; margin: 6px calc(100% / 52) 0; }
+.strip img { flex: 1 1 0; min-width: 0; height: 64px; object-fit: cover; cursor: pointer; border-right: 1px solid var(--surface-raised); opacity: .85; }
+.strip img:hover { opacity: 1; }
+.gallery { display: flex; gap: var(--space-1); margin-top: var(--space-2); padding: 2px; overflow-x: auto; }
+.gallery img { flex: none; height: 64px; width: auto; border-radius: var(--radius-sm); cursor: pointer; opacity: .85; }
+.gallery img:hover, .gallery img.sel { opacity: 1; outline: 2px solid var(--brand); }
+
+/* the plant picked on the map */
+.detail { position: sticky; top: var(--space-3); align-self: start; font: var(--text-small); }
+.detail p { margin-bottom: var(--space-3); }
+.detail img { width: 100%; max-height: 420px; object-fit: cover; border-radius: var(--radius-sm); display: block; }
+.detail h2 { font: var(--text-h3); margin: var(--space-3) 0 2px; }
+.detail .bb-badge, .tl-month h4 .bb-badge { margin-left: var(--space-1); }
+.swatch { height: 10px; border-radius: var(--radius-sm); background: var(--bb-swatch); }
+.bb-facts { --bb-facts-min: 100%; }
+.care-grid, .tl-months { --bb-split-min: 19rem; gap: var(--space-4); margin-top: var(--space-3); }
+.care-card h4 { font: var(--text-h3); margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 .care-card .dot { cursor: pointer; }
-.care-card .facts dt { font-size: 13px; }
-.mapwrap.front { min-width: 720px; }
-.gallery { display: flex; gap: 4px; margin-top: 8px; overflow-x: auto; }
-.gallery img { flex: none; height: 64px; width: auto; border-radius: 4px; cursor: pointer; opacity: .85; }
-.gallery img:hover, .gallery img.sel { opacity: 1; outline: 2px solid var(--accent); }
-.tl { position: relative; min-width: 680px; --name: 240px; }
-.tl-row { display: grid; grid-template-columns: var(--name) 1fr; align-items: center; border-bottom: 1px solid var(--line); }
+
+/* 3D */
+.bb-stage { --bb-stage-h: min(72vh, 640px); }
+.bb-stage__tools { flex-wrap: wrap; right: var(--space-3); pointer-events: none; }
+.bb-stage__tools > * { pointer-events: auto; }
+.bb-stage > .v3-info { position: absolute; left: var(--space-3); bottom: var(--space-3); z-index: 2; margin: 0; max-width: min(340px, calc(100% - 2 * var(--space-3))); font: var(--text-data); box-shadow: var(--shadow-2); }
+.lbl3d { background: var(--bb-swatch); font: 700 11px/18px var(--font-ui); min-width: 18px; height: 18px; padding: 0 var(--space-1); border-radius: var(--radius-pill); text-align: center; border: 1px solid rgba(255,255,255,.8); box-shadow: 0 1px 3px rgba(0,0,0,.35); cursor: pointer; }
+
+/* timeline */
+.tl { position: relative; min-width: 680px; --name: 240px; font: var(--text-data); }
+.tl-row { display: grid; grid-template-columns: var(--name) 1fr; align-items: center; border-bottom: var(--rule-hair); }
 .tl-row.pick { cursor: pointer; }
-.tl-row.pick:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-.tl-name { display: flex; align-items: center; gap: 8px; padding: 5px 10px 5px 2px; font-size: 14px; line-height: 1.25; }
-.tl-name i { flex: none; width: 12px; height: 12px; border-radius: 50%; }
-.tl-name .meta { font-size: 12px; }
+.tl-row.pick:hover, .tl-row.pick:hover .tl-name { background: var(--brand-soft); }
+.tl-name { display: flex; align-items: center; gap: var(--space-2); padding: 5px 10px 5px 2px; line-height: 1.25; }
+.tl-name .bb-dot { --bb-dot-size: 12px; margin: 0; }
 /* on phones the names stay pinned while the months scroll under them */
 @media (max-width: 640px) {
   .tl { --name: 140px; }
-  .tl-name { position: sticky; left: 0; z-index: 2; background: var(--panel); box-shadow: -12px 0 0 var(--panel); align-self: stretch; font-size: 13px; }
+  .tl-name { position: sticky; left: 0; z-index: 2; background: var(--surface-raised); align-self: stretch; font-size: 13px; }
 }
 .tl-track { position: relative; height: 40px; background: linear-gradient(to right, var(--line) 1px, transparent 1px) 0 0 / calc(100% / 12) 100%; }
-.tl-bar { position: absolute; top: 12px; height: 16px; border-radius: 4px; }
+.tl-bar { position: absolute; top: 12px; height: 16px; border-radius: var(--radius-sm); }
 .tl-bar.light { opacity: .35; }
 .tl-head { border-bottom: 0; }
 .tl-head .tl-track { height: 24px; background: none; display: flex; }
-.tl-head .tl-track span { flex: 1; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; padding-left: 4px; }
-.tl-group { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: 14px 0 4px; border-bottom: 1px solid var(--line); }
-.tl-frost { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px dashed var(--muted); pointer-events: none; }
-.tl-frost span { position: absolute; top: 2px; left: 4px; font-size: 11px; color: var(--muted); white-space: nowrap; background: var(--panel); padding: 0 3px; }
+.tl-head .tl-track span { flex: 1; padding-left: var(--space-1); }
+.tl-head .tl-track span, .tl-group { font: var(--text-label); letter-spacing: var(--text-label-tracking); text-transform: uppercase; color: var(--ink-muted); }
+.tl-group { padding: 14px 0 var(--space-1); border-bottom: var(--rule-thin); }
+.tl-frost { position: absolute; top: 24px; bottom: 0; width: 0; border-left: 1.5px dashed var(--accent-2); pointer-events: none; }
+.tl-frost span { position: absolute; top: 2px; left: 4px; font: var(--text-caption); font-size: 11px; color: var(--accent-2); white-space: nowrap; background: var(--surface-raised); padding: 0 3px; }
 .tl-row:not(.tl-head):not(.tl-count) .tl-track { height: 46px; }
 .tl-row:not(.tl-head):not(.tl-count) .tl-bar { top: 15px; }
-.tl-plant { position: absolute; top: 35px; height: 7px; border-radius: 3px; border: 1px solid var(--accent); background: repeating-linear-gradient(135deg, var(--accent) 0 2px, transparent 2px 5px); }
+.tl-plant, .tl-plant-key { border: 1px solid var(--brand); border-radius: var(--radius-sm); background: repeating-linear-gradient(135deg, var(--brand) 0 2px, transparent 2px 5px); }
+.tl-plant { position: absolute; top: 35px; height: 7px; }
+.tl-plant-key { flex: none; display: inline-block; width: 22px; height: 8px; }
 .tl-task { position: absolute; top: 2px; width: 11px; height: 11px; margin-left: -5.5px; color: var(--ink); }
 .tl-task svg, .tl-icon svg { display: block; width: 100%; height: 100%; fill: currentColor; stroke: currentColor; }
 .tl-icon { flex: none; display: inline-block; width: 11px; height: 11px; color: var(--ink); }
-.tl-plant-key { flex: none; display: inline-block; width: 22px; height: 8px; border-radius: 3px; border: 1px solid var(--accent); background: repeating-linear-gradient(135deg, var(--accent) 0 2px, transparent 2px 5px); }
-.tl-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--muted); margin: 0 0 10px; }
-.tl-legend > span { display: inline-flex; align-items: center; gap: 6px; }
-.tl-months { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
-.tl-month h4 { font-size: 15px; margin: 0 0 6px; }
-.tl-month.now { border-color: var(--accent); }
-.tl-month ul { list-style: none; margin: 0; padding: 0; font-size: 13px; }
-.tl-month li { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
+.tl-month h4 { font: var(--text-h3); margin: 0 0 6px; }
+.tl-month.now { border-color: var(--brand); }
+.tl-month ul { list-style: none; margin: 0; padding: 0; font: var(--text-caption); }
+.tl-month li { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: 5px; }
 .tl-month li .tl-icon, .tl-month li .tl-plant-key { transform: translateY(1px); }
 .tl-month li .tl-plant-key { width: 11px; }
 .tl-count .tl-track { height: 64px; background: none; display: flex; align-items: flex-end; gap: 2px; }
-.tl-count .tl-track b { flex: 1; background: var(--accent); opacity: .75; border-radius: 3px 3px 0 0; font-size: 10px; font-weight: 600; color: var(--panel); text-align: center; line-height: 14px; }
+.tl-count .tl-track b { flex: 1; background: var(--brand); border-radius: var(--radius-sm) var(--radius-sm) 0 0; font: 600 10px/14px var(--font-ui); color: var(--on-brand); text-align: center; }
 </style>
 </head>
 <body>
-<main>
-  <h1>Garden Map</h1>
-  <nav class="yards" aria-label="Yard">
+<main class="bb-container">
+  <header class="bb-head bb-head--compact">
+    <div class="bb-seg bb-head__tools" id="themeSeg" data-bb-theme-key="garden-map-theme"></div>
+    <script src="../../design/bluebonnet-design-system/dist/1.2/bluebonnet-theme.js"></script>
+    <h1 class="bb-head__title">Garden Map</h1>
+  </header>
+  <nav class="yards bb-seg" aria-label="Yard">
     <button data-yard="back" aria-pressed="true">Back yard</button>
     <button data-yard="front" aria-pressed="false">Front yard</button>
   </nav>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="now" aria-selected="true">Now</button>
-    <button role="tab" data-tab="plan" aria-selected="false">Next year plan</button>
-    <button role="tab" data-tab="3d" aria-selected="false">Next year in 3D</button>
-    <button role="tab" data-tab="timeline" aria-selected="false">Next year timeline</button>
+  <nav class="tabs bb-tabs__list" role="tablist" aria-label="View">
+    <button class="bb-tabs__tab" role="tab" data-tab="now" aria-selected="true">Now</button>
+    <button class="bb-tabs__tab" role="tab" data-tab="plan" aria-selected="false">Next year plan</button>
+    <button class="bb-tabs__tab" role="tab" data-tab="3d" aria-selected="false">Next year in 3D</button>
+    <button class="bb-tabs__tab" role="tab" data-tab="timeline" aria-selected="false">Next year timeline</button>
   </nav>
 
   <section id="tab-now">
-  <p class="sub">Plants identified from a 39-second walking video along the 50 ft back fence. Positions are estimated from timestamps assuming a steady pace (about 1.3 ft per second). Click a plant, a row, or a video frame.</p>
+  <p class="bb-panel__dek">Plants identified from a 39-second walking video along the 50 ft back fence. Positions are estimated from timestamps assuming a steady pace (about 1.3 ft per second). Click a plant, a row, or a video frame.</p>
 
-  <div class="scroller">
+  <div class="scroller bb-panel bb-panel--compact">
     <div class="mapwrap">
       <svg id="map" viewBox="-1 -2.2 52 12.6" role="img" aria-label="Top-down garden map"></svg>
       <div class="strip" id="strip"></div>
@@ -191,14 +146,14 @@ h3 { font-size: 16px; margin: 24px 0 0; }
     </div>
   </div>
 
-  <div class="cols">
-    <div class="card">
-      <table>
+  <div class="cols bb-split bb-split--main">
+    <div class="bb-panel bb-panel--compact">
+      <table class="bb-table bb-table--rows">
         <thead><tr><th>#</th><th>Plant</th><th>Position</th><th>Confidence</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
-    <div class="card detail" id="detail"></div>
+    <div class="bb-panel bb-panel--compact detail" id="detail"></div>
   </div>
 
   <ul class="notes">
@@ -209,27 +164,27 @@ h3 { font-size: 16px; margin: 24px 0 0; }
 
   <h3>Care by species</h3>
   <p class="meta">Timed for North Texas: the first freeze usually comes in mid to late November and the last in mid-March. Click a number to find that plant on the map.</p>
-  <div class="care-grid" id="speciescare"></div>
+  <div class="care-grid bb-split" id="speciescare"></div>
   </section>
 
   <section id="tab-f-now" hidden>
-  <p class="sub">Plants identified from a 49-second video that wanders through the front beds, plus three still photos. The walk wasn't a straight line, so positions come from matching landmarks between frames (the porch, the front walk, the hollies, the birdbath) rather than from timestamps. Parts of the photos that aren't garden are blurred. Click a plant, a row, or a photo.</p>
+  <p class="bb-panel__dek">Plants identified from a 49-second video that wanders through the front beds, plus three still photos. The walk wasn't a straight line, so positions come from matching landmarks between frames (the porch, the front walk, the hollies, the birdbath) rather than from timestamps. Parts of the photos that aren't garden are blurred. Click a plant, a row, or a photo.</p>
 
-  <div class="scroller">
+  <div class="scroller bb-panel bb-panel--compact">
     <div class="mapwrap front">
       <svg id="frontmap" viewBox="-3 -3.2 54 36.4" role="img" aria-label="Top-down map of the front yard beds"></svg>
       <div class="gallery" id="frontgallery"></div>
     </div>
   </div>
 
-  <div class="cols">
-    <div class="card">
-      <table>
+  <div class="cols bb-split bb-split--main">
+    <div class="bb-panel bb-panel--compact">
+      <table class="bb-table bb-table--rows">
         <thead><tr><th>#</th><th>Plant</th><th>Where</th><th>Confidence</th></tr></thead>
         <tbody id="frontrows"></tbody>
       </table>
     </div>
-    <div class="card detail" id="frontdetail"></div>
+    <div class="bb-panel bb-panel--compact detail" id="frontdetail"></div>
   </div>
 
   <ul class="notes">
@@ -242,56 +197,56 @@ h3 { font-size: 16px; margin: 24px 0 0; }
 
   <h3>Care by species</h3>
   <p class="meta">Same North Texas timing as the back yard. Click a number to find that plant on the map.</p>
-  <div class="care-grid" id="frontcare"></div>
+  <div class="care-grid bb-split" id="frontcare"></div>
   </section>
 
   <section id="tab-plan" hidden>
-    <p class="sub">A fuller bed for next year using perennials you already grow plus North Texas natives and Texas-adapted plants that get by on little water once established. Circles show each plant's expected spread by the end of next summer; most perennials reach full size in their second season. Assumes the bed gets full sun, as the video suggests.</p>
-    <div class="stats" id="stats"></div>
-    <div class="scroller">
+    <p class="bb-panel__dek">A fuller bed for next year using perennials you already grow plus North Texas natives and Texas-adapted plants that get by on little water once established. Circles show each plant's expected spread by the end of next summer; most perennials reach full size in their second season. Assumes the bed gets full sun, as the video suggests.</p>
+    <div class="bb-stats" id="stats"></div>
+    <div class="scroller bb-panel bb-panel--compact">
       <div class="mapwrap">
         <svg id="planmap" viewBox="-1 -2.2 52 12.6" role="img" aria-label="Top-down plan for next year"></svg>
-        <div class="legend">
-          <span><i style="background:var(--accent)"></i>New plant (letter = species)</span>
-          <span><i style="background:var(--herb);opacity:.5"></i>Plant you have (number from the Now tab)</span>
-          <span><i style="border:1.5px dashed var(--muted)"></i>Tree canopy: shades the bed, doesn't cover the ground</span>
-        </div>
+        <div class="bb-legend bb-legend--inline"><div class="bb-legend__items">
+          <span class="bb-legend__item"><i class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--brand)"></i>New plant (letter = species)</span>
+          <span class="bb-legend__item"><i class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--herb);opacity:.6"></i>Plant you have (number from the Now tab)</span>
+          <span class="bb-legend__item"><i class="bb-legend__swatch bb-legend__swatch--hollow" style="--bb-swatch:var(--ink-muted);border-radius:50%"></i>Tree canopy: shades the bed, doesn't cover the ground</span>
+        </div></div>
       </div>
     </div>
-    <div class="cols">
-      <div class="card">
-        <table>
+    <div class="cols bb-split bb-split--main">
+      <div class="bb-panel bb-panel--compact">
+        <table class="bb-table bb-table--rows">
           <thead><tr><th></th><th>New plant</th><th>Qty</th><th>Spread</th><th>Covers</th><th>Water</th></tr></thead>
           <tbody id="planrows"></tbody>
         </table>
       </div>
-      <div class="card detail" id="plandetail"></div>
+      <div class="bb-panel bb-panel--compact detail" id="plandetail"></div>
     </div>
     <h3>Care notes for what you have</h3>
     <ul class="notes" id="care"></ul>
   </section>
 
   <section id="tab-3d" hidden>
-    <p class="sub">The plan in 3D, shown in midsummer with everything in bloom at once. Sizes are typical for each plant's second season. Drag to turn the view, scroll or pinch to zoom, right-drag or drag with two fingers to pan, and click a plant to name it.</p>
-    <div class="view3d" id="view3d">
-      <div class="v3-ui">
-        <button data-view="lawn">From the lawn</button>
-        <button data-view="above">From above</button>
-        <button data-view="along">Along the fence</button>
-        <label><input type="checkbox" class="v3labels" checked> Labels</label>
+    <p class="bb-panel__dek">The plan in 3D, shown in midsummer with everything in bloom at once. Sizes are typical for each plant's second season. Drag to turn the view, scroll or pinch to zoom, right-drag or drag with two fingers to pan, and click a plant to name it.</p>
+    <div class="bb-stage bb-stage--grab" id="view3d">
+      <div class="bb-stage__tools bb-stage__tools--start">
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-view="lawn">From the lawn</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-view="above">From above</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-view="along">Along the fence</button>
+        <button class="v3labels bb-btn bb-btn--secondary bb-btn--sm" type="button" aria-pressed="true">Labels</button>
       </div>
-      <div class="v3-info" hidden></div>
-      <div class="v3-status">Loading 3D view…</div>
+      <div class="v3-info bb-panel bb-panel--compact" hidden></div>
+      <div class="v3-status bb-stage__loading">Loading 3D view…</div>
     </div>
   </section>
 
   <section id="tab-timeline" hidden>
-    <p class="sub">When each plant in next year's bed should be in flower, timed for North Texas. Solid bars are full bloom; faded bars are lighter or repeat bloom (often only after deadheading or a cutback). The hatched strip under a bar is the best time to put in the new plants, and the small marks above it are the yearly upkeep; hover over one for details, or see the month-by-month list below. The dashed lines mark the average last freeze in mid-March and first freeze in late November. Click a row to find the plant on the plan.</p>
-    <div class="tl-legend" id="tllegend"></div>
-    <div class="scroller"><div class="tl" id="timeline"></div></div>
+    <p class="bb-panel__dek">When each plant in next year's bed should be in flower, timed for North Texas. Solid bars are full bloom; faded bars are lighter or repeat bloom (often only after deadheading or a cutback). The hatched strip under a bar is the best time to put in the new plants, and the small marks above it are the yearly upkeep; hover over one for details, or see the month-by-month list below. The dashed lines mark the average last freeze in mid-March and first freeze in late November. Click a row to find the plant on the plan.</p>
+    <div class="bb-legend bb-legend--inline" id="tllegend"></div>
+    <div class="scroller bb-panel bb-panel--compact"><div class="tl" id="timeline"></div></div>
     <h3>Month by month</h3>
     <p class="meta">Fall is the best planting season here: roots grow through the mild winter, so new plants handle their first summer better. Spring planting works too, but plan on watering more.</p>
-    <div class="tl-months" id="tlmonths"></div>
+    <div class="tl-months bb-split" id="tlmonths"></div>
     <ul class="notes">
       <li>Bars show flowers only. The magnolias are evergreen and the grasses and Mexican heather hold their foliage most of the year.</li>
       <li>The mandevilla bar ends when the pots come inside for the winter, usually late October.</li>
@@ -299,52 +254,52 @@ h3 { font-size: 16px; margin: 24px 0 0; }
     </ul>
   </section>
   <section id="tab-f-plan" hidden>
-    <p class="sub">A fuller front yard for next year, built around the hollies, boxwoods and lantanas you have. The additions are natives and Texas-adapted plants that need little water once established, picked to fill the open mulch in the bed right of the walk, plant the empty bed under the live oak, and give the island bed perennials that come back after the annuals. The beds against the house are shaded from about noon, so the picks there take afternoon shade; the island bed gets sun until late afternoon, so it keeps the sun lovers. Circles show each plant's expected spread by the end of next summer. Assumes the annuals (purslane and zinnias) are replanted where they grew this year.</p>
-    <div class="stats" id="f-stats"></div>
-    <div class="scroller">
+    <p class="bb-panel__dek">A fuller front yard for next year, built around the hollies, boxwoods and lantanas you have. The additions are natives and Texas-adapted plants that need little water once established, picked to fill the open mulch in the bed right of the walk, plant the empty bed under the live oak, and give the island bed perennials that come back after the annuals. The beds against the house are shaded from about noon, so the picks there take afternoon shade; the island bed gets sun until late afternoon, so it keeps the sun lovers. Circles show each plant's expected spread by the end of next summer. Assumes the annuals (purslane and zinnias) are replanted where they grew this year.</p>
+    <div class="bb-stats" id="f-stats"></div>
+    <div class="scroller bb-panel bb-panel--compact">
       <div class="mapwrap front">
         <svg id="f-planmap" viewBox="-3 -3.2 54 36.4" role="img" aria-label="Top-down plan for the front yard next year"></svg>
-        <div class="legend">
-          <span><i style="background:var(--accent)"></i>New plant (letter = species)</span>
-          <span><i style="background:var(--herb);opacity:.5"></i>Plant you have (number from the Now tab)</span>
-          <span><i style="border:1.5px dashed var(--muted)"></i>Tree canopy: shades the bed, doesn't cover the ground</span>
-        </div>
+        <div class="bb-legend bb-legend--inline"><div class="bb-legend__items">
+          <span class="bb-legend__item"><i class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--brand)"></i>New plant (letter = species)</span>
+          <span class="bb-legend__item"><i class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--herb);opacity:.6"></i>Plant you have (number from the Now tab)</span>
+          <span class="bb-legend__item"><i class="bb-legend__swatch bb-legend__swatch--hollow" style="--bb-swatch:var(--ink-muted);border-radius:50%"></i>Tree canopy: shades the bed, doesn't cover the ground</span>
+        </div></div>
       </div>
     </div>
-    <div class="cols">
-      <div class="card">
-        <table>
+    <div class="cols bb-split bb-split--main">
+      <div class="bb-panel bb-panel--compact">
+        <table class="bb-table bb-table--rows">
           <thead><tr><th></th><th>New plant</th><th>Qty</th><th>Spread</th><th>Covers</th><th>Water</th></tr></thead>
           <tbody id="f-planrows"></tbody>
         </table>
       </div>
-      <div class="card detail" id="f-plandetail"></div>
+      <div class="bb-panel bb-panel--compact detail" id="f-plandetail"></div>
     </div>
     <h3>Care notes for what you have</h3>
     <ul class="notes" id="f-care"></ul>
   </section>
 
   <section id="tab-f-3d" hidden>
-    <p class="sub">The front yard plan in 3D, in midsummer with everything in bloom at once. The house is a plain stand-in. Drag to turn the view, scroll or pinch to zoom, right-drag or drag with two fingers to pan, and click a plant to name it.</p>
-    <div class="view3d" id="f-view3d">
-      <div class="v3-ui">
-        <button data-view="lawn">From the street</button>
-        <button data-view="above">From above</button>
-        <button data-view="along">From the walk</button>
-        <label><input type="checkbox" class="v3labels" checked> Labels</label>
+    <p class="bb-panel__dek">The front yard plan in 3D, in midsummer with everything in bloom at once. The house is a plain stand-in. Drag to turn the view, scroll or pinch to zoom, right-drag or drag with two fingers to pan, and click a plant to name it.</p>
+    <div class="bb-stage bb-stage--grab" id="f-view3d">
+      <div class="bb-stage__tools bb-stage__tools--start">
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-view="lawn">From the street</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-view="above">From above</button>
+        <button class="bb-btn bb-btn--secondary bb-btn--sm" type="button" data-view="along">From the walk</button>
+        <button class="v3labels bb-btn bb-btn--secondary bb-btn--sm" type="button" aria-pressed="true">Labels</button>
       </div>
-      <div class="v3-info" hidden></div>
-      <div class="v3-status">Loading 3D view…</div>
+      <div class="v3-info bb-panel bb-panel--compact" hidden></div>
+      <div class="v3-status bb-stage__loading">Loading 3D view…</div>
     </div>
   </section>
 
   <section id="tab-f-timeline" hidden>
-    <p class="sub">When each plant in next year's front yard should be in flower, with the best planting times for the new plants and the yearly upkeep, timed for North Texas. Solid bars are full bloom and faded bars lighter bloom; hatched strips are planting windows and the small marks are tasks. Hover over one for details or see the month-by-month list. Click a row to find the plant on the plan.</p>
-    <div class="tl-legend" id="f-tllegend"></div>
-    <div class="scroller"><div class="tl" id="f-timeline"></div></div>
+    <p class="bb-panel__dek">When each plant in next year's front yard should be in flower, with the best planting times for the new plants and the yearly upkeep, timed for North Texas. Solid bars are full bloom and faded bars lighter bloom; hatched strips are planting windows and the small marks are tasks. Hover over one for details or see the month-by-month list. Click a row to find the plant on the plan.</p>
+    <div class="bb-legend bb-legend--inline" id="f-tllegend"></div>
+    <div class="scroller bb-panel bb-panel--compact"><div class="tl" id="f-timeline"></div></div>
     <h3>Month by month</h3>
     <p class="meta">The front yard's evergreens need little; most of the work is the late-February cutback and replanting the annuals in April.</p>
-    <div class="tl-months" id="f-tlmonths"></div>
+    <div class="tl-months bb-split" id="f-tlmonths"></div>
     <ul class="notes">
       <li>The hollies and boxwoods have small, plain spring flowers, shown as light bars; the hollies' red berries carry color from fall through winter.</li>
       <li>The elephant ear and the unidentified shrub (18) are grown for their leaves, so they have no bloom bar.</li>
@@ -499,7 +454,9 @@ const speciesKey = sci => sci.split(" ").slice(0, 2).join(" ");
 
 const COLORS = { magnolia: "--magnolia", crape: "--crape", salvia: "--salvia", shrub: "--shrub", herb: "--herb", vine: "--vine", yellow: "--yellow", sage: "--vine", speedwell: "--crape", violet: "--salvia", coneflower: "--crape",
   holly: "--tree", boxwood: "--shrub", lantanaPink: "--pink", lantanaOrange: "--orange", whitesage: "--herb", purslane: "--vine", zinnia: "--crape", narrowzinnia: "--yellow", elephant: "--magnolia", unknown: "--herb", oak: "--tree" };
-const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// badge for how sure an identification is
+const CONF = { high: "brand", medium: "neutral", low: "warning" };
+const confBadge = c => `<span class="bb-badge bb-badge--${CONF[c]}">${c}</span>`;
 
 // Wikipedia article per species, keyed by the first two words of `sci`; "" means no article
 const WIKI = {
@@ -546,12 +503,12 @@ function drawBase(svg) {
   t(25, 8.3, "lawn");
   // yard signs (not plants)
   [[2.0, 4.3, "yard sign"], [46.4, 4.6, "yard sign"]].forEach(([x, y, s]) => {
-    el("rect", { x: x - .45, y: y - .08, width: .9, height: .16, fill: "var(--muted)" }, svg);
+    el("rect", { x: x - .45, y: y - .08, width: .9, height: .16, fill: "var(--ink-muted)" }, svg);
     t(x, y + .55, s);
   });
   // ruler
   for (let f = 0; f <= 50; f += 5) {
-    el("line", { x1: f, y1: DEPTH + 2.3, x2: f, y2: DEPTH + 2.6, stroke: "var(--muted)", "stroke-width": .05 }, svg);
+    el("line", { x1: f, y1: DEPTH + 2.3, x2: f, y2: DEPTH + 2.6, stroke: "var(--ink-muted)", "stroke-width": .05 }, svg);
     t(f, DEPTH + 3.15, f + " ft");
   }
 }
@@ -563,8 +520,8 @@ function drawPlants() {
   const order = PLANTS.map((p, i) => i).sort((a, b) => PLANTS[b].d - PLANTS[a].d);
   for (const i of order) {
     const p = PLANTS[i];
-    const g = el("g", { class: "plant", tabindex: 0 }, nowSvg);
-    el("circle", { cx: p.x, cy: p.y, r: p.d / 2, fill: `var(${COLORS[p.kind]})` }, g);
+    const g = el("g", { class: "plant bb-on-swatch", tabindex: 0, style: `--bb-swatch:var(${COLORS[p.kind]})` }, nowSvg);
+    el("circle", { cx: p.x, cy: p.y, r: p.d / 2 }, g);
     const tx = el("text", { x: p.x, y: p.y }, g); tx.textContent = i + 1;
     el("title", {}, g).textContent = `${i + 1}. ${p.name}`;
     g.addEventListener("click", () => select(i));
@@ -577,10 +534,10 @@ const rows = document.getElementById("rows");
 function drawTable() {
   PLANTS.forEach((p, i) => {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td><span class="dot" style="background:var(${COLORS[p.kind]})">${i + 1}</span></td>
+    tr.innerHTML = `<td><span class="dot bb-on-swatch" style="--bb-swatch:var(${COLORS[p.kind]})">${i + 1}</span></td>
       <td><strong>${p.name}</strong><div class="sci">${p.sci}</div>${plantLinks(p.sci)}</td>
       <td>${p.x.toFixed(0)} ft along<br><span class="meta">${p.y.toFixed(0)} ft from fence</span></td>
-      <td><span class="conf ${p.conf}">${p.conf}</span></td>`;
+      <td>${confBadge(p.conf)}</td>`;
     tr.addEventListener("click", () => select(i));
     rows.appendChild(tr);
   });
@@ -603,9 +560,9 @@ function select(i) {
   selected = i;
   const p = PLANTS[i];
   groups.forEach((g, j) => g.classList.toggle("sel", j === i));
-  [...rows.children].forEach((r, j) => r.classList.toggle("sel", j === i));
+  [...rows.children].forEach((r, j) => r.classList.toggle("is-highlight", j === i));
   detail.innerHTML = `<img src="${frameFor(p.t)}" alt="Video frame showing ${p.name}">
-    <h2>${i + 1}. ${p.name}<span class="conf ${p.conf}">${p.conf}</span></h2>
+    <h2>${i + 1}. ${p.name}${confBadge(p.conf)}</h2>
     <p class="sci">${p.sci}</p>
     <p>${plantLinks(p.sci)}</p>
     <p>${p.note}</p>
@@ -617,7 +574,7 @@ function showFrame(s) {
   const near = PLANTS.map((p, i) => [Math.abs(p.x - ft), i]).sort((a, b) => a[0] - b[0]).slice(0, 3)
     .map(([, i]) => `${i + 1}. ${PLANTS[i].name}`).join("<br>");
   groups.forEach(g => g.classList.remove("sel"));
-  [...rows.children].forEach(r => r.classList.remove("sel"));
+  [...rows.children].forEach(r => r.classList.remove("is-highlight"));
   detail.innerHTML = `<img src="${frameFor(s)}" alt="Video frame at ${s} seconds">
     <h2>Frame at ${s}s</h2><p class="meta">About ${ft.toFixed(0)} ft along the fence. Nearest plants:</p><p>${near}</p>`;
 }
@@ -629,11 +586,11 @@ function drawSpeciesCare(plants, target, pick) {
     const c = SPECIES_CARE[key];
     const nums = plants.map((p, i) => [p, i]).filter(([p]) => speciesKey(p.sci) === key);
     const [first] = nums[0];
-    const dots = nums.map(([p, i]) => `<span class="dot" style="background:var(${COLORS[p.kind]})" data-i="${i}" title="Show plant ${i + 1}">${i + 1}</span>`).join("");
-    return `<div class="card care-card">
+    const dots = nums.map(([p, i]) => `<span class="dot bb-on-swatch" style="--bb-swatch:var(${COLORS[p.kind]})" data-i="${i}" title="Show plant ${i + 1}">${i + 1}</span>`).join("");
+    return `<div class="bb-panel bb-panel--compact care-card">
       <h4>${first.name.replace(/\s*\(.*?\)/, "")} ${dots}</h4>
       <p class="sci">${first.sci.replace(/\s*\(.*?\)/g, "")}</p>
-      <dl class="facts"><dt>Ongoing</dt><dd>${c.care}</dd><dt>Before winter</dt><dd>${c.winter}</dd><dt>Spring</dt><dd>${c.spring}</dd></dl>
+      <dl class="bb-facts"><div><dt>Ongoing</dt><dd>${c.care}</dd></div><div><dt>Before winter</dt><dd>${c.winter}</dd></div><div><dt>Spring</dt><dd>${c.spring}</dd></div></dl>
     </div>`;
   }).join("");
   target.querySelectorAll(".dot").forEach(d => d.addEventListener("click", () => {
@@ -719,7 +676,7 @@ function drawFrontBase(svg) {
   const t = (x, y, s, a = "middle") => { const e = el("text", { x, y, class: "lbl", "text-anchor": a }, svg); e.textContent = s; };
   el("rect", { x: -3, y: -3.2, width: 54, height: 36.4, fill: "var(--lawn)" }, svg);
   // house wall and porch
-  el("rect", { x: -3, y: -3.2, width: 47, height: 3.2, fill: "var(--muted)", opacity: .3 }, svg);
+  el("rect", { x: -3, y: -3.2, width: 47, height: 3.2, fill: "var(--ink-muted)", opacity: .3 }, svg);
   el("rect", { x: 4, y: 0, width: 10, height: 5, fill: "var(--path)", stroke: "var(--line)", "stroke-width": .08 }, svg);
   // front walk from the stoop, bending left along the porch bed
   el("rect", { x: 15, y: 0, width: 4.2, height: 2.2, fill: "var(--path)", stroke: "var(--line)", "stroke-width": .08 }, svg);
@@ -732,7 +689,7 @@ function drawFrontBase(svg) {
   el("circle", { cx: TREE_BED.cx, cy: TREE_BED.cy, r: TREE_BED.r, ...bed }, svg);
   // side fence and gate, birdbath, feeder pole
   el("line", { x1: 44, y1: .2, x2: 51, y2: .2, stroke: "var(--wood)", "stroke-width": .35 }, svg);
-  el("circle", { cx: 29, cy: 20.8, r: .95, fill: "var(--path)", stroke: "var(--muted)", "stroke-width": .08 }, svg);
+  el("circle", { cx: 29, cy: 20.8, r: .95, fill: "var(--path)", stroke: "var(--ink-muted)", "stroke-width": .08 }, svg);
   el("circle", { cx: 27.3, cy: 19.4, r: .22, fill: "var(--ink)" }, svg);
   t(20, -1.3, "house");
   t(9, 4.4, "porch");
@@ -745,8 +702,8 @@ function drawFrontBase(svg) {
   t(17, 28, "lawn");
   t(25, 32.4, "toward the street");
   // scale bar
-  el("line", { x1: 0, y1: 30.6, x2: 10, y2: 30.6, stroke: "var(--muted)", "stroke-width": .08 }, svg);
-  [0, 10].forEach(x => el("line", { x1: x, y1: 30.3, x2: x, y2: 30.9, stroke: "var(--muted)", "stroke-width": .08 }, svg));
+  el("line", { x1: 0, y1: 30.6, x2: 10, y2: 30.6, stroke: "var(--ink-muted)", "stroke-width": .08 }, svg);
+  [0, 10].forEach(x => el("line", { x1: x, y1: 30.3, x2: x, y2: 30.9, stroke: "var(--ink-muted)", "stroke-width": .08 }, svg));
   t(5, 30.2, "10 ft");
 }
 
@@ -757,8 +714,8 @@ function drawFront() {
   for (const i of order) {
     const p = FRONT[i];
     const tree = p.kind === "oak";
-    const g = el("g", { class: `plant${tree ? " canopy" : ""}`, tabindex: 0 }, frontSvg);
-    el("circle", { cx: p.x, cy: p.y, r: p.d / 2, fill: `var(${COLORS[p.kind]})` }, g);
+    const g = el("g", { class: `plant bb-on-swatch${tree ? " canopy" : ""}`, tabindex: 0, style: `--bb-swatch:var(${COLORS[p.kind]})` }, frontSvg);
+    el("circle", { cx: p.x, cy: p.y, r: p.d / 2 }, g);
     el("text", { x: p.x, y: tree ? p.y - p.d / 2 + .45 : p.y }, g).textContent = i + 1;
     el("title", {}, g).textContent = `${i + 1}. ${p.name}`;
     g.addEventListener("click", () => frontSelect(i));
@@ -768,10 +725,10 @@ function drawFront() {
   const area = p => p.hanging ? "Porch" : p.kind === "oak" ? "Live oak bed" : p.y > 14 ? "Island bed" : p.x < 15.5 ? "Porch bed" : "Bed right of the walk";
   FRONT.forEach((p, i) => {
     const tr = document.createElement("tr");
-    tr.innerHTML = `<td><span class="dot" style="background:var(${COLORS[p.kind]})">${i + 1}</span></td>
+    tr.innerHTML = `<td><span class="dot bb-on-swatch" style="--bb-swatch:var(${COLORS[p.kind]})">${i + 1}</span></td>
       <td><strong>${p.name}</strong><div class="sci">${p.sci}</div>${plantLinks(p.sci)}</td>
       <td>${area(p)}<br><span class="meta">${p.x.toFixed(0)} ft along, ${p.y.toFixed(0)} ft out</span></td>
-      <td><span class="conf ${p.conf}">${p.conf}</span></td>`;
+      <td>${confBadge(p.conf)}</td>`;
     tr.addEventListener("click", () => frontSelect(i));
     frontRows.appendChild(tr);
   });
@@ -785,7 +742,7 @@ function drawFront() {
 }
 function frontHighlight(i, photo) {
   frontGroups.forEach((g, j) => g.classList.toggle("sel", j === i));
-  [...frontRows.children].forEach((r, j) => r.classList.toggle("sel", j === i));
+  [...frontRows.children].forEach((r, j) => r.classList.toggle("is-highlight", j === i));
   document.querySelectorAll("#frontgallery img").forEach(im => im.classList.toggle("sel", im.dataset.name === photo));
 }
 function frontSelect(i) {
@@ -793,7 +750,7 @@ function frontSelect(i) {
   frontHighlight(i, p.img);
   const care = SPECIES_CARE[speciesKey(p.sci)];
   frontDetail.innerHTML = `${p.img ? `<img src="${frontImg(p.img)}" alt="Photo showing ${p.name}">` : ""}
-    <h2>${i + 1}. ${p.name}<span class="conf ${p.conf}">${p.conf}</span></h2>
+    <h2>${i + 1}. ${p.name}${confBadge(p.conf)}</h2>
     <p class="sci">${p.sci}</p>
     <p>${plantLinks(p.sci)}</p>
     <p>${p.note}</p>
@@ -920,8 +877,8 @@ function drawStats(Y) {
     ["Next summer, with plan", coverage(Y, groundNext.concat(added)), `${added.length} new plants, ${Y.newPlants.filter(s => !s.hanging).length} kinds${pots ? `, plus ${pots} hanging pots` : ""}.`],
   ];
   Y.$("stats").innerHTML = tiles.map(([label, v, sub]) =>
-    `<div class="card stat"><div class="meta">${label}</div><div class="big">${Math.round(v * 100)}%</div>
-     <div class="bar"><span style="width:${(v * 100).toFixed(1)}%"></span></div><div class="meta" style="margin-top:6px">${sub}</div></div>`).join("");
+    `<div class="bb-stat"><p class="bb-stat__label">${label}</p><p class="bb-stat__value">${Math.round(v * 100)}%</p>
+     <span class="bb-stat__meter" style="--v:${v.toFixed(3)};--ref:${v.toFixed(3)}"></span><p class="bb-stat__note">${sub}</p></div>`).join("");
 }
 
 function drawPlan(Y) {
@@ -934,8 +891,8 @@ function drawPlan(Y) {
   Y.newPlants.forEach(s => s.at.forEach(([x, y]) => items.push({ x, y, d: s.spread, fill: s.color, cls: "", label: s.id, key: s.id, name: s.name })));
   items.sort((a, b) => b.d - a.d);
   for (const it of items) {
-    const g = el("g", { class: `plant ${it.cls}`, tabindex: 0, "data-key": it.key }, svg);
-    el("circle", { cx: it.x, cy: it.y, r: it.d / 2, fill: it.fill }, g);
+    const g = el("g", { class: `plant bb-on-swatch ${it.cls}`, tabindex: 0, style: `--bb-swatch:${it.fill}`, "data-key": it.key }, svg);
+    el("circle", { cx: it.x, cy: it.y, r: it.d / 2 }, g);
     el("text", { x: it.x, y: it.cls === "canopy" ? it.y - it.d / 2 + .45 : it.y }, g).textContent = it.label;
     el("title", {}, g).textContent = it.name ? `${it.label}. ${it.name}` : `${it.label}. ${Y.plants[it.n - 1].name}`;
     g.addEventListener("click", () => planSelect(Y, it.key));
@@ -949,7 +906,7 @@ function drawPlanTable(Y) {
   for (const s of Y.newPlants) {
     const tr = document.createElement("tr");
     tr.dataset.key = s.id;
-    tr.innerHTML = `<td><span class="dot" style="background:${s.color}">${s.id}</span></td>
+    tr.innerHTML = `<td><span class="dot bb-on-swatch" style="--bb-swatch:${s.color}">${s.id}</span></td>
       <td><strong>${s.name}</strong><div class="sci">${s.sci}</div>${plantLinks(s.sci)}</td>
       <td>${s.at.length}</td>
       <td>${s.spread} ft</td>
@@ -960,7 +917,7 @@ function drawPlanTable(Y) {
   }
   const total = Y.newPlants.filter(s => !s.hanging).reduce((t, s) => t + area(s.spread) * s.at.length, 0);
   const tr = document.createElement("tr");
-  tr.style.cursor = "default";
+  tr.className = "is-total";
   tr.innerHTML = `<td></td><td><strong>Total</strong></td><td>${Y.newPlants.reduce((t, s) => t + s.at.length, 0)}</td><td></td><td><strong>${Math.round(total)} sq ft</strong></td><td></td>`;
   rows.appendChild(tr);
   Y.$("care").innerHTML = Object.entries(Y.care).sort((a, b) => parseInt(a[0]) - parseInt(b[0])).map(([n, t]) => `<li><strong>${n}:</strong> ${t}</li>`).join("");
@@ -968,7 +925,7 @@ function drawPlanTable(Y) {
 
 function planSelect(Y, key) {
   Y.planGroups.forEach(g => g.classList.toggle("sel", g.dataset.key === key));
-  [...Y.$("planrows").children].forEach(r => r.classList.toggle("sel", r.dataset.key === key));
+  [...Y.$("planrows").children].forEach(r => r.classList.toggle("is-highlight", r.dataset.key === key));
   const detail = Y.$("plandetail");
   if (key.startsWith("old-")) {
     const n = +key.slice(4), p = Y.plants[n - 1];
@@ -981,18 +938,18 @@ function planSelect(Y, key) {
     return;
   }
   const s = Y.newPlants.find(s => s.id === key);
-  detail.innerHTML = `<div class="swatch" style="background:${s.color}"></div>
+  detail.innerHTML = `<div class="swatch" style="--bb-swatch:${s.color}"></div>
     <h2>${s.id}. ${s.name}</h2><p class="sci">${s.sci}</p>
     <p>${plantLinks(s.sci)}</p>
     <p>${s.why}</p>
-    <dl class="facts">
-      <dt>Plant</dt><dd>${s.at.length} at ${s.at.map(([x]) => Math.round(x) + " ft").join(", ")}${Y.along}</dd>
-      <dt>Spread</dt><dd>${s.hanging ? "Hangs from the fence, so it covers no ground" : `${s.spread} ft across, about ${Math.round(area(s.spread))} sq ft each`}</dd>
-      <dt>Height</dt><dd>${s.height}</dd>
-      <dt>Water</dt><dd>${s.hanging ? "Whenever the top inch of soil is dry; pots can need it daily in July"
+    <dl class="bb-facts">
+      <div><dt>Plant</dt><dd>${s.at.length} at ${s.at.map(([x]) => Math.round(x) + " ft").join(", ")}${Y.along}</dd></div>
+      <div><dt>Spread</dt><dd>${s.hanging ? "Hangs from the fence, so it covers no ground" : `${s.spread} ft across, about ${Math.round(area(s.spread))} sq ft each`}</dd></div>
+      <div><dt>Height</dt><dd>${s.height}</dd></div>
+      <div><dt>Water</dt><dd>${s.hanging ? "Whenever the top inch of soil is dry; pots can need it daily in July"
         : s.annual ? `${s.water}; keep the seedbed moist until seedlings are a few inches tall, then about weekly`
-        : `${s.water} once established; water weekly the first summer`}</dd>
-      <dt>Bloom</dt><dd>${s.bloom}</dd>
+        : `${s.water} once established; water weekly the first summer`}</dd></div>
+      <div><dt>Bloom</dt><dd>${s.bloom}</dd></div>
     </dl>`;
 }
 
@@ -1111,7 +1068,7 @@ function drawTimeline(Y) {
     const tasks = (MAINT[r.key]?.tasks ?? []).map(([m, type, what]) =>
       `<span class="tl-task" style="left:${pct(m)}" title="${TASK_TYPES[type].label}: ${what}">${taskIcon(type)}</span>`).join("");
     return `<div class="tl-row pick" data-pick="${r.pick}" title="${r.name}">
-      <div class="tl-name"><i style="background:${r.color}"></i><div>${r.name}<div class="meta">${which}</div></div></div>
+      <div class="tl-name"><i class="bb-dot" style="--bb-swatch:${r.color}"></i><div>${r.name}<div class="meta">${which}</div></div></div>
       <div class="tl-track">${bars}${plant}${tasks}</div></div>`;
   };
   const ordered = [...rows.filter(r => !r.isNew).sort(byStart), ...rows.filter(r => r.isNew).sort(byStart)];
@@ -1129,8 +1086,8 @@ function drawTimeline(Y) {
     <div class="tl-row tl-count"><div class="tl-name"><div>Species in full bloom<div class="meta">Each half month, of ${rows.length}</div></div></div>
       <div class="tl-track">${counts.map((c, h) => `<b style="height:${c / most * 100}%" title="${c} in full bloom, ${h % 2 ? "late" : "early"} ${MONTHS[h >> 1]}">${c || ""}</b>`).join("")}</div></div>
     ${frost(3.5, "last freeze")}${frost(11.65, "first freeze")}`;
-  Y.$("tllegend").innerHTML = `<span><i class="tl-plant-key"></i>Best time to plant</span>` +
-    Object.entries(TASK_TYPES).map(([type, t]) => `<span><span class="tl-icon">${taskIcon(type)}</span>${t.label}</span>`).join("");
+  Y.$("tllegend").innerHTML = `<div class="bb-legend__items"><span class="bb-legend__item"><i class="tl-plant-key"></i>Best time to plant</span>` +
+    Object.entries(TASK_TYPES).map(([type, t]) => `<span class="bb-legend__item"><span class="tl-icon">${taskIcon(type)}</span>${t.label}</span>`).join("") + "</div>";
 
   // the same tasks as a list, month by month, starting with this month
   const thisMonth = new Date().getMonth() + 1;
@@ -1140,7 +1097,7 @@ function drawTimeline(Y) {
     const tasks = ordered.flatMap(r => (MAINT[r.key]?.tasks ?? []).filter(([t]) => Math.floor(t) === m).map(([t, type, what]) => [t, type, r.name, what]))
       .sort((a, b) => a[0] - b[0]);
     if (!toPlant.length && !tasks.length) return "";
-    return `<div class="card tl-month${m === thisMonth ? " now" : ""}"><h4>${label}${m === thisMonth ? ` <span class="conf high">this month</span>` : ""}</h4><ul>
+    return `<div class="bb-panel bb-panel--compact tl-month${m === thisMonth ? " now" : ""}"><h4>${label}${m === thisMonth ? ` <span class="bb-badge bb-badge--brand">this month</span>` : ""}</h4><ul>
       ${toPlant.length ? `<li><i class="tl-plant-key"></i><span><strong>Plant:</strong> ${toPlant.join(", ")}</span></li>` : ""}
       ${tasks.map(([, type, name, what]) => `<li><span class="tl-icon" title="${TASK_TYPES[type].label}">${taskIcon(type)}</span><span><strong>${name}:</strong> ${what}</span></li>`).join("")}
     </ul></div>`;
@@ -1194,6 +1151,10 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
   const h = location.hash.slice(1), front = h.startsWith("front"), v = front ? h.slice(6) || "now" : h || "now";
   showTab(front ? "front" : "back", VIEWS.includes(v) ? v : "now");
 }
+</script>
+<script type="module">
+import { themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+themeToggle(document.getElementById("themeSeg"), { key: "garden-map-theme" });
 </script>
 </body>
 </html>
