@@ -84,7 +84,9 @@ export function pointLayer(layer, points, { x = (d) => d.x, y = (d) => d.y, id, 
  *   map.over.innerHTML = pin(x, y, '<circle r="4"/>', 'data-id="48453"');
  *
  * Options: interactive (default true when tip or onPick is given) makes areas answer the tip and pick,
- * with a pointer and a hover outline; false leaves them plain while [data-id] marks still answer. roads (true). cities: { label: 2, dots: 3 } labels cities up to that tier (1 = the eight
+ * with a pointer and a hover outline; false leaves them plain while [data-id] marks still answer.
+ * roads (true) draws Interstates and U.S. highways in the quiet map-road; "strong" draws them dark, for light or
+ * mid-tone fills where the quiet ones get lost; false leaves them out. cities: { label: 2, dots: 3 } labels cities up to that tier (1 = the eight
  * largest, kept on phones; 2 = regional cities) and draws dots up to that tier; false hides them.
  * citiesOver (false) draws city labels above `over` marks too. water: { gulf, lakes, rivers } (all true) draws
  * the Gulf under the areas and lakes and rivers over them in map-water; false leaves all three out.
@@ -130,7 +132,7 @@ export function basemap(el, data, opts = {}) {
   ${layer(waterOpt.rivers, "bb-map__rivers", w.rivers)}
   ${layer(waterOpt.lakes, "bb-map__lakes", w.lakes)}
   ${data.outline ? `<path class="bb-map__outline" d="${data.outline}"/>` : ""}
-  ${roads && data.roads ? `<g class="bb-map__roads"><path class="bb-map__casing" d="${data.roads.us}"/><path class="bb-map__casing bb-map__casing--i" d="${data.roads.i}"/><path class="bb-map__road" d="${data.roads.us}"/><path class="bb-map__road bb-map__road--i" d="${data.roads.i}"/></g>` : ""}
+  ${roads && data.roads ? `<g class="bb-map__roads${roads === "strong" ? " bb-map__roads--strong" : ""}"><path class="bb-map__casing" d="${data.roads.us}"/><path class="bb-map__casing bb-map__casing--i" d="${data.roads.i}"/><path class="bb-map__road" d="${data.roads.us}"/><path class="bb-map__road bb-map__road--i" d="${data.roads.i}"/></g>` : ""}
   <g class="bb-map__under"></g>
   <path class="bb-map__hover" d=""/>
   <path class="bb-map__selected" d=""/>

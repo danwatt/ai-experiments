@@ -72,12 +72,14 @@ const cmap = choropleth(document.getElementById("map"), texas, {
 // cmap.update({ value, scale, legend, selected }) redraws after a filter change.
 &lt;/script&gt;</code></pre></div></details>
     <h3>Tarrant County</h3>
-    <p><code>maps/tarrant.js</code> is the same kind of base map for one county: its 21 school districts as areas, keyed by the Census GEOID that is also the NCES district id, with freeways, highways, lakes, the Trinity and city labels. Pass it to <code>basemap()</code> like Texas. Each district carries <code>share</code>, the part of it inside the county, because six of them (Northwest, Azle and Burleson among them) lie mostly outside the county.</p>
+    <p><code>maps/tarrant.js</code> is the same kind of base map for one county: its 21 school districts as areas, keyed by the Census GEOID that is also the NCES district id, with freeways, highways, lakes, the Trinity and city labels. Pass it to <code>basemap()</code> like Texas. Each district carries <code>share</code>, the part of it inside the county, because six of them (Northwest, Azle and Burleson among them) lie mostly outside the county. <code>roads: "strong"</code> draws the highways dark, for light or mid-tone fills where the quiet ones get lost among the area lines. Over the dark end of a ramp the quiet default stands out more; switch between them here to compare.</p>
     <figure class="bb-chart bb-chart--unnumbered">
       <div class="bb-chart__head"><div>
         <h3 class="bb-chart__title" id="spec-tarrant-title">Six of Tarrant County's 21 school districts lie mostly outside it</h3>
         <p class="bb-chart__note">Shaded by the share of each district inside the county: Lewisville, Aledo, Godley, Northwest, Burleson and Azle have less than half their area inside. Hover for names.</p>
-      </div></div>
+      </div>
+        <div class="bb-seg" role="group" aria-label="Roads" id="spec-tarrant-roads"><button data-value="quiet" aria-pressed="true">Quiet roads</button><button data-value="strong" aria-pressed="false">Strong roads</button></div>
+      </div>
       <div class="bb-mapgrid">
         <div id="spec-tarrant"></div>
         <div class="bb-mapgrid__side"><div id="spec-tarrant-legend"></div></div>
@@ -87,6 +89,7 @@ const cmap = choropleth(document.getElementById("map"), texas, {
     <details class="snip"><summary>Code</summary><div class="snip__code"><pre><code>import tarrant from "./dist/1.2/maps/tarrant.js";
 const b = bins([], { breaks: [0.5, 0.9, 0.99] });
 const map = basemap(document.getElementById("map"), tarrant, {
+  // roads: "strong",                                         // dark highways, for light or mid-tone fills
   tip: (id) =&gt; `&lt;p class="bb-tip__title"&gt;${tarrant.areas[id].name}&lt;/p&gt;`,
 });
 map.fill((id) =&gt; b.color(tarrant.areas[id].share));</code></pre></div></details>
@@ -343,12 +346,17 @@ const pct = (v) => fmt.pct(v, { digits: 0 });
 {
   const { default: tarrant } = await import("./dist/1.2/maps/tarrant.js");
   const b = bins([], { breaks: [0.5, 0.9, 0.99] });
-  const map = basemap(document.getElementById("spec-tarrant"), tarrant, {
-    labelledby: "spec-tarrant-title",
-    tip: (id) => { const a = tarrant.areas[id]; return tipHTML({ title: a.name, lines: [`${fmt.pct(a.share, { digits: 0 })} inside the county`] }); },
-    onPick: (id) => map.select(id),
-  });
-  map.fill((id) => b.color(tarrant.areas[id].share));
+  const draw = (roads) => {
+    const map = basemap(document.getElementById("spec-tarrant"), tarrant, {
+      labelledby: "spec-tarrant-title",
+      roads: roads === "strong" ? "strong" : true,
+      tip: (id) => { const a = tarrant.areas[id]; return tipHTML({ title: a.name, lines: [`${fmt.pct(a.share, { digits: 0 })} inside the county`] }); },
+      onPick: (id) => map.select(id),
+    });
+    map.fill((id) => b.color(tarrant.areas[id].share));
+  };
+  segmented(document.getElementById("spec-tarrant-roads"), { onChange: draw });
+  draw();
   rampLegend(document.getElementById("spec-tarrant-legend"), { title: "Share of the district in Tarrant County", bins: b, format: (v) => fmt.pct(v, { digits: 0 }), noData: false });
 }
 // Street map: MapLibre with the token style, loaded when the section comes near.

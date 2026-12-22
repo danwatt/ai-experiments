@@ -45,8 +45,8 @@ export interface BaseMapOptions {
   onPick?: (id: string, target: Element, event: MouseEvent) => void;
   /** Areas answer tip and onPick, with a pointer and hover outline. Defaults to true when tip or onPick is given; false keeps areas plain while [data-id] marks still answer. */
   interactive?: boolean;
-  /** Draw Interstates and U.S. highways. Default true. */
-  roads?: boolean;
+  /** Draw Interstates and U.S. highways. Default true; "strong" draws them dark, for light or mid-tone fills where the quiet ones get lost. */
+  roads?: boolean | "strong";
   /** Label cities up to this tier and draw dots up to that one. Default { label: 2, dots: 3 }; false for none. */
   cities?: false | { label?: 0 | 1 | 2 | 3; dots?: 0 | 1 | 2 | 3 };
   /** Gulf (under the areas), lakes and rivers (over them) in map-water. Default all true; false for none. */

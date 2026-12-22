@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2 strong roads · Dec 21, 2026
+
+- `basemap(el, data, { roads: "strong" })` draws highways dark, in `map-label` on a `surface` casing, for light or
+  mid-tone fills where the quiet `map-road` ones get lost. The class is `.bb-map__roads--strong`, and it works on a
+  `.bb-map__roads` group in any SVG: those paths now keep their line width when the SVG scales. From the Tarrant 2026
+  precinct map.
+
 ## 1.2 party colors, a switch that works alone, and fixes · Dec 21, 2026
 
 - Party colors: `party-dem` and `party-rep` for bars and maps, `party-dem-text` and `party-rep-text` for numbers and
