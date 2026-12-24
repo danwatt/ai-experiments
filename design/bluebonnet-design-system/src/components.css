@@ -1163,6 +1163,18 @@ details[open] > summary.bb-list__row::after, .bb-list__row[aria-expanded="true"]
 .bb-sankey .is-dim:is(rect, text) { opacity: .4; }
 @media (prefers-reduced-motion: reduce) { .bb-sankey__flow, .bb-sankey__link { transition: none; } }
 
+/* @doc bb-diagram
+   .bb-diagram              The box around a D2 diagram. It scrolls sideways when the diagram is wider. `diagram()` puts the SVG in it, or paste the SVG in yourself.
+   .bb-diagram__svg         The drawing. `diagrams/render.sh` writes this class.
+   .bb-diagram--natural     Never shrinks the diagram to fit: it scrolls instead. For small, dense tables.
+   --bb-diagram-min         The narrowest the diagram gets before the box scrolls. Default 80% of its own width, which keeps 14px text above 11px.
+*/
+.bb-diagram { overflow-x: auto; margin: var(--space-4) 0; }
+.bb-diagram__svg { display: block; width: 100%; max-width: var(--bb-diagram-w); min-width: min(var(--bb-diagram-w), var(--bb-diagram-min, calc(var(--bb-diagram-w) * .8))); height: auto; margin-inline: auto; }
+.bb-diagram--natural > .bb-diagram__svg { width: var(--bb-diagram-w); min-width: 0; max-width: none; }
+.bb-diagram__svg a:focus-visible { outline: var(--focus-ring); outline-offset: var(--focus-offset); }
+@media print { .bb-diagram { overflow: visible; } .bb-diagram > .bb-diagram__svg { width: 100%; min-width: 0; max-width: var(--bb-diagram-w); } }
+
 /* @doc bb-empty
    .bb-empty                One centered muted line, with room around it, where a chart, map or list would be.
 */

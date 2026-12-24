@@ -1,0 +1,124 @@
+# Bluebonnet's look for D2. A diagram starts with `...@bluebonnet`; render.py puts this file beside it, along with
+# `bb`, a variable for every color in tokens.json: ${bb.brand}, ${bb.ink-muted}, ${bb.chart-3}.
+# Default colors (a plain shape, a container, a line) are in render.py, because D2 sets those by theme number.
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+    pad: 4
+  }
+}
+
+# D2 lets these three-star rules win over a class, so a class that wants another width or size needs a rule of its own, below.
+***.style.stroke-width: 1
+***.style.font-size: 15
+(*** -> ***)[*].style.stroke-width: 1
+(*** -> ***)[*].style.font-size: 14
+***: {
+  &class: focus
+  style.stroke-width: 2
+}
+***: {
+  &class: note
+  style.font-size: 14
+}
+(*** -> ***)[*]: {
+  &class: main
+  style.stroke-width: 2
+}
+
+classes: {
+  # Shapes. D2's own boxes are 66px tall for one line of text. 44 fits one line or two;
+  # give a shape with three lines `height: 62`, and add 18 for each one after that.
+  focus: {
+    height: 44
+    style: {
+      fill: ${bb.brand-soft}
+      stroke: ${bb.brand}
+      border-radius: 4
+    }
+  }
+  strong: {
+    height: 44
+    style: {
+      fill: ${bb.brand}
+      stroke: ${bb.brand}
+      font-color: ${bb.on-brand}
+      border-radius: 4
+    }
+  }
+  accent: {
+    height: 44
+    style: {
+      fill: ${bb.accent-soft}
+      stroke: ${bb.accent}
+      border-radius: 4
+    }
+  }
+  step: {
+    height: 44
+    style.border-radius: 4
+  }
+  store: {
+    shape: cylinder
+  }
+  file: {
+    shape: page
+  }
+  decision: {
+    shape: diamond
+  }
+  outside: {
+    height: 44
+    style: {
+      fill: ${bb.surface-sunken}
+      stroke: ${bb.line-strong}
+      font-color: ${bb.ink-muted}
+      stroke-dash: 3
+      border-radius: 4
+    }
+  }
+  good: {
+    height: 44
+    style: {
+      fill: ${bb.success-soft}
+      stroke: ${bb.success}
+      border-radius: 4
+    }
+  }
+  bad: {
+    height: 44
+    style: {
+      fill: ${bb.danger-soft}
+      stroke: ${bb.danger}
+      border-radius: 4
+    }
+  }
+  group: {
+    label.near: top-left
+    style: {
+      fill: ${bb.surface-sunken}
+      stroke: ${bb.line}
+      font-color: ${bb.ink-muted}
+      border-radius: 4
+    }
+  }
+  note: {
+    shape: text
+    style: {
+      font-color: ${bb.ink-muted}
+      italic: true
+    }
+  }
+
+  # Lines
+  main: {
+    style.stroke: ${bb.brand}
+  }
+  maybe: {
+    style.stroke-dash: 4
+  }
+  stop: {
+    style.stroke: ${bb.accent}
+  }
+}

@@ -1,0 +1,32 @@
+# alt: How a Texas House bill becomes law. It is filed, a House committee hears it, and the House votes. The Senate does the
+#   same. If the Senate changed it, both chambers must agree on one version. Then the governor signs it, lets it become law
+#   without a signature, or vetoes it.
+...@bluebonnet
+
+filed: Filed in the House {class: step}
+house: House {
+  class: group
+  committee: Committee hearing {class: step}
+  vote: Floor votes {class: step}
+  committee -> vote {class: main}
+}
+senate: Senate {
+  class: group
+  committee: Committee hearing {class: step}
+  vote: Floor votes {class: step}
+  committee -> vote {class: main}
+}
+same: Same text? {class: decision}
+agree: Chambers agree\non one version {class: step}
+governor: Governor {class: focus}
+law: Becomes law {class: good}
+veto: Vetoed {class: bad}
+
+filed -> house.committee {class: main}
+house.vote -> senate.committee {class: main}
+senate.vote -> same {class: main}
+same -> governor: yes {class: main}
+same -> agree: no
+agree -> governor
+governor -> law: signs, or\ndoesn't act {class: main}
+governor -> veto: vetoes {class: stop}

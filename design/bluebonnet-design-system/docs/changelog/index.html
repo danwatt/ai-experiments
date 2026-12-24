@@ -6,15 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog · Bluebonnet</title>
 <meta name="description" content="Every release, newest first. The folder a page links to (dist/1.2/) takes additions and fixes; it never breaks what a page already uses.">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.40">
-<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.40">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.40">
-<link rel="stylesheet" href="../site.css?v=1.2.40">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.41">
+<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.41">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.41">
+<link rel="stylesheet" href="../site.css?v=1.2.41">
 </head>
 <body class="docs" data-root="../../" data-page="changelog/index">
 <a class="skip" href="#main">Skip to content</a>
-<script src="../nav-data.js?v=1.2.40"></script>
-<script src="../nav.js?v=1.2.40"></script>
+<script src="../nav-data.js?v=1.2.41"></script>
+<script src="../nav.js?v=1.2.41"></script>
 <script src="../../dist/1.2/bluebonnet-theme.js"></script>
 <div class="docs-body">
 <main id="main" class="docs-main">
@@ -26,6 +26,8 @@
 
 <section aria-labelledby="version-1-2">
 <h2 id="version-1-2">Version 1.2</h2>
+<h3 class="release" id="v1.2.41">1.2.41 · Diagrams in the page's palette <span class="release__date">Dec 24, 2026</span></h3>
+<ul><li><code class=whole>diagram()</code> and <code class=whole>.bb-diagram</code>: new. Flowcharts, table diagrams and sequence diagrams written in <a href="https://d2lang.com">D2</a>. <code class=whole>diagrams/render.sh</code> draws a <code class=whole>.d2</code> file as an SVG whose colors are the page's tokens, so one file follows every palette, light and dark. It runs in Docker, uses Bluebonnet's fonts, has classes such as <code class=whole>focus</code>, <code class=whole>store</code> and <code class=whole>group</code>, and stops on a color that isn't a token or a file with no text alternative. <code class=whole>--palette</code> and <code class=whole>--theme</code> fix the colors for use outside a page.</li></ul>
 <h3 class="release" id="v1.2.40">1.2.40 · Big Sky turns yellow <span class="release__date">Dec 22, 2026</span></h3>
 <ul><li>Big Sky: lemon yellow is the secondary color in place of dark gold. <code class=whole>highlight</code> is lemon in both themes, <code class=whole>accent</code> is navy in light and gold in dark, and <code class=whole>chart-2</code> is yellow. The brand, neutrals and map colors are the same. Chart series after the second change order, <code class=whole>chart-focus</code> is the brand blue in light, and the two-sided ramp runs from yellow to blue. <code class=whole>chart-2</code> is 1.9 to 1 on white, so use it for bars and areas and not for thin lines on a light page.</li><li><code class=whole>accent-fill</code> and <code class=whole>on-accent-fill</code>: new tokens for the accent button and the short bars on <code class=whole>.bb-head__kicker</code>, <code class=whole>.bb-takeaway</code> and <code class=whole>.bb-og__kicker</code>. They follow <code class=whole>accent</code> and <code class=whole>on-accent</code> unless a palette sets them, so a palette can have a yellow button and still have an accent that reads as text. Only Big Sky sets them; every other palette looks the same.</li><li>Editor themes: Big Sky's function names are navy in light and gold in dark. IntelliJ plugin 1.2.7, VS Code extension 1.2.5.</li></ul>
 <h3 class="release" id="v1.2.39">1.2.39 · A link to every part of a page <span class="release__date">Dec 22, 2026</span></h3>
@@ -135,10 +137,10 @@
 <ul><li>Tokens for color, type, space, radii and shadow, in light and dark.</li><li>Classless base layer and seven components: <code class=whole>Button</code>, <code class=whole>Field</code>, <code class=whole>Choice</code>, <code class=whole>Badge</code>, <code class=whole>Alert</code>, <code class=whole>Tabs</code>, <code class=whole>Table</code>.</li><li>Chart colors for TanStack Charts: eight series, four opt-in, a sequential ramp and a diverging ramp.</li></ul>
 </section>
 <nav class="page-next" aria-label="Previous and next page"><a href="../templates/index.html" rel="prev">← Templates</a></nav>
-<footer class="bb-foot"><p>Bluebonnet 1.2.40. Free to use in any project.</p></footer>
+<footer class="bb-foot"><p>Bluebonnet 1.2.41. Free to use in any project.</p></footer>
 </main>
 <nav class="bb-toc docs-toc" aria-label="On this page"><p class="bb-toc__title">On this page</p><ul><li><a href="#version-1-2">Version 1.2</a></li><li><a href="#version-1-1">Version 1.1</a></li><li><a href="#version-1-0">Version 1.0</a></li></ul></nav>
 </div>
-<script type="module" src="../site.js?v=1.2.40"></script>
+<script type="module" src="../site.js?v=1.2.41"></script>
 </body>
 </html>

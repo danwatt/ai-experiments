@@ -1,0 +1,25 @@
+# alt: Three tables. A district has many campuses. A campus has one rating for each year.
+...@bluebonnet
+direction: right
+
+districts: {
+  shape: sql-table
+  district_id: int {constraint: primary-key}
+  name: text
+  county: text
+}
+campuses: {
+  shape: sql-table
+  campus_id: int {constraint: primary-key}
+  district_id: int {constraint: foreign-key}
+  name: text
+  grades: text
+}
+ratings: {
+  shape: sql-table
+  campus_id: int {constraint: foreign-key}
+  year: int
+  rating: text
+}
+campuses.district_id -> districts.district_id
+ratings.campus_id -> campuses.campus_id

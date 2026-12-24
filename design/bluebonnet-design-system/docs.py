@@ -630,7 +630,7 @@ def history(page):
 
 # ---------------------------------------------------------------- pages
 
-LANG = {"js": "JavaScript", "html": "HTML", "css": "CSS", "jsx": "React", "tsx": "React", "sh": "Shell", "json": "JSON", "python": "Python", "py": "Python", "text": "Text", "ts": "TypeScript"}
+LANG = {"js": "JavaScript", "html": "HTML", "css": "CSS", "jsx": "React", "tsx": "React", "sh": "Shell", "json": "JSON", "python": "Python", "py": "Python", "text": "Text", "d2": "D2", "ts": "TypeScript"}
 IMPORT_MAP = """<script type="importmap">
 { "imports": {
   "@tanstack/charts": "https://cdn.jsdelivr.net/npm/@tanstack/charts@1.5.0/dist/index.js",
@@ -711,13 +711,13 @@ def rebase(code, here):
     """Specimen code is written as if the page sat beside dist/; the live copy points at the real place."""
     up = href(here, ROOT)
     code = re.sub(r"(?<=[\"'(])\.\./\.\./(?=\w)", href(here, REPO) + "/", code)
-    return re.sub(r"(?<=[\"'(])\./(?=(dist|templates|themes|docs|maps|src|tokens\.json|CHANGELOG\.md))", up + "/", code)
+    return re.sub(r"(?<=[\"'(])\./(?=(dist|templates|themes|docs|maps|diagrams|src|tokens\.json|CHANGELOG\.md))", up + "/", code)
 
 
 def code_block(lang, code, tools=True, label=None, file=None):
     name = label or LANG.get(lang, lang)
     copy = '<div class="bb-code__tools"><button class="bb-code__btn" type="button" data-bb-copy hidden><span>Copy</span></button></div>' if tools else ""
-    hl = {"jsx": "javascript", "js": "javascript", "sh": "bash", "tsx": "typescript", "ts": "typescript", "html": "xml", "text": "plaintext", "py": "python"}.get(lang, lang)
+    hl = {"jsx": "javascript", "js": "javascript", "sh": "bash", "tsx": "typescript", "ts": "typescript", "html": "xml", "text": "plaintext", "d2": "plaintext", "py": "python"}.get(lang, lang)
     return (f'<figure class="bb-code"><div class="bb-code__frame"><div class="bb-code__bar"><span class="bb-code__lang">{esc(name)}</span>'
             + (f'<span class="bb-code__file">{esc(file)}</span>' if file else "") + f'{copy}</div><pre class="bb-code__body" tabindex="0"><code class="language-{hl}">{esc(code)}</code></pre></div></figure>')
 

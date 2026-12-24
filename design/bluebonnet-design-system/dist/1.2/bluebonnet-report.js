@@ -1,7 +1,7 @@
 // Bluebonnet report helpers. Plain ES module, no dependencies, no chart library.
 //
 //   import { fmt, esc, sparkline, bars, timeAxis, stackedBars, windowRows, niceTicks, tableHTML, dataTable, table, downloadCSV, urlState, segmented, yearRange,
-//            copyLink, anchors, footnotes, printReady, floatingTip, tipHTML, tipRow, cssVar, combobox, chartNotes,
+//            copyLink, anchors, footnotes, printReady, floatingTip, tipHTML, tipRow, cssVar, combobox, chartNotes, diagram,
 //            clickableRows, sourceCells, themeToggle, onThemeChange, player } from "./bluebonnet-report.js";
 //
 // Formatting, sparklines, HTML bar lists, data tables, CSV downloads, URL state for shareable views,
@@ -339,6 +339,12 @@ export function sankey(target, {
   svg.setAttribute("viewBox", `0 0 ${width} ${H}`);
   if (!svg.getAttribute("role")) svg.setAttribute("role", "img");
   if (label) svg.setAttribute("aria-label", label);
+  // Arrowheads and line gaps are found by id. The same diagram twice on a page would use the first one's, colors and all.
+  const own = `-${++diagrams}`;
+  for (const n of svg.querySelectorAll("[id]")) n.id += own;
+  for (const n of svg.querySelectorAll("[marker-start], [marker-end], [mask]")) {
+    for (const a of ["marker-start", "marker-end", "mask"]) if (n.hasAttribute(a)) n.setAttribute(a, n.getAttribute(a).replace(/^url\(#(.+)\)$/, `url(#$1${own})`));
+  }
   [...svg.children].forEach((e) => { if (!["title", "desc"].includes(e.tagName)) e.remove(); });
   const items = [];
   const gl = mk("g", {});
@@ -551,6 +557,28 @@ export function loadJSON(url, { cache = true } = {}) {
   const p = fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.json(); });
   if (cache) { jsonLoads.set(url, p); p.catch(() => jsonLoads.delete(url)); }
   return p;
+}
+
+let diagrams = 0;
+/**
+ * Load a D2 diagram drawn by diagrams/render.sh and put its SVG in el, a .bb-diagram box. It has to be in the page, not
+ * in an <img>, for its colors to follow the palette and theme. Resolves with the <svg>. Shapes and lines carry the
+ * names they have in the .d2 file: svg.querySelector('[data-id="house.vote"]').
+ */
+export async function diagram(el, { src = el.dataset.src, label } = {}) {
+  const r = await fetch(src);
+  if (!r.ok) throw new Error(`${src}: HTTP ${r.status}`);
+  const svg = new DOMParser().parseFromString(await r.text(), "image/svg+xml").documentElement;
+  if (svg.localName !== "svg") throw new Error(`${src}: not an SVG`);
+  if (label) svg.setAttribute("aria-label", label);
+  // Arrowheads and line gaps are found by id. The same diagram twice on a page would use the first one's, colors and all.
+  const own = `-${++diagrams}`;
+  for (const n of svg.querySelectorAll("[id]")) n.id += own;
+  for (const n of svg.querySelectorAll("[marker-start], [marker-end], [mask]")) {
+    for (const a of ["marker-start", "marker-end", "mask"]) if (n.hasAttribute(a)) n.setAttribute(a, n.getAttribute(a).replace(/^url\(#(.+)\)$/, `url(#$1${own})`));
+  }
+  el.replaceChildren(document.adoptNode(svg));
+  return svg;
 }
 
 /** Download rows as a CSV file. */

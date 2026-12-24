@@ -665,6 +665,13 @@ export declare function loadJSON<T = any>(url: string, opts?: {
   /** false fetches again on every call. Default true. */
   cache?: boolean;
 }): Promise<T>;
+/** Loads a D2 diagram drawn by `diagrams/render.sh` and puts its SVG in a `.bb-diagram` box, where its colors follow the page's palette and theme. Resolves with the `<svg>`. Rejects with the address when the file can't be loaded. */
+export declare function diagram(el: HTMLElement, opts?: {
+  /** The address of the `.svg`. Default the box's `data-src`. */
+  src?: string;
+  /** What the diagram shows, for a screen reader. Default the `# alt:` comment in the `.d2` file. */
+  label?: string;
+}): Promise<SVGSVGElement>;
 /** A random number generator that repeats: call the function it returns for the next number from 0 up to 1. The same whole-number seed gives the same numbers, so scattered dots land in the same places on every redraw. */
 export declare function rng(seed: number): () => number;
 /** Is a point inside an area? The area is a list of rings; a ring inside another is a hole. */

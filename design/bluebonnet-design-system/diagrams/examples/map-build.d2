@@ -1,0 +1,19 @@
+# alt: How the Bluebonnet base maps are built. Shapes from the Census Bureau and roads and water from Natural Earth are
+#   downloaded by fetch.py into a raw folder that isn't committed. Three scripts turn them into texas.js, tarrant.js and
+#   dfw.js. A page loads one of those files, and basemap() draws it.
+...@bluebonnet
+
+census: Census Bureau\nshapes {class: outside}
+earth: Natural Earth\nroads and water {class: outside}
+fetch: fetch.py {class: step}
+raw: raw/ {class: store}
+scripts: build_texas.py\nbuild_tarrant.py\nbuild_dfw.py {class: step; height: 62}
+maps: texas.js\ntarrant.js\ndfw.js {class: file}
+draw: basemap() {class: focus}
+
+census -> fetch
+earth -> fetch
+fetch -> raw: downloads once
+raw -> scripts
+scripts -> maps: writes {class: main}
+maps -> draw: your page loads one {class: main}

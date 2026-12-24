@@ -44,7 +44,7 @@ Each script is a JavaScript module. Import what the page uses.
 | File | What it does |
 | --- | --- |
 | `bluebonnet.css` | Everything visual: tokens, plain HTML, components |
-| `bluebonnet-report.js` | [Number formats](page:helpers/format-numbers), [tables](page:components/table-from-rows), [bars](page:components/bars), [controls](page:components/controls-bar), [view state](page:helpers/url-state), [the player](page:explainers/player) |
+| `bluebonnet-report.js` | [Number formats](page:helpers/format-numbers), [tables](page:components/table-from-rows), [bars](page:components/bars), [controls](page:components/controls-bar), [view state](page:helpers/url-state), [diagrams](page:components/diagram), [the player](page:explainers/player) |
 | `bluebonnet-marks.js` | [Charts](page:charts) and notes on them. Needs TanStack Charts, through an import map |
 | `bluebonnet-charts.js` | [Chart colors](page:charts/choosing-colors) for a chart you build yourself |
 | `bluebonnet-map.js` | [Base maps](page:maps/base-map), [shaded areas](page:maps/choropleth), [points](page:maps/points). Needs a file from `maps/` |

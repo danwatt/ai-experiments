@@ -1,0 +1,15 @@
+# alt: What happens when a reader picks a county. The page draws a placeholder and asks for the county's file. The file
+#   comes back, and the page draws the chart and puts the county in the address.
+...@bluebonnet
+shape: sequence-diagram
+
+reader: Reader
+page: Page
+files: Data files
+
+reader -> page: picks Llano County {class: main}
+page -> reader: shows a placeholder {class: maybe}
+page -> files: asks for 48299.json
+files -> page: 16 years of reports {class: maybe}
+page -> page: puts the county\nin the address
+page -> reader: draws the chart {class: main}

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.41 · Diagrams in the page's palette · Dec 24, 2026
+
+- `diagram()` and `.bb-diagram`: new. Flowcharts, table diagrams and sequence diagrams written in [D2](https://d2lang.com). `diagrams/render.sh` draws a `.d2` file as an SVG whose colors are the page's tokens, so one file follows every palette, light and dark. It runs in Docker, uses Bluebonnet's fonts, has classes such as `focus`, `store` and `group`, and stops on a color that isn't a token or a file with no text alternative. `--palette` and `--theme` fix the colors for use outside a page.
+
 ## 1.2.40 · Big Sky turns yellow · Dec 22, 2026
 
 - Big Sky: lemon yellow is the secondary color in place of dark gold. `highlight` is lemon in both themes, `accent` is navy in light and gold in dark, and `chart-2` is yellow. The brand, neutrals and map colors are the same. Chart series after the second change order, `chart-focus` is the brand blue in light, and the two-sided ramp runs from yellow to blue. `chart-2` is 1.9 to 1 on white, so use it for bars and areas and not for thin lines on a light page.

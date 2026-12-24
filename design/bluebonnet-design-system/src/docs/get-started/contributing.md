@@ -22,6 +22,7 @@ It writes the stylesheets, palettes, exports, editor themes and this site. The J
 | `dist/1.2/*.js` | The modules and React components |
 | `dist/1.2/*.d.ts` | Their types, and the option tables on these pages |
 | `src/docs/<section>/<page>.md` | These pages. [How to write one](root:src/docs/README.md) |
+| `diagrams/bluebonnet.d2`, `diagrams/render.py` | How [diagrams](page:components/diagram) look. Then draw the examples again |
 | `CHANGELOG.md` | What each release changed |
 
 Don't edit `docs/`, `themes/` or the `.css` files in `dist/1.2/`. The next build overwrites them. The exceptions are the scripts and styles this site itself uses: `docs/nav.js`, `site.js`, `site.css` and `tokens.js`. Leave `dist/1.1/` alone.

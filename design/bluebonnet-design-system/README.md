@@ -33,7 +33,7 @@ Semantic HTML looks right with no classes. The theme follows the operating syste
 
 ## Versions
 
-Pages link a folder, such as `dist/1.2/`. The folder is the major and minor version, and holds the latest release of it (`release` in `tokens.json`, such as 1.2.40). A release within a folder adds and fixes; it doesn't break a page that already links it. Anything that would break one starts a new folder.
+Pages link a folder, such as `dist/1.2/`. The folder is the major and minor version, and holds the latest release of it (`release` in `tokens.json`, such as 1.2.41). A release within a folder adds and fixes; it doesn't break a page that already links it. Anything that would break one starts a new folder.
 
 | Folder | Notes |
 | --- | --- |
@@ -54,6 +54,7 @@ Pages link a folder, such as `dist/1.2/`. The folder is the major and minor vers
 | `palettes.py`, `code_themes.py` | Used by `build.py`: palettes with their contrast checks, and editor themes |
 | `tests/docs.html` | Opens every documentation page and lists script errors, overflow and dead links |
 | `maps/` | Scripts that build the base-map data from Census and Natural Earth files, in Docker. [How](maps/README.md) |
+| `diagrams/` | Draws D2 diagrams in Bluebonnet's colors, in Docker. [How](diagrams/README.md) |
 | `templates/` | Whole pages to copy |
 
 ```bash
