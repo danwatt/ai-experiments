@@ -2434,6 +2434,9 @@ td.bb-est, th.bb-est { text-decoration: none; color: var(--ink-muted); }
 */
 [data-density="compact"] .bb-btn { padding: 0 var(--space-3); font: var(--text-control); font-weight: 600; }
 [data-density="compact"] .bb-field__control { padding: var(--space-1) var(--space-2); }
+/* The rule above outranks .bb-search and .bb-combobox, so keep their room for the magnifier and the clear button. */
+[data-density="compact"] .bb-search { padding-left: 34px; }
+[data-density="compact"] .bb-combobox > input { padding-right: 34px; }
 [data-density="compact"] .bb-select { padding-right: 36px; }
 [data-density="compact"] .bb-choice__text { line-height: 24px; }
 [data-density="compact"] .bb-tabs__tab { padding: var(--space-1) var(--space-3); }

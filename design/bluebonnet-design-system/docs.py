@@ -953,7 +953,7 @@ def section_index(sec):
     body = "\n".join(parts[0][1])
     total = len(sec["pages"])
     if total > 10:
-        body += (f'\n<div class="doc-filter"><label class="bb-control__label" for="doc-filter">Filter by name or purpose</label><div class="bb-search"><input class="bb-field__control" id="doc-filter" type="search" autocomplete="off"></div>'
+        body += (f'\n<div class="doc-filter"><label class="bb-control__label" for="doc-filter">Filter by name or purpose</label><input class="bb-field__control bb-search" id="doc-filter" type="search" autocomplete="off">'
                  f'<p class="doc-filter__count" role="status"><span id="doc-count">{total}</span> pages</p></div>')
     heads = []
     for grp in sec.get("groups", [{"pages": sec.get("list", [])}]):

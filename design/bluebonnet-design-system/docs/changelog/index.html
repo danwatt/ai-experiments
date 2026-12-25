@@ -6,15 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog · Bluebonnet</title>
 <meta name="description" content="Every release, newest first. The folder a page links to (dist/1.2/) takes additions and fixes; it never breaks what a page already uses.">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.43">
-<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.43">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.43">
-<link rel="stylesheet" href="../site.css?v=1.2.43">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.44">
+<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.44">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.44">
+<link rel="stylesheet" href="../site.css?v=1.2.44">
 </head>
 <body class="docs" data-root="../../" data-page="changelog/index">
 <a class="skip" href="#main">Skip to content</a>
-<script src="../nav-data.js?v=1.2.43"></script>
-<script src="../nav.js?v=1.2.43"></script>
+<script src="../nav-data.js?v=1.2.44"></script>
+<script src="../nav.js?v=1.2.44"></script>
 <script src="../../dist/1.2/bluebonnet-theme.js"></script>
 <div class="docs-body">
 <main id="main" class="docs-main">
@@ -26,6 +26,8 @@
 
 <section aria-labelledby="version-1-2">
 <h2 id="version-1-2">Version 1.2</h2>
+<h3 class="release" id="v1.2.44">1.2.44 · Search boxes at compact density <span class="release__date">Dec 24, 2026</span></h3>
+<ul><li><code class=whole>.bb-search</code> and <code class=whole>.bb-combobox</code>: at compact density the text no longer runs under the magnifier or the clear button.</li></ul>
 <h3 class="release" id="v1.2.43">1.2.43 · The United States, sized maps, seats and votes <span class="release__date">Dec 24, 2026</span></h3>
 <ul><li><code class=whole>maps/us.js</code>: new. A base map of the 50 states and D.C. with Interstates, lakes and cities, and Alaska and Hawaii as insets. <code class=whole>project()</code> places points in the insets.</li><li><code class=whole>sizedBase()</code>: new. Redraws any base map with a circle or square per area, sized by a value, for <code class=whole>choropleth()</code> or <code class=whole>basemap()</code>. A second value can set the color.</li><li><code class=whole>maps/tiles/us-seats.js</code>: new. <code class=whole>seats</code> has a hexagon per House seat and <code class=whole>electors</code> one per electoral vote, with a line around each state. Maine's and Nebraska's districts are apart.</li><li><code class=whole>tileLines()</code>: new. A small line in each tile of a map, on one scale or each on its own, with <code class=whole>at</code> to mark a point.</li><li>Tile layouts take an area of several tiles, and <code class=whole>groups</code> to outline and name sets of tiles. <code class=whole>tileBase()</code> returns both.</li><li><code class=whole>basemap()</code>: <code class=whole>labels</code> works on true maps that carry the room for them, and words that don't fit hide.</li><li>Wellhead to Water draws its state map with <code class=whole>choropleth()</code> and <code class=whole>squares</code>.</li></ul>
 <h3 class="release" id="v1.2.42">1.2.42 · Square and hex tile maps <span class="release__date">Dec 24, 2026</span></h3>
@@ -141,10 +143,10 @@
 <ul><li>Tokens for color, type, space, radii and shadow, in light and dark.</li><li>Classless base layer and seven components: <code class=whole>Button</code>, <code class=whole>Field</code>, <code class=whole>Choice</code>, <code class=whole>Badge</code>, <code class=whole>Alert</code>, <code class=whole>Tabs</code>, <code class=whole>Table</code>.</li><li>Chart colors for TanStack Charts: eight series, four opt-in, a sequential ramp and a diverging ramp.</li></ul>
 </section>
 <nav class="page-next" aria-label="Previous and next page"><a href="../templates/index.html" rel="prev">← Templates</a></nav>
-<footer class="bb-foot"><p>Bluebonnet 1.2.43. Free to use in any project.</p></footer>
+<footer class="bb-foot"><p>Bluebonnet 1.2.44. Free to use in any project.</p></footer>
 </main>
 <nav class="bb-toc docs-toc" aria-label="On this page"><p class="bb-toc__title">On this page</p><ul><li><a href="#version-1-2">Version 1.2</a></li><li><a href="#version-1-1">Version 1.1</a></li><li><a href="#version-1-0">Version 1.0</a></li></ul></nav>
 </div>
-<script type="module" src="../site.js?v=1.2.43"></script>
+<script type="module" src="../site.js?v=1.2.44"></script>
 </body>
 </html>

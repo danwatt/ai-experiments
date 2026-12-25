@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.44 · Search boxes at compact density · Dec 24, 2026
+
+- `.bb-search` and `.bb-combobox`: at compact density the text no longer runs under the magnifier or the clear button.
+
 ## 1.2.43 · The United States, sized maps, seats and votes · Dec 24, 2026
 
 - `maps/us.js`: new. A base map of the 50 states and D.C. with Interstates, lakes and cities, and Alaska and Hawaii as insets. `project()` places points in the insets.
