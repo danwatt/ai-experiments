@@ -55,12 +55,9 @@ body {
 #hist .ann text { font-size: 12px; font-style: italic; }
 #hist .ann .record { fill: var(--flare-text); }
 #hist-scroll { overflow-x: auto; }
-#tilemap { font-size: 13px; }
-#tilemap text { pointer-events: none; }
-#tilemap .bb-on-swatch text { fill: currentColor; }
-#tilemap .tv { font-size: 12px; }
-#tilemap .tile { cursor: pointer; }
-#tilemap .tile:hover, #tilemap .tile.sel { stroke: var(--ink); stroke-width: 1.5; }
+#tilemap, #legend { --map-land: var(--nodata); }
+#tilemap :is([data-id="GOM"], [data-id="PAC"]) { stroke: var(--ink-muted); stroke-width: 1px; stroke-dasharray: 4 3; }
+#legend { max-width: 26rem; }
 #worldmap { overflow: hidden; }
 #worldmap .land { fill: var(--nodata); stroke: var(--line); stroke-width: .5; }
 #worldmap .arc { fill: none; stroke: var(--fuel); stroke-linecap: round; opacity: .85; }
@@ -77,9 +74,6 @@ label.bb-legend__item { cursor: pointer; }
   /* the SVGs shrink to about half size here, so their text grows to stay readable */
   #hist { width: 860px; }
   #hist .bb-axis text, #hist text.bb-axis, #hist .ann text { font-size: 13px; }
-  #tilemap { font-size: 19px; }
-  #tilemap text { transform: translateY(-3px); }
-  #tilemap .tv { font-size: 17px; transform: translateY(3px); }
   #basins text, #basins text.bb-axis, #basins .bb-axis text, #worldmap text { font-size: 17px; }
 }
 </style>
@@ -115,8 +109,8 @@ label.bb-legend__item { cursor: pointer; }
     <p class="bb-panel__dek" id="map-sub"></p>
     <div class="map-grid bb-split bb-split--main">
       <div>
-        <svg class="bb-chart__svg" id="tilemap" viewBox="0 0 600 400" role="img" aria-label="Tile map of US states shaded by production"></svg>
-        <div class="bb-legend bb-legend--inline" id="legend"></div>
+        <div id="tilemap"></div>
+        <div id="legend"></div>
       </div>
       <div>
         <p class="bb-label" id="top-cap">Top producers</p>
@@ -184,7 +178,7 @@ label.bb-legend__item { cursor: pointer; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="data.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 <script type="module">
 import { themeToggle } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
 themeToggle(document.getElementById("themeSeg"), { key: "wtw-theme", fallback: "dark" });

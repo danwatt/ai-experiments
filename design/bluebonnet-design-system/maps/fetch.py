@@ -15,6 +15,8 @@ SOURCES = {
     "ne_10m_lakes_north_america.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_lakes_north_america.zip",
     "ne_10m_rivers_lake_centerlines.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_rivers_lake_centerlines.zip",
     "ne_10m_rivers_north_america.zip": "https://naciscdn.org/naturalearth/10m/physical/ne_10m_rivers_north_america.zip",
+    # House districts of the 118th Congress, to place one hex per seat.
+    "cb_2023_us_cd118_500k.zip": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_cd118_500k.zip",
     # Tarrant County (FIPS 48439): Census cartographic boundaries and TIGER/Line features.
     "cb_2023_us_county_500k.zip": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_500k.zip",
     "cb_2023_48_unsd_500k.zip": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_48_unsd_500k.zip",

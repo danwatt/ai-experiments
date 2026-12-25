@@ -4,10 +4,10 @@ nav: Tile grid
 summary: Gives every state or county the same size square or hexagon, so a small place reads as easily as a big one.
 keywords: hex map, hexagon map, square map, tile map, tilegram, statebins, cartogram, equal area, choropleth alternative, states, United States, US map
 classes: bb-map
-js: bluebonnet-map.js: tileBase
+js: bluebonnet-map.js: tileBase, tileLines
 related: maps/choropleth, maps/legends-and-panel, charts/choosing-colors, components/bars, components/table-from-rows
 since: 1.2.42
-track: tileBase, bb-map--tiles
+track: tileBase, tileLines, bb-map--tiles
 ---
 
 ```html thumb
@@ -70,7 +70,7 @@ A layout goes where a base map would, so [`choropleth()`](page:maps/choropleth) 
 ## When not to use
 
 - When distance, borders or terrain matter: storms, rivers, highways, what crosses a state line. Tiles move places. Use a [true map](page:maps/choropleth).
-- When size is the story. One tile per state hides that California has 68 times Wyoming's people. Say so in the note, or use [bars](page:components/bars).
+- When size is the story. One tile per state hides that California has 68 times Wyoming's people. Use a [sized map](page:maps/sized-areas), or [seats and votes](page:maps/seats-and-votes) for elections.
 - When readers must find a county they know only by its spot on the map. Add a [search field](page:components/search).
 
 ## Squares or hexes
@@ -154,6 +154,37 @@ choropleth(document.getElementById("cap-map"), hexes, {
 ## Words on tiles
 
 `labels` is a function of the id. Return a string, or two for a second line. The words turn black or white to suit the tile's color, and are written again each time the map is filled, so they can hold a value. The US layouts write postal codes unless you pass `labels: false`. The second line hides while tiles are under 34px wide, as on a phone, so keep the number in the tip or the panel too.
+
+## A line in each tile
+
+`tileLines()` draws a small line chart in every tile, for the shape of a trend across the country. Squares have the most room.
+
+```html demo plain
+<figure class="bb-chart">
+  <h3 class="bb-chart__title" id="century-title">Most states kept growing for a century. West Virginia peaked in 1950</h3>
+  <p class="bb-chart__note">Resident population by decade, 1910 to 2020. Each state has its own scale, so compare shapes and not heights.</p>
+  <div id="century-map"></div>
+  <p class="bb-chart__source">Source: US Census Bureau, <a href="https://www.census.gov/data/tables/time-series/dec/popchange-data-text.html">historical population change data</a></p>
+</figure>
+```
+```js run
+import { squares } from "./dist/1.2/maps/tiles/us.js";
+import { basemap, tileLines } from "./dist/1.2/bluebonnet-map.js";
+import { fmt, tipHTML } from "./dist/1.2/bluebonnet-report.js";
+
+const { years, people } = await (await fetch(new URL("./src/docs/data/state-population.json", import.meta.url))).json();   // { TX: [1910, …, 2020] }
+const peak = (id) => people[id].indexOf(Math.max(...people[id]));
+const map = basemap(document.getElementById("century-map"), squares, {
+  labelledby: "century-title",
+  tip: (id) => tipHTML({ title: squares.tiles[id][0], value: `${fmt.num(people[id].at(-1))} in 2020`, lines: [`Peak: ${years[peak(id)]}`] }),
+});
+tileLines(map, people, { shared: false, color: (id) => (years[peak(id)] < 2020 ? "var(--chart-focus)" : "var(--chart-1)") });
+```
+
+- By default the tiles share one scale, so heights compare. A few big states then flatten the rest. `shared: false` gives each its own scale. Say which in the note.
+- `area: true` fills under the line. Set `min: 0` with it.
+- `at` marks one point on every line, for a map with a [slider](page:components/slider). `ref` draws a level across each tile, such as the national average.
+- Leave the tiles unshaded. A line on top of a fill is two charts in one small box.
 
 ## Add or move a tile
 

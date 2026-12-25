@@ -1969,7 +1969,13 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
    .bb-map--tiles           Set on `.bb-map` when it draws a tile layout: equal tiles with gaps between them.
    .bb-map__labels          The `<g>` of words on tiles, black or white to suit the tile's color.
    .bb-map__label           The words on one tile. They grow with the tile, from 10px to 15px.
-   .bb-map__label--value    The second line of a tile, for its value. Hidden while tiles are under 34px wide.
+   .bb-map__label--value    The second line of a tile, for its value. Hidden while tiles are under about 34px wide.
+   .bb-map__borders         The line around each group of tiles, such as a state's seats.
+   .bb-map--lines           Set by `tileLines()`: names move up to leave room for the line.
+   .bb-map__trend           The `<g>` of one tile's line. Its text color colors the line.
+   .bb-map__trend-line      The line.
+   .bb-map__trend-area      The fill under it.
+   .bb-map__trend-ref       A level drawn across the tile.
    .is-nodata               On an area whose fill is null or undefined.
    .is-selected             On an area `select()` picked.
    data-size                Set on `.bb-map`: `sm` under 480px, `lg` above, `xl` once a zoomed map would be 1800px across or more. Use it to drop your own labels on a phone.
@@ -2018,9 +2024,16 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
   text-anchor: middle; dominant-baseline: central;
 }
 .bb-map__svg .bb-map__label--value { --bb-label: clamp(9px, 25px / var(--bb-map-k, 1), 13px); font-weight: 500; font-variant-numeric: tabular-nums; }
-.has-room .has-value .bb-map__label { transform: translateY(-.55em); }
-.has-room .has-value .bb-map__label--value { transform: translateY(.7em); }
-.bb-map__svg:not(.has-room) .bb-map__label--value { display: none; }
+.has-room.has-value .bb-map__label { transform: translateY(-.55em); }
+.has-room.has-value .bb-map__label--value { transform: translateY(.7em); }
+.bb-map__labels > g:not(.has-room) .bb-map__label--value, .bb-map__labels > .is-tight { display: none; }
+.bb-map__borders { fill: none; stroke: var(--ink); stroke-width: 1.2px; stroke-linecap: round; pointer-events: none; }
+.bb-map--lines .bb-map__svg .bb-map__labels > g .bb-map__label { transform: translateY(-27px); }
+.bb-map__trend { color: var(--chart-1); pointer-events: none; }
+.bb-map__trend-line { fill: none; stroke: currentColor; stroke-width: 1.5px; stroke-linejoin: round; stroke-linecap: round; }
+.bb-map__trend-area { fill: currentColor; fill-opacity: .18; }
+.bb-map__trend-ref { fill: none; stroke: var(--ink-muted); stroke-width: .75px; stroke-dasharray: 2 2; }
+.bb-map__trend circle { fill: currentColor; stroke: var(--surface); stroke-width: 1px; }
 /* Narrow maps (under 480px drawn) keep only the tier-1 city labels and the tier-2 dots. */
 .bb-map[data-size="sm"] .bb-map__city--t2 text, .bb-map[data-size="sm"] .bb-map__city--t3 { display: none; }
 .bb-map:not([data-size="xl"]) .bb-map__more { display: none; }

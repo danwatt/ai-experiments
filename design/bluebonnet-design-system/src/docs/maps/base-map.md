@@ -1,7 +1,7 @@
 ---
 title: Base map
 summary: Counties or districts with highways, water and city names, drawn in SVG, with zoom and pan if you ask for it.
-keywords: basemap, county map, texas map, tarrant, dfw, dallas, svg map, roads, highways, cities, zoom, pan, pinch, albers
+keywords: basemap, us map, states, united states, alaska, hawaii, county map, texas map, tarrant, dfw, dallas, svg map, roads, highways, cities, zoom, pan, pinch, albers
 classes: bb-map, bb-mapzoom
 js: bluebonnet-map.js: basemap, mapZoom
 related: maps/choropleth, maps/points, maps/legends-and-panel, patterns/map-with-detail
@@ -69,6 +69,28 @@ const austin = ["48021", "48055", "48209", "48453", "48491"];   // Bastrop, Cald
 map.fill((fips) => (austin.includes(fips) ? "var(--brand-soft)" : null));
 map.select(austin);
 ```
+
+## The United States
+
+`maps/us.js` has the 50 states and D.C. by postal code, with Interstates, the large lakes and cities. Alaska, at about a third of the scale, and Hawaii are insets. `project()` places points in them too.
+
+```html demo
+<div id="us-map" style="max-width: 44rem"></div>
+```
+```js run
+import us from "./dist/1.2/maps/us.js";
+import { basemap } from "./dist/1.2/bluebonnet-map.js";
+import { tipHTML } from "./dist/1.2/bluebonnet-report.js";
+
+const map = basemap(document.getElementById("us-map"), us, {
+  label: "The states, with Interstates and large cities",
+  tip: (id) => tipHTML({ title: us.areas[id].name }),
+  onPick: (id) => map.select(id),
+});
+map.select("TX");
+```
+
+Set `cities: false` and `labels: true` to write postal codes in place of city names. The codes of small states hide where they don't fit. When every state should count the same, use a [tile grid](page:maps/tile-grid).
 
 ## Zoom and pan
 

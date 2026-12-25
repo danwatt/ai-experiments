@@ -17,8 +17,10 @@ const r1 = (v) => Math.round(v * 10) / 10;
 /**
  * Longitude and latitude to page pixels on a base map: `project(texas.proj, -97.74, 30.27)` → [x, y].
  * Albers equal-area, the projection every Bluebonnet base map is drawn in.
+ * A map with insets, such as Alaska on us.js, uses the inset's own constants for places inside it.
  */
 export function project(proj, lon, lat) {
+  proj = proj.insets?.find(({ bounds: [w, s, e, n] }) => lon >= w && lon <= e && lat >= s && lat <= n) || proj;
   const rad = Math.PI / 180;
   const [p1, p2] = proj.parallels.map((d) => d * rad);
   const [lon0, lat0] = proj.origin.map((d) => d * rad);
@@ -121,6 +123,8 @@ export function basemap(el, data, opts = {}) {
   const [, , vw] = data.viewBox.split(/\s+/).map(Number);
   const cityOpts = cities === false ? { label: 0, dots: 0 } : { label: 2, dots: 3, ...cities };
   const areas = Object.entries(data.counties || data.areas || {});
+  // Where words go: one place per area, or per group of tiles. `on` is the area whose color is behind them.
+  const words = data.texts || areas.map(([id, a]) => ({ id, on: id, x: a.x, y: a.y, w: a.w ?? Infinity, h: a.h ?? a.w ?? Infinity }));
   const cityMarks = (data.cities || [])
     .filter(([, , , , tier]) => tier <= Math.max(cityOpts.label, cityOpts.dots))
     .map(([name, x, y, pop, tier, side]) => {
@@ -138,12 +142,13 @@ export function basemap(el, data, opts = {}) {
   <g class="bb-map__areas${interactive ? " bb-map__areas--interactive" : ""}">${areas.map(([id, a]) => `<path data-id="${esc(id)}" d="${a.d}"/>`).join("")}</g>
   ${layer(waterOpt.rivers, "bb-map__rivers", w.rivers)}
   ${layer(waterOpt.lakes, "bb-map__lakes", w.lakes)}
+  ${data.borders ? `<path class="bb-map__borders" d="${data.borders}"/>` : ""}
   ${data.outline ? `<path class="bb-map__outline" d="${data.outline}"/>` : ""}
   ${roads && data.roads ? `<g class="bb-map__roads${roads === "strong" ? " bb-map__roads--strong" : ""}"><path class="bb-map__casing" d="${data.roads.us}"/><path class="bb-map__casing bb-map__casing--i" d="${data.roads.i}"/><path class="bb-map__road" d="${data.roads.us}"/><path class="bb-map__road bb-map__road--i" d="${data.roads.i}"/></g>` : ""}
   <g class="bb-map__under"></g>
   <path class="bb-map__hover" d=""/>
   <path class="bb-map__selected" d=""/>
-  ${tileText ? `<g class="bb-map__labels">${areas.map(([id, a]) => `<g data-for="${esc(id)}" transform="translate(${a.x} ${a.y})"></g>`).join("")}</g>` : ""}
+  ${tileText ? `<g class="bb-map__labels">${words.map((t) => `<g transform="translate(${t.x} ${t.y})"></g>`).join("")}</g>` : ""}
   ${citiesOver ? "" : `<g class="bb-map__cities">${cityMarks}</g>`}
   <g class="bb-map__over"></g>
   ${citiesOver ? `<g class="bb-map__cities">${cityMarks}</g>` : ""}
@@ -151,12 +156,14 @@ export function basemap(el, data, opts = {}) {
   const svg = el.querySelector("svg");
   const paths = new Map([...svg.querySelectorAll(".bb-map__areas path")].map((p) => [p.dataset.id, p]));
   const hover = svg.querySelector(".bb-map__hover"), selected = svg.querySelector(".bb-map__selected");
-  const shapeOf = (id) => paths.get(id)?.getAttribute("d") || "";
-  const texts = tileText ? [...svg.querySelectorAll(".bb-map__labels > g")].map((g) => [g.dataset.for, g]) : [];
+  const shapeOf = (id) => (data.counties || data.areas)?.[id]?.edge || paths.get(id)?.getAttribute("d") || "";
+  const texts = tileText ? [...svg.querySelectorAll(".bb-map__labels > g")].map((g, i) => ({ ...words[i], g, chars: 0 })) : [];
   // The words on each tile, black or white to suit its color. Runs again on every fill(), so a value can be one of them.
   const write = (colorOf) => {
-    for (const [id, g] of texts) {
-      const [a, b] = [].concat(tileText(id) ?? "").map((t) => String(t ?? "")), c = colorOf(id);
+    for (const t of texts) {
+      const { id, on, g } = t;
+      const [a, b] = [].concat(tileText(id) ?? "").map((s) => String(s ?? "")), c = colorOf(on);
+      t.chars = a.length;
       g.innerHTML = (a ? `<text class="bb-map__label">${esc(a)}</text>` : "") + (b ? `<text class="bb-map__label bb-map__label--value">${esc(b)}</text>` : "");
       g.classList.toggle("has-value", Boolean(b));
       g.classList.toggle("bb-on-swatch", c != null);
@@ -164,6 +171,14 @@ export function basemap(el, data, opts = {}) {
     }
   };
   write(() => null);
+  // Hide words that don't fit, and a second line where the tile is too short for it.
+  const fit = () => {
+    for (const { g, w, h, chars } of texts) {
+      const size = Math.max(10, Math.min(15, 30 / k));
+      g.classList.toggle("is-tight", chars * size * 0.56 > w / k || size > h / k);
+      g.classList.toggle("has-room", h / k >= 32);
+    }
+  };
 
   // Map units per screen pixel: lines use non-scaling strokes; marks and labels scale by --bb-map-k.
   let k = 1, zoom = null;
@@ -173,7 +188,7 @@ export function basemap(el, data, opts = {}) {
     const level = zoom?.level ?? 1, full = w * level; // how wide the whole map would be at this zoom
     k = vw / full;
     svg.style.setProperty("--bb-map-k", +k.toPrecision(4));
-    if (data.shape) svg.classList.toggle("has-room", 100 / k >= 34); // a tile wide enough for two lines
+    fit();
     el.dataset.size = full < 480 ? "sm" : zoom && full >= 1800 ? "xl" : "lg";
   };
   resize();
@@ -219,6 +234,7 @@ export function basemap(el, data, opts = {}) {
         p.classList.toggle("is-nodata", c == null);
       }
       write(get);
+      fit();
     },
     /** Outline one area (or several) as selected; null clears. */
     select(ids) {
@@ -243,24 +259,163 @@ export function basemap(el, data, opts = {}) {
  *   choropleth(el, hexes, { value: rate, scale, … });                // the same options as any base map
  *   const { x, y } = tileBase(hexes).areas.TX;                         // the middle of a tile, in map units
  *
- * A layout is { name, shape: "square" | "hex", labels, tiles: { id: [name, column, row] }, cities }. Add a tile by
- * spreading one: { ...squares, tiles: { ...squares.tiles, GOM: ["Federal offshore Gulf", 6, 7] } }. A tile is 100 map
- * units wide. Hexes have a point at the top, and odd rows sit half a tile to the right.
+ * A layout is { name, shape: "square" | "hex", labels, tiles: { id: [name, column, row] }, cities, groups }. An area
+ * can hold several tiles: { TX: ["Texas", [[column, row], …]] }. Add a tile by spreading a layout:
+ * { ...squares, tiles: { ...squares.tiles, GOM: ["Federal offshore Gulf", 6, 7] } }. A tile is 100 map units wide.
+ * Hexes have a point at the top, and odd rows sit half a tile to the right. groups, { TX: "Texas" }, draws a line
+ * around every tile whose id is TX or starts with "TX-", and puts one label on the group.
  */
 export function tileBase(layout) {
-  const { name, shape = "square", tiles, labels = false, cities = [] } = layout;
+  const { name, shape = "square", tiles, labels = false, cities = [], groups } = layout;
   const S = 100, gap = 5, hex = shape === "hex", R = S / Math.sqrt(3), step = hex ? 1.5 * R : S;
-  const spots = Object.entries(tiles).map(([id, [title, col, row]]) => [id, title, (col + (hex && row % 2 ? 0.5 : 0)) * S, row * step]);
+  const at = (c, r) => [(c + (hex && r % 2 ? 0.5 : 0)) * S, r * step];
+  const owner = new Map(); // "column,row" → area id
+  const spots = Object.entries(tiles).map(([id, [title, col, row]]) => {
+    const cells = Array.isArray(col) ? col : [[col, row]];
+    for (const [c, r] of cells) owner.set(`${c},${r}`, id);
+    return { id, title, cells };
+  });
+  const all = [...owner.keys()].map((k) => { const [c, r] = k.split(",").map(Number); return [c, r, ...at(c, r)]; });
   const halfW = S / 2, halfH = hex ? R : S / 2;
-  const x0 = Math.min(...spots.map((t) => t[2])) - halfW, y0 = Math.min(...spots.map((t) => t[3])) - halfH;
-  const w = Math.max(...spots.map((t) => t[2])) + halfW - x0, h = Math.max(...spots.map((t) => t[3])) + halfH - y0;
+  const x0 = Math.min(...all.map((t) => t[2])) - halfW, y0 = Math.min(...all.map((t) => t[3])) - halfH;
+  const w = Math.max(...all.map((t) => t[2])) + halfW - x0, h = Math.max(...all.map((t) => t[3])) + halfH - y0;
   const a = (S - gap) / 2, r = (a * 2) / Math.sqrt(3);
   const path = hex ? `m0 ${r1(-r)}l${a} ${r1(r / 2)}v${r1(r)}l${-a} ${r1(r / 2)}l${-a} ${r1(-r / 2)}v${r1(-r)}z` : `m${-a} ${-a}h${2 * a}v${2 * a}h${-2 * a}z`;
-  const areas = Object.fromEntries(spots.map(([id, title, x, y]) => [id, { name: title, d: `M${r1(x - x0)} ${r1(y - y0)}${path}`, x: r1(x - x0), y: r1(y - y0) }]));
+  const mid = (c, row) => { const [x, y] = at(c, row); return [r1(x - x0), r1(y - y0)]; };
+
+  // The line around the tiles `key` puts together: each side of a tile whose neighbor has another key.
+  const corners = hex ? [[0, -R], [halfW, -R / 2], [halfW, R / 2], [0, R], [-halfW, R / 2], [-halfW, -R / 2]] : [[-halfW, -halfW], [halfW, -halfW], [halfW, halfW], [-halfW, halfW]];
+  const beside = (c, row) => {
+    const s = row % 2 ? 0 : -1;
+    return hex ? [[c + s + 1, row - 1], [c + 1, row], [c + s + 1, row + 1], [c + s, row + 1], [c - 1, row], [c + s, row - 1]] : [[c, row - 1], [c + 1, row], [c, row + 1], [c - 1, row]];
+  };
+  const edges = (cells, key) => cells.map(([c, row]) => {
+    const [x, y] = mid(c, row), mine = key(owner.get(`${c},${row}`));
+    return beside(c, row).map((n, i) => {
+      const other = owner.get(n.join(","));
+      if (other != null && key(other) === mine) return "";
+      const [ax, ay] = corners[i], [bx, by] = corners[(i + 1) % corners.length];
+      return `M${r1(x + ax)} ${r1(y + ay)}L${r1(x + bx)} ${r1(y + by)}`;
+    }).join("");
+  }).join("");
+
+  // One label for a set of tiles: on the tile nearest the middle, with as much room as its row has around it.
+  const label = (id, cells) => {
+    const pts = cells.map(([c, row]) => [c, row, ...mid(c, row)]);
+    const mx = pts.reduce((t, p) => t + p[2], 0) / pts.length, my = pts.reduce((t, p) => t + p[3], 0) / pts.length;
+    const [c, row, x, y] = pts.reduce((best, p) => (Math.hypot(p[2] - mx, p[3] - my) < Math.hypot(best[2] - mx, best[3] - my) ? p : best));
+    const has = (n) => cells.some((q) => q[0] === n && q[1] === row);
+    const tall = [-1, 1].every((d) => cells.some((q) => q[1] === row + d));
+    let side = 0;
+    while (has(c - side - 1) && has(c + side + 1)) side++;
+    return { id, on: owner.get(`${c},${row}`), x, y, w: S - gap + 2 * side * S, h: S - gap + (tall ? S : 0) };
+  };
+
+  const areas = Object.fromEntries(spots.map(({ id, title, cells }) => {
+    const { x, y, w: room } = label(id, cells);
+    return [id, {
+      name: title, x, y, w: room, h: S - gap, d: cells.map(([c, row]) => "M" + mid(c, row).join(" ") + path).join(""),
+      ...(cells.length > 1 ? { edge: edges(cells, (k) => k) } : {}),
+    }];
+  }));
+  const groupOf = (id) => (groups && id != null ? String(id).split("-")[0] : id);
+  const sets = {};
+  if (groups) for (const { id, cells } of spots) (sets[groupOf(id)] ??= []).push(...cells);
   return {
     name, shape, labels, viewBox: `0 0 ${r1(w)} ${r1(h)}`, areas,
+    ...(groups ? { borders: edges(all, groupOf), texts: Object.entries(sets).map(([id, cells]) => label(id, cells)) } : {}),
     cities: cities.filter((c) => areas[c[1]]).map(([city, id, pop, tier, side]) => [city, areas[id].x, areas[id].y, pop, tier, side ?? (areas[id].x > w * 0.84 ? "w" : undefined)]),
   };
+}
+
+/**
+ * A base map redrawn with a circle or square per area, sized by a value, as near its true place as it fits
+ * (a Dorling or Demers cartogram). Give the result to choropleth() or basemap() in place of the base map.
+ *
+ *   import us from "./dist/1.2/maps/us.js";
+ *   const people = sizedBase(us, population);
+ *   choropleth(el, people, { value: income, scale, … });             // size is people, color is income
+ *
+ * values is an object of id → value or a function. Areas with no value, zero or less are left out. The area of each
+ * shape, not its width, follows the value. fill is the share of the map's box the shapes cover (default 0.32).
+ * radius(v) on the result is the size of any value, in map units, for a legend: divide it by map.scale() for pixels.
+ */
+export function sizedBase(base, values, { shape = "circle", fill = 0.32, gap = 0.004, labels = base.labels } = {}) {
+  if (base.tiles) base = tileBase(base);
+  const get = typeof values === "function" ? values : (id) => values[id];
+  const [, , W, H] = base.viewBox.split(/\s+/).map(Number);
+  const list = Object.entries(base.counties || base.areas).map(([id, a]) => ({ id, name: a.name, v: get(id), x: a.x, y: a.y, ox: a.x, oy: a.y })).filter((d) => d.v > 0);
+  const total = list.reduce((t, d) => t + d.v, 0) || 1, square = shape === "square";
+  const k = Math.sqrt((W * H * fill) / total / (square ? 4 : Math.PI)), radius = (v) => k * Math.sqrt(Math.max(0, v)), space = gap * W;
+  for (const d of list) d.r = radius(d.v);
+  // Push apart what overlaps, big ones moving least, while a weakening pull draws each back to its place.
+  const ROUNDS = 900, SETTLE = 180;
+  for (let t = 0; t < ROUNDS; t++) {
+    const pull = 0.12 * Math.max(0, 1 - t / SETTLE), even = Math.min(0.5, Math.max(0, (t - SETTLE) / 400)); // later, big ones give way too, to free what's pinned between them
+    for (const d of list) { d.x += (d.ox - d.x) * pull; d.y += (d.oy - d.y) * pull; }
+    let moved = 0;
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      for (let j = i + 1; j < list.length; j++) {
+        const q = list[j], need = p.r + q.r + space, dx = q.x - p.x, dy = q.y - p.y, ax = Math.abs(dx), ay = Math.abs(dy);
+        if (ax >= need || ay >= need) continue;
+        let ux, uy, over;
+        if (square) {
+          if (ax > ay) { ux = dx < 0 ? -1 : 1; uy = 0; over = need - ax; } else { ux = 0; uy = dy < 0 ? -1 : 1; over = need - ay; }
+        } else {
+          const dist = Math.hypot(dx, dy);
+          if (dist >= need) continue;
+          ux = dist ? dx / dist : 1; uy = dist ? dy / dist : 0; over = need - dist;
+        }
+        const share = (1 - even) * (q.r * q.r) / (p.r * p.r + q.r * q.r) + even / 2;
+        p.x -= ux * over * share; p.y -= uy * over * share;
+        q.x += ux * over * (1 - share); q.y += uy * over * (1 - share);
+        moved = Math.max(moved, over);
+      }
+    }
+    if (!pull && moved < 0.05) break;
+  }
+  const pad = 2, x0 = Math.min(...list.map((d) => d.x - d.r)) - pad, y0 = Math.min(...list.map((d) => d.y - d.r)) - pad;
+  const x1 = Math.max(...list.map((d) => d.x + d.r)) + pad, y1 = Math.max(...list.map((d) => d.y + d.r)) + pad;
+  const areas = Object.fromEntries(list.map((d) => {
+    const x = r1(d.x - x0), y = r1(d.y - y0), r = r1(d.r);
+    const path = square ? `M${r1(x - r)} ${r1(y - r)}h${r1(2 * r)}v${r1(2 * r)}h${r1(-2 * r)}z` : `M${r1(x - r)} ${y}a${r} ${r} 0 1 0 ${r1(2 * r)} 0a${r} ${r} 0 1 0 ${r1(-2 * r)} 0z`;
+    return [d.id, { name: d.name, d: path, x, y, w: r1(1.8 * r), h: r1(1.6 * r) }];
+  }));
+  return { name: base.name, shape: square ? "square" : "circle", labels, viewBox: `0 0 ${r1(x1 - x0)} ${r1(y1 - y0)}`, areas, radius };
+}
+
+/**
+ * A small line in every tile of a map drawn from a layout: the shape of a trend, state by state.
+ *
+ *   const map = basemap(el, squares, { tip });
+ *   tileLines(map, series, { color: "var(--chart-1)", area: true });   // series: { TX: [1.2, 1.4, …], … }
+ *
+ * Every line shares one scale unless shared is false, which gives each its own low and high: shapes compare then,
+ * heights don't. min and max fix the ends. at marks one point of each line, such as the month a slider is on, and
+ * ref draws a level across each tile. color takes a function of the id. Call it again to redraw.
+ */
+export function tileLines(map, series, { shared = true, min, max, color, area = false, at, ref } = {}) {
+  const get = typeof series === "function" ? series : (id) => series[id];
+  const ok = (v) => typeof v === "number" && Number.isFinite(v);
+  const rows = Object.entries(map.data.areas).map(([id, a]) => ({ id, a, v: get(id) || [] })).filter((d) => d.v.filter(ok).length > 1);
+  const ends = (vals) => [min ?? vals.reduce((m, v) => Math.min(m, v), Infinity), max ?? vals.reduce((m, v) => Math.max(m, v), -Infinity)];
+  const extra = ok(ref) ? [ref] : [], all = shared ? ends([...rows.flatMap((d) => d.v.filter(ok)), ...extra]) : null;
+  const hex = map.data.shape === "hex";
+  map.el.classList.add("bb-map--lines");
+  map.under.innerHTML = rows.map(({ id, a, v }) => {
+    const [lo, hi] = all || ends([...v.filter(ok), ...extra]);
+    const half = hex ? 36 : 39, top = a.y - 8, low = a.y + (hex ? 27 : 38);
+    const X = (i) => r1(a.x - half + (i / (v.length - 1)) * 2 * half), Y = (n) => r1(hi === lo ? (top + low) / 2 : low - ((n - lo) / (hi - lo)) * (low - top));
+    const runs = [];
+    v.forEach((n, i) => { if (!ok(n)) return; if (i && ok(v[i - 1])) runs[runs.length - 1].push(i); else runs.push([i]); });
+    const line = runs.map((run) => "M" + run.map((i) => `${X(i)} ${Y(v[i])}`).join("L")).join("");
+    const under = area ? runs.map((run) => `M${X(run[0])} ${low}L${run.map((i) => `${X(i)} ${Y(v[i])}`).join("L")}L${X(run[run.length - 1])} ${low}Z`).join("") : "";
+    const c = typeof color === "function" ? color(id) : color;
+    return `<g class="bb-map__trend"${c ? ` style="color:${esc(c)}"` : ""}>` + (under ? `<path class="bb-map__trend-area" d="${under}"/>` : "") +
+      (ok(ref) ? `<path class="bb-map__trend-ref" d="M${X(0)} ${Y(ref)}H${X(v.length - 1)}"/>` : "") + `<path class="bb-map__trend-line" d="${line}"/>` +
+      (at != null && ok(v[at]) ? pin(X(at), Y(v[at]), '<circle r="2.5"/>') : "") + "</g>";
+  }).join("");
 }
 
 // ---------- Zoom and pan ----------

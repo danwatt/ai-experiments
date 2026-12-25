@@ -1,10 +1,12 @@
 # Prompts
 
-- **Model:** claude-opus-5-5
+- **Model:** claude-opus-5-5, claude-opus-5-6
 - **Effort:** medium
-- **Session(s):** d27f3951-f263-4f67-a091-e62b3fce89a7
-- **Tokens:** input 122, output 80417, cache read 10233711, cache write 378526
-- **Cost (tokscale estimate):** $6.68
+- **Session(s):** d27f3951-f263-4f67-a091-e62b3fce89a7 6b941ed1-e000-4b66-8522-bfedf82fac56
+- **Tokens:** input 196, output 181637, cache read 18792469, cache write 675667
+- **Cost (tokscale estimate):** $12.79
+
+<!-- prompt-md:base {"models": ["claude-opus-5-5"], "efforts": ["medium"], "sessions": ["d27f3951-f263-4f67-a091-e62b3fce89a7"], "usage": {"input": 122, "output": 80417, "cacheRead": 10233711, "cacheWrite": 378526, "cost": 6.68}} -->
 
 ## You
 
@@ -265,3 +267,122 @@ Nothing is committed and `prompt.md` isn't generated yet. Should I generate `pro
 ## You
 
 Yes, wrap it up
+
+<!-- prompt-md:session {"id": "6b941ed1-e000-4b66-8522-bfedf82fac56", "date": "2026-12-24", "models": ["claude-opus-5-6"], "efforts": ["medium"], "usage": {"input": 74, "output": 101220, "cacheRead": 8558758, "cacheWrite": 297141, "cost": 6.113575600000001}} -->
+
+---
+
+*Session 2 · 2026-12-24 · claude-opus-5-6 · effort medium*
+
+## You
+
+What's continue building up bluebonnet, I want to add some alternative chloropleth type maps, mainly for the United States, but if there were a way for doing these for individual states that's cool. I know when the oil page we have a square map that can be used to represent US states, that could be one or something like it, and I know I've seen ones that use hexagons out there as well.
+
+## Claude
+
+Looking at what Bluebonnet and the oil page already have.
+
+A tiles module already exists. Reading it and its docs.
+
+Choropleth component exists. Next: oil page's square map, and the choropleth API I'd match.
+
+Solver works. Speeding it up (only anneal best 4 of 16 offsets, spread across cores). My hand-placed US hexes split WA from OR and AL from GA, not acceptable, so searching for a better one.
+
+Top result scores 89% but splits MT from ND and IL from WI. Hand-building the north (clean WA–OR, Lake Michigan gap), letting search place only the south.
+
+Now docs. Example uses real Census numbers, fetched rather than from memory.
+
+All 51 layouts built. Building docs and looking at them.
+
+Contact sheet of all 50 states, phone width, dark mode, and the repo's own doc checker.
+
+Dallas fixed, all pages pass checker, phone and dark good. Two leftovers: Maryland's panhandle breaks off the state, and the demo prints "−0" for IL and MS. Fixing both.
+
+Full rebuild with bridge, then final check including squares sheet.
+
+Bluebonnet 1.2.42 now has square and hex tile maps for the US, plus one for every state's counties. The docs checker found 0 problems on the 11 maps, changelog and install pages I ran it on. I also looked at phone width in dark mode. Nothing is committed.
+
+**US maps**
+- **Squares:** same arrangement as your oil page.
+- **Hexes:** keep 90 of 107 real state borders touching. Squares keep 57.
+- **D.C.** is included in both.
+
+**State maps**
+- All 50 states work, not only Texas, in both squares and hexes.
+- A script places the counties from Census shapes, and the largest cities are marked so you can find your place.
+- Most states stay recognizable. Virginia, Alaska and Nevada drift most.
+- Connecticut uses its nine planning regions, so older eight-county data won't match.
+
+**How to use them**
+
+A layout goes where the base map goes, so colors, legend, tips, panel and pick work the same:
+
+```js
+import { hexes } from "./dist/1.2/maps/tiles/us.js";   // or tx.js, ok.js …
+choropleth(el, hexes, { value, scale, labels: (id) => [id, fmt.num(value[id])] });
+```
+
+Tile text turns black or white to suit its color. The second line hides when tiles get too small. You can add your own tiles; the docs show Puerto Rico and the offshore Gulf.
+
+The new page is [tile-grid.html](docs/maps/tile-grid.html), with a state picker to flip through all 50. The layout script is [build_tiles.py](maps/build_tiles.py).
+
+**Not done**
+- The oil page still uses its own tile code.
+- The Bluebonnet copy on claude.ai isn't updated.
+
+**What next?** Pick numbers:
+1. Move the oil page onto the new component.
+2. Hex map with one hex per House seat or electoral vote, so big states look big. Fits the midterms pages.
+3. Bubble or square map sized by value (population, dollars), for the US or any state.
+4. Small chart inside each state tile, such as a trend line per state.
+5. True-shape US map with roads and cities. Bluebonnet has none yet.
+
+## You
+
+Commit, then do all
+
+## Claude
+
+House seats keep 96% of borders, each state whole. Electoral version failed its own check (some state split), and `us.js` is too fat at 485 KB. Fixing both.
+
+Both solved: electoral map keeps 100% of borders. `us.js` bloat is the outline; drawing it from shared border arcs instead. Now JS.
+
+Parses. Fetching real example data (population by decade, Texas county estimates, House members by party), then docs pages.
+
+Docs build clean. Now oil page.
+
+![screenshot 33](prompt-assets/6b941ed1-011.webp)
+
+![screenshot 40](prompt-assets/6b941ed1-018.webp)
+
+Faded shots were only paused color transitions; phone shot shows full color. Two small phone fixes: Gulf tile lost its name, AK/HI labels spill. Then testing options the docs don't show.
+
+Everything renders. One last check: square overlaps in Texas (only circles measured so far), plus demo note says "circle" in squares mode.
+
+Tiny shapes get pinned between big ones. Letting big ones yield late in the run.
+
+Zero overlaps now, same speed. Final look.
+
+The square and hex maps are committed (`820f994`, Bluebonnet files only, not pushed). All five follow-ups are built as Bluebonnet 1.2.43, but **not committed**. The docs checker found 0 problems on the map pages, and I looked at the new maps on desktop and several at phone width.
+
+1. **Oil page:** the state map now uses the shared component, with offshore Gulf and Pacific as extra tiles. Oil/gas switch, slider and picking a state still work. Two visible changes: the legend is now a color bar, and on phones the tiles show only state names. The number is in the tip, and picking a state shows it too.
+2. **Seats and electoral votes:** one hex per House seat (435) or electoral vote (538), with a line around each state. Maine and Nebraska split by district. Examples show the 2024 result and the current House by party. See [seats-and-votes.html](docs/maps/seats-and-votes.html).
+3. **Sized map:** a circle or square per state or county, sized by one value and colored by another. It works on any base map. See [sized-areas.html](docs/maps/sized-areas.html).
+4. **A line in each tile:** `tileLines()` draws a small trend per state. The example is population since 1910. See [tile-grid.html](docs/maps/tile-grid.html).
+5. **True US map:** states, Interstates, lakes and cities, with Alaska and Hawaii as insets. See [base-map.html](docs/maps/base-map.html).
+
+**Good to know**
+- House districts sit where they were in the 2023–24 maps. Seat counts are right through 2030, but redrawn districts, Texas included, may sit in a different part of the state now.
+- The House example is a snapshot from today, with 4 vacant seats. Run `python3 src/docs/data/fetch.py` to refresh it.
+
+**Not done**
+- The Bluebonnet copy on claude.ai isn't updated.
+- `prompt.md` isn't updated for this session, in Bluebonnet or the oil page. I'd do that at wrap-up.
+
+Want me to update both `prompt.md` files and commit 1.2.43 together with the oil page change?
+
+## You
+
+Yes
+
+<!-- /prompt-md:session -->

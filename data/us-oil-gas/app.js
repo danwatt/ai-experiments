@@ -1,3 +1,6 @@
+import { choropleth } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+import { squares } from "../../design/bluebonnet-design-system/dist/1.2/maps/tiles/us.js";
+
 (() => {
   const D = window.DATA;
   const $ = (s) => document.querySelector(s);
@@ -38,13 +41,8 @@
     RI: "Rhode Island", SC: "South Carolina", SD: "South Dakota", TN: "Tennessee", TX: "Texas", UT: "Utah", VA: "Virginia",
     VT: "Vermont", WA: "Washington", WI: "Wisconsin", WV: "West Virginia", WY: "Wyoming",
     GOM: "Federal offshore Gulf", PAC: "Federal offshore Pacific" };
-  const TILES = [["AK",0,0],["ME",11,0],["VT",10,1],["NH",11,1],
-    ["WA",1,2],["ID",2,2],["MT",3,2],["ND",4,2],["MN",5,2],["IL",6,2],["WI",7,2],["MI",8,2],["NY",9,2],["RI",10,2],["MA",11,2],
-    ["OR",1,3],["NV",2,3],["WY",3,3],["SD",4,3],["IA",5,3],["IN",6,3],["OH",7,3],["PA",8,3],["NJ",9,3],["CT",10,3],
-    ["PAC",0,4],["CA",1,4],["UT",2,4],["CO",3,4],["NE",4,4],["MO",5,4],["KY",6,4],["WV",7,4],["VA",8,4],["MD",9,4],["DE",10,4],
-    ["AZ",2,5],["NM",3,5],["KS",4,5],["AR",5,5],["TN",6,5],["NC",7,5],["SC",8,5],["DC",9,5],
-    ["OK",4,6],["LA",5,6],["MS",6,6],["AL",7,6],["GA",8,6],
-    ["HI",0,7],["TX",4,7],["GOM",6,7],["FL",9,7]];
+  // Bluebonnet's state tiles, plus one each for federal waters
+  const TILES = { ...squares, tiles: { ...squares.tiles, PAC: [NAMES.PAC, 0, 4], GOM: [NAMES.GOM, 6, 7] } };
 
   // ---------- units ----------
   const U = {
@@ -110,18 +108,6 @@
   }
 
   // ---------- tile map ----------
-  const TW = 48, TH = 44, GAP = 4;
-  const tm = d3.select("#tilemap").attr("viewBox", `0 0 ${12 * (TW + GAP)} ${8 * (TH + GAP)}`);
-  const tileG = tm.selectAll("g").data(TILES).join("g").attr("transform", (d) => `translate(${d[1] * (TW + GAP)},${d[2] * (TH + GAP)})`);
-  tileG.append("rect").attr("class", "tile").attr("width", TW).attr("height", TH).attr("rx", 3)
-    .attr("stroke-dasharray", (d) => d[0].length === 3 ? "4 3" : null);
-  tileG.append("text").attr("x", TW / 2).attr("y", TH / 2 - 2).attr("text-anchor", "middle").text((d) => d[0] === "GOM" ? "Gulf" : d[0] === "PAC" ? "Pac" : d[0]);
-  tileG.append("text").attr("class", "tv").attr("x", TW / 2).attr("y", TH / 2 + 12).attr("text-anchor", "middle");
-  tileG.on("mousemove", (e, d) => {
-    const v = at(prod()[d[0]], S.m), us = at(prod().US, S.m);
-    showTip(`<b>${NAMES[d[0]]}</b><br>${label(S.m)}: ${v == null ? "no data" : fmtV(v)}${v && us ? `<br>${(v / us * 100).toFixed(1)}% of US` : ""}`, e);
-  }).on("mouseleave", hideTip).on("click", (e, d) => { S.sel = S.sel === d[0] ? null : d[0]; mapView(); });
-
   const colorOf = (v) => {
     const b = BREAKS[S.fuel];
     if (v == null || v < b[0] * 0.5) return null;
@@ -129,23 +115,26 @@
     return RAMP[i];
   };
 
-  function legend() {
-    const b = BREAKS[S.fuel];
-    const item = (c, txt) => `<span class="bb-legend__item"><i class="bb-legend__swatch" style="--bb-swatch:${c}"></i>${txt}</span>`;
-    $("#legend").innerHTML = `<div class="bb-legend__items">${item("var(--nodata)", "none")}` +
-      RAMP.map((c, i) => item(c, i === RAMP.length - 1 ? b[i] + "+" : b[i])).join("") +
-      `<span class="bb-muted">${U[S.fuel].small}</span></div>`;
-  }
+  const tileValue = (v) => v == null || v < BREAKS[S.fuel][0] * .5 ? "" : v >= 10 ? String(Math.round(v)) : v.toFixed(1);
+  const scaleOf = (fuel) => ({ breaks: BREAKS[fuel].slice(1), colors: RAMP, n: RAMP.length, color: colorOf });
+  const tiles = choropleth($("#tilemap"), TILES, {
+    label: "Tile map of US states shaded by production",
+    value: (id) => at(prod()[id], S.m),
+    labels: (id) => [id === "GOM" ? "Gulf" : id === "PAC" ? "Pac" : id, tileValue(at(prod()[id], S.m))],
+    tip: (id) => {
+      const v = at(prod()[id], S.m), us = at(prod().US, S.m);
+      return `<b>${NAMES[id]}</b><br>${label(S.m)}: ${v == null ? "no data" : fmtV(v)}${v && us ? `<br>${(v / us * 100).toFixed(1)}% of US` : ""}`;
+    },
+    onSelect: (id) => { S.sel = id; mapView(); },
+  });
+  const legend = () => tiles.update({
+    scale: scaleOf(S.fuel),
+    legend: { el: $("#legend"), title: `Production, ${U[S.fuel].small}`, format: (v) => v.toLocaleString("en-US"), noData: "None" },
+  });
 
   function mapView() {
     const m = S.m, P = prod();
-    // a tile with a ramp color gets black or white text, whichever reads on it; the others keep the ink
-    tileG.each(function (d) {
-      const c = colorOf(at(P[d[0]], m));
-      d3.select(this).classed("bb-on-swatch", !!c).style("--bb-swatch", c)
-        .select("rect").attr("fill", c || "var(--nodata)").classed("sel", d[0] === S.sel);
-    });
-    tileG.select(".tv").text((d) => { const v = at(P[d[0]], m); return v == null || v < BREAKS[S.fuel][0] * .5 ? "" : v >= 10 ? Math.round(v) : v.toFixed(1); });
+    tiles.update({ selected: S.sel });
 
     const us = at(P.US, m);
     const rows = Object.keys(P).filter((k) => k !== "US").map((k) => [k, at(P[k], m)]).filter((d) => d[1] != null && d[1] > 0)

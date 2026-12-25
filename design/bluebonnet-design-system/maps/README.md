@@ -42,6 +42,14 @@ Areas are the 21 school districts, clipped to the county and keyed by Census GEO
 
 A rectangle from 97.52°W to 96.55°W and 32.55°N to 33.13°N (Fort Worth to east Dallas, Mansfield to Lewisville Lake), in the same Albers, fitted to 900px across (viewBox 900 × 654). `outline` is that frame; `counties` holds the four county shapes cut to it. Dallas and Fort Worth (tier 1, at their city halls) stay labeled on phones; 16 suburbs are tier 2; other incorporated places are dots. The landing page's DFW traffic background draws it.
 
+## United States (`us.js`)
+
+The 50 states and D.C. from us-atlas@3.0.1, with Natural Earth Interstates, lakes and populated places, by `build_us.py`. Albers, parallels 29.5° and 45.5°, origin 37.5°N 96°W, 1000 px across. Alaska (35% scale) and Hawaii (90%) are insets with their own constants in `proj.insets`. Borders are simplified arc by arc so neighbors share a line. `w` on each area is the room for a label at `x`, `y`.
+
+## Seats and electoral votes (`tiles/us-seats.js`)
+
+`build_seats.py` stretches the true map until each state's area matches its count, lays one hex per seat over it, and trades hexes until every state is in one piece beside its neighbors. Its header has the steps. It stops if a state ends up split, and prints the share of real borders kept. Seats come from the Census file of the 118th Congress's districts. To refresh the example data on the documentation pages, run `python3 src/docs/data/fetch.py`.
+
 ## Tile layouts (`tiles/`)
 
 One equal square or hex per place. `build_tiles.py` writes `tiles/us.js` (states and D.C.) and a file for each state's counties; its header says how the counties are placed. The US tables near the top of the script are placed by hand: edit them there. The placing is seeded, so the same sources give the same layout. It prints the share of true neighbors that touch.

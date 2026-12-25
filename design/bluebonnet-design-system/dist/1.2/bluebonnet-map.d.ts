@@ -14,6 +14,8 @@ export interface MapProjection {
   y0: number;
   /** Map units per projected unit. */
   k: number;
+  /** Parts drawn to their own scale, such as Alaska, and the `[west, south, east, north]` each covers. */
+  insets?: (MapProjection & { bounds: [number, number, number, number] })[];
 }
 
 /** A base map file, such as `maps/texas.js`. The scripts in `maps/` build them. */
@@ -27,13 +29,15 @@ export interface BaseMapData {
   /** The state or county outline, as SVG path data. */
   outline?: string;
   /** Set when the areas are the tiles of a layout. */
-  shape?: "square" | "hex";
+  shape?: "square" | "hex" | "circle";
+  /** The lines around groups of tiles, as SVG path data. */
+  borders?: string;
   /** Whether a tile layout writes ids on its tiles. */
   labels?: boolean;
   /** Counties by FIPS code (texas.js, dfw.js): name, path data and a point for a label. */
   counties?: Record<string, { name: string; d: string; x: number; y: number }>;
-  /** School districts by Census GEOID, which is also the NCES id (tarrant.js). share is the part of the district inside the county. */
-  areas?: Record<string, { name: string; d: string; x: number; y: number; share?: number }>;
+  /** States by postal code (us.js), or school districts by Census GEOID, which is also the NCES id (tarrant.js). w is the room for a label. share is the part of the district inside the county. */
+  areas?: Record<string, { name: string; d: string; x: number; y: number; w?: number; share?: number }>;
   /** Limited-access highways (i) and other main highways (us), as SVG path data. */
   roads?: { i: string; us: string };
   /** Water as SVG path data. The Gulf and lakes are shapes, rivers are lines. */
@@ -50,8 +54,10 @@ export interface TileLayout {
   name: string;
   /** Squares, or hexes with a point at the top. */
   shape: "square" | "hex";
-  /** Each tile by id: its name, column and row, from 0. Odd rows of hexes sit half a tile to the right. */
-  tiles: Record<string, [name: string, column: number, row: number]>;
+  /** Each area by id: its name, column and row, from 0, or its name and a list of `[column, row]` for an area of several tiles. Odd rows of hexes sit half a tile to the right. */
+  tiles: Record<string, [name: string, column: number, row: number] | [name: string, cells: [number, number][]]>;
+  /** Names of groups, such as `{ TX: "Texas" }`. A line goes around the tiles whose id is `TX` or starts with `TX-`, and `labels` gets the group's id. */
+  groups?: Record<string, string>;
   /** Write each tile's id on it unless the page says otherwise. On in `us.js`. */
   labels?: boolean;
   /** Cities to help readers find their place: name, the tile's id, population, tier and side. */
@@ -59,6 +65,41 @@ export interface TileLayout {
 }
 /** A tile layout as base map data, for the middle of each tile in map units. `basemap()` and `choropleth()` call it for you. A tile is 100 units wide. */
 export declare function tileBase(layout: TileLayout): BaseMapData;
+
+export interface SizedBaseOptions {
+  /** A circle or a square for each area. Default "circle". */
+  shape?: "circle" | "square";
+  /** The share of the map's box the shapes cover. Raise it for bigger shapes that move farther from their places. Default 0.32. */
+  fill?: number;
+  /** Space between shapes, as a share of the map's width. Default 0.004. */
+  gap?: number;
+  /** Write ids on the shapes with room for them. On when the base map does. */
+  labels?: boolean;
+}
+/** A base map or tile layout redrawn with a circle or square per area, its size set by a value, near its true place. Give the result to `choropleth()` or `basemap()`. Areas with no value are left out. */
+export declare function sizedBase(base: BaseMapData | TileLayout, values: Record<string, number> | ((id: string) => number | null | undefined), opts?: SizedBaseOptions): BaseMapData & {
+  /** Half the width of the shape for a value, in map units. Divide by `map.scale()` for pixels in a legend. */
+  radius(value: number): number;
+};
+
+export interface TileLinesOptions {
+  /** One scale for every tile, so heights compare. False gives each tile its own low and high, so only shapes do. Default true. */
+  shared?: boolean;
+  /** The bottom of the scale. The lowest value unless you say. */
+  min?: number;
+  /** The top of the scale. The highest value unless you say. */
+  max?: number;
+  /** A color, or a function of the id. Default `var(--chart-1)`. */
+  color?: string | ((id: string) => string);
+  /** Fill under the line. Start the scale at 0 with it. Default false. */
+  area?: boolean;
+  /** The index of a point to mark on every line, such as the month a slider is on. */
+  at?: number;
+  /** A level to draw across every tile. */
+  ref?: number;
+}
+/** Draw a small line in every tile of a map made from a layout. Series are lists of numbers by id; null leaves a gap. Call it again to redraw. */
+export declare function tileLines(map: BaseMap, series: Record<string, (number | null)[]> | ((id: string) => (number | null)[] | undefined), opts?: TileLinesOptions): void;
 
 export interface BaseMapOptions {
   /** Words on each tile of a tile layout: a function of the id that returns a string, or two for a second line such as the value. True writes the id, false nothing. It runs again on every fill. */

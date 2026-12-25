@@ -7,4 +7,6 @@ python3 -I fetch.py "$@"
 python3 -I build_texas.py
 python3 -I build_tarrant.py
 python3 -I build_dfw.py
+python3 -I build_us.py
 python3 -I build_tiles.py
+python3 build_seats.py

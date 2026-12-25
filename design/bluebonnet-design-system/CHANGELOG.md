@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.43 · The United States, sized maps, seats and votes · Dec 24, 2026
+
+- `maps/us.js`: new. A base map of the 50 states and D.C. with Interstates, lakes and cities, and Alaska and Hawaii as insets. `project()` places points in the insets.
+- `sizedBase()`: new. Redraws any base map with a circle or square per area, sized by a value, for `choropleth()` or `basemap()`. A second value can set the color.
+- `maps/tiles/us-seats.js`: new. `seats` has a hexagon per House seat and `electors` one per electoral vote, with a line around each state. Maine's and Nebraska's districts are apart.
+- `tileLines()`: new. A small line in each tile of a map, on one scale or each on its own, with `at` to mark a point.
+- Tile layouts take an area of several tiles, and `groups` to outline and name sets of tiles. `tileBase()` returns both.
+- `basemap()`: `labels` works on true maps that carry the room for them, and words that don't fit hide.
+- Wellhead to Water draws its state map with `choropleth()` and `squares`.
+
 ## 1.2.42 · Square and hex tile maps · Dec 24, 2026
 
 - `maps/tiles/`: new. Layouts that give every place an equal tile, each as `squares` and `hexes`. `us.js` has the 50 states and D.C.; `tx.js` and the other 49 have a state's counties, solved by `maps/build_tiles.py` so that true neighbors stay side by side where they can.

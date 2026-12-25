@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap");
 
-/* Bluebonnet 1.2.42 tokens — generated from tokens.json by build.py. Do not edit by hand. */
+/* Bluebonnet 1.2.43 tokens — generated from tokens.json by build.py. Do not edit by hand. */
 
 :root, [data-theme="light"] {
   --surface: #f4f5f7;
@@ -1807,9 +1807,16 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
   text-anchor: middle; dominant-baseline: central;
 }
 .bb-map__svg .bb-map__label--value { --bb-label: clamp(9px, 25px / var(--bb-map-k, 1), 13px); font-weight: 500; font-variant-numeric: tabular-nums; }
-.has-room .has-value .bb-map__label { transform: translateY(-.55em); }
-.has-room .has-value .bb-map__label--value { transform: translateY(.7em); }
-.bb-map__svg:not(.has-room) .bb-map__label--value { display: none; }
+.has-room.has-value .bb-map__label { transform: translateY(-.55em); }
+.has-room.has-value .bb-map__label--value { transform: translateY(.7em); }
+.bb-map__labels > g:not(.has-room) .bb-map__label--value, .bb-map__labels > .is-tight { display: none; }
+.bb-map__borders { fill: none; stroke: var(--ink); stroke-width: 1.2px; stroke-linecap: round; pointer-events: none; }
+.bb-map--lines .bb-map__svg .bb-map__labels > g .bb-map__label { transform: translateY(-27px); }
+.bb-map__trend { color: var(--chart-1); pointer-events: none; }
+.bb-map__trend-line { fill: none; stroke: currentColor; stroke-width: 1.5px; stroke-linejoin: round; stroke-linecap: round; }
+.bb-map__trend-area { fill: currentColor; fill-opacity: .18; }
+.bb-map__trend-ref { fill: none; stroke: var(--ink-muted); stroke-width: .75px; stroke-dasharray: 2 2; }
+.bb-map__trend circle { fill: currentColor; stroke: var(--surface); stroke-width: 1px; }
 /* Narrow maps (under 480px drawn) keep only the tier-1 city labels and the tier-2 dots. */
 .bb-map[data-size="sm"] .bb-map__city--t2 text, .bb-map[data-size="sm"] .bb-map__city--t3 { display: none; }
 .bb-map:not([data-size="xl"]) .bb-map__more { display: none; }
