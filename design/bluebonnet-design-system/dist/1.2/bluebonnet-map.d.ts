@@ -22,16 +22,20 @@ export interface BaseMapData {
   name: string;
   /** The map's size in map units, as an SVG viewBox. */
   viewBox: string;
-  /** How longitude and latitude become map units. */
-  proj: MapProjection;
+  /** How longitude and latitude become map units. A tile layout has none, so `project()` doesn't work on one. */
+  proj?: MapProjection;
   /** The state or county outline, as SVG path data. */
-  outline: string;
+  outline?: string;
+  /** Set when the areas are the tiles of a layout. */
+  shape?: "square" | "hex";
+  /** Whether a tile layout writes ids on its tiles. */
+  labels?: boolean;
   /** Counties by FIPS code (texas.js, dfw.js): name, path data and a point for a label. */
   counties?: Record<string, { name: string; d: string; x: number; y: number }>;
   /** School districts by Census GEOID, which is also the NCES id (tarrant.js). share is the part of the district inside the county. */
   areas?: Record<string, { name: string; d: string; x: number; y: number; share?: number }>;
   /** Limited-access highways (i) and other main highways (us), as SVG path data. */
-  roads: { i: string; us: string };
+  roads?: { i: string; us: string };
   /** Water as SVG path data. The Gulf and lakes are shapes, rivers are lines. */
   water?: { gulf?: string; lakes?: string; rivers?: string };
   /** Name, x, y, population, tier and side. Tier 1 is named on phones, 2 on wider maps, 3 is a dot. Side "w" puts the name left of the dot. Population is null in tarrant.js and dfw.js. */
@@ -40,7 +44,25 @@ export interface BaseMapData {
   airports?: [string, string, number, number, [string, number, number, string, number, number][]][];
 }
 
+/** A tile layout, such as `squares` or `hexes` from `maps/tiles/us.js`: one equal tile per place. `basemap()` and `choropleth()` take one in place of a base map. */
+export interface TileLayout {
+  /** What the map shows. Names the map when you give no label. */
+  name: string;
+  /** Squares, or hexes with a point at the top. */
+  shape: "square" | "hex";
+  /** Each tile by id: its name, column and row, from 0. Odd rows of hexes sit half a tile to the right. */
+  tiles: Record<string, [name: string, column: number, row: number]>;
+  /** Write each tile's id on it unless the page says otherwise. On in `us.js`. */
+  labels?: boolean;
+  /** Cities to help readers find their place: name, the tile's id, population, tier and side. */
+  cities?: [string, string, number | null, 1 | 2 | 3, ("w" | undefined)?][];
+}
+/** A tile layout as base map data, for the middle of each tile in map units. `basemap()` and `choropleth()` call it for you. A tile is 100 units wide. */
+export declare function tileBase(layout: TileLayout): BaseMapData;
+
 export interface BaseMapOptions {
+  /** Words on each tile of a tile layout: a function of the id that returns a string, or two for a second line such as the value. True writes the id, false nothing. It runs again on every fill. */
+  labels?: boolean | ((id: string) => string | [string, string] | null);
   /** The id of the element that names the map: the figure's title. */
   labelledby?: string;
   /** The map's name for screen readers, when there's no title to point at. Default is the file's `name`. */
@@ -69,7 +91,7 @@ export interface BaseMap {
   el: HTMLElement;
   /** The SVG inside it. */
   svg: SVGSVGElement;
-  /** The map file you passed in. */
+  /** The map file you passed in. For a tile layout, what `tileBase()` made of it. */
   data: BaseMapData;
   /** Area paths by id. */
   paths: Map<string, SVGPathElement>;
@@ -92,7 +114,7 @@ export interface BaseMap {
 }
 
 /** Draw a base map into an element: areas, outline, highways, water and city names. Replaces what's there. */
-export declare function basemap(el: HTMLElement, data: BaseMapData, opts?: BaseMapOptions): BaseMap;
+export declare function basemap(el: HTMLElement, data: BaseMapData | TileLayout, opts?: BaseMapOptions): BaseMap;
 
 export interface MapZoomOptions {
   /** How far in the map goes: 8 shows an eighth of its width. Default 8. */
@@ -296,7 +318,7 @@ export interface Choropleth {
   readonly selected: string | null;
 }
 /** A base map shaded by a value, with its legend, a detail panel and a pick that clears when you pick the same area again. */
-export declare function choropleth(el: HTMLElement, data: BaseMapData, opts?: ChoroplethOptions): Choropleth;
+export declare function choropleth(el: HTMLElement, data: BaseMapData | TileLayout, opts?: ChoroplethOptions): Choropleth;
 
 export interface PointLayerOptions<P> {
   /** Across, in map units. The point's `x` unless you say. */

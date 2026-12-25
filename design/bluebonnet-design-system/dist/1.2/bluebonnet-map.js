@@ -110,7 +110,9 @@ function gulfLayer(d, viewBox) {
 }
 
 export function basemap(el, data, opts = {}) {
+  if (data.tiles) data = tileBase(data);
   const { label, labelledby, tip, onPick, roads = true, cities = {}, citiesOver = false, zoom: zoomOpt = false } = opts;
+  const tileText = opts.labels === false ? null : typeof opts.labels === "function" ? opts.labels : data.labels || opts.labels ? (id) => id : null;
   zooms.get(el)?.stop();
   const w = data.water || {};
   const waterOpt = opts.water === false ? {} : { gulf: true, lakes: true, rivers: true, ...(typeof opts.water === "object" ? opts.water : {}) };
@@ -130,6 +132,7 @@ export function basemap(el, data, opts = {}) {
     }).join("");
   const aria = labelledby ? `aria-labelledby="${esc(labelledby)}"` : `aria-label="${esc(label || data.name || "Map")}"`;
   el.classList.add("bb-map");
+  el.classList.toggle("bb-map--tiles", Boolean(data.shape));
   el.innerHTML = `<svg class="bb-map__svg" viewBox="${data.viewBox}" role="img" ${aria}>
   ${waterOpt.gulf && w.gulf ? gulfLayer(w.gulf, data.viewBox) : ""}
   <g class="bb-map__areas${interactive ? " bb-map__areas--interactive" : ""}">${areas.map(([id, a]) => `<path data-id="${esc(id)}" d="${a.d}"/>`).join("")}</g>
@@ -140,6 +143,7 @@ export function basemap(el, data, opts = {}) {
   <g class="bb-map__under"></g>
   <path class="bb-map__hover" d=""/>
   <path class="bb-map__selected" d=""/>
+  ${tileText ? `<g class="bb-map__labels">${areas.map(([id, a]) => `<g data-for="${esc(id)}" transform="translate(${a.x} ${a.y})"></g>`).join("")}</g>` : ""}
   ${citiesOver ? "" : `<g class="bb-map__cities">${cityMarks}</g>`}
   <g class="bb-map__over"></g>
   ${citiesOver ? `<g class="bb-map__cities">${cityMarks}</g>` : ""}
@@ -148,6 +152,18 @@ export function basemap(el, data, opts = {}) {
   const paths = new Map([...svg.querySelectorAll(".bb-map__areas path")].map((p) => [p.dataset.id, p]));
   const hover = svg.querySelector(".bb-map__hover"), selected = svg.querySelector(".bb-map__selected");
   const shapeOf = (id) => paths.get(id)?.getAttribute("d") || "";
+  const texts = tileText ? [...svg.querySelectorAll(".bb-map__labels > g")].map((g) => [g.dataset.for, g]) : [];
+  // The words on each tile, black or white to suit its color. Runs again on every fill(), so a value can be one of them.
+  const write = (colorOf) => {
+    for (const [id, g] of texts) {
+      const [a, b] = [].concat(tileText(id) ?? "").map((t) => String(t ?? "")), c = colorOf(id);
+      g.innerHTML = (a ? `<text class="bb-map__label">${esc(a)}</text>` : "") + (b ? `<text class="bb-map__label bb-map__label--value">${esc(b)}</text>` : "");
+      g.classList.toggle("has-value", Boolean(b));
+      g.classList.toggle("bb-on-swatch", c != null);
+      if (c != null) g.style.setProperty("--bb-swatch", c); else g.style.removeProperty("--bb-swatch");
+    }
+  };
+  write(() => null);
 
   // Map units per screen pixel: lines use non-scaling strokes; marks and labels scale by --bb-map-k.
   let k = 1, zoom = null;
@@ -157,6 +173,7 @@ export function basemap(el, data, opts = {}) {
     const level = zoom?.level ?? 1, full = w * level; // how wide the whole map would be at this zoom
     k = vw / full;
     svg.style.setProperty("--bb-map-k", +k.toPrecision(4));
+    if (data.shape) svg.classList.toggle("has-room", 100 / k >= 34); // a tile wide enough for two lines
     el.dataset.size = full < 480 ? "sm" : zoom && full >= 1800 ? "xl" : "lg";
   };
   resize();
@@ -201,6 +218,7 @@ export function basemap(el, data, opts = {}) {
         p.style.fill = c ?? "";
         p.classList.toggle("is-nodata", c == null);
       }
+      write(get);
     },
     /** Outline one area (or several) as selected; null clears. */
     select(ids) {
@@ -212,6 +230,36 @@ export function basemap(el, data, opts = {}) {
     pin,
     /** Map units per screen pixel at the current size. */
     scale: () => k,
+  };
+}
+
+// ---------- Tile layouts ----------
+
+/**
+ * A tile layout (maps/tiles/*.js) as base map data: one equal square or hex per place, ready for basemap() and
+ * choropleth(), which call this themselves. Call it for the tiles' positions, to place your own marks.
+ *
+ *   import { hexes } from "./dist/1.2/maps/tiles/us.js";
+ *   choropleth(el, hexes, { value: rate, scale, … });                // the same options as any base map
+ *   const { x, y } = tileBase(hexes).areas.TX;                         // the middle of a tile, in map units
+ *
+ * A layout is { name, shape: "square" | "hex", labels, tiles: { id: [name, column, row] }, cities }. Add a tile by
+ * spreading one: { ...squares, tiles: { ...squares.tiles, GOM: ["Federal offshore Gulf", 6, 7] } }. A tile is 100 map
+ * units wide. Hexes have a point at the top, and odd rows sit half a tile to the right.
+ */
+export function tileBase(layout) {
+  const { name, shape = "square", tiles, labels = false, cities = [] } = layout;
+  const S = 100, gap = 5, hex = shape === "hex", R = S / Math.sqrt(3), step = hex ? 1.5 * R : S;
+  const spots = Object.entries(tiles).map(([id, [title, col, row]]) => [id, title, (col + (hex && row % 2 ? 0.5 : 0)) * S, row * step]);
+  const halfW = S / 2, halfH = hex ? R : S / 2;
+  const x0 = Math.min(...spots.map((t) => t[2])) - halfW, y0 = Math.min(...spots.map((t) => t[3])) - halfH;
+  const w = Math.max(...spots.map((t) => t[2])) + halfW - x0, h = Math.max(...spots.map((t) => t[3])) + halfH - y0;
+  const a = (S - gap) / 2, r = (a * 2) / Math.sqrt(3);
+  const path = hex ? `m0 ${r1(-r)}l${a} ${r1(r / 2)}v${r1(r)}l${-a} ${r1(r / 2)}l${-a} ${r1(-r / 2)}v${r1(-r)}z` : `m${-a} ${-a}h${2 * a}v${2 * a}h${-2 * a}z`;
+  const areas = Object.fromEntries(spots.map(([id, title, x, y]) => [id, { name: title, d: `M${r1(x - x0)} ${r1(y - y0)}${path}`, x: r1(x - x0), y: r1(y - y0) }]));
+  return {
+    name, shape, labels, viewBox: `0 0 ${r1(w)} ${r1(h)}`, areas,
+    cities: cities.filter((c) => areas[c[1]]).map(([city, id, pop, tier, side]) => [city, areas[id].x, areas[id].y, pop, tier, side ?? (areas[id].x > w * 0.84 ? "w" : undefined)]),
   };
 }
 

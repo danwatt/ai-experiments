@@ -49,6 +49,7 @@ choropleth(document.getElementById("far-map"), texas, {
 
 - For counts that mostly follow population. The map shows where people live. Divide by people or area, or draw sized [points](page:maps/points).
 - When the ranking is the finding. Use [bars](page:components/bars) or a [table](page:components/table-from-rows).
+- When small places must read as easily as big ones, such as the 50 states. Use a [tile grid](page:maps/tile-grid).
 - For names instead of numbers, such as which district is which. See [area colors](page:maps/area-colors).
 
 ## With a detail panel

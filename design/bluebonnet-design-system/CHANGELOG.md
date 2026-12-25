@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.42 · Square and hex tile maps · Dec 24, 2026
+
+- `maps/tiles/`: new. Layouts that give every place an equal tile, each as `squares` and `hexes`. `us.js` has the 50 states and D.C.; `tx.js` and the other 49 have a state's counties, solved by `maps/build_tiles.py` so that true neighbors stay side by side where they can.
+- `basemap()` and `choropleth()` take a tile layout in place of a base map, with the same scale, legend, tip, panel and pick. `labels` writes a name, or a name and a value, on each tile in black or white to suit its color.
+- `tileBase()`: new. A layout as base map data, for the middle of each tile.
+- `.bb-map--tiles`, `.bb-map__labels` and `.bb-map__label`: new, for the above.
+
 ## 1.2.41 · Diagrams in the page's palette · Dec 24, 2026
 
 - `diagram()` and `.bb-diagram`: new. Flowcharts, table diagrams and sequence diagrams written in [D2](https://d2lang.com). `diagrams/render.sh` draws a `.d2` file as an SVG whose colors are the page's tokens, so one file follows every palette, light and dark. It runs in Docker, uses Bluebonnet's fonts, has classes such as `focus`, `store` and `group`, and stops on a color that isn't a token or a file with no text alternative. `--palette` and `--theme` fix the colors for use outside a page.

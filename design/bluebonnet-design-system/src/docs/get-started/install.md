@@ -49,6 +49,7 @@ Each script is a JavaScript module. Import what the page uses.
 | `bluebonnet-charts.js` | [Chart colors](page:charts/choosing-colors) for a chart you build yourself |
 | `bluebonnet-map.js` | [Base maps](page:maps/base-map), [shaded areas](page:maps/choropleth), [points](page:maps/points). Needs a file from `maps/` |
 | `maps/texas.js`, `tarrant.js`, `dfw.js` | The shapes, roads, water and cities for those maps |
+| `maps/tiles/us.js`, `tx.js` and the other states | Square and hex [tile layouts](page:maps/tile-grid) of the states, and of each state's counties |
 | `bluebonnet-tiles.js` | Street maps in Bluebonnet's colors. Needs [MapLibre](page:maps/maplibre) or [Leaflet](page:maps/leaflet) |
 | `bluebonnet-canvas.js` | [Drawing on a canvas](page:explainers/canvas) |
 | `bluebonnet-3d.js` | [3D scenes](page:explainers/stage). Needs three.js |

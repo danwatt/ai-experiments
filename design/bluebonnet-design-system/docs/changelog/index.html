@@ -6,15 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Changelog · Bluebonnet</title>
 <meta name="description" content="Every release, newest first. The folder a page links to (dist/1.2/) takes additions and fixes; it never breaks what a page already uses.">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.41">
-<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.41">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.41">
-<link rel="stylesheet" href="../site.css?v=1.2.41">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.42">
+<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.42">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.42">
+<link rel="stylesheet" href="../site.css?v=1.2.42">
 </head>
 <body class="docs" data-root="../../" data-page="changelog/index">
 <a class="skip" href="#main">Skip to content</a>
-<script src="../nav-data.js?v=1.2.41"></script>
-<script src="../nav.js?v=1.2.41"></script>
+<script src="../nav-data.js?v=1.2.42"></script>
+<script src="../nav.js?v=1.2.42"></script>
 <script src="../../dist/1.2/bluebonnet-theme.js"></script>
 <div class="docs-body">
 <main id="main" class="docs-main">
@@ -26,6 +26,8 @@
 
 <section aria-labelledby="version-1-2">
 <h2 id="version-1-2">Version 1.2</h2>
+<h3 class="release" id="v1.2.42">1.2.42 · Square and hex tile maps <span class="release__date">Dec 24, 2026</span></h3>
+<ul><li><code class=whole>maps/tiles/</code>: new. Layouts that give every place an equal tile, each as <code class=whole>squares</code> and <code class=whole>hexes</code>. <code class=whole>us.js</code> has the 50 states and D.C.; <code class=whole>tx.js</code> and the other 49 have a state's counties, solved by <code class=whole>maps/build_tiles.py</code> so that true neighbors stay side by side where they can.</li><li><code class=whole>basemap()</code> and <code class=whole>choropleth()</code> take a tile layout in place of a base map, with the same scale, legend, tip, panel and pick. <code class=whole>labels</code> writes a name, or a name and a value, on each tile in black or white to suit its color.</li><li><code class=whole>tileBase()</code>: new. A layout as base map data, for the middle of each tile.</li><li><code class=whole>.bb-map--tiles</code>, <code class=whole>.bb-map__labels</code> and <code class=whole>.bb-map__label</code>: new, for the above.</li></ul>
 <h3 class="release" id="v1.2.41">1.2.41 · Diagrams in the page's palette <span class="release__date">Dec 24, 2026</span></h3>
 <ul><li><code class=whole>diagram()</code> and <code class=whole>.bb-diagram</code>: new. Flowcharts, table diagrams and sequence diagrams written in <a href="https://d2lang.com">D2</a>. <code class=whole>diagrams/render.sh</code> draws a <code class=whole>.d2</code> file as an SVG whose colors are the page's tokens, so one file follows every palette, light and dark. It runs in Docker, uses Bluebonnet's fonts, has classes such as <code class=whole>focus</code>, <code class=whole>store</code> and <code class=whole>group</code>, and stops on a color that isn't a token or a file with no text alternative. <code class=whole>--palette</code> and <code class=whole>--theme</code> fix the colors for use outside a page.</li></ul>
 <h3 class="release" id="v1.2.40">1.2.40 · Big Sky turns yellow <span class="release__date">Dec 22, 2026</span></h3>
@@ -137,10 +139,10 @@
 <ul><li>Tokens for color, type, space, radii and shadow, in light and dark.</li><li>Classless base layer and seven components: <code class=whole>Button</code>, <code class=whole>Field</code>, <code class=whole>Choice</code>, <code class=whole>Badge</code>, <code class=whole>Alert</code>, <code class=whole>Tabs</code>, <code class=whole>Table</code>.</li><li>Chart colors for TanStack Charts: eight series, four opt-in, a sequential ramp and a diverging ramp.</li></ul>
 </section>
 <nav class="page-next" aria-label="Previous and next page"><a href="../templates/index.html" rel="prev">← Templates</a></nav>
-<footer class="bb-foot"><p>Bluebonnet 1.2.41. Free to use in any project.</p></footer>
+<footer class="bb-foot"><p>Bluebonnet 1.2.42. Free to use in any project.</p></footer>
 </main>
 <nav class="bb-toc docs-toc" aria-label="On this page"><p class="bb-toc__title">On this page</p><ul><li><a href="#version-1-2">Version 1.2</a></li><li><a href="#version-1-1">Version 1.1</a></li><li><a href="#version-1-0">Version 1.0</a></li></ul></nav>
 </div>
-<script type="module" src="../site.js?v=1.2.41"></script>
+<script type="module" src="../site.js?v=1.2.42"></script>
 </body>
 </html>

@@ -10,6 +10,7 @@ The base layer stays quiet so the data reads first. Five color tokens draw it: `
 | What readers need | Use | Loads |
 | --- | --- | --- |
 | Counties or districts, shaded or with points | [Base map](page:maps/base-map) and [choropleth](page:maps/choropleth) | One 60 to 120 KB file, no library |
+| Every state or county at the same size | [Tile grid](page:maps/tile-grid) of squares or hexes | One file of 1 to 14 KB, no library |
 | Streets, with the base in Bluebonnet's colors | [MapLibre](page:maps/maplibre) | A library and vector tiles, from the network |
 | Streets, with outlines and many points | [Leaflet](page:maps/leaflet) | A smaller library and gray image tiles, from the network |
 

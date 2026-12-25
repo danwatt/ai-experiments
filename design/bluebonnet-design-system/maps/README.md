@@ -42,6 +42,17 @@ Areas are the 21 school districts, clipped to the county and keyed by Census GEO
 
 A rectangle from 97.52°W to 96.55°W and 32.55°N to 33.13°N (Fort Worth to east Dallas, Mansfield to Lewisville Lake), in the same Albers, fitted to 900px across (viewBox 900 × 654). `outline` is that frame; `counties` holds the four county shapes cut to it. Dallas and Fort Worth (tier 1, at their city halls) stay labeled on phones; 16 suburbs are tier 2; other incorporated places are dots. The landing page's DFW traffic background draws it.
 
+## Tile layouts (`tiles/`)
+
+One equal square or hex per place. `build_tiles.py` writes `tiles/us.js` (states and D.C.) and a file for each state's counties; its header says how the counties are placed. The US tables near the top of the script are placed by hand: edit them there. The placing is seeded, so the same sources give the same layout. It prints the share of true neighbors that touch.
+
+```bash
+docker compose run --rm build python3 -I build_tiles.py          # every state
+docker compose run --rm build python3 -I build_tiles.py US TX    # some of them
+```
+
+Counties are the Census 2023 1:500,000 boundaries (Connecticut as planning regions); cities are the largest in Natural Earth, at most one per county and eight per state.
+
 ## Area colors (`area_colors.py`)
 
 Gives each area of a map one of the series colors (`chart-1` to `chart-16`) so that areas that touch pass the neighbor checks in both themes: OKLab ΔE of at least 15, and at least 8 under protanopia and deuteranopia. Standard library only, run on the host.

@@ -1966,6 +1966,10 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
    .bb-map__more            The name of a city that is otherwise a dot. Shows once the map is zoomed well in.
    .bb-map__hover           The outline that follows the pointer.
    .bb-map__selected        The outline `select()` draws.
+   .bb-map--tiles           Set on `.bb-map` when it draws a tile layout: equal tiles with gaps between them.
+   .bb-map__labels          The `<g>` of words on tiles, black or white to suit the tile's color.
+   .bb-map__label           The words on one tile. They grow with the tile, from 10px to 15px.
+   .bb-map__label--value    The second line of a tile, for its value. Hidden while tiles are under 34px wide.
    .is-nodata               On an area whose fill is null or undefined.
    .is-selected             On an area `select()` picked.
    data-size                Set on `.bb-map`: `sm` under 480px, `lg` above, `xl` once a zoomed map would be 1800px across or more. Use it to drop your own labels on a phone.
@@ -2004,6 +2008,19 @@ button.bb-heatstrip__label:focus-visible { outline: var(--focus-ring); outline-o
   paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round;
 }
 .bb-map__city text { fill: var(--ink); }
+/* Tile layouts. A tile is 100 map units wide, so 100 / --bb-map-k is its width on screen. */
+.bb-map--tiles .bb-map__areas path { stroke: none; }
+.bb-map--tiles .bb-map__areas path.is-nodata { stroke: var(--map-boundary); }
+.bb-map__labels { pointer-events: none; color: var(--ink); }
+.bb-map__svg .bb-map__label {
+  --bb-label: clamp(10px, 30px / var(--bb-map-k, 1), 15px);
+  font-size: calc(var(--bb-label) * var(--bb-map-k, 1)); fill: currentColor; stroke: none;
+  text-anchor: middle; dominant-baseline: central;
+}
+.bb-map__svg .bb-map__label--value { --bb-label: clamp(9px, 25px / var(--bb-map-k, 1), 13px); font-weight: 500; font-variant-numeric: tabular-nums; }
+.has-room .has-value .bb-map__label { transform: translateY(-.55em); }
+.has-room .has-value .bb-map__label--value { transform: translateY(.7em); }
+.bb-map__svg:not(.has-room) .bb-map__label--value { display: none; }
 /* Narrow maps (under 480px drawn) keep only the tier-1 city labels and the tier-2 dots. */
 .bb-map[data-size="sm"] .bb-map__city--t2 text, .bb-map[data-size="sm"] .bb-map__city--t3 { display: none; }
 .bb-map:not([data-size="xl"]) .bb-map__more { display: none; }
