@@ -1,0 +1,111 @@
+/*!
+  Theme: Bluebonnet Beautyberry Dark
+  Description: Dark theme in the Beautyberry palette of the Bluebonnet design system. Every color is at least 4.5:1 on the background.
+  Author: Dan Watt (https://github.com/danwatt)
+  Maintainer: @danwatt
+  Website: https://danwatt.github.io/ai-experiments/design/bluebonnet-design-system/syntax.html
+*/
+
+.hljs {
+  color: #ede7ed;
+  background: #0d090d;
+}
+
+.hljs-keyword,
+.hljs-meta .hljs-keyword,
+.hljs-template-tag,
+.hljs-section,
+.hljs-selector-pseudo {
+  color: #e18fde;
+  font-weight: 600;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-meta .hljs-string,
+.hljs-selector-attr,
+.hljs-code {
+  color: #f8ca5f;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-variable.constant_,
+.hljs-bullet,
+.hljs-char.escape_,
+.hljs-formula {
+  color: #ec9661;
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta.shebang_ {
+  color: #a298a2;
+  font-style: italic;
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.function_.invoke__,
+.hljs-attr,
+.hljs-attribute,
+.hljs-template-variable,
+.hljs-selector-class,
+.hljs-selector-id {
+  color: #aad56e;
+}
+
+.hljs-type,
+.hljs-built_in,
+.hljs-title.class_,
+.hljs-title.class_.inherited__,
+.hljs-class .hljs-title,
+.hljs-name,
+.hljs-selector-tag,
+.hljs-meta {
+  color: #459ece;
+}
+
+.hljs-subst,
+.hljs-variable,
+.hljs-variable.language_,
+.hljs-params,
+.hljs-property,
+.hljs-operator,
+.hljs-punctuation,
+.hljs-tag {
+  color: #ede7ed;
+}
+
+.hljs-meta.prompt_ {
+  color: #b5acb5;
+  user-select: none;
+}
+
+.hljs-doctag {
+  font-weight: 600;
+}
+
+.hljs-addition {
+  color: #8fd18a;
+  background-color: #17301c;
+}
+
+.hljs-deletion {
+  color: #ff94a8;
+  background-color: #3a1814;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+.hljs-link {
+  color: #e18fde;
+  text-decoration: underline;
+}

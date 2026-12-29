@@ -109,7 +109,7 @@ bars(document.getElementById("sample-bars"), [
 ## What's here
 
 <ul class="front-links">
-<li><a href="page:foundations">Foundations</a>Color, eighteen palettes, type, space and layout, and how to write for a page.</li>
+<li><a href="page:foundations">Foundations</a>Color, twenty-two palettes, type, space and layout, and how to write for a page.</li>
 <li><a href="page:components">Components</a>Buttons, forms, navigation, tables, bars and the parts of a report.</li>
 <li><a href="page:charts">Charts</a>Lines, columns, scatter plots and more, with notes on the data.</li>
 <li><a href="page:maps">Maps</a>Texas and its counties, shaded or with points, and street maps.</li>

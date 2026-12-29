@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.45 · Four palettes for the gaps in the color wheel · Dec 29, 2026
+
+- New palette: Beautyberry, berry purple with a leaf-green accent, for gardens, native plants, health and libraries.
+- New palette: Fiesta, papel-picado crimson with a turquoise accent, for festivals, food and San Antonio. Its `danger` is a burnt orange, so a delete button doesn't look like the primary one.
+- New palette: Barton Springs, bright spring green with a redbud-magenta accent, for springs, rivers and swimming. The bright green is 2.1 to 1 on the page in the light theme, so use `chart-1` for bars and areas and not for thin lines.
+- New palette: Primrose, dusty rose with an evergreen accent, for family history, faith and memoir. In the dark theme its `danger` is orange.
+- `brand-fill`, `brand-fill-deep` and `on-brand-fill`: new tokens for the primary button, a checked box, the picked chip, segment and page, the play buttons, numbered marks in code and the bar on `.bb-og`. They follow `brand`, `brand-deep` and `on-brand` unless a palette sets them, so a palette can have a bright button and still have a brand that reads as text. Only Barton Springs sets them; every other palette looks the same.
+- Editor themes: 44 in all, IntelliJ plugin 1.2.8, VS Code extension 1.2.6.
+
 ## 1.2.44 · Search boxes at compact density · Dec 24, 2026
 
 - `.bb-search` and `.bb-combobox`: at compact density the text no longer runs under the magnifier or the clear button.

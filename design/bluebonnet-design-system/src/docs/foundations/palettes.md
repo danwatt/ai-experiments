@@ -1,7 +1,7 @@
 ---
 title: Palettes
-summary: Eighteen sets of colors for the same components. Each has light and dark, chart colors, ramps and map colors.
-keywords: theme, data-palette, crude, grid, docket, newsprint, blueprint, chisos, pecan, marfa, ballot, capitol, homecoming, piney woods, marquee, harvest, prairie, big sky, print, colorblind, colors
+summary: Twenty-two sets of colors for the same components. Each has light and dark, chart colors, ramps and map colors.
+keywords: theme, data-palette, crude, grid, docket, newsprint, blueprint, chisos, pecan, marfa, ballot, capitol, homecoming, piney woods, marquee, harvest, prairie, big sky, beautyberry, fiesta, barton springs, primrose, print, colorblind, colors
 related: foundations/color, charts/choosing-colors, get-started/editor-themes, get-started/contributing
 ---
 
@@ -51,6 +51,10 @@ Pick by subject. If nothing fits, stay with Bluebonnet.
 | Schools | Homecoming |
 | Farms, history, small towns | Harvest, Pecan |
 | Parks, water, land | Piney Woods, Prairie |
+| Springs, rivers, swimming | Barton Springs |
+| Gardens, native plants, health, libraries | Beautyberry |
+| Food, festivals, San Antonio | Fiesta |
+| Family history, faith, memoir | Primrose |
 | Weather, travel, flying | Big Sky |
 | How something works, diagrams | Blueprint |
 | Maps and 3D, dark first | Marfa |
@@ -78,8 +82,8 @@ The palette this site is in now, with its values. Pick another above to see it h
 ## What changes and what stays
 
 - **Changes:** surfaces, lines, text, the brand and accent roles, chart series and ramps, the base map, code colors, and the tint of shadows.
-- **Stays:** `success`, `warning` and `danger`, so a red accent never reads as an error. Party colors too. Every palette is checked against both.
-- **Charts:** `chart-1` is the palette's brand and `chart-2` its accent (its `accent-fill`, if it sets one). The low-to-high ramp runs in the brand color, the two-sided ramp from accent to brand.
+- **Stays:** `success`, `warning` and the party colors. `danger` stays too, except where a palette's brand would be mistaken for it: Fiesta makes it a burnt orange, and Primrose an orange in the dark theme.
+- **Charts:** `chart-1` is the palette's brand (its `brand-fill`, if it sets one) and `chart-2` its accent (its `accent-fill`, if it sets one). The low-to-high ramp runs in the brand color, the two-sided ramp from accent to brand.
 - **Canvas, 3D and tile maps** read colors once. Redraw them with [`onThemeChange()`](page:helpers/theme-and-size), which also fires when the palette changes.
 - **Print** has grays for its first four series. Past four, use patterns or labels.
 - **Editors and terminals:** each palette also comes as a [code theme](page:get-started/editor-themes).
