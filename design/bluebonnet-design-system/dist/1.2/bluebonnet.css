@@ -1,6 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap");
 
-/* Bluebonnet 1.2.45 tokens — generated from tokens.json by build.py. Do not edit by hand. */
+/* Bluebonnet 1.2.46 tokens — generated from tokens.json by build.py. Do not edit by hand. */
 
 :root, [data-theme="light"] {
   --surface: #f4f5f7;
@@ -1295,7 +1295,7 @@ details[open] > summary.bb-list__row::after, .bb-list__row[aria-expanded="true"]
 
 .bb-empty { margin: 0; padding: var(--space-10) var(--space-4); text-align: center; font: var(--text-data); color: var(--ink-muted); }
 
-.bb-spark { display: inline-block; vertical-align: -0.15em; width: var(--bb-spark-w, 4.5em); height: 1.1em; overflow: visible; color: var(--chart-1); }
+.bb-spark { display: inline-block; vertical-align: -0.15em; width: var(--bb-spark-w, 4.5em); height: 1.1em; overflow: visible; }
 .bb-spark path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .bb-spark circle { fill: currentColor; }
 .bb-spark .bb-spark__band { fill: currentColor; opacity: .12; stroke: none; }

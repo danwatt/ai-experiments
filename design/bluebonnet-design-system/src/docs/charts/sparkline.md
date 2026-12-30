@@ -74,7 +74,7 @@ document.getElementById("warming").innerHTML = sparkline(degrees, {
 
 ## Size and color
 
-- The line takes the text color of what it sits in. Set `color` to `var(--chart-1)`, or `var(--chart-focus)` for the story.
+- The line takes the text color of what it sits in. Set `color` on that element to `var(--chart-1)`, or `var(--chart-focus)` for the story. In a [stat](page:components/stat) it is `chart-1`, or `chart-focus` with `focus`.
 - It is 4.5em wide and sits on the baseline. Set `--bb-spark-w` on it, or on the table, for a wider one.
 - Fewer than two values draw nothing, so a row with one year stays blank.
 

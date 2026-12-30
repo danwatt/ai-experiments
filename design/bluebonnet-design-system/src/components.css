@@ -1181,11 +1181,11 @@ details[open] > summary.bb-list__row::after, .bb-list__row[aria-expanded="true"]
 .bb-empty { margin: 0; padding: var(--space-10) var(--space-4); text-align: center; font: var(--text-data); color: var(--ink-muted); }
 
 /* @doc bb-spark
-   .bb-spark                The line, sitting on the text baseline. `sparkline()` and `<Sparkline>` write it. Its color is `currentColor`.
+   .bb-spark                The line, sitting on the text baseline. `sparkline()` and `<Sparkline>` write it. It takes the text color of what it sits in.
    .bb-spark__band          The shaded normal range.
    --bb-spark-w             Its width. Default 4.5em.
 */
-.bb-spark { display: inline-block; vertical-align: -0.15em; width: var(--bb-spark-w, 4.5em); height: 1.1em; overflow: visible; color: var(--chart-1); }
+.bb-spark { display: inline-block; vertical-align: -0.15em; width: var(--bb-spark-w, 4.5em); height: 1.1em; overflow: visible; }
 .bb-spark path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .bb-spark circle { fill: currentColor; }
 .bb-spark .bb-spark__band { fill: currentColor; opacity: .12; stroke: none; }

@@ -27,7 +27,7 @@ table(document.getElementById("districts"), {
   columns: [
     { key: "name", label: "Hospital district", rowHeader: true },
     { key: "last", label: 'Property tax, FY2024<span class="bb-unit">$ millions</span>', value: (r) => r.tax.at(-1), format: millions, bar: true },
-    { key: "tax", label: "Since FY2015", sort: false, text: true, cell: (r) => sparkline(r.tax, { label: `From ${millions(r.tax[0])} to ${millions(r.tax.at(-1))} million dollars` }) },
+    { key: "tax", label: "Since FY2015", sort: false, text: true, cell: (r) => `<span style="color:var(--chart-1)">${sparkline(r.tax, { label: `From ${millions(r.tax[0])} to ${millions(r.tax.at(-1))} million dollars` })}</span>` },
     { key: "income", label: 'Operating income<span class="bb-unit">$ millions</span>', format: millions, cls: (v) => (v < 0 ? "bb-neg" : "") },
   ],
 }).update(districts);

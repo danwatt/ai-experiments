@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.46 · Sparklines take their color · Dec 29, 2026
+
+- `.bb-spark`: the line now takes the text color of what it sits in, as documented. It was always `chart-1`, so a `focus` stat, a highlighted row and a `color` on the parent had no effect. A sparkline with no color set around it is now the color of the text; set `color: var(--chart-1)` on its parent for the old look.
+
 ## 1.2.45 · Four palettes for the gaps in the color wheel · Dec 29, 2026
 
 - New palette: Beautyberry, berry purple with a leaf-green accent, for gardens, native plants, health and libraries.

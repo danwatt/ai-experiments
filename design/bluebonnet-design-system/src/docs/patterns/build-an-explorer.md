@@ -114,7 +114,7 @@ function draw(s) {
   document.getElementById("detail").innerHTML = `<h3>${esc(d.name)}</h3>` + factsHTML([
     { label: `Students, ${fy}`, value: fmt.num(d.students[i]), note: i ? `${fmt.change(change(d, "students"), { unit: "%", digits: 0 })} since FY2016` : "" },
     { label: `Revenue per student, ${fy}`, value: "$" + fmt.num(d.revenue[i]), note: i ? `${fmt.change(change(d, "revenue"), { unit: "%", digits: 0 })} since FY2016` : "" },
-    { label: `${fmt.cap(m.name)}, FY2016 to FY2025`, value: sparkline(d[s.measure], { label: `From ${m.format(d[s.measure][0])} to ${m.format(d[s.measure].at(-1))}` }) },
+    { label: `${fmt.cap(m.name)}, FY2016 to FY2025`, value: `<span style="color:var(--chart-1)">${sparkline(d[s.measure], { label: `From ${m.format(d[s.measure][0])} to ${m.format(d[s.measure].at(-1))}` })}</span>` },
   ]);
 
   list.update(rows, {

@@ -6,15 +6,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sparkline · Bluebonnet</title>
 <meta name="description" content="A line the size of a word, to show direction beside a number in a table, a tile or a sentence.">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.45">
-<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.45">
-<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.45">
-<link rel="stylesheet" href="../site.css?v=1.2.45">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet.css?v=1.2.46">
+<link rel="stylesheet" href="../../dist/1.2/palettes/all.css?v=1.2.46">
+<link rel="stylesheet" href="../../dist/1.2/bluebonnet-code.css?v=1.2.46">
+<link rel="stylesheet" href="../site.css?v=1.2.46">
 </head>
 <body class="docs" data-root="../../" data-page="charts/sparkline">
 <a class="skip" href="#main">Skip to content</a>
-<script src="../nav-data.js?v=1.2.45"></script>
-<script src="../nav.js?v=1.2.45"></script>
+<script src="../nav-data.js?v=1.2.46"></script>
+<script src="../nav.js?v=1.2.46"></script>
 <script src="../../dist/1.2/bluebonnet-theme.js"></script>
 <div class="docs-body">
 <main id="main" class="docs-main">
@@ -77,11 +77,11 @@ document.getElementById("warming").innerHTML = sparkline(degrees, {
 </section>
 <section aria-labelledby="size-and-color">
 <h2 id="size-and-color">Size and color</h2>
-<ul><li>The line takes the text color of what it sits in. Set <code class=whole>color</code> to <code class=whole>var(--chart-1)</code>, or <code class=whole>var(--chart-focus)</code> for the story.</li><li>It is 4.5em wide and sits on the baseline. Set <code class=whole>--bb-spark-w</code> on it, or on the table, for a wider one.</li><li>Fewer than two values draw nothing, so a row with one year stays blank.</li></ul>
+<ul><li>The line takes the text color of what it sits in. Set <code class=whole>color</code> on that element to <code class=whole>var(--chart-1)</code>, or <code class=whole>var(--chart-focus)</code> for the story. In a <a href="../components/stat.html">stat</a> it is <code class=whole>chart-1</code>, or <code class=whole>chart-focus</code> with <code class=whole>focus</code>.</li><li>It is 4.5em wide and sits on the baseline. Set <code class=whole>--bb-spark-w</code> on it, or on the table, for a wider one.</li><li>Fewer than two values draw nothing, so a row with one year stays blank.</li></ul>
 </section>
 <section aria-labelledby="classes">
 <h2 id="classes">Classes</h2>
-<div class="bb-table-wrap api"><table class="bb-table bb-table--compact bb-table--unnumbered"><thead><tr><th scope="col">Class or attribute</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>.bb-spark</code></th><td>The line, sitting on the text baseline. <code class=whole>sparkline()</code> and <code class=whole>&lt;Sparkline&gt;</code> write it. Its color is <code class=whole>currentColor</code>.</td></tr><tr><th scope="row"><code>.bb-spark__band</code></th><td>The shaded normal range.</td></tr></tbody></table></div>
+<div class="bb-table-wrap api"><table class="bb-table bb-table--compact bb-table--unnumbered"><thead><tr><th scope="col">Class or attribute</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>.bb-spark</code></th><td>The line, sitting on the text baseline. <code class=whole>sparkline()</code> and <code class=whole>&lt;Sparkline&gt;</code> write it. It takes the text color of what it sits in.</td></tr><tr><th scope="row"><code>.bb-spark__band</code></th><td>The shaded normal range.</td></tr></tbody></table></div>
 <div class="bb-table-wrap api"><table class="bb-table bb-table--compact bb-table--unnumbered"><thead><tr><th scope="col">Custom property</th><th scope="col">Default</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row"><code>--bb-spark-w</code></th><td><code>4.5em</code></td><td>Its width.</td></tr></tbody></table></div>
 </section>
 <section aria-labelledby="options">
@@ -104,21 +104,21 @@ document.getElementById("warming").innerHTML = sparkline(degrees, {
 </section>
 <section aria-labelledby="recent-changes">
 <h2 id="recent-changes">Recent changes</h2>
-<div class="bb-table-wrap"><table class="bb-table bb-table--compact bb-table--unnumbered changes"><thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">What changed</th></tr></thead><tbody><tr><th scope="row"><a href="../changelog/index.html#v1.2.0">1.2.0</a></th><td class="nowrap">Dec 1, 2026</td><td><strong>Charts.</strong> <code class=whole>.bb-bars</code> labeled bars in plain HTML, <code class=whole>.bb-multiples</code> small multiples, <code class=whole>.bb-spark</code> sparklines, legend swatches shaped like their marks (line, dash, dot, band, hatch, reference).<br><strong><code class=whole>bluebonnet-report.js</code></strong> (new): <code class=whole>fmt</code> number formats with true minus signs, <code class=whole>sparkline</code>, <code class=whole>bars</code>, <code class=whole>dataTable</code>, <code class=whole>downloadCSV</code>, <code class=whole>urlState</code> for shareable views, <code class=whole>copyLink</code>, <code class=whole>segmented</code>, <code class=whole>yearRange</code>, <code class=whole>combobox</code>, <code class=whole>footnotes</code> and <code class=whole>printReady</code>, typed in <code class=whole>bluebonnet-report.d.ts</code>.<br><strong>React.</strong> <code class=whole>StatStrip</code>, <code class=whole>Sparkline</code>, <code class=whole>ReportHeader</code>, <code class=whole>Takeaway</code>, <code class=whole>Caveat</code>, <code class=whole>Update</code>, <code class=whole>Methods</code>, <code class=whole>Sources</code>, <code class=whole>Cite</code>, <code class=whole>Segmented</code> and <code class=whole>Bars</code>; <code class=whole>Stat</code> takes <code class=whole>compare</code>, <code class=whole>meter</code>, <code class=whole>spark</code> and <code class=whole>focus</code>.</td></tr></tbody></table></div>
+<div class="bb-table-wrap"><table class="bb-table bb-table--compact bb-table--unnumbered changes"><thead><tr><th scope="col">Version</th><th scope="col">Date</th><th scope="col">What changed</th></tr></thead><tbody><tr><th scope="row"><a href="../changelog/index.html#v1.2.46">1.2.46</a></th><td class="nowrap">Dec 29, 2026</td><td><code class=whole>.bb-spark</code>: the line now takes the text color of what it sits in, as documented. It was always <code class=whole>chart-1</code>, so a <code class=whole>focus</code> stat, a highlighted row and a <code class=whole>color</code> on the parent had no effect. A sparkline with no color set around it is now the color of the text; set <code>color: var(--chart-1)</code> on its parent for the old look.</td></tr><tr><th scope="row"><a href="../changelog/index.html#v1.2.0">1.2.0</a></th><td class="nowrap">Dec 1, 2026</td><td><strong>Charts.</strong> <code class=whole>.bb-bars</code> labeled bars in plain HTML, <code class=whole>.bb-multiples</code> small multiples, <code class=whole>.bb-spark</code> sparklines, legend swatches shaped like their marks (line, dash, dot, band, hatch, reference).<br><strong><code class=whole>bluebonnet-report.js</code></strong> (new): <code class=whole>fmt</code> number formats with true minus signs, <code class=whole>sparkline</code>, <code class=whole>bars</code>, <code class=whole>dataTable</code>, <code class=whole>downloadCSV</code>, <code class=whole>urlState</code> for shareable views, <code class=whole>copyLink</code>, <code class=whole>segmented</code>, <code class=whole>yearRange</code>, <code class=whole>combobox</code>, <code class=whole>footnotes</code> and <code class=whole>printReady</code>, typed in <code class=whole>bluebonnet-report.d.ts</code>.<br><strong>React.</strong> <code class=whole>StatStrip</code>, <code class=whole>Sparkline</code>, <code class=whole>ReportHeader</code>, <code class=whole>Takeaway</code>, <code class=whole>Caveat</code>, <code class=whole>Update</code>, <code class=whole>Methods</code>, <code class=whole>Sources</code>, <code class=whole>Cite</code>, <code class=whole>Segmented</code> and <code class=whole>Bars</code>; <code class=whole>Stat</code> takes <code class=whole>compare</code>, <code class=whole>meter</code>, <code class=whole>spark</code> and <code class=whole>focus</code>.</td></tr></tbody></table></div>
 </section>
 <section aria-labelledby="related">
 <h2 id="related">Related</h2>
 <ul class="related"><li><a href="../components/table.html">Table</a><span class="bb-subline">Rows and columns of values to look up or compare. Ruled, not boxed, with the units in the head.</span></li><li><a href="../components/cell-marks.html">Cell marks</a><span class="bb-subline">Small marks that help a table cell read faster: bars, shading, dots, signs, tiny lines and preliminary rows.</span></li><li><a href="../components/stat.html">Stat</a><span class="bb-subline">One number with the comparison that gives it meaning, alone or in a row of three or four.</span></li><li><a href="line.html">Line chart</a><span class="bb-subline">Shows how something changed over time, for one series, a few, or one among many.</span></li></ul>
 </section>
 <nav class="page-next" aria-label="Previous and next page"><a href="heat-strip.html" rel="prev">← Heat strip</a><a href="hand-drawn.html" rel="next">Hand drawn →</a></nav>
-<footer class="bb-foot"><p>Bluebonnet 1.2.45. Free to use in any project.</p></footer>
+<footer class="bb-foot"><p>Bluebonnet 1.2.46. Free to use in any project.</p></footer>
 </main>
 <nav class="bb-toc docs-toc" aria-label="On this page"><p class="bb-toc__title">On this page</p><ul><li><a href="#when-to-use">When to use</a></li><li><a href="#when-not-to-use">When not to use</a></li><li><a href="#the-scale">The scale</a></li><li><a href="#a-normal-range">A normal range</a></li><li><a href="#size-and-color">Size and color</a></li><li><a href="#classes">Classes</a></li><li><a href="#options">Options</a></li><li><a href="#accessibility">Accessibility</a></li><li><a href="#used-in">Used in</a></li><li><a href="#recent-changes">Recent changes</a></li><li><a href="#related">Related</a></li></ul></nav>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="../../dist/1.2/bluebonnet.js"></script>
-<script type="module" src="../site.js?v=1.2.45"></script>
+<script type="module" src="../site.js?v=1.2.46"></script>
 <script type="module">
 import { fmt, sparkline } from "../../dist/1.2/bluebonnet-report.js";
 
