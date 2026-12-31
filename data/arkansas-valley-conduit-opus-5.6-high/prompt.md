@@ -3,8 +3,8 @@
 - **Model:** claude-opus-5-6
 - **Effort:** high
 - **Session(s):** 35887c94-1acb-4faf-9ade-7708823bc97c
-- **Tokens:** input 246, output 206562, cache read 27664851, cache write 1179108
-- **Cost (tokscale estimate):** $17.03
+- **Tokens:** input 270, output 217118, cache read 31695244, cache write 1204282
+- **Cost (tokscale estimate):** $18.24
 
 ## You
 
@@ -540,3 +540,60 @@ Mostly clean. 3 labels bump into things (I-25 and I-35 on Figure 1, US 350 in vo
 ![screenshot 95](prompt-assets/095.webp)
 
 Clean everywhere. Updating card image, artifact and prompt history.
+
+Major roads are on the maps now, in Bluebonnet's own road style. I also updated the artifact to match: [Arkansas Valley Conduit map](https://claude.ai/artifact/RgGeZHScNyQzDTKeinsTtS).
+
+- **Figure 1, whole river:** interstates in the 4 river states. On wide screens I-25, I-70, I-35 and I-40 are named; phones show the lines without names.
+- **Figure 2, close-up:** I-25 and US 50, 287, 350 and 385, all named. Roads turn darker when you shade by land use or votes, so they don't get lost among precinct lines.
+- **Pueblo close-up:** I-25 and US 50, named.
+- **Left off:** state highways, including CO 96 through Ordway and Sugar City, because the close-up was already crowded. The page's notes say so.
+
+Figure 3, the national House vote map, still has no roads or cities. They'd clutter 435 small districts.
+
+Interstates come from Natural Earth, same as your other base maps, and the close-up uses more detailed Census roads. Both are in the download and build scripts and listed as sources. I checked light, dark and phone widths.
+
+Card image and prompt history are refreshed too (now 12 turns). Nothing is committed yet; the commit would leave out your Blackdamp card and other unfinished work.
+
+Want me to commit the Arkansas Valley Conduit folder, its screenshot and its card to `master` in `ai-experiments`, without pushing?
+
+## You
+
+ok, lets commit and pusgh
+
+## Claude
+
+Staging is exact. Pushing `master` also sends your 2 earlier Bluebonnet commits (1.2.45, 1.2.46), since they sit beneath this one.
+
+Pushed. Confirming the site deploy, since the new run wasn't listed yet.
+
+Committed, pushed and live: [Arkansas Valley Conduit](https://danwatt.github.io/ai-experiments/data/arkansas-valley-conduit-opus-5.6-high/). [Site deploy](https://github.com/danwatt/ai-experiments/actions/runs/53027206380) passed. Map page, prompt history, README and card image all load, and the card is in the live list.
+
+- **Commit:** `ff828b6` on `master`, with only this demo's folder, its screenshot and its card.
+- **Also pushed:** your 2 earlier Bluebonnet commits, 1.2.45 and 1.2.46. They were waiting on `master` beneath this one.
+- **Left alone, still uncommitted:** Blackdamp and its card, `wildflower-bg.js`, `.claude/launch.json`, the palette proposals page and the osm-world tool.
+
+Prompt history stops at the roads request, so this commit-and-push message isn't in it.
+
+## You
+
+![screenshot 96](prompt-assets/096.webp)
+
+Looks like we have some map projection issues - the lines for congressional districts are diverging from state boundaries, most visible along Colorado's northern borders
+
+## Claude
+
+Real bug, your read is right. State outline only has points at Colorado's corners, so its border draws as one straight line. District outlines have extra points along the way, so theirs follow the true curve. Projecting only the points causes the gap; fix is to project points along every long edge.
+
+National map is fine: worst edge is off by 0.02 units, invisible. Now a look.
+
+![screenshot 97](prompt-assets/097.webp)
+
+![screenshot 98](prompt-assets/098.webp)
+
+![screenshot 99](prompt-assets/099.webp)
+
+![screenshot 100](prompt-assets/100.webp)
+
+![screenshot 101](prompt-assets/101.webp)
+
+Borders line up now: Colorado, Kansas and Oklahoma each show one line.

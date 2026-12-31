@@ -6,7 +6,10 @@ const alb=l0=>([x,y])=>{const r=Math.sqrt(C-2*n*Math.sin(y*R))/n,t=n*(x-l0)*R;re
 function proj(l0,[x0,y0,x1,y1],W){const a=alb(l0),pt=[];for(let i=0;i<=20;i++){const x=x0+(x1-x0)*i/20;pt.push(a([x,y0]),a([x,y1]))}
  const X=pt.map(p=>p[0]),Y=pt.map(p=>p[1]),l=Math.min(...X),k=W/(Math.max(...X)-l),t=Math.min(...Y);
  return{f:p=>{const q=a(p);return[(q[0]-l)*k,(q[1]-t)*k]},H:(Math.max(...Y)-t)*k}}
-const path=(f,l,z)=>'M'+l.map(p=>f(p).map(v=>v.toFixed(1)).join()).join('L')+(z?'Z':'');
+// Borders that follow a parallel curve on this projection, so long edges get extra points every quarter degree.
+// Without them, two outlines of the same border drift apart wherever one has fewer points.
+const dense=(l,z)=>(z?[...l,l[0]]:l).flatMap((p,i,a)=>{if(!i)return[p];const q=a[i-1],k=Math.ceil(Math.max(Math.abs(p[0]-q[0]),Math.abs(p[1]-q[1]))*4)||1;return Array.from({length:k},(_,j)=>[q[0]+(p[0]-q[0])*(j+1)/k,q[1]+(p[1]-q[1])*(j+1)/k])});
+const path=(f,l,z)=>'M'+dense(l,z).map(p=>f(p).map(v=>v.toFixed(1)).join()).join('L')+(z?'Z':'');
 const area=(f,rs,at)=>`<path d="${rs.map(r=>path(f,r,1)).join('')}" ${at}/>`;
 // The 6 counties the conduit would serve, outlined so they show over the district colors.
 const serve=(f,w,x='')=>area(f,D.serve,`fill="none" stroke="var(--surface)" stroke-width="${w+3}" stroke-linejoin="round"`)+area(f,D.serve,`style="fill:color-mix(in srgb,var(--chart-focus) 16%,transparent)" stroke="var(--chart-focus)" stroke-width="${w}" stroke-linejoin="round" ${x}`);
@@ -55,7 +58,7 @@ function far(){const el=$('far'),W=w(el),sm=W<620,{f,H}=proj(-99,[-109.2,33.0,-8
 // Precinct votes: [county, number, [[D, R, all] per year], rings as deltas of 1/10000 degree].
 const lead=v=>(v[0]-v[1])/v[2]*100,says=m=>Math.abs(m)<.05?'Tied':(m>0?'D +':'R +')+Math.abs(m).toFixed(1);
 const vfill=m=>m==0?'var(--map-land)':`color-mix(in srgb,var(--party-${m>0?'dem':'rep'}) ${Math.abs(m)>=40?52:Math.abs(m)>=15?30:13}%,var(--map-land))`;
-const ring=(f,q)=>{let x=0,y=0,o='';for(let i=0;i<q.length;i+=2){x+=q[i];y+=q[i+1];const p=f([x/1e4-105,y/1e4+37]);o+=(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)}return o+'Z'};
+const ring=(f,q)=>{let x=0,y=0;const l=[];for(let i=0;i<q.length;i+=2){x+=q[i];y+=q[i+1];l.push([x/1e4-105,y/1e4+37])}return path(f,l,1)};
 const VC={"Bent":{"2016":-31.0327,"2020":-33.905,"2024":-38.8762},"Crowley":{"2016":-48.461,"2020":-47.6571,"2024":-47.4209},"Kiowa":{"2016":-74.5029,"2020":-77.1872,"2024":-74.3917},"Otero":{"2016":-23.4856,"2020":-22.4624,"2024":-26.3948},"Prowers":{"2016":-46.7504,"2020":-45.8551,"2024":-50.6511},"Pueblo":{"2016":-0.4959,"2020":1.7214,"2024":-5.1222}};
 function votes(f,yr){const i=yr=='2020'?1:0;return V[yr=='2024'?1:0].map(([c,n,v,g])=>{const t=v[i],m=lead(t);
  return`<path d="${g.map(q=>ring(f,q)).join('')}" fill-rule="evenodd" style="fill:${vfill(m)}" stroke="var(--map-land)" stroke-width=".5"><title>${c} County precinct ${n}, ${yr}: ${says(m)}. Democrat ${t[0].toLocaleString('en-US')}, Republican ${t[1].toLocaleString('en-US')}, all ${t[2].toLocaleString('en-US')}</title></path>`}).join('')}
