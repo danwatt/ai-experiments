@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-palette="grid"><head><meta charset="utf-8">
+<title>Arkansas Valley Conduit map</title>
+<meta name="claude:search" content="Maps of the Arkansas Valley Conduit, a drinking-water pipeline in southeastern Colorado. The first shows the whole Arkansas River from Colorado to the Mississippi with the pipeline on it; the second is a close-up of the route and towns served. Overlays show congressional districts and their representatives, land use, and precinct votes for president in 2016, 2020 and 2024. Tables cover the 38 water systems, land cover, county votes, the 12 districts along the river, what the vetoed bill would have changed, and how each House member voted on the 2026 override.">
+<meta name="description" content="The drinking-water pipeline in the vetoed Arkansas Valley Conduit bill, mapped with the Arkansas River, congressional districts, land cover, precinct votes and the House override vote.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/palettes/grid.css">
+<style>
+/* Page-only rules. Everything else is Bluebonnet 1.2 with the Grid palette. */
+svg.avc{overflow:hidden}
+svg.avc text{stroke:var(--h,var(--map-land));fill:var(--ink)}
+svg.avc .w{fill:var(--brand)}svg.avc .p{fill:var(--accent);font-weight:700}svg.avc .s{fill:var(--ink-muted)}
+.scroll{overflow-x:auto}.scroll:focus-visible{outline:var(--focus-ring);outline-offset:var(--focus-offset)}#near{min-width:1088px}
+.no-cd .cd,body:not(.no-cd) .cty,body:not(.land) .lu,body:not(.vote) .vt,:is(.land,.vote) .nl{display:none}
+#near text,#near .top,#ovr .top{pointer-events:none}@media(hover:none){.hov{display:none}}
+.pan{display:none}@media(max-width:1127px){.pan{display:block}}
+#city-box{max-width:600px}#city text{pointer-events:none}
+</style></head><body>
+<article class="bb-report">
+<header class="bb-head bb-head--compact">
+<p class="bb-head__kicker">Drinking water · Southeastern Colorado</p>
+<h1 class="bb-head__title">The vetoed bill was about one pipeline in southeastern Colorado</h1>
+<p class="bb-head__dek">The Arkansas Valley Conduit would carry clean water from Pueblo Reservoir to 38 communities between Pueblo and Lamar.<sup class="bb-fn"><a href="#src-usbr" aria-label="Source 1">1</a></sup> The river goes on to the state of Arkansas. The pipeline does not.</p>
+<p class="bb-byline"><span>Data as of <time datetime="2026-12-31">Dec 31, 2026</time></span></p>
+</header>
+<figure class="bb-chart bb-wide">
+<h2 class="bb-chart__title">The river crosses 4 states; the conduit stays in one corner of Colorado</h2>
+<p class="bb-chart__note">The Arkansas River from its start to the Mississippi, with the conduit in amber. Arrows show the direction of flow. <span class="cd">Tinted areas are the 12 congressional districts the river runs through or along; Table 4 names their representatives.</span><span class="cty">The 6 counties it would serve are shaded.</span></p>
+<label class="bb-choice bb-noprint" style="margin-top:var(--space-2)"><input type="checkbox" id="cd-far" checked autocomplete="off"><span class="bb-choice__text">Show congressional districts</span></label>
+<div class="bb-legend bb-legend--inline cd"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--party-rep) 18%,var(--map-land))"></span>Republican</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--party-dem) 18%,var(--map-land))"></span>Democrat</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--party-rep) 24%,var(--map-land)) 0 3px,color-mix(in srgb,var(--party-rep) 8%,var(--map-land)) 3px 6px)"></span>Vacant, last held by a Republican</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--chart-focus) 16%,var(--map-land));box-shadow:inset 0 0 0 2px var(--chart-focus)"></span>6 counties the conduit would serve</li></ul></div>
+<div class="bb-chart__plot"><svg id="far" class="bb-map__svg avc" role="img" aria-label="The Arkansas River flows from near Leadville, Colorado, through Kansas, Oklahoma and Arkansas to the Mississippi. The conduit sits entirely in southeastern Colorado."></svg></div>
+<p class="bb-chart__source">Source: USGS, Census Bureau, Natural Earth, Bureau of Reclamation<sup class="bb-fn"><a href="#src-map" aria-label="Source 2">2</a></sup></p>
+</figure>
+<div class="bb-stats" role="group" aria-label="The conduit in numbers">
+<div class="bb-stat"><p class="bb-stat__label">People served, in time</p><p class="bb-stat__value">Up to 50,000</p><p class="bb-stat__compare">in <b>38</b> communities</p></div>
+<div class="bb-stat"><p class="bb-stat__label">Trunk line</p><p class="bb-stat__value">120<span class="bb-stat__unit">mi</span></p><p class="bb-stat__compare">of about <b>233 mi</b> of pipe, with spurs and delivery lines</p></div>
+<div class="bb-stat"><p class="bb-stat__label">Spent so far</p><p class="bb-stat__value">$278M</p><span class="bb-stat__meter" style="--v:.214;--ref:1"></span><p class="bb-stat__compare">of an estimated <b>$1.3B</b>, per the veto message</p></div>
+</div>
+<h2>Who it would serve</h2>
+<p>Many people here rely on groundwater that may contain natural radium and uranium.<sup class="bb-fn"><a href="#src-usbr" aria-label="Source 1">1</a></sup> The trunk line starts at the edge of Pueblo and ends at Lamar. The 3 spurs reach Sugar City, La Junta and Eads, and short delivery lines feed small rural water companies in between.</p>
+<figure class="bb-chart bb-wide">
+<h3 class="bb-chart__title">The route follows the river from Pueblo to Lamar</h3>
+<p class="bb-chart__note">Planned route of the conduit, traced from Reclamation’s map. <span class="cd">The heavy line is the border between the 2 congressional districts.</span><span class="cty nl">The shaded counties are the 6 it would serve.</span><span class="lu"> Colors show what covered the land in 2024, in the 6 counties it would serve.</span><span class="vt"> Each precinct is shaded by who led for president in <span id="yr"></span> and by how many points. Big precincts can hold few voters. <span class="hov">Point at one for its count.</span></span></p>
+<label class="bb-choice bb-noprint" style="margin-top:var(--space-2)"><input type="checkbox" id="cd-near" checked autocomplete="off"><span class="bb-choice__text">Show congressional districts</span></label>
+<p class="bb-chart__note bb-noprint" id="shade-l" style="margin-top:var(--space-2)">Shade the map by</p>
+<div class="bb-seg" id="shade" role="radiogroup" aria-labelledby="shade-l"><label><input type="radio" name="shade" value="none" autocomplete="off" checked><span>Nothing extra</span></label><label><input type="radio" name="shade" value="land" autocomplete="off"><span>Land use</span></label><label><input type="radio" name="shade" value="2016" autocomplete="off"><span>2016 vote</span></label><label><input type="radio" name="shade" value="2020" autocomplete="off"><span>2020 vote</span></label><label><input type="radio" name="shade" value="2024" autocomplete="off"><span>2024 vote</span></label></div>
+<div class="bb-legend bb-legend--inline vt" style="margin-top:var(--space-3)"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--party-rep) 52%,var(--map-land))"></span>R +40 or more</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--party-rep) 30%,var(--map-land))"></span>R +15 to 40</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--party-rep) 13%,var(--map-land))"></span>R under 15</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--party-dem) 13%,var(--map-land))"></span>D under 15</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--party-dem) 30%,var(--map-land))"></span>D +15 to 40</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--party-dem) 52%,var(--map-land))"></span>D +40 or more</li></ul></div>
+<div class="bb-legend bb-legend--inline lu" style="margin-top:var(--space-3)"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--chart-10) 14%,var(--map-land))"></span>Grass, shrub, forest, wetland</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--chart-7) 70%,var(--map-land))"></span>Wheat, sorghum, fallow fields</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--chart-10) 85%,var(--map-land))"></span>Alfalfa, corn, other crops</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--ink-muted) 75%,var(--map-land))"></span>Towns and roads</li></ul></div>
+<div class="bb-legend bb-legend--inline"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--chart-focus)"></span>Trunk, spur and delivery lines, widest to thinnest</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--line" style="--bb-swatch:var(--chart-1)"></span>Arkansas River</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--dot" style="--bb-swatch:var(--chart-focus)"></span>Town on the route</li><li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--ring" style="--bb-swatch:var(--chart-focus)"></span>On the route, not on the participant list</li><li class="bb-legend__item cd nl"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--chart-focus) 16%,var(--map-land));border:2px dashed var(--chart-focus)"></span>6 counties the conduit would serve</li></ul></div>
+<p class="bb-chart__note pan">Swipe the map sideways to see all of it.</p>
+<div class="bb-chart__plot scroll" tabindex="0" role="region" aria-label="Close-up map, scrolls sideways"><svg id="near" class="bb-map__svg avc" role="img" aria-label="Close-up of the conduit route from Pueblo to Lamar, with spurs to Sugar City, La Junta and Eads."></svg></div>
+<div class="vt" id="city-box"><p class="bb-chart__note" style="margin-top:var(--space-4)"><b>Pueblo up close.</b> Same shading, enlarged. Blank patches have no precinct data.</p><svg id="city" class="bb-map__svg avc" role="img" aria-label="Precincts in and around the city of Pueblo, shaded by the lead for president."></svg></div>
+<p class="bb-chart__source">Source: Bureau of Reclamation route map<sup class="bb-fn"><a href="#src-map" aria-label="Source 2">2</a></sup>; USGS; Census Bureau<span class="lu">; USDA<sup class="bb-fn"><a href="#src-cdl" aria-label="Source 10">10</a></sup></span><span class="vt">; Colorado Secretary of State; precinct data <sup class="bb-fn"><a href="#src-oe" aria-label="Source 13">13</a></sup><sup class="bb-fn"><a href="#src-nyt20" aria-label="Source 14">14</a></sup><sup class="bb-fn"><a href="#src-nyt24" aria-label="Source 15">15</a></sup></span></p>
+</figure>
+<p>Most of the 38 participants are small rural water companies, not towns. Otero County has 24 of them.</p>
+<div class="bb-table-wrap bb-wide"><table class="bb-table">
+<caption>Active participants by county, west to east</caption>
+<thead><tr><th scope="col">County</th><th scope="col" class="bb-num">Systems</th><th scope="col">Names</th></tr></thead>
+<tbody>
+<tr><th scope="row">Pueblo</th><td class="bb-num">2</td><td>Avondale, Boone</td></tr>
+<tr><th scope="row">Crowley</th><td class="bb-num">6</td><td>96 Pipeline Company, Crowley, Crowley County Water Assn., Olney Springs, Ordway, Sugar City</td></tr>
+<tr><th scope="row">Otero</th><td class="bb-num">24</td><td>Beehive Water Assn., Bents Fort Water Co., Cheraw, East End Water Assn., Eureka Water Co., Fayette Water Assn., Fowler, Hancock Inc., Hilltop Water Co., Holbrook Center Soft Water, Homestead Improvement, La Junta, Manzanola, Newdale-Grand Valley North Holbrook Water, Patterson Valley, Riverside Water Co., Rocky Ford, South Side Water Assn., South Swink Water Co., Swink, Valley Water Co., Vroman, West Grand Valley Water, West Holbrook Water</td></tr>
+<tr><th scope="row">Bent</th><td class="bb-num">3</td><td>Hasty Water Company, Las Animas, McClave Water Assn.</td></tr>
+<tr><th scope="row">Prowers</th><td class="bb-num">3</td><td>Lamar, May Valley Water Assn., Wiley</td></tr>
+</tbody></table></div>
+<div class="bb-caveat"><p class="bb-caveat__label">Is Eads included?</p>
+<p>Eads, in Kiowa County, is the end of a spur on Reclamation’s route map, and Reclamation names Kiowa among the counties served. But no Kiowa County system is on its current participant list.</p></div>
+<h2>What the land is used for</h2>
+<p>Most of it is open range. Grass, shrub and forest cover 82% of the 6 counties, and crops cover 14%.<sup class="bb-fn"><a href="#src-cdl" aria-label="Source 10">10</a></sup> Kiowa and Prowers counties, in the east, grow most of the wheat and sorghum. Along the river in Otero, Bent and Prowers, the main crops are alfalfa and corn. To see the pattern, pick land use in Figure 2.</p>
+<p>The conduit would carry drinking water to homes and businesses. It would not irrigate these fields.</p>
+<div class="bb-table-wrap bb-wide"><table class="bb-table bb-table--cards">
+<caption>Share of each county by land cover, 2024</caption>
+<thead><tr><th scope="col">County</th><th scope="col" class="bb-num">Grass, shrub, forest</th><th scope="col" class="bb-num">Wheat, sorghum, fallow</th><th scope="col" class="bb-num">Alfalfa, corn, other crops</th><th scope="col" class="bb-num">Towns, roads</th><th scope="col" class="bb-num">Water, wetland</th></tr></thead>
+<tbody>
+<tr><th scope="row">Pueblo</th><td class="bb-num" data-label="Grass, shrub, forest">94%</td><td class="bb-num" data-label="Wheat, sorghum, fallow">&lt;1%</td><td class="bb-num" data-label="Alfalfa, corn, other crops">1%</td><td class="bb-num" data-label="Towns, roads">3%</td><td class="bb-num" data-label="Water, wetland">2%</td></tr>
+<tr><th scope="row">Crowley</th><td class="bb-num" data-label="Grass, shrub, forest">96%</td><td class="bb-num" data-label="Wheat, sorghum, fallow">&lt;1%</td><td class="bb-num" data-label="Alfalfa, corn, other crops">1%</td><td class="bb-num" data-label="Towns, roads">2%</td><td class="bb-num" data-label="Water, wetland">2%</td></tr>
+<tr><th scope="row">Otero</th><td class="bb-num" data-label="Grass, shrub, forest">89%</td><td class="bb-num" data-label="Wheat, sorghum, fallow">&lt;1%</td><td class="bb-num" data-label="Alfalfa, corn, other crops">6%</td><td class="bb-num" data-label="Towns, roads">2%</td><td class="bb-num" data-label="Water, wetland">3%</td></tr>
+<tr><th scope="row">Bent</th><td class="bb-num" data-label="Grass, shrub, forest">91%</td><td class="bb-num" data-label="Wheat, sorghum, fallow">1%</td><td class="bb-num" data-label="Alfalfa, corn, other crops">3%</td><td class="bb-num" data-label="Towns, roads">1%</td><td class="bb-num" data-label="Water, wetland">3%</td></tr>
+<tr><th scope="row">Kiowa</th><td class="bb-num" data-label="Grass, shrub, forest">67%</td><td class="bb-num" data-label="Wheat, sorghum, fallow">28%</td><td class="bb-num" data-label="Alfalfa, corn, other crops">4%</td><td class="bb-num" data-label="Towns, roads">1%</td><td class="bb-num" data-label="Water, wetland">1%</td></tr>
+<tr><th scope="row">Prowers</th><td class="bb-num" data-label="Grass, shrub, forest">64%</td><td class="bb-num" data-label="Wheat, sorghum, fallow">26%</td><td class="bb-num" data-label="Alfalfa, corn, other crops">7%</td><td class="bb-num" data-label="Towns, roads">2%</td><td class="bb-num" data-label="Water, wetland">1%</td></tr>
+<tr class="is-highlight"><th scope="row">All 6 counties</th><td class="bb-num" data-label="Grass, shrub, forest">82%</td><td class="bb-num" data-label="Wheat, sorghum, fallow">10%</td><td class="bb-num" data-label="Alfalfa, corn, other crops">4%</td><td class="bb-num" data-label="Towns, roads">2%</td><td class="bb-num" data-label="Water, wetland">2%</td></tr>
+</tbody></table></div>
+<h2>How the counties voted for president</h2>
+<p>Donald Trump won all 6 counties in 2016 and 2024.<sup class="bb-fn"><a href="#src-sos24" aria-label="Source 11">11</a></sup> In 2020 he won 5, and Joe Biden won Pueblo by 1.7 points.<sup class="bb-fn"><a href="#src-sos20" aria-label="Source 12">12</a></sup> Pueblo is the only close county and casts about 4 of every 5 votes in the area. Its city precincts lean Democratic and its outlying ones lean Republican. To see each precinct, pick a year in Figure 2.</p>
+<div class="bb-table-wrap bb-wide"><table class="bb-table bb-table--cards">
+<caption>Lead in the vote for president, in percentage points</caption>
+<thead><tr><th scope="col">County</th><th scope="col" class="bb-num">2016</th><th scope="col" class="bb-num">2020</th><th scope="col" class="bb-num">2024</th><th scope="col" class="bb-num">Change, 2016 to 2024</th></tr></thead>
+<tbody>
+<tr><th scope="row">Pueblo</th><td class="bb-num" data-label="2016"><span style="color:var(--party-rep-text)">R +0.5</span></td><td class="bb-num" data-label="2020"><span style="color:var(--party-dem-text)">D +1.7</span></td><td class="bb-num" data-label="2024"><span style="color:var(--party-rep-text)">R +5.1</span></td><td class="bb-num" data-label="Change, 2016 to 2024">4.6 toward R</td></tr>
+<tr><th scope="row">Crowley</th><td class="bb-num" data-label="2016"><span style="color:var(--party-rep-text)">R +48.5</span></td><td class="bb-num" data-label="2020"><span style="color:var(--party-rep-text)">R +47.7</span></td><td class="bb-num" data-label="2024"><span style="color:var(--party-rep-text)">R +47.4</span></td><td class="bb-num" data-label="Change, 2016 to 2024">1.1 toward D</td></tr>
+<tr><th scope="row">Otero</th><td class="bb-num" data-label="2016"><span style="color:var(--party-rep-text)">R +23.5</span></td><td class="bb-num" data-label="2020"><span style="color:var(--party-rep-text)">R +22.5</span></td><td class="bb-num" data-label="2024"><span style="color:var(--party-rep-text)">R +26.4</span></td><td class="bb-num" data-label="Change, 2016 to 2024">2.9 toward R</td></tr>
+<tr><th scope="row">Bent</th><td class="bb-num" data-label="2016"><span style="color:var(--party-rep-text)">R +31.0</span></td><td class="bb-num" data-label="2020"><span style="color:var(--party-rep-text)">R +33.9</span></td><td class="bb-num" data-label="2024"><span style="color:var(--party-rep-text)">R +38.9</span></td><td class="bb-num" data-label="Change, 2016 to 2024">7.9 toward R</td></tr>
+<tr><th scope="row">Kiowa</th><td class="bb-num" data-label="2016"><span style="color:var(--party-rep-text)">R +74.5</span></td><td class="bb-num" data-label="2020"><span style="color:var(--party-rep-text)">R +77.2</span></td><td class="bb-num" data-label="2024"><span style="color:var(--party-rep-text)">R +74.4</span></td><td class="bb-num" data-label="Change, 2016 to 2024">0.1 toward D</td></tr>
+<tr><th scope="row">Prowers</th><td class="bb-num" data-label="2016"><span style="color:var(--party-rep-text)">R +46.8</span></td><td class="bb-num" data-label="2020"><span style="color:var(--party-rep-text)">R +45.9</span></td><td class="bb-num" data-label="2024"><span style="color:var(--party-rep-text)">R +50.7</span></td><td class="bb-num" data-label="Change, 2016 to 2024">3.9 toward R</td></tr>
+<tr class="is-highlight"><th scope="row">All 6 counties</th><td class="bb-num" data-label="2016"><span style="color:var(--party-rep-text)">R +6.9</span></td><td class="bb-num" data-label="2020"><span style="color:var(--party-rep-text)">R +5.1</span></td><td class="bb-num" data-label="2024"><span style="color:var(--party-rep-text)">R +11.2</span></td><td class="bb-num" data-label="Change, 2016 to 2024">4.3 toward R</td></tr>
+</tbody></table></div>
+<p class="bb-wide"><small>D +1.7 means the Democrat finished 1.7 points ahead; R means the Republican did. Shares are of all votes for president, including other candidates.</small></p>
+<h2>Who represents it in Congress</h2>
+<p>The pipeline runs through 2 districts, both held by Republicans in the 119th Congress, which ends Jan 3, 2027.<sup class="bb-fn"><a href="#src-clerk" aria-label="Source 7">7</a></sup></p>
+<ul>
+<li><b>CO-3, Jeff Hurd (R):</b> Pueblo and Otero counties, with 26 of the 38 participants.</li>
+<li><b>CO-4, Lauren Boebert (R):</b> Crowley, Kiowa, Bent and Prowers counties, with the other 12. Boebert resigned on Dec 21, 2026, so the seat was empty when S. 296 was vetoed. Eileen Laubacher (D) won it in November and is due to take office Jan 3.<sup class="bb-fn"><a href="#src-sun" aria-label="Source 9">9</a></sup></li>
+</ul>
+<p>Hurd and Boebert both voted to override the first veto in January 2026. Of the 12 members whose districts touch the river, 5 voted yes and 7 voted no.<sup class="bb-fn"><a href="#src-vote" aria-label="Source 6">6</a></sup> S. 296 passed the House by voice vote, so there is no record of individual votes.</p>
+<div class="bb-table-wrap bb-wide"><table class="bb-table bb-table--cards">
+<caption>The 12 districts along the river, source to mouth</caption>
+<thead><tr><th scope="col">District</th><th scope="col">Representative</th><th scope="col">Party</th><th scope="col">Voted to override<span class="bb-unit">H.R. 131, Jan 8, 2026</span></th></tr></thead>
+<tbody>
+<tr><th scope="row">CO-7</th><td data-label="Representative">Brittany Pettersen</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--dem">Democrat</span></td><td data-label="To override">Yes</td></tr>
+<tr class=is-highlight><th scope="row">CO-3</th><td data-label="Representative">Jeff Hurd</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">Yes</td></tr>
+<tr class=is-highlight><th scope="row">CO-4</th><td data-label="Representative">Lauren Boebert, until Dec 21, 2026; now vacant</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">Yes</td></tr>
+<tr><th scope="row">KS-1</th><td data-label="Representative">Tracey Mann</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">No</td></tr>
+<tr><th scope="row">KS-4</th><td data-label="Representative">Ron Estes</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">No</td></tr>
+<tr><th scope="row">OK-3</th><td data-label="Representative">Frank Lucas</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">No</td></tr>
+<tr><th scope="row">OK-1</th><td data-label="Representative">Mark Tedford, since Nov 30, 2026; Kevin Hern before</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">No (Hern)</td></tr>
+<tr><th scope="row">OK-2</th><td data-label="Representative">Josh Brecheen</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">No</td></tr>
+<tr><th scope="row">AR-3</th><td data-label="Representative">Steve Womack</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">Yes</td></tr>
+<tr><th scope="row">AR-4</th><td data-label="Representative">Bruce Westerman</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">No</td></tr>
+<tr><th scope="row">AR-2</th><td data-label="Representative">French Hill</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">Yes</td></tr>
+<tr><th scope="row">AR-1</th><td data-label="Representative">Rick Crawford</td><td data-label="Party"><span class="bb-badge bb-badge--sm bb-badge--rep">Republican</span></td><td data-label="To override">No</td></tr>
+</tbody></table></div>
+<p class="bb-wide"><small>Shaded rows are the districts with the pipeline.</small></p>
+<h2>Who voted to override the first veto</h2>
+<p>On Jan 8, 2026, the House voted on whether to pass H.R. 131 over the president’s veto. It got 248 votes. It needed 284, two-thirds of the 425 votes cast, so it fell 36 short.<sup class="bb-fn"><a href="#src-vote" aria-label="Source 6">6</a></sup> All 213 Democrats voted yes. Republicans split, 35 yes and 177 no. All 8 Colorado members voted yes, 4 from each party.</p>
+<figure class="bb-chart bb-wide">
+<h3 class="bb-chart__title">Every Democrat and 35 Republicans voted to override</h3>
+<p class="bb-chart__note">House vote on overriding the veto of H.R. 131, Jan 8, 2026, by district. Strong colors voted yes, pale colors voted no. Big districts do not have more people, so go by the counts, not the area. <span class="hov">Point at a district for its member.</span></p>
+<div class="bb-legend bb-legend--inline"><ul class="bb-legend__items"><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:var(--party-rep)"></span>Republican, yes: 35</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--party-rep) 26%,var(--map-land))"></span>Republican, no: 177</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:var(--party-dem)"></span>Democrat, yes: 213</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:color-mix(in srgb,var(--party-dem) 26%,var(--map-land))"></span>Democrat, no: 0</li><li class="bb-legend__item"><span class="bb-legend__swatch" style="background:var(--chart-context)"></span>Did not vote, or seat vacant: 10</li></ul></div>
+<div class="bb-chart__plot"><svg id="ovr" class="bb-map__svg avc" viewBox="0 5 950 640" role="img" aria-label="Map of the 435 House districts by vote to override the veto of H.R. 131. 35 Republicans and 213 Democrats voted yes, 177 Republicans and no Democrats voted no, and 10 districts did not vote or were vacant."></svg></div>
+<p class="bb-chart__source">Source: U.S. House roll call 9<sup class="bb-fn"><a href="#src-vote" aria-label="Source 6">6</a></sup>; Census Bureau. Alaska and Hawaii are not to scale.</p>
+</figure>
+<div class="bb-table-wrap bb-wide"><table class="bb-table">
+<caption>The 35 Republicans who voted to override</caption>
+<thead><tr><th scope="col">State</th><th scope="col" class="bb-num">Yes votes</th><th scope="col">Members</th></tr></thead>
+<tbody>
+<tr><th scope="row">Arizona</th><td class="bb-num">4</td><td>David Schweikert (AZ-1), Elijah Crane (AZ-2), Juan Ciscomani (AZ-6), Paul A. Gosar (AZ-9)</td></tr>
+<tr class=is-highlight><th scope="row">Colorado</th><td class="bb-num">4</td><td>Jeff Hurd (CO-3), Lauren Boebert (CO-4), Jeff Crank (CO-5), Gabe Evans (CO-8)</td></tr>
+<tr><th scope="row">California</th><td class="bb-num">3</td><td>Kevin Kiley (CA-3), David G. Valadao (CA-22), Jay Obernolte (CA-23)</td></tr>
+<tr><th scope="row">Utah</th><td class="bb-num">3</td><td>Blake D. Moore (UT-1), Celeste Maloy (UT-2), Burgess Owens (UT-4)</td></tr>
+<tr><th scope="row">Arkansas</th><td class="bb-num">2</td><td>J. French Hill (AR-2), Steve Womack (AR-3)</td></tr>
+<tr><th scope="row">Kentucky</th><td class="bb-num">2</td><td>James Comer (KY-1), Thomas Massie (KY-4)</td></tr>
+<tr><th scope="row">Nebraska</th><td class="bb-num">2</td><td>Mike Flood (NE-1), Don Bacon (NE-2)</td></tr>
+<tr><th scope="row">Pennsylvania</th><td class="bb-num">2</td><td>Brian K. Fitzpatrick (PA-1), Glenn Thompson (PA-15)</td></tr>
+<tr><th scope="row">Florida</th><td class="bb-num">1</td><td>Maria Elvira Salazar (FL-27)</td></tr>
+<tr><th scope="row">Idaho</th><td class="bb-num">1</td><td>Michael K. Simpson (ID-2)</td></tr>
+<tr><th scope="row">Iowa</th><td class="bb-num">1</td><td>Mariannette Miller-Meeks (IA-1)</td></tr>
+<tr><th scope="row">Kansas</th><td class="bb-num">1</td><td>Derek Schmidt (KS-2)</td></tr>
+<tr><th scope="row">Maryland</th><td class="bb-num">1</td><td>Andy Harris (MD-1)</td></tr>
+<tr><th scope="row">Missouri</th><td class="bb-num">1</td><td>Eric Burlison (MO-7)</td></tr>
+<tr><th scope="row">Montana</th><td class="bb-num">1</td><td>Ryan K. Zinke (MT-1)</td></tr>
+<tr><th scope="row">New York</th><td class="bb-num">1</td><td>Michael Lawler (NY-17)</td></tr>
+<tr><th scope="row">North Carolina</th><td class="bb-num">1</td><td>Chuck Edwards (NC-11)</td></tr>
+<tr><th scope="row">Ohio</th><td class="bb-num">1</td><td>Michael R. Turner (OH-10)</td></tr>
+<tr><th scope="row">Oklahoma</th><td class="bb-num">1</td><td>Tom Cole (OK-4)</td></tr>
+<tr><th scope="row">Virginia</th><td class="bb-num">1</td><td>Jennifer A. Kiggans (VA-2)</td></tr>
+<tr><th scope="row">Washington</th><td class="bb-num">1</td><td>Dan Newhouse (WA-4)</td></tr>
+</tbody></table></div>
+<p class="bb-wide"><small>5 Republicans did not vote and 1, Nancy Mace (SC-1), voted “present.” 4 seats were vacant: CA-1, GA-14, NJ-11 and TX-18.</small></p>
+<h2>The bill would have changed the loan, not the route</h2>
+<p>The conduit was authorized in 1962 and is already being built. Local users must repay 35% of the cost. The bill, S. 296, would have eased how they repay it.<sup class="bb-fn"><a href="#src-bill" aria-label="Source 4">4</a></sup></p>
+<div class="bb-table-wrap"><table class="bb-table">
+<caption>Repaying the local share</caption>
+<thead><tr><th scope="col">Term</th><th scope="col">Law today</th><th scope="col">Vetoed bill</th></tr></thead>
+<tbody><tr><th scope="row">Time to repay</th><td>50 years</td><td>100 years</td></tr><tr><th scope="row">Interest</th><td>Charged</td><td>None</td></tr></tbody></table></div>
+<p>President Trump vetoed it on Dec 30, 2026, saying federal taxpayers should not bear more of the cost of a local project.<sup class="bb-fn"><a href="#src-veto" aria-label="Source 5">5</a></sup> He vetoed an earlier version, H.R. 131, in December 2025. The House vote to override that veto failed, 248 to 177, on Jan 8, 2026.<sup class="bb-fn"><a href="#src-vote" aria-label="Source 6">6</a></sup></p>
+<p>The veto leaves the project’s authorization in place. Contracts have been awarded for 3 trunk sections: Boone Reach 1, Boone Reach 2 and Crowley Reach 1. Reclamation’s own cost estimate is $1.4 billion, a little above the veto message’s $1.3 billion.<sup class="bb-fn"><a href="#src-usbr" aria-label="Source 1">1</a></sup></p>
+<details class="bb-methods"><summary>How the maps were made</summary><div class="bb-methods__body">
+<p>The river comes from the USGS National Hydrography Dataset. Borders, towns, reservoirs and congressional districts come from the Census Bureau.<sup class="bb-fn"><a href="#src-cd" aria-label="Source 8">8</a></sup> The districts are the ones used by the 119th Congress, not any lines drawn for the next one. Interstates on the first map come from Natural Earth.<sup class="bb-fn"><a href="#src-ne" aria-label="Source 17">17</a></sup> The route map shows interstates and U.S. highways from the Census Bureau, but not state highways.<sup class="bb-fn"><a href="#src-roads" aria-label="Source 18">18</a></sup></p>
+<p>The pipeline was traced from Reclamation’s published route map and is accurate to roughly half a mile, so do not use it to judge a single property. Planned lengths are from 2020: about 120 miles of trunk, 55 of spurs and 58 of delivery lines.<sup class="bb-fn"><a href="#src-plan" aria-label="Source 3">3</a></sup></p>
+<p>Land use comes from USDA’s 2024 satellite map, simplified to squares about 900 feet across. It shows what covers the ground, not who owns or uses it. Narrow roads mostly disappear at that size, so use the table for amounts.</p>
+<p>Precinct votes add up to the county totals in all 3 years. The 2016 and 2020 maps both use the Census Bureau’s 2020 precinct lines.<sup class="bb-fn"><a href="#src-vtd" aria-label="Source 16">16</a></sup> The same 173 precinct numbers appear in both years, but small line changes since 2016 may not show. In 2024 there were 181 precincts with new lines, so a precinct cannot be compared directly with earlier years. The 2024 lines in Prowers County are approximate.</p>
+</div></details>
+<h2 id="sources">Sources</h2>
+<ol class="bb-sources">
+<li id="src-usbr">Bureau of Reclamation, <a href="https://www.usbr.gov/gp/ecao/avc/index.html">Arkansas Valley Conduit project page</a>. <span class="bb-sources__meta">Participants, people served, cost, contracts. Read Dec 31, 2026.</span></li>
+<li id="src-map">Bureau of Reclamation, <a href="https://www.usbr.gov/gp/ecao/avc/img/avc_map.jpg">route map</a>. <span class="bb-sources__meta">Trunk line, spurs and delivery lines.</span></li>
+<li id="src-plan">Bureau of Reclamation, <a href="https://www.usbr.gov/gp/ecao/avc/docs/avc_pmp.pdf">project management plan</a>. <span class="bb-sources__meta">Pipeline lengths. April 2020.</span></li>
+<li id="src-bill">U.S. Senate, <a href="https://www.govinfo.gov/bulkdata/BILLS/119/2/s/BILLS-119s296es.xml">text of S. 296</a>. <span class="bb-sources__meta">Passed the Senate Dec 16, 2026.</span></li>
+<li id="src-veto">The White House, <a href="https://www.whitehouse.gov/wp-content/uploads/2026/12/2026_S.296Veto.pdf">veto message on S. 296</a>. <span class="bb-sources__meta">Dec 30, 2026.</span></li>
+<li id="src-vote">U.S. House, <a href="https://clerk.house.gov/evs/2026/roll009">roll call 9</a>. <span class="bb-sources__meta">Vote to override the veto of H.R. 131, Jan 8, 2026.</span></li>
+<li id="src-clerk">Clerk of the House, <a href="https://clerk.house.gov/xml/lists/MemberData.xml">member list, 119th Congress</a>. <span class="bb-sources__meta">Members, parties, vacancies. Dated Dec 22, 2026.</span></li>
+<li id="src-cd">Census Bureau, <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Legislative/MapServer/8">119th congressional districts</a>. <span class="bb-sources__meta">District lines.</span></li>
+<li id="src-sun">Colorado Sun, <a href="https://coloradosun.com/2026/12/21/lauren-boebert-resigns-from-congress-early/">Boebert’s resignation</a>. <span class="bb-sources__meta">Dec 21, 2026.</span></li>
+<li id="src-cdl">USDA National Agricultural Statistics Service, <a href="https://nassgeodata.gmu.edu/CropScape/">Cropland Data Layer, 2024</a>. <span class="bb-sources__meta">Land cover by county. Shares are totals of its acreage counts.</span></li>
+<li id="src-sos24">Colorado Secretary of State, <a href="https://coloradosos.gov/pubs/elections/Results/2024/2024BiennialAbstract.pdf">abstract of votes cast, 2024</a>. <span class="bb-sources__meta">2024 county totals.</span></li>
+<li id="src-sos20">Colorado Secretary of State, <a href="https://www.sos.state.co.us/pubs/elections/Results/Abstract/2020/general/president.html">2020 results for president</a>. <span class="bb-sources__meta">2020 county totals.</span></li>
+<li id="src-oe">OpenElections, <a href="https://github.com/openelections/openelections-data-co/tree/master/2016">Colorado 2016 results</a>. <span class="bb-sources__meta">2016 precinct and county votes.</span></li>
+<li id="src-nyt20">The Upshot, New York Times, <a href="https://github.com/TheUpshot/presidential-precinct-map-2020">2020 precinct data</a>. <span class="bb-sources__meta">2020 precinct votes.</span></li>
+<li id="src-nyt24">New York Times, <a href="https://www.nytimes.com/interactive/2025/us/elections/2024-election-map-precinct-results.html">2024 precinct-level election results</a>. <span class="bb-sources__meta">2024 precinct votes and lines. Read Dec 31, 2026.</span></li>
+<li id="src-vtd">Census Bureau, <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Census2020/MapServer/58">2020 voting districts</a>. <span class="bb-sources__meta">Precinct lines for 2016 and 2020.</span></li>
+<li id="src-ne">Natural Earth, <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/roads/">10m roads</a>. <span class="bb-sources__meta">Interstates on the first map.</span></li>
+<li id="src-roads">Census Bureau, <a href="https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer">roads</a>. <span class="bb-sources__meta">Highways on the route map.</span></li>
+</ol>
+</article>
+<script src="data.js"></script>
+<script src="app.js"></script></body></html>
