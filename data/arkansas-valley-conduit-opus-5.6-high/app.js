@@ -109,7 +109,25 @@ function city(){const yr=shade();if(!+yr)return;const el=$('city'),W=el.parentNo
 // Override vote: [district, member, class, other vote, rings], already projected, deltas of 1/10 unit.
 {const[O,ST]=AVC.override,rg=q=>{let x=0,y=0,o='';for(let i=0;i<q.length;i+=2){x+=q[i];y+=q[i+1];o+=(i?'L':'M')+x/10+','+y/10}return o+'Z'},FC=["var(--party-rep)", "color-mix(in srgb,var(--party-rep) 26%,var(--map-land))", "var(--party-dem)", "color-mix(in srgb,var(--party-dem) 26%,var(--map-land))", "var(--chart-context)", "var(--chart-context)"],W=['voted yes','voted no','voted yes','voted no'];
 $('ovr').innerHTML=O.map(([d,m,c,x,g])=>`<path d="${g.map(rg).join('')}" fill-rule="evenodd" style="fill:${FC[c]}" stroke="var(--surface)" stroke-width=".4" vector-effect="non-scaling-stroke"><title>${d}: ${c==5?'seat vacant':m+', '+(W[c]||(x=='Present'?'voted “present”':'did not vote'))}</title></path>`).join('')+'<g class="top">'+ST.map(g=>`<path d="${g.map(rg).join('')}" fill="none" stroke="var(--ink)" stroke-width=".8" stroke-opacity=".6" vector-effect="non-scaling-stroke"/>`).join('')+'</g>'}
-let last=0;const draw=()=>{const v=document.documentElement.clientWidth;if(v!=last){last=v;far();near();city()}};
+// Other federally funded water projects, in the override map's units so both share its state lines.
+const PL={dmc:['Delta-Mendota Canal','California','l'],fkc:['Friant-Kern Canal','California','r'],slc:['San Luis Canal','California','l'],shasta:['Shasta Dam','','r'],tcc:['Tehama-Colusa pumps','','r'],endaws:['Eastern North Dakota supply','','t'],garrison:['McClusky Canal','','l'],utah:['Strawberry Highline Canal','Utah','r'],wyo:['Fort Laramie Tunnels','Wyoming','r'],idaho:['Lewiston Orchards','Idaho','r'],sd:['Belle Fourche Siphon','South Dakota','r'],mt:['Fort Peck and Dry Prairie','Montana','l'],nm:['Eastern New Mexico pipeline','','b'],ok:['Chickasaw Nation','Oklahoma','b']};
+const PS={fkc:['California','$540M','r'],endaws:['North Dakota','$108M','t'],utah:['Utah','$100M','r'],wyo:['Wyoming','$100M','r'],idaho:['Idaho','$30M','r'],sd:['South Dakota','$11M','r'],mt:['Montana','','l'],nm:['New Mexico','','b'],ok:['Oklahoma','','b']};
+function other(){const el=$('oth'),{roads:rd,at,cities,trunk}=AVC.projects,W=Math.min(920,el.parentNode.clientWidth),sm=W<860,[x0,x1,y0,y1]=sm?[8,514,6,446]:[-85,540,6,450],k=W/(x1-x0),H=(y1-y0)*k;
+ el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.style.height=H+'px';el.style.width=W+'px';
+ const q=(x,y)=>[(x-x0)*k,(y-y0)*k],d=(g,z)=>{let x=0,y=0,o='';for(let i=0;i<g.length;i+=2){x+=g[i];y+=g[i+1];o+=(i?'L':'M')+q(x/10,y/10).map(v=>v.toFixed(1))}return o+(z?'Z':'')};
+ let o=AVC.override[1].map(g=>`<path d="${g.map(r=>d(r,1)).join('')}" fill="var(--map-land)" stroke="var(--map-boundary)" stroke-width="1"/>`).join('');
+ const r=rd.map(l=>d(l)).join('');o+=`<g class="bb-map__roads"><path class="bb-map__casing bb-map__casing--i" d="${r}"/><path class="bb-map__road bb-map__road--i" d="${r}"/></g>`;
+ if(!sm)for(const[c,x,y]of cities){const p=q(x,y),e=c=='Los Angeles'?[-7,14,'end']:c=='San Francisco'?[-7,-4,'end']:c=='Las Vegas'?[7,14,'start']:c=='Oklahoma City'?[0,-9,'middle']:[7,-4,'start'];o+=`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="var(--map-label)" stroke="var(--surface)"/>`+T(p[0]+e[0],p[1]+e[1],c,'s',e[2],12)}
+ const t=d(trunk);o+=['surface','chart-focus'].map((c,i)=>`<path d="${t}" fill="none" stroke="var(--${c})" stroke-width="${(sm?7:10)-i*4}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+ const rad=m=>m?Math.sqrt(m/235)*(sm?Math.max(11,W/38):25):sm?5:7,S=Object.entries(at).sort((a,b)=>b[1][2]-a[1][2]);
+ for(const[n,[x,y,m]]of S){const p=q(x,y),r=rad(m),h=`<title>${PL[n][0]}${m?`: $${m} million`:''}</title>`;
+  o+=m?`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${r.toFixed(1)}" style="fill:color-mix(in srgb,var(--chart-1) 78%,transparent)" stroke="var(--surface)" stroke-width="1.5">${h}</circle>`:`<path d="M${p[0]},${p[1]-r}l${r},${r}l${-r},${r}l${-r},${-r}Z" fill="var(--ink)" stroke="var(--surface)" stroke-width="1.5">${h}</path>`}
+ for(const n in sm?PS:PL){const[x,y,m]=at[n],p=q(x,y),r=rad(m),z=sm?12:14,[a,b,w]=(sm?PS:PL)[n],l2=sm?b:[b,m?`$${m}M`:''].filter(Boolean).join(', '),one=!sm&&(n=='shasta'||n=='tcc'||n=='garrison');
+  const A={l:'end',r:'start',t:'middle',b:'middle'}[w],X=p[0]+(w=='l'?-r-6:w=='r'?r+6:0),n2=l2&&!one,Y=w=='t'?p[1]-r-7-(n2?z+2:0):w=='b'?p[1]+r+z+2:p[1]+z*.35-(n2?z*.55:0);
+  o+=T(X,Y,one?`${a}, ${l2}`:a,'',A,z);if(n2)o+=T(X,Y+z+2,l2,'w',A,z)}
+ const c=q(...[trunk.reduce((s,v,i)=>i%2?s:s+v,0)/10,trunk.reduce((s,v,i)=>i%2?s+v:s,0)/10]);o+=T(c[0]+10,c[1]+5,sm?'Conduit':'Arkansas Valley Conduit','p','start',sm?12:15);
+ el.innerHTML=o}
+let last=0;const draw=()=>{const v=document.documentElement.clientWidth;if(v!=last){last=v;far();near();city();other()}};
 for(const i of['cd-far','cd-near'])$(i).addEventListener('change',e=>{for(const j of['cd-far','cd-near'])$(j).checked=e.target.checked;document.body.classList.toggle('no-cd',!e.target.checked);far();near()});
 const pick=()=>{const v=shade();document.body.classList.toggle('land',v=='land');document.body.classList.toggle('vote',+v>0);$('yr').textContent=+v?v:'';near();city()};
 $('shade').addEventListener('change',pick);

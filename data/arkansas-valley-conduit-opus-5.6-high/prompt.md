@@ -3,8 +3,8 @@
 - **Model:** claude-opus-5-6
 - **Effort:** high
 - **Session(s):** 35887c94-1acb-4faf-9ade-7708823bc97c
-- **Tokens:** input 270, output 217118, cache read 31695244, cache write 1204282
-- **Cost (tokscale estimate):** $18.24
+- **Tokens:** input 332, output 257773, cache read 39301436, cache write 1445727
+- **Cost (tokscale estimate):** $22.51
 
 ## You
 
@@ -597,3 +597,107 @@ National map is fine: worst edge is off by 0.02 units, invisible. Now a look.
 ![screenshot 101](prompt-assets/101.webp)
 
 Borders line up now: Colorado, Kansas and Oklahoma each show one line.
+
+Artifact update refused: that tool can only attach files from folders this session has been given, and `ai-experiments` isn't one. Asking you for access the normal way.
+
+Fixed: district and state borders now line up. The [artifact](https://claude.ai/artifact/RgGeZHScNyQzDTKeinsTtS) has the fix; the live site doesn't yet.
+
+**Cause:** an east-west border should curve slightly on this projection. Colorado's state outline only had points at its corners, so its northern border drew as a straight line. District outlines had extra points along the same border, so they followed the curve more closely, and the two drifted apart.
+
+**Fix:** long edges now get extra points every quarter degree before they're drawn, so every outline follows the same curve.
+
+| State | Largest gap before | After |
+|---|---|---|
+| Oklahoma | 4.9 px | 1.4 px |
+| Kansas | 3.6 px | 0.3 px |
+| Colorado | 3.4 px | 0.7 px |
+| Arkansas | 1.5 px | 1.0 px |
+
+What's left in Oklahoma and Arkansas is mostly along winding river borders, where the two outlines were simplified separately. I couldn't see it at normal size.
+
+The close-up's county, district and precinct lines get the same fix. The national House vote map didn't need it.
+
+I also refreshed the card image and prompt history (now 14 turns).
+
+Want me to commit this fix to `master` in `ai-experiments` and push it, so the live site updates?
+
+## You
+
+Push it
+
+## Claude
+
+Deploy passed, but my match check never succeeded. Looking at what the site serves.
+
+Border fix is live: [Arkansas Valley Conduit](https://danwatt.github.io/ai-experiments/data/arkansas-valley-conduit-opus-5.6-high/). [Deploy](https://github.com/danwatt/ai-experiments/actions/runs/53030193651) passed, and the map script on the site matches the fixed one. If you still see the old borders, hard refresh; your browser may have the old script saved.
+
+- **Commit:** `13ab160` on `master`, with the fix, refreshed card image, prompt history and turn count.
+- **Still uncommitted, untouched:** Blackdamp and its card, `wildflower-bg.js`, `.claude/launch.json`, the palette proposals page and the osm-world tool.
+
+## You
+
+OK, so the president gave his reasoning for cancer for vetoing this bill as not wanting to use federal funds to pay for local projects. Are there other projects like this that have taken place during the current Trump administration where local projects are largely being funded by federal dollars
+
+## Claude
+
+Strong leads, especially a Montana pipeline bill the president signed. Reading the sources themselves.
+
+First, cleanup: scratch folder never got made, so my downloads landed in your `not-shared-experiments` folder. Moving only those files out.
+
+Found the key one: the president's own 2025 law bars repayment outright. 3 more checks: New Mexico award, the same-day water bill, and a mention of $90 million for the conduit itself.
+
+Yes, several, and some got better terms than the conduit. The clearest comes from the president's own 2025 tax and spending law.
+
+One nuance: the veto objects to shifting *more* cost to taxpayers, not to all federal money for local projects. By law, the conduit is already 65% federally funded, and locals repay 35%. The [vetoed bill](https://www.whitehouse.gov/wp-content/uploads/2026/12/2026_S.296Veto.pdf) would have removed interest on that 35% and allowed 100 years to repay.
+
+**Closest comparisons**
+- **2025 tax and spending law:** gave the Bureau of Reclamation $1 billion for water projects. [Section 50501](https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.htm) says none of it is "reimbursable or subject to matching or cost-sharing requirements." So locals owe nothing back on that money. [Interior's list](https://www.doi.gov/pressreleases/interior-announces-889-million-investment-western-water-infrastructure-through) includes:
+  - $100 million for a North Dakota municipal and rural water supply project, the most conduit-like
+  - $100 million to replace a canal in Utah County
+  - $435 million for 2 California canals
+- **Northeast Montana rural water:** the president [signed a 2-year extension](https://www.daines.senate.gov/2026/09/28/daines-downing-bill-protecting-rural-water-infrastructure-signed-by-president-trump-officially-law/) in September 2026. [By law](https://www.congress.gov/106/statute/STATUTE-114/STATUTE-114-Pg1451.pdf), the federal share is 100% on the Fort Peck Reservation and up to 76% in the towns around it.
+- **Eastern New Mexico pipeline:** [awarded $77 million](https://www.koat.com/article/federal-funding-rural-water-systems-eastern-new-mexico/71279465) in May 2026. [Federal share](https://www.congress.gov/111/plaws/publ11/PLAW-111publ11.htm) can reach 75%.
+- **Oklahoma water and sewer work:** a law [reportedly signed the same day](https://935thepatriot.iheart.com/content/2026-12-31-trump-signs-off-on-millions-in-oklahoma-water-projects/) as the conduit veto authorizes $45 million in Chickasaw Nation territory. Congress still has to provide the money.
+
+**In the administration's favor**
+- Those projects' terms were set by Congress. The conduit bill would have loosened an existing repayment deal for a second time, after the 2009 cut from 100% to 35%.
+- The canals are existing federal facilities, and tribal projects carry separate federal obligations.
+- He also vetoed a [Florida flood-protection bill](https://pueblostarjournal.org/news/2026/12/30/arkansas-valley-conduit-senate-trump-veto-house-vote/) a year ago on cost grounds.
+
+**My read:** "local projects shouldn't get federal money" doesn't describe what this administration has done. "Don't loosen a repayment deal" holds up better, but the 2025 law waived repayment entirely for other projects. [Colorado leaders call the vetoes retaliation](https://coloradosun.com/2026/12/30/arkansas-valley-conduit-second-veto-trump/) against the state. The veto message doesn't mention that, and I found no proof either way.
+
+I only looked closely at water projects, so this isn't a full list.
+
+## You
+
+Lets add a section for the 2025 tax and spending law, with a map of where these other projects are.
+
+## Claude
+
+Confirmed: 244 local projects, up to $4.1 billion, in a law signed the same day as the veto. Drawing the map and writing the section now.
+
+![screenshot 102](prompt-assets/102.webp)
+
+![screenshot 103](prompt-assets/103.webp)
+
+![screenshot 104](prompt-assets/104.webp)
+
+![screenshot 105](prompt-assets/105.webp)
+
+![screenshot 106](prompt-assets/106.webp)
+
+Map reads well in all 3 views. Las Vegas and San Francisco labels hit project names; fixing those, then checking the rest of the section.
+
+![screenshot 107](prompt-assets/107.webp)
+
+![screenshot 108](prompt-assets/108.webp)
+
+![screenshot 109](prompt-assets/109.webp)
+
+Wide and phone fine, tablet width crowded. Using the short labels there too, then finishing up.
+
+![screenshot 110](prompt-assets/110.webp)
+
+![screenshot 111](prompt-assets/111.webp)
+
+Clean at every width. Prompt history and artifact now.

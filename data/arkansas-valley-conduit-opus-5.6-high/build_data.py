@@ -328,7 +328,35 @@ def override_data():
     return [out, [rings(polygons(shapely.union_all(g).buffer(0.05).buffer(-0.05))) for g in by_state.values()]]
 
 
+# ---------- Figure 4: other federally funded water projects ----------
+
+# Key, latitude, longitude, millions of dollars from the 2025 law (0: not from that law). Coordinates are from OpenStreetMap;
+# canals are marked at the stretch being repaired, or near the middle where the announcement does not say.
+PROJECTS = [
+    ("dmc", 37.50, -121.28, 235), ("fkc", 36.00, -119.10, 200), ("slc", 36.50, -120.40, 50), ("shasta", 40.718, -122.419, 40), ("tcc", 40.15, -122.20, 15),
+    ("endaws", 47.505, -100.472, 100), ("garrison", 47.62, -101.26, 8), ("utah", 40.029, -111.713, 100), ("wyo", 42.10, -104.45, 100),
+    ("idaho", 46.38, -116.976, 30), ("sd", 44.734, -103.675, 11),
+    ("mt", 48.109, -105.197, 0), ("nm", 34.405, -103.205, 0), ("ok", 35.0, -97.65, 0),
+]
+WEST_CITIES = [("Seattle", 47.606, -122.332), ("Portland", 45.515, -122.678), ("San Francisco", 37.775, -122.419), ("Los Angeles", 34.052, -118.244), ("Las Vegas", 36.170, -115.140),
+               ("Phoenix", 33.448, -112.074), ("Salt Lake City", 40.761, -111.891), ("Boise", 43.615, -116.202), ("Billings", 45.783, -108.501), ("Denver", 39.739, -104.990),
+               ("Albuquerque", 35.084, -106.650), ("Fargo", 46.877, -96.790), ("Omaha", 41.257, -95.935), ("Oklahoma City", 35.468, -97.516), ("Dallas", 32.777, -96.797)]
+
+
+def project_data(trunk):
+    """In the same map units as Figure 3, whose state lines this map reuses."""
+    west = box(-125, 30, -91, 49.5)
+    lines = [LineString(p) for r, parts in shapefile(SRC / "roads-world.zip")
+             if r["level"] == "Interstate" and r["sov_a3"] == "USA" for p in parts if len(p) > 1]
+    roads = single_lines([l.intersection(west) for l in lines if l.intersects(west)], 0.05, 0.03, 3)
+    at = lambda la, lo: [round(v, 1) for v in LOWER_48(lo, la)]
+    print("projects from the 2025 law:", sum(p[3] > 0 for p in PROJECTS), "totaling", sum(p[3] for p in PROJECTS), "million; roads:", len(roads))
+    return {"roads": [packed([LOWER_48(*c) for c in l], 10) for l in roads], "at": {k: [*at(la, lo), m] for k, la, lo, m in PROJECTS},
+            "cities": [[n, *at(la, lo)] for n, la, lo in WEST_CITIES], "trunk": packed([LOWER_48(*c) for c in trunk], 10)}
+
+
 data = {"map": map_data(), "roads": road_data(), "land": land_data(), "votes": vote_data(), "override": override_data()}
+data["projects"] = project_data(data["map"]["avc"]["trunk"])
 pack = lambda v: json.dumps(v, separators=(",", ":"), ensure_ascii=False)
 (HERE / "data.js").write_text("// Written by build_data.py. See README.md.\nconst AVC={\n" + ",\n".join(f"{k}:{pack(v)}" for k, v in data.items()) + "\n};\n")
 print(f"\nwrote data.js, {(HERE / 'data.js').stat().st_size:,} bytes")
