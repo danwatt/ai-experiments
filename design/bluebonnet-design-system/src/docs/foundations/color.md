@@ -71,9 +71,9 @@ Body text is `ink`. Captions, hints and sources are `ink-muted`. Both hold at le
 ## Brand and accents
 
 - `brand` is the only color for primary actions, links, the selected tab and the focus ring. Use `brand-deep` for the hover and pressed look, `brand-soft` behind selected rows.
-- `brand-fill` is the brand as a fill: the primary button, a checked box, and the picked chip, segment or page. It is the same color as `brand` except in Barton Springs' light theme, where the fill is a bright green and `brand` is a darker one that can be read as text. Pair it with `on-brand-fill`, and use `brand-fill-deep` for its hover.
+- `brand-fill` is the brand as a fill: the primary button, a checked box, and the picked chip, segment or page. It is the same color as `brand` except in the light themes of Barton Springs, Aspen and Columbine, where the fill is a bright green, gold or periwinkle and `brand` is a darker color that can be read as text. Pair it with `on-brand-fill`, and use `brand-fill-deep` for its hover.
 - `accent` is one highlighted action or marker per screen. It never means an error.
-- `accent-fill` is the accent as a fill: the accent button and the short bar above a kicker. It is the same color as `accent` except in Big Sky, where the fill is yellow and `accent` is navy (gold in the dark theme) so it can be read as text. Pair it with `on-accent-fill`.
+- `accent-fill` is the accent as a fill: the accent button and the short bar above a kicker. It is the same color as `accent` except in Big Sky, where the fill is yellow and `accent` is navy (gold in the dark theme) so it can be read as text, and in Centennial, where the fill is the flag's red and `accent` is a darker or paler one. Pair it with `on-accent-fill`.
 - `highlight` is a fill with `on-highlight` text, never a text color.
 - Text on a fill uses that fill's own `on-` token. In the dark theme the fills get lighter and the text on them turns dark, so white is not always right.
 

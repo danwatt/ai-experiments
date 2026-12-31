@@ -1,7 +1,7 @@
 ---
 title: Palettes
-summary: Twenty-two sets of colors for the same components. Each has light and dark, chart colors, ramps and map colors.
-keywords: theme, data-palette, crude, grid, docket, newsprint, blueprint, chisos, pecan, marfa, ballot, capitol, homecoming, piney woods, marquee, harvest, prairie, big sky, beautyberry, fiesta, barton springs, primrose, print, colorblind, colors
+summary: Twenty-five sets of colors for the same components. Each has light and dark, chart colors, ramps and map colors.
+keywords: theme, data-palette, crude, grid, docket, newsprint, blueprint, chisos, pecan, marfa, ballot, capitol, homecoming, piney woods, marquee, harvest, prairie, big sky, beautyberry, fiesta, barton springs, primrose, aspen, columbine, centennial, colorado, print, colorblind, colors
 related: foundations/color, charts/choosing-colors, get-started/editor-themes, get-started/contributing
 ---
 
@@ -55,6 +55,9 @@ Pick by subject. If nothing fits, stay with Bluebonnet.
 | Gardens, native plants, health, libraries | Beautyberry |
 | Food, festivals, San Antonio | Fiesta |
 | Family history, faith, memoir | Primrose |
+| Colorado: water, land, mountains, and maps with party colors | Aspen |
+| Colorado: wildflowers, trails, mountain towns | Columbine |
+| Colorado: state government and history, but not elections | Centennial |
 | Weather, travel, flying | Big Sky |
 | How something works, diagrams | Blueprint |
 | Maps and 3D, dark first | Marfa |

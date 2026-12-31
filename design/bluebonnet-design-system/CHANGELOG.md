@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.47 · Three palettes for Colorado · Dec 31, 2026
+
+- New palette: Aspen, aspen gold with a blue-spruce accent, for Colorado, mountains, rivers and public land. The gold and spruce stay clear of the party colors, so it works on maps that show both. The gold is under 2 to 1 on the page and on map land in the light theme, so give a thin gold line a dark outline.
+- New palette: Columbine, pale periwinkle with an alpine-paintbrush rose accent, for wildflowers, trails and mountain towns. The periwinkle is under 3 to 1 on the page in the light theme, so use it for bars and areas and not for thin lines.
+- New palette: Centennial, the Colorado flag's navy and red, for state government and history. Both colors read as party colors, so keep it off election and district maps.
+- Editor themes: 50 in all, IntelliJ plugin 1.2.9, VS Code extension 1.2.7.
+
 ## 1.2.46 · Sparklines take their color · Dec 29, 2026
 
 - `.bb-spark`: the line now takes the text color of what it sits in, as documented. It was always `chart-1`, so a `focus` stat, a highlighted row and a `color` on the parent had no effect. A sparkline with no color set around it is now the color of the text; set `color: var(--chart-1)` on its parent for the old look.
