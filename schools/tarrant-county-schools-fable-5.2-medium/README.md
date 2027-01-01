@@ -2,7 +2,7 @@
 
 One page for the 16 independent school districts in Tarrant County, Texas, FY2011–FY2025, with school-meal claims through 2025-26. It merges three earlier pages and extends the school-level data from four districts to all 16.
 
-`index.html` holds all the data (about 1.4 MB). It is styled with the [Bluebonnet design system](../../design/bluebonnet-design-system/), linked from `../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css`, so serve it from the repo root rather than from this folder. The map loads [Leaflet](https://leafletjs.com/) from cdnjs and base-map tiles from Esri, and the fonts come from Google Fonts. Offline, the map is missing and the text falls back to system fonts; the charts still work.
+`index.html` holds all the data (about 1.4 MB). It is styled with the [Bluebonnet design system](https://danwatt.github.io/bluebonnet-design-system/), linked from `../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css`, so serve it from the repo root rather than from this folder. The map loads [Leaflet](https://leafletjs.com/) from cdnjs and base-map tiles from Esri, and the fonts come from Google Fonts. Offline, the map is missing and the text falls back to system fonts; the charts still work.
 
 ## Three views, one state
 

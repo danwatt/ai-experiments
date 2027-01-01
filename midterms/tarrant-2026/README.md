@@ -1,7 +1,7 @@
 # Tarrant County 2026 — Election Intelligence Dashboard
 
 One HTML page of election analysis with 707 real precinct boundaries already embedded.
-It uses the Bluebonnet 1.2 design system (`../../design/bluebonnet-design-system/`) with the
+It uses the Bluebonnet 1.2 design system (`../../design/bluebonnet-design-system/dist/1.2/`) with the
 `ballot` palette, linked by relative path; everything else is in `index.html`.
 Precinct data, analysis and the Highways basemap work offline; the OpenStreetMap basemap uses online tiles.
 

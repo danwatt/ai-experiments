@@ -10,7 +10,7 @@ Give it a race route (KML, KMZ, GPX or GeoJSON) and a few facts, and it writes o
 - a Directions row on every lot and park, with icon buttons for Google Maps, Apple Maps and Waze (icons from Simple Icons, CC0): lots go to a mapped car entrance when OSM has one, parks to the spot nearest the course;
 - a switch between distances when the race has several (5K, half, marathon…).
 
-Everything except the course comes from OpenStreetMap, pulled for a corridor around the course (half a mile, or 1 km). The page inlines its data, its own styles and script. It links [Bluebonnet](../../design/bluebonnet-design-system/)'s versioned stylesheet (`dist/1.2/bluebonnet.css`) by relative path, so Bluebonnet fixes reach it without a rebuild; set `bluebonnet_css: inline` in the config for a page that has to stand alone outside this repo. MapLibre and the OpenFreeMap base map load from the web. Example: [Irving Frost Marathon](../../data/irving-frost-marathon/).
+Everything except the course comes from OpenStreetMap, pulled for a corridor around the course (half a mile, or 1 km). The page inlines its data, its own styles and script. It links [Bluebonnet](https://danwatt.github.io/bluebonnet-design-system/)'s versioned stylesheet (`dist/1.2/bluebonnet.css`) by relative path, so Bluebonnet fixes reach it without a rebuild; set `bluebonnet_css: inline` in the config for a page that has to stand alone outside this repo. MapLibre and the OpenFreeMap base map load from the web. Example: [Irving Frost Marathon](../../data/irving-frost-marathon/).
 
 ## Use
 

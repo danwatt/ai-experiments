@@ -1,6 +1,6 @@
 # Texas interconnection queue: building the data
 
-The page loads one generated file, `data.js`, built from official sources by scripts in this folder, in Docker. The county map is Bluebonnet's Texas base map (`design/bluebonnet-design-system/dist/1.2/maps/texas.js`, built by that folder's `maps/` scripts).
+The page loads one generated file, `data.js`, built from official sources by scripts in this folder, in Docker. The county map is Bluebonnet's Texas base map (`design/bluebonnet-design-system/dist/1.2/maps/texas.js`, built by the `maps/` scripts in [Bluebonnet's repo](https://github.com/danwatt/bluebonnet-design-system)).
 
 ```sh
 docker compose run --rm build                        # download what's missing into raw/, then rebuild

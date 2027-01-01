@@ -1,6 +1,6 @@
 # Texas public hospitals: building the data
 
-Everything on the page comes from `data.js`, which is built from official sources. The county map is Bluebonnet's shared Texas base map (`design/bluebonnet-design-system/dist/1.2/maps/texas.js`, built by that folder's `maps/` scripts from Census county outlines and Natural Earth roads, cities and water); `build_data.py` takes county FIPS codes from it.
+Everything on the page comes from `data.js`, which is built from official sources. The county map is Bluebonnet's shared Texas base map (`design/bluebonnet-design-system/dist/1.2/maps/texas.js`, built by the `maps/` scripts in [Bluebonnet's repo](https://github.com/danwatt/bluebonnet-design-system) from Census county outlines and Natural Earth roads, cities and water); `build_data.py` takes county FIPS codes from it.
 
 ```sh
 docker compose run --rm build                       # download what is missing into .sources/, then rebuild

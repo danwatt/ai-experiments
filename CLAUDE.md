@@ -16,7 +16,9 @@ Each demo is a standalone directory, grouped by its landing-page section (the `s
 | Design systems | `design/` |
 | Video & vision | `vision/` |
 
-Demos sit two levels below the root (three for hex 2048), so links back to the landing page are `../../` and Bluebonnet is `../../design/bluebonnet-design-system/`. A new section gets a new top-level directory.
+Demos sit two levels below the root (three for hex 2048), so links back to the landing page are `../../` and Bluebonnet is `../../design/bluebonnet-design-system/dist/1.2/`. A new section gets a new top-level directory.
+
+Bluebonnet has its own repo, [danwatt/bluebonnet-design-system](https://github.com/danwatt/bluebonnet-design-system) (checked out at `~/git/personal/bluebonnet-design-system`; docs at https://danwatt.github.io/bluebonnet-design-system/). `design/bluebonnet-design-system/dist/` here is a copy of its `dist/`: never edit it. Change Bluebonnet in its repo, try it here with `scripts/sync-bluebonnet.sh ~/git/personal/bluebonnet-design-system`, and after it is pushed run `scripts/sync-bluebonnet.sh` and commit the copy. When a demo starts using a new part, run `python3 docs.py --demos ~/git/ai-experiments` there.
 
 `index.html` at the repo root is the landing page; its cards come from the hand-maintained list in `demos.js`. Add an entry there for every new demo (with a `["prompt", "<dir>/prompt.html"]` link when it has a `prompt.md`, and `model`/`effort` when known). New sections go in `SECTIONS` in the same file. The Pages build (`.github/workflows/pages.yml`) copies the repo and renders `prompt.md`/`README.md` to `.html` via `scripts/render-md.sh`, then `scripts/goatcounter.sh` adds the GoatCounter tag to every `.html` page. Don't add GoatCounter to demos by hand.
 
@@ -48,11 +50,11 @@ scripts/prompt-md.sh <demo-dir>
 
 ## Look and feel
 
-- Texas and civic data demos use Bluebonnet (`design/bluebonnet-design-system/`) unless isolation applies. New charts use TanStack Charts with the Bluebonnet chart tokens.
+- Texas and civic data demos use Bluebonnet (`design/bluebonnet-design-system/dist/1.2/`) unless isolation applies. New charts use TanStack Charts with the Bluebonnet chart tokens.
 - Avoid the generic generated-site look: no marketing hero or tagline, no buzzwords, no default sage/green palette. Put the main chart or interaction first.
 - Maps always get a simple base layer (roads, cities).
 - Check phone widths. Kid apps target a phone and an iPad mini; keep controls (keypads) fixed in place across states.
-- Look for opportunities to add to the Bluebonnet design system. If a page introduces a new component that might be sharable, prompt the user. Err on the side of not adding custom CSS or components to a page
+- Look for opportunities to add to the Bluebonnet design system (in its own repo). If a page introduces a new component that might be sharable, prompt the user. Err on the side of not adding custom CSS or components to a page
 if it may be beneficial to add to the design system.
 
 ## Data demos

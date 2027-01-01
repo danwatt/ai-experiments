@@ -45,7 +45,7 @@ Everything downloaded is cached in `.cache/`; use `--refresh` to re-download.
 - `report.html`: a single-file report with the timeline, amendments, each
   record vote, a member-by-vote matrix, party defections, voting blocs, bill
   text and journal excerpts.
-  It can be opened or sent from anywhere: the [Bluebonnet](../../design/bluebonnet-design-system/)
+  It can be opened or sent from anywhere: the [Bluebonnet](https://danwatt.github.io/bluebonnet-design-system/)
   styles (Capitol palette) are copied in from this repo. Only the fonts come from the web (Google
   Fonts), and the page falls back to system fonts offline. Demo pages link the repo's copy instead.
 - `timeline.md`: the same sequence of events as plain Markdown.

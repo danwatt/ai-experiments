@@ -2,7 +2,7 @@
 """Embed Bluebonnet's Tarrant County highways, lakes, rivers and cities in the dashboard HTML.
 
 Reads design/bluebonnet-design-system/dist/<version>/maps/tarrant.js (US Census TIGER/Line, built by
-maps/build_tarrant.py there). That file holds Albers page pixels; this turns them back into longitude
+maps/build_tarrant.py in danwatt/bluebonnet-design-system). That file holds Albers page pixels; this turns them back into longitude
 and latitude so the page can draw them in the Web Mercator it shares with the precincts and the tiles.
 Embedded rather than linked, so the Highways basemap also works from disk and in saved offline copies.
 Run it again after the Bluebonnet map changes.

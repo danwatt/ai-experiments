@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found · AI experiments</title>
+<meta name="robots" content="noindex">
+<script>
+  // Bluebonnet's documentation moved to its own site. GitHub Pages serves this page for any missing address, so the
+  // old ones are sent to the same page there. Files in dist/ are still here; a missing one is a real 404.
+  const old = location.pathname.match(/^\/ai-experiments\/design\/bluebonnet-design-system(?:\/(?!dist\/)(.*))?$/);
+  if (old) location.replace("https://danwatt.github.io/bluebonnet-design-system/" + (old[1] || "") + location.search + location.hash);
+</script>
+<link rel="stylesheet" href="/ai-experiments/design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
+</head>
+<body>
+<main class="bb-report">
+<h1>Page not found</h1>
+<p>Nothing is at this address. <a href="/ai-experiments/">See all experiments</a>, or the <a href="https://danwatt.github.io/bluebonnet-design-system/">Bluebonnet design system</a>.</p>
+</main>
+</body>
+</html>

@@ -5,18 +5,23 @@ Each district gets one of Bluebonnet's 16 series colors (chart-1 to chart-16), a
 touch pass Bluebonnet's neighbor checks in both themes. The four districts of the Fort Worth Area
 Schools page must also pass against each other, since that page shows them side by side as series and
 uses the same colors. The work is done by Bluebonnet's
-maps/area_colors.py; this script feeds it the district boundaries and DSLOT from index.html.
+maps/area_colors.py; this script feeds it the district boundaries and DSLOT from index.html. That file isn't in
+this repo: set BLUEBONNET_DIR to a checkout of github.com/danwatt/bluebonnet-design-system.
 
+  export BLUEBONNET_DIR=~/git/personal/bluebonnet-design-system
   python3 build/district_colors.py            # check DSLOT in index.html
   python3 build/district_colors.py --search   # search for a new one (Fort Worth ISD keeps chart-1)
 
 Standard library only. --search prints a DSLOT line to paste into index.html.
 """
-import itertools, json, re, sys
+import itertools, json, os, re, sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parents[2] / "design" / "bluebonnet-design-system" / "maps"))
+MAPS = Path(os.environ.get("BLUEBONNET_DIR", "")).expanduser() / "maps"
+if not (MAPS / "area_colors.py").exists():
+    sys.exit("Set BLUEBONNET_DIR to a checkout of github.com/danwatt/bluebonnet-design-system")
+sys.path.insert(0, str(MAPS))
 import area_colors as ac  # noqa: E402
 
 html = (HERE.parent / "index.html").read_text()

@@ -1,6 +1,6 @@
 # Texas temperature since 1895: building the data
 
-The page loads `data.js` and, when a county is picked, `counties/<fips>.json` (its monthly values). When a single month is picked it also loads `county-months.json`, the map's 10-year means for each calendar month (about 240 KB, kept out of `data.js`). All are built from official sources by scripts in this folder, in Docker. The maps draw Bluebonnet's Texas base map (`design/bluebonnet-design-system/dist/1.2/maps/texas.js`, built by that folder's `maps/` scripts); stations are placed with its projection constants.
+The page loads `data.js` and, when a county is picked, `counties/<fips>.json` (its monthly values). When a single month is picked it also loads `county-months.json`, the map's 10-year means for each calendar month (about 240 KB, kept out of `data.js`). All are built from official sources by scripts in this folder, in Docker. The maps draw Bluebonnet's Texas base map (`design/bluebonnet-design-system/dist/1.2/maps/texas.js`, built by the `maps/` scripts in [Bluebonnet's repo](https://github.com/danwatt/bluebonnet-design-system)); stations are placed with its projection constants.
 
 ```sh
 docker compose run --rm build                        # download what's missing into raw/, then rebuild
