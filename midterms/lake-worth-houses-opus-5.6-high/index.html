@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en" data-palette="ballot">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The vote around Lake Worth, drawn on houses · 2026</title>
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/bluebonnet.css">
+<link rel="stylesheet" href="../../design/bluebonnet-design-system/dist/1.2/palettes/ballot.css">
+<style>
+  body { --home-gray: color-mix(in srgb, var(--ink-muted) 55%, var(--surface)); --park: color-mix(in srgb, var(--ink) 5%, var(--map-land)); }
+  /* three canvases on one stage: ground, homes (WebGL), names and lines */
+  .bb-stage > canvas { position: absolute; inset: 0; }
+  #ground, #homes { pointer-events: none; }
+  #top:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
+  #note { right: var(--space-3); width: fit-content; padding: 2px var(--space-2); background: color-mix(in srgb, var(--surface) 86%, transparent); color: var(--ink); }
+</style>
+</head>
+<body>
+<main class="bb-report">
+  <header class="bb-head bb-head--compact">
+    <p class="bb-head__kicker"><a href="../../">AI experiments</a> · 2026 general election · Tarrant County, Texas</p>
+    <h1 class="bb-head__title">The vote around Lake Worth, drawn on houses</h1>
+    <p class="bb-head__dek">Homes picked at random and colored to match their precinct's vote. A color says nothing about the people who live there.</p>
+  </header>
+
+  <div class="bb-controls bb-wide" role="group" aria-label="Map settings">
+    <div class="bb-control">
+      <label class="bb-control__label" for="race">Race</label>
+      <select class="bb-field__control" id="race"></select>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-base">Share of</span>
+      <div class="bb-seg" id="base" role="group" aria-labelledby="l-base">
+        <button type="button" data-value="all">Registered voters</button><button type="button" data-value="votes">Votes cast</button>
+      </div>
+    </div>
+    <div class="bb-control">
+      <span class="bb-control__label" id="l-deal">Random pick</span>
+      <button class="bb-btn bb-btn--secondary" id="deal" type="button" aria-describedby="note">Pick again</button>
+    </div>
+  </div>
+
+  <div class="bb-mapgrid bb-wide" style="--bb-mapgrid-side: 18rem">
+    <div>
+      <div class="bb-legend bb-legend--inline" id="legend" style="margin-bottom: var(--space-2)"></div>
+      <div class="bb-stage bb-stage--grab" id="stage">
+        <canvas id="ground" aria-hidden="true"></canvas>
+        <canvas id="homes" aria-hidden="true"></canvas>
+        <canvas id="top" tabindex="0" role="img" aria-label="Map of homes in 65 precincts around Lake Worth, colored at random to match each precinct's vote. Arrow keys move it, plus and minus zoom. The table below has the same numbers."></canvas>
+        <p class="bb-stage__loading" id="loading">Loading homes…</p>
+        <div class="bb-mapzoom__buttons" role="group" aria-label="Zoom">
+          <button type="button" class="bb-btn bb-btn--secondary bb-btn--icon bb-btn--sm" data-zoom="in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" class="bb-btn bb-btn--secondary bb-btn--icon bb-btn--sm" data-zoom="out" aria-label="Zoom out" title="Zoom out">−</button>
+          <button type="button" class="bb-btn bb-btn--secondary bb-btn--icon bb-btn--sm" data-zoom="all" aria-label="Show the whole area" title="Show the whole area">⤢</button>
+        </div>
+        <p class="bb-mapzoom__hint" id="wheelhint"></p>
+        <p class="bb-stage__hint" id="note">Colors are random within each precinct, not how a household voted.</p>
+      </div>
+      <p class="bb-chart__note" style="margin-top: var(--space-2)">Dashed line: 5 miles from the center of Lake Worth. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+    </div>
+    <div class="bb-mapgrid__side"><div id="panel" aria-live="polite"></div></div>
+  </div>
+
+  <h2>All 65 precincts</h2>
+  <p>Select a row to go to the precinct on the map.</p>
+  <div class="bb-table-wrap bb-table-wrap--scroll bb-wide" style="--bb-table-max-h: 28rem"><table class="bb-table" id="table"></table></div>
+
+  <aside class="bb-caveat">
+    <span class="bb-caveat__label">What this can't show</span>
+    Votes are secret and counted by precinct, so nobody can say which homes voted which way. The page shuffles each precinct's homes every time it loads. Press <b>Pick again</b> and a different set of houses turns red, blue and gray.
+    Any cluster you see inside one precinct is chance; only the differences between precincts are real.
+  </aside>
+
+  <section class="bb-methods">
+    <h2>How it's built</h2>
+    <p><b>Precincts.</b> Every 2026 Tarrant County precinct that touches a circle 5 miles around Lake Worth's city point on OpenStreetMap. Whole precincts are kept, so some reach past the circle. Votes include the few limited and federal-only ballots the county lists apart for each precinct.</p>
+    <p><b>Homes.</b> OpenStreetMap buildings tagged as houses, mobile homes, duplexes, rows and apartments. <span id="guessed"></span> A building tagged only “building” counts as a house if it has a house's footprint (55 to 600 m², or larger on land mapped as residential) and isn't on commercial, school, park or airfield land, beside a highway, or behind a bigger house. Shops, schools, sheds and garages are left out.</p>
+    <p><b>Shapes.</b> Outlines are simplified to rectangles or square-cornered shapes where that stays close to the original, so small details are missing and a house can sit up to half a meter off.</p>
+    <p><b>Apartments.</b> A building with several homes is cut into that many pieces, and each piece gets its own color. Few buildings list their number of homes, so most are estimated from the footprint: two floors unless mapped otherwise, one apartment per 85 m² of usable floor, one duplex or row home per 130 m².</p>
+    <p><b>Colors.</b> In each precinct, the number of red, blue and gray homes matches the split of the vote to the nearest home. With <b>Registered voters</b>, gray is everyone registered who didn't vote in the race or chose another candidate. With <b>Votes cast</b>, gray is other candidates only. Changing the race keeps the same shuffle, so only the homes needed to make the new totals change color.</p>
+    <p><b>Limits.</b> OpenStreetMap misses some new subdivisions; precinct 4832 has 3.2 registered voters per mapped home, twice the average, so many of its homes are probably missing. Homes don't all have the same number of voters, and empty homes are colored too.</p>
+    <p>Two scripts rebuild the data: <a href="scripts/fetch.py"><code>fetch.py</code></a> and <a href="scripts/build.py"><code>build.py</code></a>.</p>
+  </section>
+
+  <h2>Sources</h2>
+  <ol class="bb-sources">
+    <li>Tarrant County Elections, <a href="https://results.enr.clarityelections.com/TX/Tarrant/127297/387105/reports/detailxml.zip">November 3, 2026 results by precinct</a>, official canvass: votes, ballots cast and registered voters. <a href="https://www.tarrantcountytx.gov/en/elections/past-election-information/2026-archives/november-3--2026--joint-general-and-special-election-results.html">Results page</a>.</li>
+    <li>Texas Legislative Council, <a href="https://data.capitol.texas.gov/dataset/precincts">2026 primary precincts</a> (Precincts26P).</li>
+    <li>OpenStreetMap contributors, buildings, land use, roads and water, through the <a href="https://overpass-api.de/">Overpass API</a>, <span id="osmdate"></span>. Available under the <a href="https://opendatacommons.org/licenses/odbl/">Open Database License</a>.</li>
+  </ol>
+</main>
+
+<script type="module">
+import { clickableRows, cssVar, esc, floatingTip, fmt, kvHTML, loadJSON, onThemeChange, rng, segmented, table, tipHTML, urlState } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-report.js";
+import { mapPanel } from "../../design/bluebonnet-design-system/dist/1.2/bluebonnet-map.js";
+
+const $ = (id) => document.getElementById(id);
+const pct = (v, d = 1) => (v * 100).toFixed(d) + "%";
+const num = (v) => v.toLocaleString("en-US");
+const stage = $("stage"), ground = $("ground"), top = $("top");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+// ---------- data
+async function loadHomes() {
+  const r = await fetch("data/homes.bin.gz");
+  if (!r.ok) throw new Error(`homes.bin.gz: ${r.status}`);
+  let buf = await r.arrayBuffer();
+  const head = new Uint8Array(buf, 0, 2);
+  // some servers unpack .gz on the way
+  if (head[0] === 0x1f && head[1] === 0x8b) buf = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+  // the layout is described in write_homes(), scripts/build.py
+  const [, pieces, walls, moves, homes] = new Uint32Array(buf, 0, 5);
+  let at = 20;
+  const take = (T, n) => { const a = new T(buf, at, n); at += a.byteLength; return a; };
+  const place = () => {   // changes from piece to piece, in half metres, back to metres
+    const low = take(Uint8Array, pieces), high = take(Uint8Array, pieces), out = new Float32Array(pieces);
+    for (let i = 0, v = 0; i < pieces; i++) { v = (v + low[i] + high[i] * 256) << 16 >> 16; out[i] = v / 2; }
+    return out;
+  };
+  const x = place(), y = place(), corners = take(Uint8Array, pieces), start = take(Uint8Array, pieces);
+  const angle = take(Uint8Array, corners.reduce((n, c) => n + (c < 128), 0)), wall = take(Int8Array, walls), move = take(Int8Array, moves);
+  return { pieces, homes, x, y, corners, start, angle, wall, move };
+}
+
+/** Calls each(piece, corners, [x, y, x, y, ...]) with every outline in metres. The list is reused. */
+function outlines(h, each) {
+  const p = [];
+  for (let i = 0, a = 0, w = 0, m = 0; i < h.pieces; i++) {
+    const n = h.corners[i] & 127;
+    p.length = 0;
+    let x = 0, y = 0;
+    if (h.corners[i] > 127) {
+      p.push(h.x[i], h.y[i]);
+      for (let k = 1; k < n; k++) p.push(h.x[i] + (x += h.move[m++]) / 4, h.y[i] + (y += h.move[m++]) / 4);
+    } else {
+      p.push(0, 0);
+      for (let k = 1; k < n - 1; k++) { k % 2 ? y += h.wall[w++] / 4 : x += h.wall[w++] / 4; p.push(x, y); }
+      p.push(x, 0);
+      const t = h.angle[a++] * Math.PI / 256, c = Math.cos(t), s = Math.sin(t), mx = p[4] / 2, my = p[5] / 2;
+      for (let k = 0; k < 2 * n; k += 2) { const u = p[k] - mx, v = p[k + 1] - my; p[k] = h.x[i] + u * c - v * s; p[k + 1] = h.y[i] + u * s + v * c; }
+    }
+    each(i, n, p);
+  }
+}
+
+/** Ear clipping for one small outline: pushes triangles of base + index. */
+function triangulate(p, n, base, out) {
+  let area = 0;
+  for (let i = 0, j = n - 1; i < n; j = i++) area += p[2 * j] * p[2 * i + 1] - p[2 * i] * p[2 * j + 1];
+  const left = [];
+  for (let i = 0; i < n; i++) left.push(area > 0 ? i : n - 1 - i);
+  const cross = (a, b, c) => (p[2 * b] - p[2 * a]) * (p[2 * c + 1] - p[2 * a + 1]) - (p[2 * b + 1] - p[2 * a + 1]) * (p[2 * c] - p[2 * a]);
+  let guard = 0;
+  for (let i = 0; left.length > 3 && guard < left.length;) {
+    const m = left.length, a = left[(i + m - 1) % m], b = left[i % m], c = left[(i + 1) % m];
+    const ear = cross(a, b, c) >= 0 && !left.some((q) => q !== a && q !== b && q !== c && cross(a, b, q) > 0 && cross(b, c, q) > 0 && cross(c, a, q) > 0);
+    if (ear) { out.push(base + a, base + b, base + c); left.splice(i % m, 1); guard = 0; } else { i = (i + 1) % m; guard++; continue; }
+    i %= left.length;
+  }
+  for (let i = 1; i + 1 < left.length; i++) out.push(base + left[0], base + left[i], base + left[i + 1]);
+}
+
+const [map, raw] = await Promise.all([loadJSON("data/map.json"), loadHomes()]).catch((e) => {
+  $("loading").textContent = "The map data didn't load. Reload the page to try again.";
+  throw e;
+});
+const P = map.precincts, byId = new Map(P.map((p) => [p.id, p]));
+
+// homes as triangles: each corner knows its piece's middle and width, so small ones can be drawn larger
+const corners = raw.corners.reduce((n, c) => n + (c & 127), 0);
+const pos = new Float32Array(corners * 2), mid = new Float32Array(corners * 3), homeOf = new Uint32Array(corners), gap = new Uint8Array(corners);
+const tris = [];
+{
+  let v = 0, home = -1, shared = false;
+  outlines(raw, (i, n, ring) => {
+    if (raw.start[i]) { home++; shared = raw.start[i] === 2; }
+    let a = 0, sx = 0, sy = 0;
+    for (let k = 0, j = n - 1; k < n; j = k++) a += (ring[2 * j] - ring[0]) * (ring[2 * k + 1] - ring[1]) - (ring[2 * k] - ring[0]) * (ring[2 * j + 1] - ring[1]);
+    for (let k = 0; k < n; k++) { sx += ring[2 * k] / n; sy += ring[2 * k + 1] / n; }
+    const wide = Math.sqrt(Math.abs(a) / 2) || 1;
+    triangulate(ring, n, v, tris);
+    for (let k = 0; k < n; k++, v++) {
+      pos[2 * v] = ring[2 * k]; pos[2 * v + 1] = ring[2 * k + 1];
+      mid[3 * v] = sx; mid[3 * v + 1] = sy; mid[3 * v + 2] = wide;
+      homeOf[v] = home; gap[v] = shared;
+    }
+  });
+}
+for (const p of P) {
+  p.box = [1e9, 1e9, -1e9, -1e9];
+  p.path = new Path2D(); p.polys = [];
+  for (const r of p.rings) {
+    let x = 0, y = 0; const poly = [];
+    for (let i = 0; i < r.length; i += 2) {
+      x += r[i]; y += r[i + 1]; poly.push([x, y]);
+      i ? p.path.lineTo(x, -y) : p.path.moveTo(x, -y);
+      p.box = [Math.min(p.box[0], x), Math.min(p.box[1], y), Math.max(p.box[2], x), Math.max(p.box[3], y)];
+    }
+    p.path.closePath(); p.polys.push(poly);
+  }
+}
+const whole = P.reduce((b, p) => [Math.min(b[0], p.box[0]), Math.min(b[1], p.box[1]), Math.max(b[2], p.box[2]), Math.max(b[3], p.box[3])], [1e9, 1e9, -1e9, -1e9]);
+
+// ---------- who gets which color
+const url = urlState({ race: "gov", base: "all", precinct: null });
+const S = url.state;
+if (!map.races.some((r) => r.key === S.race)) S.race = "gov";
+if (!["all", "votes"].includes(S.base)) S.base = "all";
+if (!byId.has(S.precinct)) S.precinct = null;
+
+const rank = new Uint32Array(raw.homes);     // each home's place in its precinct's shuffled line
+const from = new Uint8Array(corners), to = new Uint8Array(corners), side = new Uint8Array(raw.homes);
+
+function shuffle() {
+  const random = rng(crypto.getRandomValues(new Uint32Array(1))[0]);
+  for (const p of P) {
+    for (let i = 0; i < p.homes; i++) rank[p.first + i] = i;
+    for (let i = p.homes - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1)), a = p.first + i, b = p.first + j;
+      [rank[a], rank[b]] = [rank[b], rank[a]];
+    }
+  }
+}
+/** Republican, Democratic and gray counts for a precinct, or for all of them. */
+function tally(p) {
+  if (!p) return P.map(tally).reduce((a, t) => ({ r: a.r + t.r, d: a.d + t.d, other: a.other + t.other, none: a.none + t.none, of: a.of + t.of }));
+  const [r, d, o] = p.votes[S.race] ?? [0, 0, 0], none = S.base === "all" ? Math.max(0, p.registered - r - d - o) : 0;
+  return { r, d, other: o, none, of: r + d + o + none };
+}
+/** Split n homes r : d : rest, by largest remainder. */
+function quota(n, t) {
+  const want = [t.r, t.d, t.other + t.none].map((v) => (t.of ? v / t.of : 0) * n), got = want.map(Math.floor);
+  let short = n - got[0] - got[1] - got[2];
+  for (const i of [0, 1, 2].sort((a, b) => (want[b] - got[b]) - (want[a] - got[a]))) if (short-- > 0) got[i]++;
+  return got;
+}
+function color() {
+  for (const p of P) {
+    const [r, d] = p.split = quota(p.homes, tally(p));
+    for (let i = p.first; i < p.first + p.homes; i++) side[i] = rank[i] < r ? 0 : rank[i] >= p.homes - d ? 1 : 2;
+  }
+  from.set(to);
+  for (let v = 0; v < corners; v++) to[v] = side[homeOf[v]];
+}
+
+// ---------- the view: middle of the stage in metres, and pixels per metre
+const view = { x: 0, y: 0, s: .05 };
+let W = 0, H = 0, dpr = 1, queued = false, blend = 1, blendFrom = 0, flight = null;
+const MAX = 6;
+const fit = (b, pad = 24) => ({ x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, s: Math.min((W - 2 * pad) / (b[2] - b[0]), (H - 2 * pad) / (b[3] - b[1])) });
+const least = () => fit(whole).s * .8;
+function clampView() {
+  view.s = Math.min(MAX, Math.max(least(), view.s));
+  view.x = Math.min(whole[2], Math.max(whole[0], view.x));
+  view.y = Math.min(whole[3], Math.max(whole[1], view.y));
+}
+const sx = (x) => W / 2 + (x - view.x) * view.s, sy = (y) => H / 2 - (y - view.y) * view.s;
+const mx = (px) => view.x + (px - W / 2) / view.s, my = (py) => view.y - (py - H / 2) / view.s;
+function draw() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+
+// ---------- ground
+const shape = (rings, close = true) => {
+  const path = new Path2D();
+  for (const r of rings) {
+    let x = 0, y = 0;
+    for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; i ? path.lineTo(x, -y) : path.moveTo(x, -y); }
+    if (close) path.closePath();
+  }
+  return path;
+};
+const G = {
+  water: shape(map.water), parks: shape(map.parks), rivers: shape(map.rivers, false), runways: shape(map.runways, false),
+  roads: map.roads.map((list) => shape(list.flatMap((r) => r.slice(1)), false)), outside: new Path2D(), lines: new Path2D(), circle: new Path2D(),
+};
+G.outside.rect(-4e4, -4e4, 8e4, 8e4);
+for (const p of P) { G.outside.addPath(p.path); G.lines.addPath(p.path); }
+G.circle.arc(0, 0, map.radius, 0, 2 * Math.PI);
+
+// road names: the middle stretch of every long enough piece, major roads first
+const roadNames = [];
+map.roads.forEach((list, level) => level < 4 && list.forEach(([name, ...lines]) => {
+  if (!name || /Express|TEXpress/.test(name)) return;
+  for (const l of lines) {
+    let x = 0, y = 0, total = 0; const pts = [];
+    for (let i = 0; i < l.length; i += 2) { x += l[i]; y += l[i + 1]; if (i) total += Math.hypot(l[i], l[i + 1]); pts.push([x, y]); }
+    if (total < 250) continue;
+    for (let k = 1, n = Math.max(1, Math.round(total / 2500)); k <= n; k++) {
+      let go = total * (k - .5) / n, i = 1;
+      for (; i < pts.length - 1; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (d >= go) break; go -= d; }
+      const [a, b] = [pts[i - 1], pts[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = Math.min(1, go / d);
+      let turn = -Math.atan2(b[1] - a[1], b[0] - a[0]);
+      if (turn > Math.PI / 2) turn -= Math.PI; else if (turn < -Math.PI / 2) turn += Math.PI;
+      roadNames.push({ name, level, total, turn, x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t, shield: /^(I|US|TX|FM|Spur|Loop) \d/.test(name) });
+    }
+  }
+}));
+roadNames.sort((a, b) => a.level - b.level || b.total - a.total);
+
+const g2 = ground.getContext("2d", { alpha: false }), t2 = top.getContext("2d");
+let C;
+function readColors() {
+  C = Object.fromEntries(Object.entries({
+    land: "--map-land", water: "--map-water", road: "--map-road", edge: "--map-boundary", label: "--map-label", surface: "--surface", ink: "--ink", muted: "--ink-muted",
+    park: "--park", rep: "--party-rep", dem: "--party-dem", none: "--home-gray", font: "--font-ui",
+  }).map(([k, v]) => [k, cssVar(v, document.body)]));
+}
+function world(c) { c.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * (W / 2 - view.x * view.s), dpr * (H / 2 + view.y * view.s)); c.lineJoin = c.lineCap = "round"; }
+
+function drawGround() {
+  const c = g2, px = 1 / view.s;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = C.land; c.fillRect(0, 0, ground.width, ground.height);
+  world(c);
+  c.fillStyle = C.park; c.fill(G.parks, "evenodd");
+  c.strokeStyle = C.water; c.lineWidth = Math.max(1.5 * px, 12); c.stroke(G.rivers);
+  c.fillStyle = C.water; c.fill(G.water, "evenodd");
+  c.strokeStyle = C.edge; c.globalAlpha = .6; c.lineCap = "butt"; c.lineWidth = Math.max(2 * px, 50); c.stroke(G.runways); c.globalAlpha = 1; c.lineCap = "round";
+  const wide = [26, 20, 16, 11, 7], thin = [2.6, 1.9, 1.4, 1, .6];
+  for (let i = 4; i >= 0; i--) {
+    if (i === 4 && view.s < .07) continue;
+    const w = Math.max(thin[i] * px, wide[i]);
+    if (i < 2) { c.strokeStyle = C.edge; c.lineWidth = w + 1.4 * px; c.stroke(G.roads[i]); }
+    c.strokeStyle = C.road; c.lineWidth = w; c.stroke(G.roads[i]);
+  }
+  c.fillStyle = C.surface; c.globalAlpha = .62; c.fill(G.outside, "evenodd"); c.globalAlpha = 1;
+}
+
+// ---------- homes
+const gl = $("homes").getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true });
+let homes = null;
+function startGL() {
+  const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, make(gl.VERTEX_SHADER, `#version 300 es
+    layout(location=0) in vec2 pos; layout(location=1) in vec3 mid; layout(location=2) in uint was; layout(location=3) in uint now; layout(location=4) in float shared;
+    uniform vec2 at, size; uniform float s, least, blend; uniform vec3 colors[3]; out vec3 color;
+    void main() {
+      // never smaller than a dot; homes in one building keep a hairline between them
+      float grow = max(shared > .5 ? .92 : 1., least / (mid.z * s));
+      vec2 p = (mid.xy - at + (pos - mid.xy) * grow) * s * 2. / size;
+      gl_Position = vec4(p, 0., 1.);
+      color = mix(colors[was], colors[now], blend);
+    }`));
+  gl.attachShader(prog, make(gl.FRAGMENT_SHADER, `#version 300 es
+    precision mediump float; in vec3 color; out vec4 o; void main() { o = vec4(color, 1.); }`));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  const buffer = (loc, data, n, type, whole) => {
+    const b = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(loc);
+    whole ? gl.vertexAttribIPointer(loc, n, type, 0, 0) : gl.vertexAttribPointer(loc, n, type, false, 0, 0);
+    return b;
+  };
+  gl.bindVertexArray(gl.createVertexArray());
+  buffer(0, pos, 2, gl.FLOAT); buffer(1, mid, 3, gl.FLOAT);
+  const was = buffer(2, from, 1, gl.UNSIGNED_BYTE, true), now = buffer(3, to, 1, gl.UNSIGNED_BYTE, true);
+  buffer(4, gap, 1, gl.UNSIGNED_BYTE);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(tris), gl.STATIC_DRAW);
+  gl.useProgram(prog);
+  homes = { was, now, u: Object.fromEntries(["at", "size", "s", "least", "blend", "colors"].map((n) => [n, gl.getUniformLocation(prog, n)])) };
+}
+function sendColors() {
+  if (!homes) return;
+  for (const [b, a] of [[homes.was, from], [homes.now, to]]) { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, a); }
+}
+function rgb(css) {   // any CSS color to 0–1
+  const c = new OffscreenCanvas(1, 1).getContext("2d"); c.fillStyle = css; c.fillRect(0, 0, 1, 1);
+  return [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((v) => v / 255);
+}
+let sideColors;
+function drawHomes() {
+  if (!homes) return;
+  gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
+  gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const u = homes.u;
+  gl.uniform2f(u.at, view.x, view.y); gl.uniform2f(u.size, W, H); gl.uniform1f(u.s, view.s);
+  gl.uniform1f(u.least, Math.min(3, 1.3 + view.s * 9)); gl.uniform1f(u.blend, blend); gl.uniform3fv(u.colors, sideColors);
+  gl.drawElements(gl.TRIANGLES, tris.length, gl.UNSIGNED_INT, 0);
+}
+
+// ---------- lines and names over the homes
+function drawTop() {
+  const c = t2, px = 1 / view.s;
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, top.width, top.height);
+  world(c);
+  c.strokeStyle = C.surface; c.globalAlpha = .7; c.lineWidth = 2.6 * px; c.stroke(G.lines);
+  c.strokeStyle = C.ink; c.globalAlpha = .55; c.lineWidth = .9 * px; c.stroke(G.lines);
+  c.globalAlpha = .8; c.lineWidth = 1.4 * px; c.setLineDash([6 * px, 5 * px]); c.stroke(G.circle); c.setLineDash([]); c.globalAlpha = 1;
+  const hot = byId.get(S.precinct);
+  if (hot) { c.strokeStyle = C.surface; c.lineWidth = 6 * px; c.stroke(hot.path); c.strokeStyle = C.ink; c.lineWidth = 2.8 * px; c.stroke(hot.path); }
+
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const taken = [[W - 48, 0, W, 116], [0, H - 34, W, H]];
+  const free = (x, y, w, h) => {
+    const b = [x - w / 2 - 3, y - h / 2 - 2, x + w / 2 + 3, y + h / 2 + 2];
+    if (b[0] < 0 || b[1] < 0 || b[2] > W || b[3] > H || taken.some((t) => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) return false;
+    taken.push(b); return true;
+  };
+  const write = (text, x, y, font, fill, turn = 0, halo = 3.5) => {
+    c.save(); c.translate(x, y); c.rotate(turn); c.font = font; c.textAlign = "center"; c.textBaseline = "middle";
+    c.strokeStyle = C.surface; c.lineWidth = halo; c.lineJoin = "round"; c.strokeText(text, 0, 0); c.fillStyle = fill; c.fillText(text, 0, 0); c.restore();
+  };
+  const sized = (text, font) => { c.font = font; return c.measureText(text).width; };
+  const small = W < 560;
+  for (const [rank, name, x, y] of map.places) {
+    if (view.s > 1) break;
+    const main = name === "Lake Worth", font = `${main ? 700 : 600} ${main || !rank ? 15 : small ? 11.5 : 12.5}px ${C.font}`;
+    if (free(sx(x), sy(y), sized(name, font), 16)) write(name, sx(x), sy(y), font, C.ink);
+  }
+  for (const [kind, name, x, y] of map.marks) {
+    const text = kind === "field" ? (name.startsWith("Naval") ? "NAS JRB Fort Worth" : "Meacham Airport") : name + (name === "Lake Worth" ? " (lake)" : ""), font = `italic 500 12px ${C.font}`;
+    if (view.s > .04 && free(sx(x), sy(y), sized(text, font), 15)) write(text, sx(x), sy(y), font, C.label);
+  }
+  if (view.s > .075) for (const p of P) {
+    const room = Math.min(p.box[2] - p.box[0], p.box[3] - p.box[1]) * view.s, font = `600 11px ${C.font}`;
+    if (room > 60 && view.s < 1.5 && free(sx(p.at[0]), sy(p.at[1]), 28, 13)) write(p.id, sx(p.at[0]), sy(p.at[1]), font, C.label);
+  }
+  const shown = new Map(), depth = view.s < .06 ? 0 : view.s < .14 ? 1 : view.s < .3 ? 2 : 3;
+  for (const r of roadNames) {
+    if (r.level > depth) break;
+    const x = sx(r.x), y = sy(r.y);
+    if (x < 0 || y < 0 || x > W || y > H || (shown.get(r.name) ?? []).some((q) => Math.hypot(q[0] - x, q[1] - y) < 260)) continue;
+    const font = `600 ${r.shield ? 10.5 : 11}px ${C.font}`, w = sized(r.name, font);
+    if (!r.shield && r.total * view.s < w * 1.2) continue;
+    const cos = Math.abs(Math.cos(r.turn)), sin = Math.abs(Math.sin(r.turn));
+    if (!free(x, y, r.shield ? w + 8 : w * cos + 12 * sin, r.shield ? 15 : w * sin + 12 * cos)) continue;
+    shown.set(r.name, [...(shown.get(r.name) ?? []), [x, y]]);
+    if (r.shield) {
+      c.fillStyle = C.surface; c.strokeStyle = C.edge; c.lineWidth = 1; c.beginPath(); c.roundRect(x - w / 2 - 4, y - 7.5, w + 8, 15, 3); c.fill(); c.stroke();
+      c.font = font; c.fillStyle = C.ink; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(r.name, x, y + .5);
+    } else write(r.name, x, y, font, C.label, r.turn);
+  }
+}
+
+function frame(now) {
+  queued = false;
+  if (flight) {
+    const t = Math.min(1, (now - flight.t0) / 800), e = t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2, { a, b } = flight;
+    view.s = a.s * (b.s / a.s) ** e;
+    // move in step with the zoom, so the target drifts in smoothly
+    const k = Math.abs(b.s / a.s - 1) < .01 ? e : (1 / a.s - 1 / view.s) / (1 / a.s - 1 / b.s);
+    view.x = a.x + (b.x - a.x) * k; view.y = a.y + (b.y - a.y) * k;
+    if (t === 1) flight = null; else draw();
+  }
+  if (blend < 1) { blend = Math.min(1, (now - blendFrom) / 450); draw(); }
+  drawGround(); drawHomes(); drawTop();
+}
+function fly(target) {
+  target = { ...target, s: Math.min(MAX, Math.max(least(), target.s)) };
+  if (calm.matches) { Object.assign(view, target); flight = null; } else flight = { a: { ...view }, b: target, t0: performance.now() };
+  draw();
+}
+function recolor(fade = true) {
+  color(); sendColors();
+  blend = fade && !calm.matches ? 0 : 1; blendFrom = performance.now();
+  draw();
+}
+
+// ---------- words and numbers
+const race = () => map.races.find((r) => r.key === S.race);
+const last = (name) => name.replace(/,? (Jr\.?|Sr\.?|II|III)$/, "").split(" ").pop();
+function names(p) {
+  const n = race().names;
+  if (n[""]) return n[""].map(last);
+  return p?.district.length === 1 ? n[p.district[0]].map((x) => (x.includes("Prilliman") ? "Rodriguez Prilliman" : last(x))) : ["Republicans", "Democrats"];
+}
+const grayLabel = () => (S.base === "all" ? "Didn't vote, or other" : "Other candidates");
+const paint = ["var(--party-rep)", "var(--party-dem)", "var(--home-gray)"];
+
+function summary(p) {
+  const t = tally(p), n = names(p), list = p ? [p] : P, sum = (k) => list.reduce((a, q) => a + q[k], 0);
+  const reg = sum("registered"), homesN = sum("homes"), gray = t.other + t.none, got = [0, 1, 2].map((i) => list.reduce((a, q) => a + q.split[i], 0));
+  const two = t.r - t.d, cast = t.r + t.d + t.other, lead = two === 0 ? "Tied" : `${n[two > 0 ? 0 : 1]} by ${(Math.abs(two) / cast * 100).toFixed(1)} points`;
+  return `<h2 class="bb-mapgrid__title">${p ? `Precinct ${p.id}` : "All 65 precincts"}</h2>
+    <p style="margin: 0 0 var(--space-2)">${esc(race().label)}${p && S.race === "house" ? `, District ${p.district.join(" and ")}` : ""}: <b>${esc(lead)}</b></p>
+    <div class="bb-sharebar">${[t.r, t.d, gray].map((v, i) => `<span style="--v:${v / t.of};--bb-swatch:${paint[i]}"></span>`).join("")}</div>
+    ${kvHTML([[n[0], `${num(t.r)} · ${pct(t.r / t.of)}`], [n[1], `${num(t.d)} · ${pct(t.d / t.of)}`],
+      t.other ? ["Other candidates", `${num(t.other)} · ${pct(t.other / t.of)}`] : null, t.none ? ["Didn't vote in this race", `${num(t.none)} · ${pct(t.none / t.of)}`] : null])}
+    <h3 class="bb-chart__title" style="margin-top: var(--space-4)">Homes on the map</h3>
+    ${kvHTML([["Red", num(got[0])], ["Blue", num(got[1])], ["Gray", num(got[2])], ["In shared buildings", `${num(sum("shared"))} of ${num(homesN)}`], ["Registered voters per home", (reg / homesN).toFixed(1)]])}
+    ${p ? "" : `<p class="bb-chart__note">Select a precinct on the map for its numbers.</p>`}`;
+}
+const panel = mapPanel($("panel"), { onClose: () => pick(null), desktopClose: true });
+
+const grid = table($("table"), {
+  className: "bb-table--sticky bb-table--compact", sort: { key: "margin", asc: false }, rowId: (r) => r.id, onRow: (r) => { pick(r.id, true); stage.scrollIntoView({ block: "center", behavior: calm.matches ? "auto" : "smooth" }); },
+  highlight: (r) => r.id === S.precinct, columns: [],
+});
+const marginText = (v) => (v === 0 ? "Even" : `${v > 0 ? "R" : "D"}+${Math.abs(v * 100).toFixed(1)}`);
+function drawTable() {
+  const n = names(null);
+  const rows = P.map((p) => {
+    const t = tally(p), cast = t.r + t.d + t.other || 1;
+    return { id: p.id, registered: p.registered, turnout: p.ballots / p.registered, r: t.r / t.of, d: t.d / t.of, gray: (t.other + t.none) / t.of, margin: (t.r - t.d) / cast, homes: p.homes, per: p.registered / p.homes };
+  });
+  const n0 = (v) => num(v), p1 = (v) => pct(v);
+  grid.update(rows, { columns: [
+    { key: "id", label: "Precinct", rowHeader: true }, { key: "registered", label: "Registered", format: n0 }, { key: "turnout", label: "Turnout", format: p1 },
+    { key: "r", label: n[0], format: p1 }, { key: "d", label: n[1], format: p1 }, { key: "gray", label: S.base === "all" ? "No vote or other" : "Other", format: p1 },
+    { key: "margin", label: "Margin of votes", format: marginText }, { key: "homes", label: "Homes", format: n0 }, { key: "per", label: "Registered per home", format: (v) => v.toFixed(1) },
+  ] });
+}
+function drawWords() {
+  const n = names(null);
+  $("legend").innerHTML = `<ul class="bb-legend__items">${[n[0] + (n[0] === "Republicans" ? "" : " (R)"), n[1] + (n[1] === "Democrats" ? "" : " (D)"), grayLabel()].map((l, i) =>
+    `<li class="bb-legend__item"><span class="bb-legend__swatch bb-legend__swatch--square" style="--bb-swatch:${paint[i]}"></span>${esc(l)}</li>`).join("")}</ul>`;
+  drawTable(); drawPanel();
+}
+const drawPanel = () => panel.set(summary(byId.get(S.precinct)), S.precinct);
+function pick(id, go = false) {
+  url.write({ precinct: id });
+  drawPanel(); drawTable(); draw();
+  if (id && go) fly(fit(byId.get(id).box, 50));
+}
+
+// ---------- pointer, wheel and keys
+const tip = floatingTip();
+const inside = (p, x, y) => {
+  if (x < p.box[0] || x > p.box[2] || y < p.box[1] || y > p.box[3]) return false;
+  let hit = false;
+  for (const r of p.polys) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > y) !== (r[j][1] > y) && x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) hit = !hit;
+  return hit;
+};
+const under = (e) => { const b = top.getBoundingClientRect(), x = mx(e.clientX - b.left), y = my(e.clientY - b.top); return P.find((p) => inside(p, x, y)); };
+function zoomAt(px, py, f) {
+  const x = mx(px), y = my(py);
+  flight = null;
+  view.s = Math.min(MAX, Math.max(least(), view.s * f));
+  view.x = x - (px - W / 2) / view.s; view.y = y + (py - H / 2) / view.s;
+  clampView(); draw();
+}
+const zoomBy = (f) => { const b = flight?.b ?? view; fly({ x: b.x, y: b.y, s: b.s * f }); };
+const fingers = new Map();
+let moved = 0;
+top.addEventListener("pointerdown", (e) => { if (e.button) return; top.setPointerCapture(e.pointerId); if (!fingers.size) moved = 0; fingers.set(e.pointerId, [e.clientX, e.clientY]); flight = null; });
+top.addEventListener("pointermove", (e) => {
+  const was = fingers.get(e.pointerId);
+  if (!was) {
+    if (e.pointerType !== "mouse") return;
+    const p = under(e);
+    if (!p) return tip.hide();
+    const t = tally(p), n = names(p);
+    return tip.show(tipHTML({ title: `Precinct ${p.id}`, rows: [[esc(n[0]), pct(t.r / t.of), paint[0]], [esc(n[1]), pct(t.d / t.of), paint[1]], [grayLabel(), pct((t.other + t.none) / t.of), paint[2]]], lines: [`${num(p.homes)} homes, ${num(p.registered)} registered voters`] }), e.clientX, e.clientY);
+  }
+  tip.hide();
+  const other = [...fingers].find(([id]) => id !== e.pointerId)?.[1], b = top.getBoundingClientRect();
+  const dx = e.clientX - was[0], dy = e.clientY - was[1];
+  moved += Math.hypot(dx, dy);
+  const share = other ? .5 : 1;
+  view.x -= dx * share / view.s; view.y += dy * share / view.s;
+  if (other) {
+    const f = Math.hypot(e.clientX - other[0], e.clientY - other[1]) / (Math.hypot(was[0] - other[0], was[1] - other[1]) || 1);
+    zoomAt((e.clientX + other[0]) / 2 - b.left, (e.clientY + other[1]) / 2 - b.top, f);
+  }
+  fingers.set(e.pointerId, [e.clientX, e.clientY]);
+  clampView(); draw();
+});
+const lift = (e) => {
+  const had = fingers.delete(e.pointerId);
+  if (had && e.type === "pointerup" && !fingers.size && moved < 6) { const p = under(e); pick(p && p.id !== S.precinct ? p.id : null); }
+};
+top.addEventListener("pointerup", lift); top.addEventListener("pointercancel", lift);
+top.addEventListener("pointerleave", () => tip.hide());
+let hintTimer;
+const wheelHint = $("wheelhint"); wheelHint.textContent = /Mac/.test(navigator.platform) ? "Hold ⌘ and scroll to zoom" : "Hold Ctrl and scroll to zoom";
+top.addEventListener("wheel", (e) => {
+  if (!e.ctrlKey && !e.metaKey) { wheelHint.classList.add("is-on"); clearTimeout(hintTimer); hintTimer = setTimeout(() => wheelHint.classList.remove("is-on"), 1200); return; }
+  e.preventDefault(); tip.hide();
+  const b = top.getBoundingClientRect();
+  zoomAt(e.clientX - b.left, e.clientY - b.top, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .01));
+}, { passive: false });
+top.addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const step = 80 / view.s, to = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, step], ArrowDown: [0, -step] }[e.key];
+  if (to) { flight = null; view.x += to[0]; view.y += to[1]; clampView(); draw(); }
+  else if (e.key === "+" || e.key === "=") zoomBy(1.6);
+  else if (e.key === "-") zoomBy(1 / 1.6);
+  else if (e.key === "0") fly(fit(whole));
+  else return;
+  e.preventDefault();
+});
+for (const b of document.querySelectorAll("[data-zoom]")) b.addEventListener("click", () => (b.dataset.zoom === "all" ? fly(fit(whole)) : zoomBy(b.dataset.zoom === "in" ? 2 : .5)));
+
+// ---------- controls
+$("race").innerHTML = map.races.map((r) => `<option value="${r.key}">${esc(r.label)}</option>`).join("");
+$("race").value = S.race;
+$("race").addEventListener("change", (e) => { url.write({ race: e.target.value }); recolor(); drawWords(); });
+segmented($("base"), { value: S.base, onChange: (v) => { url.write({ base: v }); recolor(); drawWords(); } });
+$("deal").addEventListener("click", () => { shuffle(); recolor(); });
+$("osmdate").textContent = "downloaded " + new Date(map.osm).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "America/Chicago" });
+{
+  const sum = (k) => P.reduce((a, p) => a + p[k], 0);
+  $("guessed").textContent = `That makes ${num(sum("homes"))} homes in ${num(sum("buildings"))} buildings. Of those buildings, ${num(sum("guess"))} (${pct(sum("guess") / sum("buildings"), 0)}) had no type and were sorted by rule.`;
+}
+
+// ---------- start
+function size() {
+  const b = stage.getBoundingClientRect(), w = Math.round(b.width), h = Math.round(stage.clientHeight), first = !W;
+  if (!w || (w === W && h === H && dpr === Math.min(3, devicePixelRatio))) return;
+  W = w; H = h; dpr = Math.min(3, devicePixelRatio);
+  for (const c of [ground, $("homes"), top]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  if (first) {
+    const p = byId.get(S.precinct);
+    Object.assign(view, p ? fit(p.box, 50) : fit([-4200, -4200, 4200, 4200], 0));
+  }
+  clampView(); flight = null; frame(performance.now());
+}
+function theme() { readColors(); sideColors = new Float32Array([C.rep, C.dem, C.none].flatMap(rgb)); draw(); }
+shuffle(); color(); from.set(to);
+readColors(); sideColors = new Float32Array([C.rep, C.dem, C.none].flatMap(rgb));
+if (gl) startGL();
+$("loading").hidden = true;
+if (!gl) { $("loading").hidden = false; $("loading").textContent = "This browser can't draw the homes (it needs WebGL 2). The table below has the numbers."; }
+new ResizeObserver(size).observe(stage);
+size(); drawWords(); clickableRows();
+onThemeChange(theme);
+document.fonts?.ready.then(draw);
+</script>
+</body>
+</html>
